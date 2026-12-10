@@ -53,7 +53,7 @@ body{
    leaves it zoomed: the app then looks "not formatted for iOS" until the field is blurred.
    Scoped to WebKit-on-iOS so the 14px/13px density is untouched on desktop and Android. */
 @supports (-webkit-touch-callout:none){
-  .searchbox,.sel{font-size:16px!important}
+  .searchbox,.sel,.enote-inp{font-size:16px!important}
   textarea.searchbox{font-size:16px!important}
 }
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -202,8 +202,26 @@ main{flex:1;padding:18px 16px 178px}
 .deltachip.eq{color:var(--dim);background:var(--card2)}
 .deltachip.new{color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .xfoot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.xfoot2{display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.xfoot2{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.xord{min-width:34px;padding:0 8px;font-weight:800}
+.xord:disabled{opacity:.32;pointer-events:none}
 .dangerbtn{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 34%,transparent)}
+.xnote{display:flex;align-items:baseline;gap:7px;margin-top:7px;padding:6px 10px;border-radius:9px;font-size:12px;line-height:1.45;color:var(--mut);background:var(--card2);border:1px solid var(--line);text-align:left;width:100%}
+.xnote b{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.xnote-prev{border-style:dashed;background:transparent}
+.xnote-cur{border-color:color-mix(in srgb,var(--volt) 35%,transparent);cursor:pointer}
+.xnote-cur b{color:var(--volt)}
+.hnote-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 6px 10px;font-size:12px;color:var(--mut)}
+.hnote-row b{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-right:5px}
+.hnote-btn{font-size:11px;color:var(--dim);flex:0 0 auto}
+.enote-inp{width:100%;margin-top:8px;background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:7px 10px;color:var(--ink);font:500 12.5px var(--font-body),system-ui,sans-serif}
+.enote-inp::placeholder{color:var(--dim)}
+.platebox{margin-top:-4px;margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--card2);border:1px dashed var(--line2);font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.45}
+.platebox b{color:var(--ink);font-weight:700}
+.setrow-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.setrow-opt:last-child{border-bottom:0;padding-bottom:0}
+.setrow-t{font-weight:700;font-size:13px}
+.setrow-s{font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.4}
 
 /* ---------- prescription bar ----------
    The card has to answer two questions before the first tap: which rep range am
@@ -683,11 +701,84 @@ function nextDayName(){return progIndex().next.label}
 const KEY='forge.v1';
 const LB=2.2046226218;
 let sess=null;
-function saveSess(){try{if(sess){localStorage.setItem(KEY+'_sess',JSON.stringify(sess))}else{localStorage.removeItem(KEY+'_sess')}}catch(e){}}
+function saveSess(){
+  try{if(sess){localStorage.setItem(KEY+'_sess',JSON.stringify(sess))}else{localStorage.removeItem(KEY+'_sess')}}catch(e){}
+  syncWakeLock();
+}
 function loadSess(){try{const v=localStorage.getItem(KEY+'_sess');if(v){const o=JSON.parse(v);if(o&&o.entries)return o}}catch(e){}return null}
 const ui={view:'train',progEx:null,proj:true,histOpen:null,libFilter:'',libCat:'All',pickQ:'',pickG:'',pickCat:'All'};
-const T={int:null,left:0,total:0,label:'REST'};
+const T={int:null,left:0,total:0,label:'REST',end:null};
 let clkInt=null;
+
+/* ---- rest chime (Web Audio, zero assets) & progressive screen wake-lock ----
+   Additive settings on S (`restChime`, `wakeLock`): absent means enabled by default,
+   graceful no-op wherever Web Audio or navigator.wakeLock is unavailable. */
+const restChimeOn=()=>!(S&&S.restChime===false);
+const wakeLockOn=()=>!(S&&S.wakeLock===false);
+let __actx=null,__wl=null,__wlReq=false;
+function getAudioCtx(){
+  if(__actx)return __actx;
+  const AC=(typeof window!=='undefined')&&(window.AudioContext||window.webkitAudioContext);
+  if(!AC)return null;
+  try{__actx=new AC()}catch(e){return null}
+  return __actx;
+}
+function unlockAudio(){
+  if(!restChimeOn())return;
+  const ctx=getAudioCtx();if(!ctx)return;
+  try{
+    if(ctx.state==='suspended'&&typeof ctx.resume==='function'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}
+    if(typeof ctx.createBuffer==='function'&&typeof ctx.createBufferSource==='function'){
+      const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();
+      s.buffer=b;s.connect(ctx.destination);
+      if(typeof s.start==='function')s.start(0);
+    }
+  }catch(e){}
+}
+function playRestChime(){
+  if(!restChimeOn())return false;
+  const ctx=getAudioCtx();
+  if(!ctx||typeof ctx.createOscillator!=='function'||typeof ctx.createGain!=='function')return false;
+  try{
+    if(ctx.state==='suspended'&&typeof ctx.resume==='function'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}
+    const now=ctx.currentTime||0;
+    /* subtle ascending two-tone chime (A5 -> E6), soft envelope */
+    [[880,0,0.16],[1318.5,0.14,0.24]].forEach(([freq,off,dur])=>{
+      const osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='sine';
+      osc.frequency.setValueAtTime(freq,now+off);
+      g.gain.setValueAtTime(0.0001,now+off);
+      g.gain.exponentialRampToValueAtTime(0.18,now+off+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+off+dur);
+      osc.connect(g);g.connect(ctx.destination);
+      osc.start(now+off);osc.stop(now+off+dur+0.02);
+    });
+    return true;
+  }catch(e){return false}
+}
+function releaseWakeLock(){
+  const s=__wl;__wl=null;
+  if(s&&typeof s.release==='function'){try{const p=s.release();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+}
+function syncWakeLock(){
+  const want=!!(sess&&wakeLockOn());
+  if(!want){releaseWakeLock();return}
+  if(__wl||__wlReq)return;
+  if(typeof navigator==='undefined'||!navigator.wakeLock||typeof navigator.wakeLock.request!=='function')return;
+  if(typeof document!=='undefined'&&document.visibilityState==='hidden')return;
+  __wlReq=true;
+  try{
+    const p=navigator.wakeLock.request('screen');
+    if(p&&typeof p.then==='function'){
+      p.then(s=>{
+        __wlReq=false;
+        if(!sess||!wakeLockOn()){try{s.release()}catch(e){}return}
+        __wl=s;
+        try{s.addEventListener&&s.addEventListener('release',()=>{if(__wl===s)__wl=null})}catch(e){}
+      },()=>{__wlReq=false;__wl=null});
+    }else{__wlReq=false}
+  }catch(e){__wlReq=false;__wl=null}
+}
 
 /* ---- utils ---- */
 const $=s=>document.querySelector(s);
@@ -709,6 +800,20 @@ function comp(n){n=Math.round(n);return n>=1000?(Math.round(n/100)/10)+'k':''+n}
 function mmss(t){t=Math.max(0,t);const m=Math.floor(t/60),s=t%60;return m+':'+pad(s)}
 function hhmm(sec){const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+'h '+m+'m':m+'m'}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const escA=s=>esc(s).replace(/"/g,'&quot;');
+function cleanNote(v){return String(v==null?'':v).replace(/[\r\n]+/g,' ').trim().slice(0,160)}
+function lastNoteOf(exId,before){
+  for(let i=(S.hist||[]).length-1;i>=0;i--){
+    const s=S.hist[i];
+    if(before&&s.date>=before)continue;
+    const ents=s.entries||[];
+    for(let j=ents.length-1;j>=0;j--){
+      const e=ents[j];
+      if(e&&e.id===exId&&typeof e.note==='string'&&e.note.trim())return{note:e.note.trim(),date:s.date};
+    }
+  }
+  return null;
+}
 
 /* ---- units ---- */
 const U=()=>S.unit||'kg';
@@ -752,6 +857,29 @@ function stepKg(def){return gridOf(def&&def.inc)}
    every other lift floors at zero, because a barbell cannot weigh less. */
 function stepLoad(w,d,ex){const s=stepKg(ex&&ex.def);const kg=U()==='kg'?w+d*s:uw(dw(w)+d*s);
   return (ex&&(ex.bw||ex.bwPlus))?kg:Math.max(0,kg)}
+/* Pure display helper: computes each-side barbell plate loading from the active
+   unit and configured bar weight (default 20 kg / 45 lb; optional 15 kg / 35 lb
+   via additive S.barKg). Never modifies saved weights or nextLoad(). */
+const barSetting=()=>(S&&S.barKg===15)?15:20;
+function barbellPlates(kg,barOpt){
+  const unit=U(),use15=(barOpt===15)||(barOpt==null&&barSetting()===15);
+  const bar=unit==='kg'?(use15?15:20):(use15?35:45);
+  const plates=unit==='kg'?[20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5];
+  const total=Math.round(dw(Number(kg)||0)*100)/100;
+  if(!(total>0))return{bar,unit,plates:[],rem:0,status:'empty',text:bar+' '+unit+' bar · enter a load'};
+  if(total<bar-0.001)return{bar,unit,plates:[],rem:0,status:'below',text:'Below '+bar+' '+unit+' bar'};
+  if(Math.abs(total-bar)<0.001)return{bar,unit,plates:[],rem:0,status:'bar',text:bar+' '+unit+' bar · empty bar (no plates)'};
+  let remC=Math.round(((total-bar)/2)*100);
+  const out=[];
+  for(const p of plates){
+    const pc=Math.round(p*100);
+    while(remC>=pc){out.push(p);remC-=pc}
+  }
+  const rem=Math.round(remC)/100;
+  const side=out.length?out.join(' + '):'none';
+  const text=bar+' '+unit+' bar / each side: '+side+(rem>0?' (+'+rem+' '+unit+' rem)':'');
+  return{bar,unit,plates:out,rem,status:rem>0?'partial':'exact',text};
+}
 
 /* ---- seed history (9 weeks, deterministic) ---- */
 function seed(){
@@ -2934,9 +3062,22 @@ function boom(){
       if(p.a>0){al=true;x.globalAlpha=p.a;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.rot+t*.06);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);x.restore()}}
     if(al&&t<150)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
 }
-function restStart(sec,label){T.total=Math.max(5,sec);T.end=Date.now()+T.total*1000;T.label=label||'REST';if(T.int)clearInterval(T.int);T.int=setInterval(tickT,250);tickT(true)}
+function restStart(sec,label){
+  T.total=Math.max(5,sec);T.end=Date.now()+T.total*1000;T.label=label||'REST';
+  if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}
+  if(T.int)clearInterval(T.int);T.int=setInterval(tickT,250);tickT(true);
+}
+function resumeRest(){
+  if(!sess||!sess.rest||typeof sess.rest.end!=='number')return false;
+  const leftMs=sess.rest.end-Date.now();
+  if(leftMs<=500){delete sess.rest;saveSess();return false}
+  T.total=Math.max(5,Number(sess.rest.total)||Math.round(leftMs/1000));
+  T.end=sess.rest.end;T.label=String(sess.rest.label||'REST');
+  if(T.int)clearInterval(T.int);T.int=setInterval(tickT,250);tickT(true);
+  return true;
+}
 function tickT(first){
-  const p=$('#pill');if(!T.end){restStop(true);return}
+  const p=$('#pill');if(!T.end){restStop(false);return}
   /* wall-clock based: immune to interval drift, runs at real speed */
   T.left=Math.max(0,Math.round((T.end-Date.now())/1000));
   p.classList.add('on');p.classList.toggle('tick',!!first);
@@ -2944,12 +3085,14 @@ function tickT(first){
   $('#pill-label').textContent=T.left<=5?'GO':T.label;
   $('#pill-fg').style.strokeDashoffset=(100.5*(1-T.left/Math.max(1,T.total))).toFixed(1);
   $('.pill-ring').classList.toggle('go',T.left<=5);
-  if(T.left<=0){T.end=null;restStop()}
+  if(T.left<=0){T.end=null;restStop(true)}
 }
 function restStop(done){
   if(T.int){clearInterval(T.int);T.int=null}
+  T.end=null;T.left=0;
+  if(sess&&sess.rest){delete sess.rest;saveSess()}
   $('#pill').classList.remove('on');
-  if(done){try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){};toast('Rest over · next set')}
+  if(done){try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){};playRestChime();toast('Rest over · next set')}
 }
 
 /* ================= RENDER: SHELL ================= */
@@ -3152,11 +3295,13 @@ function vSession(){
         ?ps.length+' × '+ps[0].r+' @ '+loadLbl(ex,ps[0].w)
         :en.sets.map((_,k)=>pv.e.sets[k]?'S'+(k+1)+' '+compactW(ex,pv.e.sets[k].w)+'×'+pv.e.sets[k].r:'S'+(k+1)+' new').join(' · ');
     }
+    const pn=lastNoteOf(en.id);
     h+='<div class="xcard">'
       +'<button class="xhead" onclick="G.openExSheet(\''+en.id+'\')">'
       +'<span class="xnum">'+pad(i+1)+'</span><span><span class="xtitle">'+ex.n+'</span>'
       +'<div class="xsub">LAST · '+lastLine+'</div></span>'
-      +'<span class="xchev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>';
+      +'<span class="xchev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>'
+      +(pn?'<div class="xnote xnote-prev" title="Note from '+escA(dShort(pn.date))+'"><b>LAST NOTE'+(pv&&pn.date===pv.sd?'':' · '+dShort(pn.date))+'</b><span>'+esc(pn.note)+'</span></div>':'');
     /* What the set rows below are aiming at: the prescribed rep range, and the
        load the engine wants on the bar — with the reason, so the number is
        something you can disagree with rather than a black box. */
@@ -3222,16 +3367,23 @@ function vSession(){
           +' aria-label="Effort for set '+(k+1)+' of '+esc(ex.n)+': '+(v===null?'not logged':v+' reps in reserve')+'. Change">'
           +'<span class="rn">'+(kd?kd.s:'S'+(k+1))+'</span><span class="rv">'+(v===null?'–':v)+'</span></button>';
       }).join('')
-      +'<span class="rirhint">'+rirHint(en)+'</span></div>';
+      +'<span class="rirhint">'+rirHint(en)+'</span></div>'
+      +(en.note?'<button class="xnote xnote-cur" onclick="G.openNote('+i+')" aria-label="Edit note for '+escA(ex.n)+'"><b>NOTE</b><span>'+esc(en.note)+'</span></button>':'');
     const wu=warmCount(en.sets);
     h+='<div class="xfoot"><button class="btn btn-sm btn-ghost" onclick="G.addSet('+i+')">+ Set</button>'
       +(en.sets.length>1?'<button class="btn btn-sm btn-ghost" onclick="G.delSet('+i+')">- Set</button>':'')
       +(nw>0?'<button class="btn btn-sm btn-ghost" onclick="G.addWarmups('+i+')">'+(wu?'Re-ramp':'Warm-up ramp')+'</button>':'')
       +(wu?'<button class="btn btn-sm btn-ghost" onclick="G.clearWarmups('+i+')">Clear ramp</button>':'')
+      +'<button class="btn btn-sm btn-ghost" onclick="G.openNote('+i+')">'+(en.note?'Edit note':'+ Note')+'</button>'
       +'</div>'
       +'<div class="xfoot2">'
+      +'<button class="btn btn-sm btn-ghost" onclick="G.openSwap(null,'+i+')" aria-label="Swap '+escA(ex.n)+' for another '+escA(ex.g)+' exercise">Swap</button>'
+      +(sess.entries.length>1
+        ?'<button class="btn btn-sm btn-ghost xord" onclick="G.moveEntry('+i+',-1)"'+(i===0?' disabled':'')+' aria-label="Move '+escA(ex.n)+' up">↑</button>'
+        +'<button class="btn btn-sm btn-ghost xord" onclick="G.moveEntry('+i+',1)"'+(i===sess.entries.length-1?' disabled':'')+' aria-label="Move '+escA(ex.n)+' down">↓</button>'
+        :'')
       +'<button class="linklike" style="font-size:11.5px;color:var(--dim)" onclick="G.openPain(\''+en.id+'\')">Something hurt?</button>'
-      +'<button class="btn btn-sm btn-ghost dangerbtn" style="margin-left:auto" onclick="G.removeMenu('+i+')" aria-label="Remove a set, the warm-up ramp, or the whole of '+esc(ex.n)+'">Remove…</button>'
+      +'<button class="btn btn-sm btn-ghost dangerbtn" style="margin-left:auto" onclick="G.removeMenu('+i+')" aria-label="Remove a set, the warm-up ramp, or the whole of '+escA(ex.n)+'">Remove…</button>'
       +'</div></div>';
   });
   h+='<button class="btn btn-pri btn-block" onclick="G.openPicker()" style="margin-top:2px">+ Add exercise</button>'
@@ -3265,13 +3417,31 @@ function openDayEdit(rid){
   openModal('<div class="grab"></div><h2>'+r.name+'</h2><div class="shsub">Swap any lift. Replacements must hit the same muscle group, so the day keeps its purpose.</div>'+rows
     +'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Done</button>');
 }
-function openSwap(rid,i){
-  const r=ROUTINES[rid],cur=EXBY[r.ex[i].id];
-  const pool=EXS.filter(e=>e.g===cur.g&&e.id!==cur.id&&!r.ex.some((x,j)=>j!==i&&x.id===e.id));
-  openModal('<div class="grab"></div><h2>Swap '+cur.n+'</h2><div class="shsub">'+pool.length+' '+cur.g+' options · category preserved per movement</div>'
-    +pool.map(e=>'<button class="pickrow" onclick="G.doSwap(\''+rid+'\','+i+',\''+e.id+'\')"><span><span class="libname">'+e.n+'</span>'
-    +'<div class="libmeta">'+catChip(e)+' · '+e.eq+' · '+e.def.s+'×'+e.def.min+'-'+e.def.max+'</div></span><span class="pk-add">→</span></button>').join('')
+function swapPool(curId,usedIds){
+  const cur=EXBY[curId];if(!cur)return[];
+  return EXS.filter(e=>e.g===cur.g&&e.id!==cur.id&&!usedIds.includes(e.id));
+}
+function renderSwapSheet(cur,pool,sub,onPick){
+  openModal('<div class="grab"></div><h2>Swap '+esc(cur.n)+'</h2><div class="shsub">'+sub+'</div>'
+    +(pool.length
+      ?pool.map(e=>'<button class="pickrow" onclick="'+onPick(e.id)+'"><span><span class="libname">'+esc(e.n)+'</span>'
+        +'<div class="libmeta">'+catChip(e)+' · '+esc(e.eq)+' · '+e.def.s+'×'+e.def.min+'-'+e.def.max+'</div></span><span class="pk-add">→</span></button>').join('')
+      :'<div class="empty">Every '+esc(cur.g)+' option is already in this list.</div>')
     +'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Cancel</button>');
+}
+function openSwap(rid,i){
+  if(rid===null||rid===undefined){
+    const en=sess&&sess.entries[i];if(!en)return;
+    const cur=EXBY[en.id],used=sess.entries.filter((_,j)=>j!==i).map(x=>x.id);
+    const pool=swapPool(cur.id,used),doneN=en.sets.filter(s=>s.done).length;
+    const sub=pool.length+' '+esc(cur.g)+' options · replaces '+esc(cur.n)+' for this session only (template unchanged)'
+      +(doneN?' · <b>'+doneN+' completed set'+(doneN===1?'':'s')+' will be replaced</b>':'');
+    renderSwapSheet(cur,pool,sub,id=>'G.doLiveSwap('+i+',\''+id+'\')');
+    return;
+  }
+  const r=ROUTINES[rid],cur=EXBY[r.ex[i].id];
+  const pool=swapPool(cur.id,r.ex.filter((_,j)=>j!==i).map(x=>x.id));
+  renderSwapSheet(cur,pool,pool.length+' '+esc(cur.g)+' options · category preserved per movement',id=>'G.doSwap(\''+rid+'\','+i+',\''+id+'\')');
 }
 
 /* holds: press-and-repeat, orphan-proof.
@@ -3340,7 +3510,7 @@ function vHist(){
       +'<div class="hvol"><div class="hv">'+comp(sessVol(s))+'</div><div class="hu">'+wl()+' VOL</div></div></div>';
     if(open){
       out+='<div class="hdetail">';
-      s.entries.forEach(en=>{
+      s.entries.forEach((en,ei)=>{
         const ex=EXBY[en.id];
         /* a PR is the exercise's whole working-set volume beating its best previous
            session — the badge sits on the exercise, and its tooltip names what was
@@ -3356,6 +3526,9 @@ function vHist(){
             +'<td class="num" style="color:var(--dim)">'+(rv===null?'–':rv)+'</td>'
             +'<td class="num">'+(vg?loc(repLoad(en.id,st.w,s.date)*st.r):'<span style="color:var(--dim)">—</span>')+'</td></tr>'});
         out+='</table>';
+        out+=en.note
+          ?'<div class="hnote-row"><span><b>NOTE</b> '+esc(en.note)+'</span><button class="linklike hnote-btn" onclick="G.openHistNote(\''+s.id+'\','+ei+')" aria-label="Edit note for '+escA(ex.n)+'">Edit</button></div>'
+          :'<div class="hnote-row" style="justify-content:flex-end;padding-top:3px"><button class="linklike hnote-btn" onclick="G.openHistNote(\''+s.id+'\','+ei+')" aria-label="Add note for '+escA(ex.n)+'">+ Note</button></div>';
       });
       out+='<div style="display:flex;gap:8px;margin-top:10px">'
         +'<button class="btn btn-sm btn-ghost" style="flex:1" onclick="G.openSessionEdit(\''+s.id+'\')">Edit</button>'
@@ -3629,7 +3802,14 @@ function finishFlow(){
 function openSettings(){
   const cur=THEMES[S.theme]?'':(S.theme||'');
   openModal('<div class="grab"></div><h2>Settings</h2><div class="shsub">Everything stores locally on this device.</div>'
-  +'<div class="card"><div class="sect-t" style="margin-bottom:9px">UNITS</div><div class="seg"><button class="segb'+(U()==='kg'?' on':'')+'" onclick="G.setUnits(\'kg\')">KG</button><button class="segb'+(U()==='lb'?' on':'')+'" onclick="G.setUnits(\'lb\')">LB</button></div></div>'
+  +'<div class="card"><div class="sect-t" style="margin-bottom:9px">UNITS</div><div class="seg"><button class="segb'+(U()==='kg'?' on':'')+'" onclick="G.setUnits(\'kg\')">KG</button><button class="segb'+(U()==='lb'?' on':'')+'" onclick="G.setUnits(\'lb\')">LB</button></div>'
+  +'<div class="setrow-opt" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)"><div><div class="setrow-t">Barbell bar</div><div class="setrow-s">Plate-breakdown display only · 20 kg / 45 lb or 15 kg / 35 lb</div></div>'
+  +'<div class="seg"><button class="segb'+(barSetting()===20?' on':'')+'" onclick="G.setBarKg(20)" aria-label="Standard 20 kg or 45 lb bar">'+(U()==='kg'?'20 kg':'45 lb')+'</button><button class="segb'+(barSetting()===15?' on':'')+'" onclick="G.setBarKg(15)" aria-label="Lighter 15 kg or 35 lb bar">'+(U()==='kg'?'15 kg':'35 lb')+'</button></div></div></div>'
+  +'<div class="card" style="margin-top:10px"><div class="sect-t" style="margin-bottom:6px">REST &amp; SCREEN</div>'
+  +'<div class="setrow-opt"><div><div class="setrow-t">Rest timer chime</div><div class="setrow-s">Subtle synthesized tone when rest ends (works on iOS)</div></div>'
+  +'<div class="seg"><button class="segb'+(restChimeOn()?' on':'')+'" onclick="G.setRestChime(true)">ON</button><button class="segb'+(!restChimeOn()?' on':'')+'" onclick="G.setRestChime(false)">OFF</button></div></div>'
+  +'<div class="setrow-opt"><div><div class="setrow-t">Keep screen awake</div><div class="setrow-s">Prevents screen sleep during a live session where supported</div></div>'
+  +'<div class="seg"><button class="segb'+(wakeLockOn()?' on':'')+'" onclick="G.setWakeLock(true)">ON</button><button class="segb'+(!wakeLockOn()?' on':'')+'" onclick="G.setWakeLock(false)">OFF</button></div></div></div>'
   +'<div class="card" style="margin-top:10px"><div class="sect-t" style="margin-bottom:10px">THEME</div>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
   +Object.entries(THEMES).map(([id,t])=>{
@@ -3667,7 +3847,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','split','dayEx','hist','prog','profile','over','pain','bwLog','lastExport'];
+const BAK_KEEP=['unit','theme','accent','split','dayEx','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -3783,7 +3963,8 @@ function sessionEditHTML(){
         +'<button class="exdel" onclick="G.editDelSet('+ei+','+si+')" aria-label="Delete set '+(si+1)+'">×</button>'
         +'</div>';
     });
-    h+='<button class="btn btn-sm btn-ghost" style="margin-top:8px" onclick="G.editAddSet('+ei+')">+ Set</button></div>';
+    h+='<input class="enote-inp" type="text" maxlength="160" autocomplete="off" placeholder="Exercise note (optional)…" value="'+escA(en.note||'')+'" oninput="G.editNote('+ei+',this.value)" onchange="G.editNote('+ei+',this.value)" aria-label="Note for '+escA(ex.n)+'">'
+      +'<button class="btn btn-sm btn-ghost" style="margin-top:8px" onclick="G.editAddSet('+ei+')">+ Set</button></div>';
   });
   h+='<div class="ewarn">Editing rewrites the log you already trained. Volume, PRs and every coach recommendation are recomputed from it.</div>'
    +'<button class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.doneSessionEdit()">Save changes</button>'
@@ -4057,6 +4238,25 @@ const G={
     closeModal();openDayEdit(rid);
     toast(nm+' swapped in');
   },
+  doLiveSwap(i,newId){
+    const en=sess&&sess.entries[i];if(!en)return;
+    const cur=EXBY[en.id],nxt=EXBY[newId];if(!cur||!nxt)return;
+    if(nxt.g!==cur.g){toast('Pick a '+cur.g+' movement');return}
+    if(sess.entries.some((x,j)=>j!==i&&x.id===newId)){toast('Already in this session');return}
+    const doneN=en.sets.filter(s=>s.done).length;
+    if(doneN>0&&!confirm('Swap '+cur.n+' for '+nxt.n+'?\n\n'+doneN+' completed set'+(doneN===1?'':'s')+' on '+cur.n+' will be replaced for this session.'))return;
+    sess.entries[i]=mkEntry(newId);
+    closeModal();rerender();
+    toast(nxt.n+' swapped in · loads prefilled');
+  },
+  moveEntry(i,dir){
+    if(!sess||!sess.entries)return;
+    const j=i+(dir<0?-1:1);
+    if(i<0||i>=sess.entries.length||j<0||j>=sess.entries.length)return;
+    const tmp=sess.entries[i];sess.entries[i]=sess.entries[j];sess.entries[j]=tmp;
+    rerender();
+    toast(EXBY[tmp.id].n+' moved '+(dir<0?'up':'down'));
+  },
   startRepeat(){
     const last=S.hist[S.hist.length-1];
     if(!last){openPicker();return}
@@ -4079,7 +4279,7 @@ const G={
     const en=sess&&sess.entries[i];if(!en)return;
     const wu=warmCount(en.sets),work=en.sets.length-wu;
     if(!confirm('Remove '+EXBY[en.id].n+' from this session?\n\n'+work+' set'+(work===1?'':'s')+' go'+(wu?' plus '+wu+' warm-up set'+(wu===1?'':'s'):'')+'. Nothing is saved until you finish, but this entry is gone from the session.'))return;
-    sess.entries.splice(i,1);if(!sess.entries.length){sess=null}
+    sess.entries.splice(i,1);if(!sess.entries.length){sess=null;restStop(false)}
     closeModal();rerender();
     if(sess)toast(EXBY[en.id].n+' removed · '+sess.entries.length+' exercise'+(sess.entries.length===1?'':'s')+' left');
   },
@@ -4159,7 +4359,7 @@ const G={
        exactly as typed and never re-snapped. */
     weightEntry(i,k){
       const ex=EXBY[sess.entries[i].id],st=sess.entries[i].sets[k];
-      const bwf=isBwEx(ex),inc=gridOf(ex.def&&ex.def.inc);
+      const bwf=isBwEx(ex),isBar=ex.cat==='Barbell',inc=gridOf(ex.def&&ex.def.inc);
       const chip=(lbl,val,hint)=>'<button class="chip'+(Math.abs(st.w-val)<0.001?' on':'')+'" onclick="G.weightSet('+i+','+k+','+val+')" title="'+hint+'">'+lbl+'</button>';
       let chips='';
       if(bwf){
@@ -4172,8 +4372,9 @@ const G={
       const pv=prevSum(ex.id,todayISO());
       if(pv&&pv.e.sets[k]&&Math.abs(pv.e.sets[k].w-st.w)>0.001)chips+=chip(fw(pv.e.sets[k].w),pv.e.sets[k].w,'What you did on this set last session');
       openModal('<div class="grab"></div><h2>'+esc(ex.n)+'</h2>'
-        +'<div class="shsub">Set '+(k+1)+' of '+sess.entries[i].sets.length+' · type any weight'+wl()+' — you are not limited to the steppers\u2019 steps.</div>'
-        +'<input class="searchbox" id="wq" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="'+fw(st.w)+'" onkeydown="if(event.key===\'Enter\')G.weightSet('+i+','+k+')">'
+        +'<div class="shsub">Set '+(k+1)+' of '+sess.entries[i].sets.length+' · type any weight in '+wl()+' — you are not limited to the steppers\u2019 steps.</div>'
+        +'<input class="searchbox" id="wq" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="'+fw(st.w)+'"'+(isBar?' oninput="G.updatePlateHint(this.value)"':'')+' onkeydown="if(event.key===\'Enter\')G.weightSet('+i+','+k+')">'
+        +(isBar?'<div class="platebox" id="wq-plates">'+esc(barbellPlates(st.w).text)+'</div>':'')
         +(bwf?'<div class="shsub" style="margin-top:8px">0 is <b>bodyweight</b>. A minus number is <b>assistance</b> — -20 records a band or assist machine giving you 20 '+wl()+' of help.</div>':'')
         +(chips?'<div class="chiprow" style="margin-top:12px">'+chips+'</div>':'')
         +'<button class="btn btn-volt btn-block" style="margin-top:14px" onclick="G.weightSet('+i+','+k+')">Set weight</button>'
@@ -4181,19 +4382,31 @@ const G={
       const inp=document.getElementById('wq');
       if(inp){inp.focus();try{inp.setSelectionRange(0,String(inp.value).length)}catch(e){}}
     },
+    updatePlateHint(raw){
+      const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('wq-plates'):null;
+      if(!el)return;
+      const v=parseFloat(String(raw==null?'':raw).trim().replace(',','.'));
+      el.textContent=isFinite(v)?barbellPlates(uw(v)).text:'Type a load to see plates per side';
+    },
     weightSet(i,k,v){
       const en=sess.entries[i],st=en.sets[k],ex=EXBY[en.id];
-      if(v===undefined||v===null){
+      const typed=(v===undefined||v===null);
+      if(typed){
         const inp=document.getElementById('wq');
         if(!inp)return;
         v=parseFloat(String(inp.value).trim().replace(',','.'));
       }
       if(!isFinite(v)){toast('Type a number');return}
+      /* The input box shows and accepts the active display unit (fw(st.w));
+         quick-pick chips pass canonical kg values directly. Convert typed
+         values to canonical kg via uw() before clamping and storing. */
+      if(typed)v=uw(Math.round(v*100)/100);
       /* A barbell cannot weigh less than nothing, so assistance is only
          meaningful on a bodyweight lift. */
       if(!isBwEx(ex)&&v<0)v=0;
       if(v>999)v=999;
-      st.w=Math.round(v*100)/100;     /* stored as typed — see THE PLATE GRID */
+      if(v<-999)v=-999;
+      st.w=(U()==='kg'?Math.round(v*100)/100:Math.round(v*10000)/10000)||0; /* stored as typed — see THE PLATE GRID */
       closeModal();rerender();
       toast(isBwEx(ex)?(st.w>0?'+'+fw(st.w)+' '+wl()+' added':st.w===0?'Bodyweight':'Assist '+fw(-st.w)+' '+wl()):fw(st.w)+' '+wl());
     },
@@ -4216,10 +4429,12 @@ const G={
       const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sess.date)*s.r,0);
       if(v>entryVol(pv.e,pv.sd)&&entryVol(pv.e,pv.sd)>0){en._pr=true;boom();toast('<b>VOLUME PR</b> · '+ex.n+' · +'+comp(v-entryVol(pv.e,pv.sd))+' '+wl(),'hot')}
     }
+    unlockAudio();
+    syncWakeLock();
     restStart(ex.def.rest,ex.n.toUpperCase());
     rerender();
   },
-  restAdj(n){if(!T.end)return;T.end=Math.max(Date.now()+1000,T.end+n*1000);T.total=Math.max(1,Math.round((T.end-Date.now())/1000))},
+  restAdj(n){if(!T.end)return;unlockAudio();T.end=Math.max(Date.now()+1000,T.end+n*1000);T.total=Math.max(1,Math.round((T.end-Date.now())/1000));if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}tickT(false)},
   restSkip(){restStop(false)},
   /* ---- effort (RIR) ----
      Effort is logged on the SET. "5 reps in reserve on set 1, 2 on set 2, none on
@@ -4332,19 +4547,89 @@ const G={
     rerender();
     toast(ramp.length+' warm-up sets · excluded from volume and PRs');
   },
+  /* ---- per-exercise notes (carry-forward) ---- */
+  openNote(i){
+    const en=sess&&sess.entries[i];if(!en)return;
+    const ex=EXBY[en.id],cur=en.note||'',pn=lastNoteOf(en.id);
+    openModal('<div class="grab"></div><h2>'+esc(ex.n)+' note</h2>'
+      +'<div class="shsub">One-line gym note — pin setting, grip, cue. Surfaces under LAST next time you do this lift.</div>'
+      +'<input class="searchbox" id="note-q" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="e.g. seat pin 4 / narrow handle" value="'+escA(cur)+'" onkeydown="if(event.key===\'Enter\')G.saveNote('+i+')">'
+      +(pn&&pn.note!==cur?'<div class="chiprow" style="margin-bottom:10px"><button class="fchip" onclick="G.useLastNote('+i+')">Use last: '+esc(pn.note.length>42?pn.note.slice(0,42)+'…':pn.note)+'</button></div>':'')
+      +'<button class="btn btn-pri btn-block" onclick="G.saveNote('+i+')">Save note</button>'
+      +(cur?'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.saveNote('+i+',\'\')">Clear note</button>':'')
+      +'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.closeModal()">Cancel</button>');
+    const inp=document.getElementById('note-q');
+    if(inp){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
+  },
+  useLastNote(i){
+    const en=sess&&sess.entries[i];if(!en)return;
+    const pn=lastNoteOf(en.id);if(!pn)return;
+    G.saveNote(i,pn.note);
+  },
+  saveNote(i,val){
+    const en=sess&&sess.entries[i];if(!en)return;
+    let raw=val;
+    if(raw===undefined){
+      const inp=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('note-q'):null;
+      if(!inp)return;
+      raw=inp.value;
+    }
+    const nt=cleanNote(raw);
+    if(nt)en.note=nt;else delete en.note;
+    closeModal();rerender();
+    toast(nt?'Note saved · '+EXBY[en.id].n:'Note cleared · '+EXBY[en.id].n);
+  },
+  openHistNote(sid,ei){
+    const s=(S.hist||[]).find(x=>x.id===sid);if(!s)return;
+    const en=s.entries&&s.entries[ei];if(!en)return;
+    const ex=EXBY[en.id]||{n:en.id},cur=en.note||'';
+    openModal('<div class="grab"></div><h2>'+esc(ex.n)+' note</h2>'
+      +'<div class="shsub">'+esc(s.name||'Session')+' · '+dShort(s.date)+'</div>'
+      +'<input class="searchbox" id="note-q" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="e.g. seat pin 4 / narrow handle" value="'+escA(cur)+'" onkeydown="if(event.key===\'Enter\')G.saveHistNote(\''+sid+'\','+ei+')">'
+      +'<button class="btn btn-pri btn-block" onclick="G.saveHistNote(\''+sid+'\','+ei+')">Save note</button>'
+      +(cur?'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.saveHistNote(\''+sid+'\','+ei+',\'\')">Clear note</button>':'')
+      +'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.closeModal()">Cancel</button>');
+    const inp=document.getElementById('note-q');
+    if(inp){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
+  },
+  saveHistNote(sid,ei,val){
+    const s=(S.hist||[]).find(x=>x.id===sid);if(!s)return;
+    const en=s.entries&&s.entries[ei];if(!en)return;
+    let raw=val;
+    if(raw===undefined){
+      const inp=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('note-q'):null;
+      if(!inp)return;
+      raw=inp.value;
+    }
+    const nt=cleanNote(raw);
+    if(nt)en.note=nt;else delete en.note;
+    saveLS();closeModal();rerender();
+    toast(nt?'Note saved':'Note cleared');
+  },
+  editNote(ei,val){
+    const s=curEditSession();if(!s)return;
+    const en=s.entries[ei];if(!en)return;
+    const nt=cleanNote(val);
+    if(nt)en.note=nt;else delete en.note;
+  },
   finishFlow,
   save(){
     const dur=Math.round((Date.now()-sess.t0)/1000);
     const rec={id:'w'+Date.now(),date:todayISO(),name:sess.name,routineId:sess.routineId,dur,
       entries:sess.entries.map(en=>{
+        const bwf=isBwEx(EXBY[en.id]);
         const sets=en.sets.filter(s=>s.done).map(s=>{
           /* The logged weight is what the row SHOWED and what was lifted, so it is
              stored as-is. Re-snapping here used to rewrite the number under the
              lifter: a dumbbell stepped to 28 kg (def.inc 2) was written to the log
              as 27.5, because the save path applied a grid the stepper never used.
              The grid belongs at prescription time, not on the record. It also
-             means a load carried over from an older build is not quietly moved. */
-          const o={w:Math.max(0,Number(s.w)||0),r:s.r};
+             means a load carried over from an older build is not quietly moved.
+             Bodyweight-family lifts carry a signed load (w<0 is assistance, 0 is
+             bodyweight, w>0 is added weight), so negative assisted loads must be
+             preserved rather than clamped to zero. */
+          const rawW=Number(s.w)||0;
+          const o={w:bwf?rawW:Math.max(0,rawW),r:s.r};
           /* set kind: absent means an ordinary working set, which is also what
              every pre-existing record means — so this stays backward-safe */
           if(s.k)o.k=s.k;
@@ -4357,6 +4642,9 @@ const G={
           return o;
         });
         const e={id:en.id,sets:sets};
+        /* optional one-line exercise note; absent when empty so untouched records stay identical */
+        const nt=cleanNote(en.note);
+        if(nt)e.note=nt;
         /* The exercise-level value is now DERIVED — the hardest working set that
            was actually saved — and written only so readers and export files that
            predate per-set effort keep working. The per-set values above are the
@@ -4370,12 +4658,12 @@ const G={
     S.hist.push(rec);S.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
     S.prog={lastDate:rec.date,lastRid:rec.routineId||null};
     saveLS();
-    sess=null;closeModal();
+    sess=null;restStop(false);closeModal();
     if(rec.prCount>0)boom();
     toast('Saved · next up: '+nextDayName());
     nav('train');
   },
-  discard(){sess=null;closeModal();nav('train');toast('Session discarded')},
+  discard(){sess=null;restStop(false);closeModal();nav('train');toast('Session discarded')},
   openHist(id){ui.histOpen=ui.histOpen===id?null:id;rerender()},
   delSession(id){if(!confirm('Delete this session permanently?'))return;S.hist=S.hist.filter(s=>s.id!==id);saveLS();rerender();toast('Deleted')},
   /* ---- saved-session editor ---- */
@@ -4481,6 +4769,9 @@ const G={
   view3D(id,on){view3D(id,on)},
   openExSheet,
   setUnits(u){S.unit=u;saveLS();applyTheme();rerender();openSettings()},
+  setBarKg(v){S.barKg=(v===15?15:20);saveLS();openSettings();toast('Barbell bar · '+(U()==='kg'?S.barKg+' kg':(S.barKg===15?'35 lb':'45 lb')))},
+  setRestChime(on){S.restChime=!!on;saveLS();if(on)unlockAudio();openSettings();toast(on?'Rest chime on':'Rest chime muted')},
+  setWakeLock(on){S.wakeLock=!!on;saveLS();syncWakeLock();openSettings();toast(on?'Screen wake-lock on':'Screen wake-lock off')},
   setTheme(id){S.theme=id;delete S.accent;saveLS();applyTheme();openSettings();toast(THEMES[id].name+' theme on')},
   setAccent(v){if(v){S.accent=v}else{delete S.accent}saveLS();applyTheme();openSettings()},
   exportJSON(){
@@ -4568,8 +4859,8 @@ const G={
     if(!d||typeof d!=='object'){toast('That snapshot is unreadable');return}
     S=d;saveLS();closeModal();rerender();toast('<b>Rolled back</b> · '+((S.hist||[]).length)+' sessions');
   },
-  regen(){if(!confirm('Replace history with a fresh demo dataset?'))return;const keep={unit:S.unit,theme:S.theme,accent:S.accent,split:S.split};S=seed();S.unit=keep.unit;S.theme=keep.theme;S.accent=keep.accent;S.split=keep.split;saveLS();applyTheme();rerender();toast('Demo history regenerated')},
-  wipe(){if(!confirm('Erase ALL history? This cannot be undone.'))return;if(!confirm('Absolutely sure? Every session goes away.'))return;S={v:2,unit:S.unit||'kg',theme:S.theme||'volt',accent:S.accent,split:S.split||'ul4',dayEx:{},hist:[],prog:null};saveLS();closeModal();nav('train');toast('Clean slate')},
+  regen(){if(!confirm('Replace history with a fresh demo dataset?'))return;const keep={unit:S.unit,theme:S.theme,accent:S.accent,split:S.split,restChime:S.restChime,wakeLock:S.wakeLock,barKg:S.barKg};S=seed();S.unit=keep.unit;S.theme=keep.theme;S.accent=keep.accent;S.split=keep.split;if(keep.restChime!==undefined)S.restChime=keep.restChime;if(keep.wakeLock!==undefined)S.wakeLock=keep.wakeLock;if(keep.barKg!==undefined)S.barKg=keep.barKg;saveLS();applyTheme();rerender();toast('Demo history regenerated')},
+  wipe(){if(!confirm('Erase ALL history? This cannot be undone.'))return;if(!confirm('Absolutely sure? Every session goes away.'))return;const keep={restChime:S.restChime,wakeLock:S.wakeLock,barKg:S.barKg};S={v:2,unit:S.unit||'kg',theme:S.theme||'volt',accent:S.accent,split:S.split||'ul4',dayEx:{},hist:[],prog:null};if(keep.restChime!==undefined)S.restChime=keep.restChime;if(keep.wakeLock!==undefined)S.wakeLock=keep.wakeLock;if(keep.barKg!==undefined)S.barKg=keep.barKg;saveLS();closeModal();nav('train');toast('Clean slate')},
   openSettings,
   /* was referenced by the "Watch technique" and "BIGGER" buttons but never
      exposed on G, so both were dead on tap */
@@ -4699,10 +4990,18 @@ function applyTheme(){
 applyTheme();
 sess=loadSess(); /* restore in-progress workout if the app was closed/refreshed mid-session */
 saveSess();
+resumeRest();
+try{
+  if(typeof document!=='undefined'&&document.addEventListener){
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible'){syncWakeLock();if(T.end)tickT(false)}
+    });
+  }
+}catch(e){}
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-10-03a';
+const APP_BUILD='2026-10-03c';
 try{
   const seen=localStorage.getItem('forge_build');
   if(seen && seen!==APP_BUILD){

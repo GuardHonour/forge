@@ -74,11 +74,12 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'setRirOf','hasRir','entryRir','loggedRir','RIR_HARD','setHardW','setStats','setCount','repWord','rirHint','vSession',
   'sessionEditHTML','recountSession','modalOpen',
   'diagnose','vCoach','rxRows','avoided','confidence','adherence','acwr','balance','deloadCheck','rampCheck','readiness',
-  'weekStreak','streakTarget','project','seed','todayISO','addDays','mondayOf','fw','wl','dw','snapW','gridOf','stepLoad','isBw','isBwEx','scoreByReps','loadLbl','wCell','compactW','repLoad','allLifts','recentPRs','scoreOf','sessionLoad','loadTrend','e1Baseline','slopeXY','progIndex','nextDayName','latest','entryVol','vTrain','KINDS','setKind','kindOf','isWarm','countsVol','countsE1','volSets','e1Sets','warmCount','ROUTINES','parseBackup','adoptBackup','backupState','backupLine','hasPreImport','sortHist','recountSession','curEditSession','openSessionEdit','bwSorted','bwLatest','bwSeries','bwAt','logBw','bwTrend','svgBw','bwSection','U','muscleSets','SBD_NORMS','SBD_LIFTS','SBD_DECILES','IPF_CLASSES','stdSex','stdClass','stdRatio','stdBand','standardsSection','G','adjustAfterSet',
-  'vProg','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum'];
+  'weekStreak','streakTarget','project','seed','todayISO','addDays','mondayOf','fw','wl','dw','uw','snapW','gridOf','stepLoad','isBw','isBwEx','scoreByReps','loadLbl','wCell','compactW','repLoad','allLifts','recentPRs','scoreOf','sessionLoad','loadTrend','e1Baseline','slopeXY','progIndex','nextDayName','latest','entryVol','vTrain','KINDS','setKind','kindOf','isWarm','countsVol','countsE1','volSets','e1Sets','warmCount','ROUTINES','parseBackup','adoptBackup','backupState','backupLine','hasPreImport','sortHist','recountSession','curEditSession','openSessionEdit','bwSorted','bwLatest','bwSeries','bwAt','logBw','bwTrend','svgBw','bwSection','U','muscleSets','SBD_NORMS','SBD_LIFTS','SBD_DECILES','IPF_CLASSES','stdSex','stdClass','stdRatio','stdBand','standardsSection','G','adjustAfterSet',
+  'vProg','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
+  'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
-  + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp};';
+  + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl};';
 const run = new Function('window','document','localStorage','navigator','location','URL','Blob',
   'requestAnimationFrame','cancelAnimationFrame','matchMedia','innerWidth','innerHeight','getComputedStyle',
   'setTimeout','clearTimeout','setInterval','clearInterval','console','Date','confirm', js + ret);
@@ -1672,6 +1673,665 @@ ok(/aria-label="Weekly training volume[^"]*Average /.test(bars), 'the chart stat
 const pg = api.vProg();
 ok(pg.includes('8 weeks · Mon–Sun'), 'the Consistency section declares its range and week shape');
 ok(pg.includes('class="hdow"'), 'Progress renders the calendar');
+
+/* ---------- 19. TYPED WEIGHT UNIT CONVERSION & ASSISTED SAVE CLAMP ----------
+   Regression tests for two real data-corruption bugs:
+     1) G.weightEntry() displayed the weight in the active display unit via
+        fw(st.w), but G.weightSet() wrote the raw typed number straight into
+        st.w without calling uw(v) — typing 135 in lb mode saved 135 kg
+        (~297.6 lb).
+     2) G.save() clamped every set with Math.max(0, Number(s.w)||0), silently
+        wiping negative assisted loads (e.g. -20 on pull-ups/dips) back to 0
+        (bodyweight) and breaking the ASSIST -> BW -> ADDED progression. */
+sect('REGRESSION · weightSet lb->kg unit conversion and G.save() assisted-load preservation');
+{
+  const origGetById = sandbox.document.getElementById;
+  const origUnit = live().unit;
+  const fakeWq = makeEl();
+  fakeWq.focus = () => {};
+  fakeWq.setSelectionRange = () => {};
+  sandbox.document.getElementById = id => (id === 'wq' ? fakeWq : origGetById(id));
+  try {
+    /* 1. lb mode: typing 135 stores canonical kg (~61.235), not 135 kg, and
+          displays back as exactly "135" without rounding drift. */
+    live().unit = 'lb';
+    live().hist = [];
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sess1 = api.sessRef();
+    const bi = sess1.entries.findIndex(e => e.id === 'bench');
+    const pi = sess1.entries.findIndex(e => e.id === 'pullup');
+    ok(bi >= 0 && pi >= 0, 'upper-a session includes both bench and pullup');
+
+    api.G.weightEntry(bi, 0);
+    fakeWq.value = '135';
+    api.G.weightSet(bi, 0);
+    const storedBenchKg = sess1.entries[bi].sets[0].w;
+    ok(Math.abs(storedBenchKg - api.uw(135)) < 0.001 && storedBenchKg < 70,
+      'typing 135 in lb mode converts to canonical kg (' + storedBenchKg + ' kg, not 135 kg)');
+    ok(api.fw(storedBenchKg) === '135',
+      'fw() displays the typed 135 lb back cleanly as "135" (got "' + api.fw(storedBenchKg) + '")');
+
+    /* Re-opening weightEntry and committing untouched must be idempotent */
+    api.G.weightEntry(bi, 0);
+    const shownInSheet = (els['#ovl'].innerHTML.match(/id="wq"[^>]*value="([^"]*)"/) || [])[1];
+    ok(shownInSheet === '135', 're-opening weightEntry shows "135" in the input box (got "' + shownInSheet + '")');
+    fakeWq.value = shownInSheet;
+    api.G.weightSet(bi, 0);
+    ok(sess1.entries[bi].sets[0].w === storedBenchKg,
+      're-saving an untouched lb weight is idempotent (' + sess1.entries[bi].sets[0].w + ' vs ' + storedBenchKg + ')');
+
+    /* Quick-pick chip passes canonical kg directly and must NOT double-convert */
+    const chipKg = api.uw(145);
+    api.G.weightSet(bi, 0, chipKg);
+    ok(Math.abs(sess1.entries[bi].sets[0].w - chipKg) < 0.001 && api.fw(sess1.entries[bi].sets[0].w) === '145',
+      'quick-pick chip kg value is not double-converted in lb mode (got ' + api.fw(sess1.entries[bi].sets[0].w) + ' lb)');
+
+    /* Assisted pull-up typed in lb mode: -45 lb -> ~-20.4117 kg, preserved on save */
+    api.G.weightEntry(pi, 0);
+    fakeWq.value = '-45';
+    api.G.weightSet(pi, 0);
+    const storedAssistLbKg = sess1.entries[pi].sets[0].w;
+    ok(Math.abs(storedAssistLbKg - api.uw(-45)) < 0.001 && storedAssistLbKg < -20 && storedAssistLbKg > -21,
+      'typing -45 assist on pullup in lb mode stores ~-20.41 kg (got ' + storedAssistLbKg + ')');
+    ok(api.fw(-storedAssistLbKg) === '45',
+      'fw(-w) reads the lb assistance back as "45" (got "' + api.fw(-storedAssistLbKg) + '")');
+
+    /* Save the lb-mode session and verify negative assisted kg + typed bench kg survive */
+    sess1.entries[bi].sets[0].w = storedBenchKg;
+    sess1.entries[bi].sets[0].r = 8;
+    api.G.checkSet(bi, 0);
+    sess1.entries[pi].sets[0].r = api.EXBY['pullup'].def.max;
+    api.G.checkSet(pi, 0);
+    advance(1000);
+    api.G.save();
+    const lbSaved = live().hist[live().hist.length - 1];
+    const lbBench = lbSaved && lbSaved.entries.find(e => e.id === 'bench');
+    const lbPull = lbSaved && lbSaved.entries.find(e => e.id === 'pullup');
+    ok(lbBench && Math.abs(lbBench.sets[0].w - storedBenchKg) < 1e-9,
+      'G.save() preserves typed lb bench weight in canonical kg (' + (lbBench ? lbBench.sets[0].w : 'none') + ')');
+    ok(lbPull && Math.abs(lbPull.sets[0].w - storedAssistLbKg) < 1e-9,
+      'G.save() preserves negative assisted load in lb mode (' + (lbPull ? lbPull.sets[0].w : 'none') + ')');
+
+    /* 2. kg mode: assisted -20 kg pull-up survives G.save(), localStorage round-trip,
+          and drives ASSIST -> BW -> ADDED progression (-20 -> -17.5). */
+    live().unit = 'kg';
+    live().hist = [];
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sess2 = api.sessRef();
+    const bi2 = sess2.entries.findIndex(e => e.id === 'bench');
+    const pi2 = sess2.entries.findIndex(e => e.id === 'pullup');
+    const puMax2 = api.EXBY['pullup'].def.max, puInc2 = api.EXBY['pullup'].def.inc;
+
+    /* Set every pull-up working set to -20 kg assist at max reps */
+    sess2.entries[pi2].sets.forEach((st, idx) => {
+      api.G.weightEntry(pi2, idx);
+      fakeWq.value = '-20';
+      api.G.weightSet(pi2, idx);
+      st.r = puMax2;
+      api.G.checkSet(pi2, idx);
+    });
+    /* Also inject a stray negative load on bench (non-bw) to verify barbell clamp stays */
+    sess2.entries[bi2].sets[0].w = -10;
+    sess2.entries[bi2].sets[0].r = 5;
+    sess2.entries[bi2].sets[0].done = true;
+
+    advance(1000);
+    api.G.save();
+
+    const kgSaved = live().hist[live().hist.length - 1];
+    const kgPull = kgSaved && kgSaved.entries.find(e => e.id === 'pullup');
+    const kgBench = kgSaved && kgSaved.entries.find(e => e.id === 'bench');
+    ok(kgPull && kgPull.sets.length > 0 && kgPull.sets.every(s => s.w === -20),
+      'G.save() preserves -20 kg assisted pull-up sets instead of clamping to 0 (got ' + (kgPull ? kgPull.sets.map(s => s.w).join(',') : 'none') + ')');
+    ok(kgBench && kgBench.sets[0].w === 0,
+      'G.save() still clamps negative weight to 0 on non-bodyweight lifts like bench (got ' + (kgBench ? kgBench.sets[0].w : 'none') + ')');
+
+    /* localStorage JSON round-trip preserves the negative load */
+    const reloaded = api.loadLS();
+    const rtPull = reloaded && reloaded.hist && reloaded.hist[reloaded.hist.length - 1].entries.find(e => e.id === 'pullup');
+    ok(rtPull && rtPull.sets[0].w === -20,
+      'assisted -20 kg load round-trips cleanly through saveLS()/loadLS() (got ' + (rtPull ? rtPull.sets[0].w : 'none') + ')');
+
+    /* End-to-end progression: nextLoad('pullup') reduces assistance by one increment */
+    const nextAfterSave = api.nextLoad('pullup');
+    ok(nextAfterSave.w === -20 + puInc2,
+      'nextLoad("pullup") after G.save() progresses -20 -> ' + (-20 + puInc2) + ' (got ' + nextAfterSave.w + ')');
+  } finally {
+    sandbox.document.getElementById = origGetById;
+    live().unit = origUnit;
+  }
+}
+
+/* ---------- 32. PROPOSAL #2 · PER-EXERCISE CARRY-FORWARD NOTES ---------- */
+sect('NOTES · per-exercise notes save, edit in History, and carry forward under LAST');
+{
+  const origGetById = sandbox.document.getElementById;
+  const fakeNoteInp = makeEl();
+  fakeNoteInp.focus = () => {};
+  fakeNoteInp.setSelectionRange = () => {};
+  sandbox.document.getElementById = id => (id === 'note-q' ? fakeNoteInp : origGetById(id));
+  try {
+    live().unit = 'kg';
+    live().hist = [];
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const s1 = api.sessRef();
+    const bi = s1.entries.findIndex(e => e.id === 'bench');
+    const ri = s1.entries.findIndex(e => e.id === 'row');
+    ok(bi >= 0 && ri >= 0, 'session has bench and row for note tests');
+    ok(s1.entries[bi].note === undefined, 'fresh entry has no note key');
+    const hEmpty = api.vSession();
+    ok(!hEmpty.includes('xnote-prev') && !hEmpty.includes('xnote-cur'),
+      'no note bars shown when neither history nor live session has a note');
+
+    /* Open note modal, assert balanced divs, save via #note-q input with whitespace/newlines */
+    api.G.openNote(bi);
+    const noteModal = els['#ovl'].innerHTML;
+    ok(noteModal.includes('id="note-q"') && divBalance(noteModal) === 0,
+      'openNote() renders balanced sheet with #note-q input');
+    fakeNoteInp.value = '  seat pin 4 / narrow handle\n';
+    api.G.saveNote(bi);
+    ok(s1.entries[bi].note === 'seat pin 4 / narrow handle',
+      'saveNote() trims and collapses newlines into a one-line note (got ' + JSON.stringify(s1.entries[bi].note) + ')');
+    ok(api.vSession().includes('seat pin 4 / narrow handle') && api.vSession().includes('xnote-cur'),
+      'live Train card displays today\'s note');
+    const sessSaved = api.loadSess();
+    ok(sessSaved && sessSaved.entries[bi].note === 'seat pin 4 / narrow handle',
+      'live note persists in forge.v1_sess');
+
+    /* Analytics invariant: note never affects volume, e1RM or nextLoad */
+    const volWith = api.entryVol({ id: 'bench', note: 'seat pin 4', sets: [{ w: 100, r: 8 }] });
+    const volWithout = api.entryVol({ id: 'bench', sets: [{ w: 100, r: 8 }] });
+    ok(volWith === volWithout, 'entry note never changes entryVol');
+
+    /* Complete bench + row (row has NO note) and save session */
+    s1.entries[bi].sets[0].w = 80; s1.entries[bi].sets[0].r = 8; api.G.checkSet(bi, 0);
+    s1.entries[ri].sets[0].w = 60; s1.entries[ri].sets[0].r = 8; api.G.checkSet(ri, 0);
+    advance(1000);
+    api.G.save();
+    const rec = live().hist[live().hist.length - 1];
+    const savedBench = rec.entries.find(e => e.id === 'bench');
+    const savedRow = rec.entries.find(e => e.id === 'row');
+    ok(savedBench && savedBench.note === 'seat pin 4 / narrow handle',
+      'G.save() persists entry.note into S.hist');
+    ok(savedRow && !('note' in savedRow),
+      'G.save() omits note key on entries without a note (backward-safe)');
+    const nlWith = api.nextLoad('bench').w;
+
+    /* Carry-forward: starting the next session surfaces last note automatically under LAST */
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const s2 = api.sessRef();
+    const bi2 = s2.entries.findIndex(e => e.id === 'bench');
+    const v2 = api.vSession();
+    ok(v2.includes('xnote-prev') && v2.includes('LAST NOTE') && v2.includes('seat pin 4 / narrow handle'),
+      'next session surfaces carry-forward note automatically under LAST');
+    ok(s2.entries[bi2].note === undefined,
+      'carry-forward displays previous note without stamping it onto today\'s entry automatically');
+    ok(divBalance(v2) === 0, 'Train view with carry-forward note has balanced divs');
+    api.G.openNote(bi2);
+    ok(els['#ovl'].innerHTML.includes('Use last:'), 'openNote() offers one-tap Use last shortcut');
+    api.G.useLastNote(bi2);
+    ok(s2.entries[bi2].note === 'seat pin 4 / narrow handle', 'useLastNote() copies the carried-forward note');
+    advance(1000);
+    api.G.discard();
+
+    /* History detail view & inline edit */
+    advance(1000);
+    api.G.openHist(rec.id);
+    const hHtml = api.VIEWS().hist();
+    ok(hHtml.includes('seat pin 4 / narrow handle') && hHtml.includes('openHistNote'),
+      'expanded History detail renders the note and edit trigger');
+    const benchIdx = rec.entries.findIndex(e => e.id === 'bench');
+    api.G.openHistNote(rec.id, benchIdx);
+    ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('seat pin 4 / narrow handle'),
+      'openHistNote() opens a balanced sheet prefilled with the saved note');
+    api.G.saveHistNote(rec.id, benchIdx, 'left shoulder tight - paused reps');
+    ok(rec.entries[benchIdx].note === 'left shoulder tight - paused reps',
+      'saveHistNote() updates the saved session note');
+    ok(api.loadLS().hist[api.loadLS().hist.length - 1].entries[benchIdx].note === 'left shoulder tight - paused reps',
+      'updated History note persists to localStorage');
+    ok(api.lastNoteOf('bench').note === 'left shoulder tight - paused reps',
+      'lastNoteOf() reflects the History edit immediately');
+    ok(api.nextLoad('bench').w === nlWith, 'editing a note never moves nextLoad()');
+
+    /* Saved-session editor (copy + cancel + commit) */
+    api.G.openSessionEdit(rec.id);
+    ok(api.sessionEditHTML().includes('enote-inp') && api.sessionEditHTML().includes('left shoulder tight - paused reps'),
+      'sessionEditHTML() renders the note input with current note');
+    api.G.editNote(benchIdx, 'temporary draft');
+    api.G.cancelSessionEdit();
+    ok(rec.entries[benchIdx].note === 'left shoulder tight - paused reps',
+      'cancelling session edit leaves saved note untouched');
+    api.G.openSessionEdit(rec.id);
+    api.G.editNote(benchIdx, 'pin 5 / pause 1s');
+    api.G.doneSessionEdit();
+    ok(live().hist[live().hist.length - 1].entries[benchIdx].note === 'pin 5 / pause 1s',
+      'saving session edit commits updated note to S.hist');
+
+    /* Clearing note removes the optional key cleanly */
+    api.G.saveHistNote(rec.id, benchIdx, '   ');
+    ok(!('note' in live().hist[live().hist.length - 1].entries[benchIdx]),
+      'clearing a note deletes the optional key rather than storing an empty string');
+    ok(api.lastNoteOf('bench') === null, 'lastNoteOf() returns null once cleared');
+  } finally {
+    sandbox.document.getElementById = origGetById;
+  }
+}
+
+/* ---------- 33. PROPOSAL #3 · REST TIMER RELIABILITY ---------- */
+sect('REST TIMER · synthesized Web Audio chime, reload persistence, progressive wake-lock');
+{
+  function bootEnv(preloadStore, opts) {
+    opts = opts || {};
+    const localSt = Object.assign({}, preloadStore || {});
+    const envEls = {};
+    const mkTrackedEl = () => {
+      const cls = new Set();
+      return {
+        innerHTML: '', textContent: '', value: '',
+        style: { setProperty() {}, cssText: '' }, dataset: {},
+        classList: {
+          add: c => cls.add(c),
+          remove: c => cls.delete(c),
+          toggle: (c, f) => (f === undefined ? (cls.has(c) ? cls.delete(c) : cls.add(c)) : (f ? cls.add(c) : cls.delete(c))),
+          contains: c => cls.has(c)
+        },
+        appendChild() {}, addEventListener() {}, removeEventListener() {}, remove() {},
+        querySelectorAll: () => [], querySelector: () => null,
+        getContext: () => ({ clearRect() {}, fillRect() {}, save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, arc() {}, stroke() {}, fill() {} }),
+        setAttribute() {}, removeAttribute() {}, width: 0, height: 0, scrollTop: 0, click() {}
+      };
+    };
+    const getEnvEl = id => (envEls[id] = envEls[id] || mkTrackedEl());
+    const docListeners = {};
+    const doc = {
+      visibilityState: opts.visibilityState || 'visible',
+      querySelector: s => (s === 'main' ? getEnvEl('main') : getEnvEl(s)),
+      querySelectorAll: () => [], createElement: () => mkTrackedEl(), createElementNS: () => mkTrackedEl(),
+      getElementById: () => null, documentElement: mkTrackedEl(), body: mkTrackedEl(),
+      addEventListener: (ev, fn) => { (docListeners[ev] = docListeners[ev] || []).push(fn); }
+    };
+    const ls = {
+      getItem: k => (k in localSt ? localSt[k] : null),
+      setItem: (k, v) => { localSt[k] = String(v); },
+      removeItem: k => { delete localSt[k]; }
+    };
+    const win = {
+      addEventListener() {}, removeEventListener() {},
+      AudioContext: opts.AudioContext
+    };
+    win.window = win; win.globalThis = win;
+    const navObj = Object.assign({}, opts.navigator || {});
+    const locObj = { search: '', pathname: '/index.html', reload() {}, replace() {} };
+    const inst = run(win, doc, ls, navObj, locObj,
+      sandbox.URL, sandbox.Blob, sandbox.requestAnimationFrame, sandbox.cancelAnimationFrame, sandbox.matchMedia,
+      500, 900, sandbox.getComputedStyle, setTimeout, clearTimeout, setInterval, clearInterval, console, FakeDate,
+      opts.confirm || (() => true));
+    return { api: inst, store: localSt, els: envEls, doc, docListeners };
+  }
+
+  /* 1. Audio chime + reload persistence */
+  const audioLog = { resumed: 0, unlocked: 0, oscs: [] };
+  class MockAudioContext {
+    constructor() { this.state = 'suspended'; this.currentTime = 1.0; this.destination = {}; }
+    resume() { this.state = 'running'; audioLog.resumed++; return { catch() {} }; }
+    createBuffer(ch, len, sr) { return { ch, len, sr }; }
+    createBufferSource() {
+      return { buffer: null, connect() {}, start() { audioLog.unlocked++; } };
+    }
+    createOscillator() {
+      const rec = { type: '', freqs: [], started: null, stopped: null };
+      audioLog.oscs.push(rec);
+      return {
+        set type(v) { rec.type = v; },
+        frequency: { setValueAtTime(f, t) { rec.freqs.push([f, t]); } },
+        connect() {}, start(t) { rec.started = t; }, stop(t) { rec.stopped = t; }
+      };
+    }
+    createGain() {
+      return {
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {}
+      };
+    }
+  }
+
+  let vibrated = 0;
+  const e1 = bootEnv({}, { AudioContext: MockAudioContext, navigator: { vibrate: () => { vibrated++; } } });
+  advance(1000);
+  e1.api.G.startRoutine('upper-a');
+  const sRest = e1.api.sessRef();
+  sRest.entries[0].sets[0].w = 80;
+  sRest.entries[0].sets[0].r = 8;
+  e1.api.G.checkSet(0, 0);
+  ok(audioLog.unlocked >= 1 && audioLog.resumed >= 1,
+    'completing a set unlocks Web Audio inside the tap gesture');
+  const persisted1 = JSON.parse(e1.store['forge.v1_sess']);
+  ok(persisted1 && persisted1.rest && typeof persisted1.rest.end === 'number' && persisted1.rest.total >= 60 && /BENCH/i.test(persisted1.rest.label),
+    'active rest timer state (end/total/label) is persisted inside forge.v1_sess');
+
+  /* Adjust +15s updates persisted rest end time */
+  const endBefore = persisted1.rest.end;
+  e1.api.G.restAdj(15);
+  const persistedAdj = JSON.parse(e1.store['forge.v1_sess']);
+  ok(persistedAdj.rest.end === endBefore + 15000,
+    'restAdj(+15) persists the updated end time in forge.v1_sess');
+
+  /* Simulate OS tab reload 40 seconds into the rest countdown */
+  const expectedTotal = persistedAdj.rest.total;
+  const expectedEnd = persistedAdj.rest.end;
+  e1.api.restStop(false); /* stop interval of old tab instance without losing saved snapshot */
+  const snapStore = Object.assign({}, e1.store, { 'forge.v1_sess': JSON.stringify(persistedAdj) });
+  advance(40000);
+  const e2 = bootEnv(snapStore, { AudioContext: MockAudioContext, navigator: { vibrate: () => { vibrated++; } } });
+  ok(e2.api.T.end === expectedEnd && e2.api.T.total === expectedTotal && e2.api.T.left === Math.round((expectedEnd - CLOCK) / 1000),
+    'reloading mid-rest resumes exact countdown (' + e2.api.T.left + 's left of ' + e2.api.T.total + 's)');
+  ok(e2.els['#pill'].classList.contains('on'),
+    'rest pill is visible immediately after reload mid-rest');
+
+  /* Natural completion triggers chime + vibrate + clears persisted rest */
+  const oscBefore = audioLog.oscs.length;
+  CLOCK = expectedEnd + 500;
+  e2.api.tickT(false);
+  ok(audioLog.oscs.length === oscBefore + 2,
+    'natural rest completion synthesizes two-tone Web Audio chime (' + (audioLog.oscs.length - oscBefore) + ' oscillators)');
+  ok(audioLog.oscs[oscBefore].freqs[0][0] === 880 && audioLog.oscs[oscBefore + 1].freqs[0][0] === 1318.5,
+    'chime uses ascending A5 (880 Hz) -> E6 (1318.5 Hz) sine tones');
+  ok(vibrated >= 1, 'vibrate still fires alongside the chime when supported');
+  ok(!JSON.parse(e2.store['forge.v1_sess']).rest,
+    'completed rest clears sess.rest from forge.v1_sess');
+  ok(!e2.els['#pill'].classList.contains('on'), 'rest pill hides on completion');
+
+  /* Settings toggle: turning chime OFF suppresses synthesis and persists */
+  e2.api.G.setRestChime(false);
+  ok(e2.api.__S().restChime === false && e2.api.restChimeOn() === false,
+    'setRestChime(false) stores additive S.restChime=false');
+  const oscMutedBefore = audioLog.oscs.length;
+  e2.api.restStart(30, 'TEST');
+  CLOCK += 31000;
+  e2.api.tickT(false);
+  ok(audioLog.oscs.length === oscMutedBefore,
+    'muted rest chime produces zero Web Audio oscillators on completion');
+  e2.api.G.setRestChime(true);
+  ok(e2.api.restChimeOn() === true, 'setRestChime(true) re-enables the chime');
+
+  /* Reloading AFTER rest already expired clears stale rest cleanly without chiming */
+  const expiredSnap = Object.assign({}, e2.store);
+  const expSess = JSON.parse(expiredSnap['forge.v1_sess']);
+  expSess.rest = { end: CLOCK - 10000, total: 90, label: 'STALE' };
+  expiredSnap['forge.v1_sess'] = JSON.stringify(expSess);
+  const oscBeforeStale = audioLog.oscs.length;
+  const e3 = bootEnv(expiredSnap, { AudioContext: MockAudioContext });
+  ok(e3.api.T.end === null && !JSON.parse(e3.store['forge.v1_sess']).rest,
+    'expired rest timer is cleared quietly on reload');
+  ok(audioLog.oscs.length === oscBeforeStale, 'expired rest timer on reload does not fire a phantom chime');
+
+  /* Graceful fallback when AudioContext is absent */
+  const eNoAudio = bootEnv({});
+  ok(eNoAudio.api.playRestChime() === false,
+    'playRestChime() degrades cleanly to false when Web Audio is unavailable');
+
+  /* 2. Progressive screen wake-lock + visibilitychange re-acquire + Settings toggle */
+  let wlRequests = 0, wlReleases = 0, activeSentinels = [];
+  const makeMockWakeLock = () => ({
+    request(type) {
+      wlRequests++;
+      const listeners = [];
+      const sentinel = {
+        type, released: false,
+        addEventListener(ev, fn) { if (ev === 'release') listeners.push(fn); },
+        release() {
+          if (!this.released) { this.released = true; wlReleases++; listeners.forEach(fn => fn()); }
+          return { catch() {} };
+        },
+        _forceSystemRelease() {
+          if (!this.released) { this.released = true; listeners.forEach(fn => fn()); }
+        }
+      };
+      activeSentinels.push(sentinel);
+      /* Synchronous thenable matches Promise.then contract inside synchronous test harness */
+      return { then(onOk) { onOk(sentinel); } };
+    }
+  });
+  const eWl = bootEnv({}, { navigator: { wakeLock: makeMockWakeLock() } });
+  ok(wlRequests === 0 && eWl.api.__wl() === null,
+    'wake-lock is NOT acquired when no session is active');
+  advance(1000);
+  eWl.api.G.startRoutine('upper-a');
+  ok(wlRequests === 1 && eWl.api.__wl() !== null && eWl.api.__wl().type === 'screen',
+    'starting a session acquires a screen wake-lock');
+  eWl.api.G.setWakeLock(false);
+  ok(eWl.api.__S().wakeLock === false && eWl.api.__wl() === null && wlReleases === 1,
+    'toggling wake-lock OFF in Settings releases the lock and stores S.wakeLock=false');
+  eWl.api.G.setWakeLock(true);
+  ok(wlRequests === 2 && eWl.api.__wl() !== null,
+    'toggling wake-lock ON re-acquires the screen lock while session is active');
+  /* Simulate OS dropping wake-lock on tab background, then returning to foreground */
+  activeSentinels[activeSentinels.length - 1]._forceSystemRelease();
+  ok(eWl.api.__wl() === null, 'system release clears the held sentinel reference');
+  eWl.doc.visibilityState = 'visible';
+  (eWl.docListeners.visibilitychange || []).forEach(fn => fn());
+  ok(wlRequests === 3 && eWl.api.__wl() !== null,
+    'visibilitychange -> visible re-acquires the wake-lock automatically');
+  advance(1000);
+  eWl.api.G.discard();
+  ok(eWl.api.__wl() === null && wlReleases >= 2,
+    'discarding a session releases the wake-lock');
+
+  /* Settings sheet & backup preservation */
+  advance(1000);
+  api.G.openSettings();
+  const setHtml = els['#ovl'].innerHTML;
+  ok(setHtml.includes('Rest timer chime') && setHtml.includes('Keep screen awake') && divBalance(setHtml) === 0,
+    'openSettings() renders Rest timer chime and Keep screen awake toggles with balanced divs');
+  api.G.closeModal();
+  const bakRest = api.adoptBackup({ v: 2, hist: [], restChime: false, wakeLock: false, barKg: 15 });
+  ok(bakRest.restChime === false && bakRest.wakeLock === false && bakRest.barKg === 15,
+    'adoptBackup() preserves additive restChime, wakeLock, and barKg preferences');
+}
+
+/* ---------- 34. PROPOSAL #4 · IN-SESSION SWAP & REORDER ---------- */
+sect('LIVE SESSION · in-place exercise swap (with confirm guard) and card reorder');
+{
+  live().unit = 'kg';
+  live().hist = api.seed().hist;
+  const origRoutIds = api.ROUTINES['upper-a'].ex.map(x => x.id).join(',');
+  const origDayEx = JSON.stringify(live().dayEx || {});
+  advance(1000);
+  api.G.startRoutine('upper-a');
+  const sLive = api.sessRef();
+  const initIds = sLive.entries.map(e => e.id);
+  ok(initIds[0] === 'bench' && initIds.length >= 4, 'upper-a loaded with bench first');
+
+  /* Train card renders Swap + Up/Down controls with boundary disables and balanced divs */
+  const vLive = api.vSession();
+  ok(vLive.includes('G.openSwap(null,0)') && vLive.includes('G.moveEntry(0,-1)') && vLive.includes('G.moveEntry(0,1)'),
+    'Train card wires Swap and Move Up/Down actions');
+  ok(divBalance(vLive) === 0, 'Train view with Swap/Reorder controls has balanced divs');
+
+  /* Live openSwap(null, 0): same muscle group (Chest), excludes bench & incline-db (already in session) */
+  api.G.openSwap(null, 0);
+  const swapHtml = els['#ovl'].innerHTML;
+  ok(divBalance(swapHtml) === 0 && swapHtml.includes('Swap Barbell Bench Press'),
+    'openSwap(null, 0) renders balanced live swap sheet for Bench Press');
+  ok(swapHtml.includes('Dumbbell Bench Press') && swapHtml.includes('Machine Chest Press'),
+    'live swap pool includes same-muscle-group Chest replacements');
+  ok(!swapHtml.includes('Back Squat') && !swapHtml.includes("doLiveSwap(0,'incline-db')"),
+    'live swap pool excludes other muscle groups and exercises already in the session');
+
+  /* Swap unticked entry: replaces in-place with nextLoad() prefill, leaves template untouched */
+  const expectedDbW = api.nextLoad('db-bench').w;
+  api.G.doLiveSwap(0, 'db-bench');
+  ok(sLive.entries[0].id === 'db-bench', 'doLiveSwap(0, "db-bench") swaps entry 0 in-place');
+  ok(sLive.entries[0].sets.length === api.EXBY['db-bench'].def.s && sLive.entries[0].sets.every(s => s.w === expectedDbW && !s.done),
+    'swapped entry is prefilled from nextLoad("db-bench") (' + expectedDbW + ' kg)');
+  ok(api.ROUTINES['upper-a'].ex.map(x => x.id).join(',') === origRoutIds && JSON.stringify(live().dayEx || {}) === origDayEx,
+    'live swap does NOT mutate the underlying routine template or S.dayEx');
+  ok(api.loadSess().entries[0].id === 'db-bench', 'live swap persists to forge.v1_sess');
+
+  /* Guards: wrong muscle group and duplicate rejected */
+  api.G.doLiveSwap(0, 'squat');
+  ok(sLive.entries[0].id === 'db-bench', 'cross-muscle-group live swap (Chest -> Legs) is rejected');
+  api.G.doLiveSwap(0, 'incline-db');
+  ok(sLive.entries[0].id === 'db-bench', 'duplicate exercise live swap is rejected');
+
+  /* Destructive confirm guard when sets are already ticked: test via controllable confirm */
+  let confirmCalls = [], allowConfirm = false;
+  const eSwap = (() => {
+    const st = { 'forge.v1': JSON.stringify(live()) };
+    const eEls = {};
+    const gEl = id => (eEls[id] = eEls[id] || makeEl());
+    const doc = {
+      querySelector: s => (s === 'main' ? gEl('main') : gEl(s)),
+      querySelectorAll: () => [], createElement: () => makeEl(), createElementNS: () => makeEl(),
+      getElementById: () => null, documentElement: makeEl(), body: makeEl(), addEventListener() {}
+    };
+    const ls = { getItem: k => (k in st ? st[k] : null), setItem: (k, v) => { st[k] = String(v); }, removeItem: k => { delete st[k]; } };
+    const win = { addEventListener() {}, removeEventListener() {} };
+    win.window = win; win.globalThis = win;
+    return run(win, doc, ls, {}, { search: '', pathname: '/index.html', reload() {}, replace() {} },
+      sandbox.URL, sandbox.Blob, sandbox.requestAnimationFrame, sandbox.cancelAnimationFrame, sandbox.matchMedia,
+      500, 900, sandbox.getComputedStyle, setTimeout, clearTimeout, setInterval, clearInterval, console, FakeDate,
+      msg => { confirmCalls.push(msg); return allowConfirm; });
+  })();
+  advance(1000);
+  eSwap.G.startRoutine('upper-a');
+  /* Unticked swap must NOT trigger confirm */
+  eSwap.G.doLiveSwap(0, 'db-bench');
+  ok(confirmCalls.length === 0 && eSwap.sessRef().entries[0].id === 'db-bench',
+    'swapping an unticked entry does not nag with confirm()');
+  /* Tick one set, then attempt swap with confirm=false -> blocked */
+  eSwap.sessRef().entries[0].sets[0].w = 24;
+  eSwap.sessRef().entries[0].sets[0].r = 8;
+  eSwap.G.checkSet(0, 0);
+  allowConfirm = false;
+  eSwap.G.doLiveSwap(0, 'machine-press');
+  ok(confirmCalls.length === 1 && /1 completed set/.test(confirmCalls[0]) && eSwap.sessRef().entries[0].id === 'db-bench' && eSwap.sessRef().entries[0].sets[0].done === true,
+    'swapping an entry with completed sets asks confirm() and preserves entry when cancelled');
+  /* Allow confirm=true -> swaps in-place */
+  allowConfirm = true;
+  eSwap.G.doLiveSwap(0, 'machine-press');
+  ok(confirmCalls.length === 2 && eSwap.sessRef().entries[0].id === 'machine-press' && eSwap.sessRef().entries[0].sets.every(s => !s.done),
+    'accepting confirm() completes the destructive live swap and prefills fresh sets');
+  eSwap.restStop(false);
+
+  /* In-session reorder: moveEntry(i, dir) */
+  sLive.entries[0].note = 'keep me on move';
+  const order0 = sLive.entries.map(e => e.id);
+  api.G.moveEntry(0, -1);
+  ok(sLive.entries.map(e => e.id).join(',') === order0.join(','),
+    'moveEntry(0, -1) at top boundary is a safe no-op');
+  api.G.moveEntry(0, 1);
+  ok(sLive.entries[0].id === order0[1] && sLive.entries[1].id === order0[0] && sLive.entries[1].note === 'keep me on move',
+    'moveEntry(0, +1) swaps card 0 and card 1 while keeping entry state intact');
+  ok(api.loadSess().entries[0].id === order0[1] && api.loadSess().entries[1].id === order0[0],
+    'reordered exercise list persists into forge.v1_sess');
+  api.G.moveEntry(1, -1);
+  ok(sLive.entries.map(e => e.id).join(',') === order0.join(','),
+    'moveEntry(1, -1) moves the card back up');
+  api.G.moveEntry(sLive.entries.length - 1, 1);
+  ok(sLive.entries.map(e => e.id).join(',') === order0.join(','),
+    'moveEntry(last, +1) at bottom boundary is a safe no-op');
+  advance(1000);
+  api.G.discard();
+}
+
+/* ---------- 35. PROPOSAL #5 · BARBELL PLATES-PER-SIDE BREAKDOWN ---------- */
+sect('BARBELL PLATES · each-side plate breakdown in weightEntry and bar toggle in Settings');
+{
+  const origGetById = sandbox.document.getElementById;
+  const origUnit = live().unit;
+  const origBarKg = live().barKg;
+  const fakePlatesEl = makeEl();
+  sandbox.document.getElementById = id => (id === 'wq-plates' ? fakePlatesEl : origGetById(id));
+  try {
+    live().unit = 'kg';
+    delete live().barKg;
+    live().hist = api.seed().hist;
+
+    /* Default 20 kg bar */
+    ok(api.barSetting() === 20, 'default barSetting() is 20 kg when S.barKg is absent');
+    const p1025 = api.barbellPlates(102.5);
+    ok(p1025.bar === 20 && p1025.plates.join(',') === '20,20,1.25' && p1025.rem === 0 && p1025.text === '20 kg bar / each side: 20 + 20 + 1.25',
+      '102.5 kg on 20 kg bar -> "' + p1025.text + '"');
+    const p975 = api.barbellPlates(97.5);
+    ok(p975.bar === 20 && p975.plates.join(',') === '20,15,2.5,1.25' && p975.rem === 0 && p975.text === '20 kg bar / each side: 20 + 15 + 2.5 + 1.25',
+      '97.5 kg on 20 kg bar -> "' + p975.text + '"');
+    const p100 = api.barbellPlates(100);
+    ok(p100.plates.join(',') === '20,20' && p100.text === '20 kg bar / each side: 20 + 20',
+      '100 kg on 20 kg bar -> two 20s per side');
+    ok(api.barbellPlates(20).status === 'bar' && /empty bar/.test(api.barbellPlates(20).text),
+      '20 kg reports empty bar');
+    ok(api.barbellPlates(15).status === 'below' && /Below 20 kg bar/.test(api.barbellPlates(15).text),
+      '15 kg reports below 20 kg bar');
+    const pOdd = api.barbellPlates(101);
+    ok(pOdd.status === 'partial' && pOdd.plates.join(',') === '20,20' && pOdd.rem === 0.5,
+      'off-grid 101 kg reports plates + 0.5 kg/side remainder honestly');
+
+    /* Pure display invariant: toggling barKg never changes nextLoad() */
+    const nlBefore = api.nextLoad('bench').w;
+    api.G.setBarKg(15);
+    ok(live().barKg === 15 && api.barSetting() === 15, 'setBarKg(15) stores additive S.barKg=15');
+    ok(api.nextLoad('bench').w === nlBefore, 'toggling S.barKg never modifies nextLoad()');
+    const p60 = api.barbellPlates(60);
+    ok(p60.bar === 15 && p60.plates.join(',') === '20,2.5' && p60.text === '15 kg bar / each side: 20 + 2.5',
+      '60 kg on 15 kg bar -> "' + p60.text + '"');
+
+    /* lb mode: 45 lb standard bar and 35 lb lighter bar */
+    live().unit = 'lb';
+    api.G.setBarKg(20);
+    const p225 = api.barbellPlates(api.uw(225));
+    ok(p225.bar === 45 && p225.plates.join(',') === '45,45' && p225.text === '45 lb bar / each side: 45 + 45',
+      '225 lb on 45 lb bar -> "' + p225.text + '"');
+    api.G.setBarKg(15);
+    const p135w = api.barbellPlates(api.uw(135));
+    ok(p135w.bar === 35 && p135w.plates.join(',') === '45,5' && p135w.text === '35 lb bar / each side: 45 + 5',
+      '135 lb on 35 lb bar -> "' + p135w.text + '"');
+
+    /* weightEntry sheet: shown for cat === 'Barbell', absent for Dumbbell/Cable/Calisthenic */
+    live().unit = 'kg';
+    api.G.setBarKg(20);
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sBar = api.sessRef();
+    const bi = sBar.entries.findIndex(e => e.id === 'bench');
+    const dbi = sBar.entries.findIndex(e => e.id === 'incline-db');
+    const pui = sBar.entries.findIndex(e => e.id === 'pullup');
+    const cbi = sBar.entries.findIndex(e => e.id === 'pushdown');
+    sBar.entries[bi].sets[0].w = 102.5;
+    api.G.weightEntry(bi, 0);
+    const barSheet = els['#ovl'].innerHTML;
+    ok(barSheet.includes('id="wq-plates"') && barSheet.includes('20 kg bar / each side: 20 + 20 + 1.25') && divBalance(barSheet) === 0,
+      'weightEntry() shows each-side plate breakdown for Barbell lifts with balanced divs');
+    api.G.updatePlateHint('140');
+    ok(fakePlatesEl.textContent === '20 kg bar / each side: 20 + 20 + 20',
+      'typing in #wq updates the barbell plate breakdown live (got "' + fakePlatesEl.textContent + '")');
+
+    api.G.weightEntry(dbi, 0);
+    ok(!els['#ovl'].innerHTML.includes('wq-plates'), 'Dumbbell weightEntry() does not show barbell plate breakdown');
+    api.G.weightEntry(pui, 0);
+    ok(!els['#ovl'].innerHTML.includes('wq-plates'), 'Calisthenic weightEntry() does not show barbell plate breakdown');
+    api.G.weightEntry(cbi, 0);
+    ok(!els['#ovl'].innerHTML.includes('wq-plates'), 'Cable weightEntry() does not show barbell plate breakdown');
+
+    /* Settings sheet exposes Barbell bar toggle */
+    advance(1000);
+    api.G.openSettings();
+    const sBarSet = els['#ovl'].innerHTML;
+    ok(sBarSet.includes('Barbell bar') && sBarSet.includes('G.setBarKg(20)') && sBarSet.includes('G.setBarKg(15)') && divBalance(sBarSet) === 0,
+      'openSettings() renders Barbell bar toggle with balanced divs');
+    api.G.closeModal();
+    advance(1000);
+    api.G.discard();
+  } finally {
+    sandbox.document.getElementById = origGetById;
+    live().unit = origUnit;
+    if (origBarKg === undefined) delete live().barKg; else live().barKg = origBarKg;
+  }
+}
 
 console.log('\n==============================');
 console.log(pass + ' passed, ' + fail + ' failed');
