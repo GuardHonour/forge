@@ -3052,6 +3052,23 @@ function toast(html,cls){
   /* replace any existing toast instead of stacking a ladder */
   host.querySelectorAll('.toast').forEach(t=>t.remove());
   const t=document.createElement('div');t.className='toast'+(cls?' '+cls:'');t.innerHTML=html;host.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),300)},2200)}
+/* Update-ready banner. FORGE's service worker lands a new build in the background;
+   this puts a persistent, tappable notice on screen instead of making the user guess
+   whether they are current. Tap applies the update (a fresh ?fresh=1 hop) immediately;
+   otherwise it applies automatically on the next ordinary foreground launch. */
+function showUpdateReady(){
+  let b=$('#updbar');
+  if(b)return;
+  b=document.createElement('div');b.id='updbar';b.setAttribute('role','status');
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:var(--volt);color:#08090b;font-weight:700;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer';
+  b.innerHTML='<span style="flex:1">Update ready · tap to apply</span><span style="font-size:16px;line-height:1">↻</span>';
+  b.addEventListener('click',()=>{try{location.href=location.pathname+'?fresh=1'+location.hash}catch(e){location.reload()}});
+  document.body.appendChild(b);
+}
+/* A new service worker became active. Show the "Update ready" banner so the user
+   can apply the fresh build on their own tap — never auto-reload mid-workout (a
+   reload could interrupt an in-progress session). Tap applies via the ?fresh=1 hop */
+function __onUpdateReady(){ showUpdateReady(); }
 function boom(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
@@ -5001,7 +5018,7 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-10-03d';
+const APP_BUILD='2026-10-03e';
 try{
   const seen=localStorage.getItem('forge_build');
   if(seen && seen!==APP_BUILD){
@@ -5033,7 +5050,27 @@ try{
 try{
   if(typeof navigator!=='undefined'&&navigator.serviceWorker&&location.protocol!=='file:'){
     window.addEventListener('load',function(){
-      try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+      /* hadCtrl = was this page ALREADY controlled before we ever registered? If it
+         starts uncontrolled, the first controllerchange below is a FIRST install
+         (fresh app) — that must NOT show "update ready". Only a change that adds a
+         controller on a page that already had one is a real update. */
+      var hadCtrl=(navigator.serviceWorker.controller)?true:false;
+      try{
+        navigator.serviceWorker.register('sw.js').catch(function(){}).then(function(reg){
+          if(!hadCtrl)return;                        /* first install — never "update ready" */
+          if(reg.waiting){__onUpdateReady();return}
+          if(reg.installing){
+            reg.installing.addEventListener('statechange',function(){
+              if(this.state==='installed')__onUpdateReady();
+            });
+          }
+        });
+        navigator.serviceWorker.addEventListener('controllerchange',function(){
+          /* A worker took control of a page that already had one — the fresh build
+             is applied. Announce so the user can tap to finish running it. */
+          if(hadCtrl)__onUpdateReady();
+        });
+      }catch(e){}
     });
   }
 }catch(e){}

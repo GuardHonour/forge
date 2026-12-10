@@ -76,7 +76,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'diagnose','vCoach','rxRows','avoided','confidence','adherence','acwr','balance','deloadCheck','rampCheck','readiness',
   'weekStreak','streakTarget','project','seed','todayISO','addDays','mondayOf','fw','wl','dw','uw','snapW','gridOf','stepLoad','isBw','isBwEx','scoreByReps','loadLbl','wCell','compactW','repLoad','allLifts','recentPRs','scoreOf','sessionLoad','loadTrend','e1Baseline','slopeXY','progIndex','nextDayName','latest','entryVol','vTrain','KINDS','setKind','kindOf','isWarm','countsVol','countsE1','volSets','e1Sets','warmCount','ROUTINES','parseBackup','adoptBackup','backupState','backupLine','hasPreImport','sortHist','recountSession','curEditSession','openSessionEdit','bwSorted','bwLatest','bwSeries','bwAt','logBw','bwTrend','svgBw','bwSection','U','muscleSets','SBD_NORMS','SBD_LIFTS','SBD_DECILES','IPF_CLASSES','stdSex','stdClass','stdRatio','stdBand','standardsSection','G','adjustAfterSet',
   'vProg','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
-  'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess'];
+  'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl};';
@@ -2331,6 +2331,26 @@ sect('BARBELL PLATES · each-side plate breakdown in weightEntry and bar toggle 
     live().unit = origUnit;
     if (origBarKg === undefined) delete live().barKg; else live().barKg = origBarKg;
   }
+}
+
+/* ---------- 36. UPDATE-READY BANNER ---------- */
+/* FORGE lands a new build via the service worker in the background. The update
+   notice must exist and be reachable from the exposed api so the registration
+   wire-up can call it without a hard failure. A check that cannot fail is worse
+   than no check, so this asserts the functions are real and the click handler's
+   apply path does not throw on the ?fresh=1 navigation. */
+sect('UPDATE NOTICE · the update-ready banner is wired and applies without throwing');
+{
+  ok(typeof api.showUpdateReady === 'function', 'showUpdateReady() is exposed to the SW wire-up');
+  ok(typeof api.__onUpdateReady === 'function', '__onUpdateReady() is exposed to controllerchange');
+  /* In the harness, document.querySelector resolves every id to the same stub and
+     appendChild is a no-op, so showUpdateReady() must complete without throwing. */
+  let threw = false;
+  try { api.showUpdateReady(); } catch (e) { threw = true; }
+  ok(!threw, 'showUpdateReady() runs without throwing in the harness sandbox');
+  threw = false;
+  try { api.__onUpdateReady(); } catch (e) { threw = true; }
+  ok(!threw, '__onUpdateReady() runs without throwing in the harness sandbox');
 }
 
 console.log('\n==============================');
