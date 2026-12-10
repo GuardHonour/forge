@@ -3832,7 +3832,7 @@ function openSettings(){
   +(hasPreImport()?'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.restorePreImport()">Undo the last restore</button>':'')
   +'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.regen()">Regenerate demo history</button>'
   +'<button class="btn btn-danger btn-block btn-sm" onclick="G.wipe()">Erase everything</button></div>'
-  +'<div style="text-align:center;margin-top:14px;font-size:11px;color:var(--dim)">FORGE v1.2 · '+EXS.length+' exercises · double progression · e1RM by Epley</div>');
+  +'<div style="text-align:center;margin-top:14px;font-size:11px;color:var(--dim)">FORGE v1.2 · build '+APP_BUILD+' · '+EXS.length+' exercises · double progression · e1RM by Epley</div>');
 }
 function accHex(){
   if(S.accent)return S.accent;
@@ -5001,7 +5001,7 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-10-03c';
+const APP_BUILD='2026-10-03d';
 try{
   const seen=localStorage.getItem('forge_build');
   if(seen && seen!==APP_BUILD){
