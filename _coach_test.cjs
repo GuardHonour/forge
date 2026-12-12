@@ -77,17 +77,19 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'weekStreak','streakTarget','project','seed','todayISO','addDays','mondayOf','fw','wl','dw','uw','snapW','gridOf','stepLoad','isBw','isBwEx','scoreByReps','loadLbl','wCell','compactW','repLoad','allLifts','recentPRs','scoreOf','sessionLoad','loadTrend','e1Baseline','slopeXY','progIndex','nextDayName','latest','entryVol','vTrain','KINDS','setKind','kindOf','isWarm','countsVol','countsE1','volSets','e1Sets','warmCount','ROUTINES','parseBackup','adoptBackup','backupState','backupLine','hasPreImport','sortHist','recountSession','curEditSession','openSessionEdit','bwSorted','bwLatest','bwSeries','bwAt','logBw','bwTrend','svgBw','bwSection','U','muscleSets','SBD_NORMS','SBD_LIFTS','SBD_DECILES','IPF_CLASSES','stdSex','stdClass','stdRatio','stdBand','standardsSection','G','adjustAfterSet',
   'vProg','vHist','vPlan','vLib','compW','locW','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
-  'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum'];
+  'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
+  'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
-  + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl};';
+  + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
+  + ',__demoState:()=>({demoPlay,demoSpeed,demoTrail})};';
 const run = new Function('window','document','localStorage','navigator','location','URL','Blob',
   'requestAnimationFrame','cancelAnimationFrame','matchMedia','innerWidth','innerHeight','getComputedStyle',
-  'setTimeout','clearTimeout','setInterval','clearInterval','console','Date','confirm', js + ret);
+  'setTimeout','clearTimeout','setInterval','clearInterval','console','Date','confirm','globalThis', js + ret);
 const api = run(sandbox.window, sandbox.document, sandbox.localStorage, sandbox.navigator, sandbox.location,
   sandbox.URL, sandbox.Blob, sandbox.requestAnimationFrame, sandbox.cancelAnimationFrame, sandbox.matchMedia,
   500, 900, sandbox.getComputedStyle, setTimeout, clearTimeout, setInterval, clearInterval, console, FakeDate,
-  () => true);   /* destructive actions confirm; tests accept the prompt */
+  () => true, sandbox.globalThis);   /* destructive actions confirm; tests accept the prompt */
 
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log('  PASS', label); } else { fail++; console.log('  FAIL', label); } };
@@ -1488,7 +1490,7 @@ function bootWith(state) {
   return run(sandbox.window, sandbox.document, sandbox.localStorage, sandbox.navigator, sandbox.location,
     sandbox.URL, sandbox.Blob, sandbox.requestAnimationFrame, sandbox.cancelAnimationFrame, sandbox.matchMedia,
     500, 900, sandbox.getComputedStyle, setTimeout, clearTimeout, setInterval, clearInterval, console, FakeDate,
-    () => true);
+    () => true, sandbox.globalThis);
 }
 let oldApp = null, bootErr = null;
 try { oldApp = bootWith(LEGACY); } catch (e) { bootErr = e; }
@@ -1970,7 +1972,7 @@ sect('REST TIMER · synthesized Web Audio chime, reload persistence, progressive
     const inst = run(win, doc, ls, navObj, locObj,
       sandbox.URL, sandbox.Blob, sandbox.requestAnimationFrame, sandbox.cancelAnimationFrame, sandbox.matchMedia,
       500, 900, sandbox.getComputedStyle, setTimeout, clearTimeout, setInterval, clearInterval, console, FakeDate,
-      opts.confirm || (() => true));
+      opts.confirm || (() => true), win);
     return { api: inst, store: localSt, els: envEls, doc, docListeners };
   }
 
@@ -2196,7 +2198,7 @@ sect('LIVE SESSION · in-place exercise swap (with confirm guard) and card reord
     return run(win, doc, ls, {}, { search: '', pathname: '/index.html', reload() {}, replace() {} },
       sandbox.URL, sandbox.Blob, sandbox.requestAnimationFrame, sandbox.cancelAnimationFrame, sandbox.matchMedia,
       500, 900, sandbox.getComputedStyle, setTimeout, clearTimeout, setInterval, clearInterval, console, FakeDate,
-      msg => { confirmCalls.push(msg); return allowConfirm; });
+      msg => { confirmCalls.push(msg); return allowConfirm; }, win);
   })();
   advance(1000);
   eSwap.G.startRoutine('upper-a');
@@ -2543,7 +2545,7 @@ sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & f
     /* 1. Static & structural invariants */
     const swSrc2 = fs.readFileSync('sw.js', 'utf8');
     const swBuild2 = (swSrc2.match(/const BUILD = '([^']+)'/) || [])[1];
-    ok(api.APP_BUILD === swBuild2 && api.APP_BUILD === '2026-12-12b', 'APP_BUILD and sw.js BUILD match (' + api.APP_BUILD + ')');
+    ok(api.APP_BUILD === swBuild2 && api.APP_BUILD >= '2026-12-12b', 'APP_BUILD and sw.js BUILD match (' + api.APP_BUILD + ')');
     ok((src.match(/env\(safe-area/g) || []).length === 2, 'CSS preserves exact 2 env(safe-area-inset-*) declarations');
     ok((src.match(/<script>/g) || []).length === 1 && src.includes('FORGE-3D BEGIN') && src.includes('FORGE-3D END'),
       'single <script> block and FORGE-3D markers preserved');
@@ -2774,6 +2776,207 @@ sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & f
     sandbox.AudioContext = origAC;
     api.restStop(false);
     if (typeof api.saveLS === 'function') api.saveLS();
+  }
+}
+
+/* ---------- 39. PHASE 2 · 3D ENGINE & TUTORIAL CONTROLS ---------- */
+sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
+{
+  const origGetById = sandbox.document.getElementById;
+  const origS3D = sandbox.window.S3D_APP;
+  const origCapable = origS3D && origS3D.capable;
+  try {
+    /* 1. Build tag & structural invariants */
+    const swSrc3 = fs.readFileSync('sw.js', 'utf8');
+    const swBuild3 = (swSrc3.match(/const BUILD = '([^']+)'/) || [])[1];
+    ok(api.APP_BUILD === '2026-12-12c' && swBuild3 === '2026-12-12c',
+      'APP_BUILD === sw.js BUILD === 2026-12-12c');
+    ok((src.match(/env\(safe-area/g) || []).length === 2,
+      'env(safe-area count remains exactly 2');
+
+    /* 2. demoHUD tag uniformity + scrubber, speed, cue elements across all 48 IDs */
+    const demoIds = Object.keys(api.DEMOS);
+    const tagsOf = id => (api.demoHUD(id).match(/<[^>]+>/g) || []).join('');
+    const diffHud = demoIds.filter(id => tagsOf(id) !== tagsOf(demoIds[0]));
+    ok(demoIds.length === 48 && diffHud.length === 0,
+      'demoHUD tag skeleton is 100% uniform across all 48 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
+    const sampleHud = api.demoHUD('bench');
+    ok(sampleHud.includes('id="demo-scrub"') && sampleHud.includes('G.demoScrub(this.value)')
+      && sampleHud.includes('id="demo-spd"') && sampleHud.includes('G.demoSpeedCycle()')
+      && sampleHud.includes('id="demo-cue"'),
+      'demoHUD ships #demo-scrub, #demo-spd, and #demo-cue wired to G handlers');
+    ok(demoIds.every(id => ['away', 'hold', 'home', 'holdHome'].every(p => typeof api.phaseCueFor(id, p) === 'string' && api.phaseCueFor(id, p).trim().length > 0)),
+      'phaseCueFor returns non-empty dynamic cues for every phase across all 48 exercises');
+
+    /* 3. Speed cycle (1 -> 1.5 -> 0.5 -> 1), scrubber, step, trail toggle, camera presets */
+    const fakeSpd = makeEl();
+    const fakePlay = makeEl();
+    const fakePh = makeEl();
+    const fakeBar = makeEl();
+    const fakeScrub = makeEl();
+    const fakeCue = makeEl();
+    const fakeTrail = makeEl();
+    let trailOnClass = true;
+    fakeTrail.classList = { toggle(cls, on) { if (cls === 'on') trailOnClass = on === undefined ? !trailOnClass : !!on; }, add() {}, remove() {}, contains: () => trailOnClass };
+    const camBtns = ['3/4', 'side', 'front', 'rear'].map(p => {
+      let active = p === '3/4';
+      return {
+        getAttribute: a => (a === 'data-cam' ? p : null),
+        classList: { toggle(cls, on) { if (cls === 'on') active = !!on; } },
+        style: {},
+        isActive: () => active
+      };
+    });
+    const fakeCtrls = Object.assign(makeEl(), { querySelectorAll: s => (s === '[data-cam]' ? camBtns : []) });
+    const fakeStage = Object.assign(makeEl(), { __id: 'bench', __t: 0, __g: makeEl(), __s3d: null });
+    const idMap = {
+      'demo-spd': fakeSpd, 'demo-play': fakePlay, 'demo-ph': fakePh, 'demo-bar': fakeBar,
+      'demo-scrub': fakeScrub, 'demo-cue': fakeCue, 'demo-trail': fakeTrail,
+      'v3d-ctrls': fakeCtrls, 'anim-stage': fakeStage
+    };
+    sandbox.document.getElementById = id => idMap[id] || null;
+
+    ok(api.__demoState().demoSpeed === 1, 'demoSpeed starts at 1x');
+    api.G.demoSpeedCycle();
+    ok(api.__demoState().demoSpeed === 1.5 && fakeSpd.textContent === '1.5×', 'demoSpeedCycle: 1 -> 1.5×');
+    api.G.demoSpeedCycle();
+    ok(api.__demoState().demoSpeed === 0.5 && fakeSpd.textContent === '0.5×', 'demoSpeedCycle: 1.5 -> 0.5×');
+    api.G.demoSpeedCycle();
+    ok(api.__demoState().demoSpeed === 1 && fakeSpd.textContent === '1×', 'demoSpeedCycle: 0.5 -> 1×');
+
+    api.G.demoScrub(500);
+    ok(api.__demoState().demoPlay === false && fakePlay.textContent === 'PLAY'
+      && Math.abs(fakeStage.__t - 0.5) < 1e-6 && fakeBar.style.width === '50%' && fakeScrub.value === '500'
+      && fakePh.textContent === 'HOLD' && fakeStage.__g.innerHTML.includes('<path d='),
+      'demoScrub(500) pauses, seeks 2D stage to 0.5, updates HUD phase/bar/scrub/cue, and draws 2D path');
+
+    api.G.demoTrailToggle();
+    ok(api.__demoState().demoTrail === false && trailOnClass === false && !fakeStage.__g.innerHTML.includes('<path d='),
+      'demoTrailToggle() disables demoTrail, clears .on on #demo-trail, and removes 2D trail path');
+    api.G.demoTrailToggle();
+    ok(api.__demoState().demoTrail === true && trailOnClass === true && fakeStage.__g.innerHTML.includes('<path d='),
+      'demoTrailToggle() re-enables demoTrail, restores .on, and redraws 2D trail path');
+
+    /* 4. 2D anatomy muscle glow in drawBody / drawFigure */
+    const rawBench = api.DEMOS['bench'];
+    const pBench = api.solve(rawBench.home, rawBench, rawBench);
+    const svgPlain = api.drawBody(pBench);
+    const svgGlow = api.drawBody(pBench, { muscles: api.exMuscles('bench'), act: 0.9 });
+    ok(svgPlain.length > 100 && svgGlow.length > svgPlain.length && svgGlow.includes('#cbf33a'),
+      'drawBody(P, hl) overlays target-muscle accent glow while drawBody(P) works without hl');
+
+    /* 5. FORM_GUIDE coverage + openExSheet tabs (EXECUTION / MISTAKES & BREATH) */
+    const all48Ids = api.EXS.map(e => e.id);
+    const fgBad = all48Ids.filter(id => {
+      const g = api.FORM_GUIDE && api.FORM_GUIDE[id];
+      return !g || typeof g.breath !== 'string' || !g.breath.trim()
+        || !Array.isArray(g.mistakes) || g.mistakes.length < 2
+        || g.mistakes.some(pair => !Array.isArray(pair) || !pair[0] || !pair[1]);
+    });
+    ok(fgBad.length === 0, 'FORM_GUIDE covers all 48 exercises with breath and >=2 [dont, do] pairs'
+      + (fgBad.length ? ' BAD: ' + fgBad.join(',') : ''));
+
+    const tabExec = makeEl(), tabForm = makeEl(), paneExec = makeEl(), paneForm = makeEl();
+    let execOn = true, formOn = false;
+    tabExec.classList = { toggle(c, on) { if (c === 'on') execOn = !!on; }, add() {}, remove() {}, contains: () => execOn };
+    tabForm.classList = { toggle(c, on) { if (c === 'on') formOn = !!on; }, add() {}, remove() {}, contains: () => formOn };
+    idMap['ex-tab-exec'] = tabExec; idMap['ex-tab-form'] = tabForm;
+    idMap['ex-pane-exec'] = paneExec; idMap['ex-pane-form'] = paneForm;
+
+    api.G.exTab('form');
+    ok(!execOn && formOn && paneExec.style.display === 'none' && paneForm.style.display === '',
+      'G.exTab("form") activates MISTAKES & BREATH pane in place');
+    api.G.exTab('exec');
+    ok(execOn && !formOn && paneExec.style.display === '' && paneForm.style.display === 'none',
+      'G.exTab("exec") restores EXECUTION pane in place');
+
+    /* 6. openExSheet & openExAnim markup, balanced divs, honest badges, and Library 3D badge */
+    advance(1000);
+    api.G.openExSheet('skull');
+    const sh2d = els['#ovl'].innerHTML;
+    ok(divBalance(sh2d) === 0 && sh2d.includes('EXECUTION') && sh2d.includes('MISTAKES &amp; BREATH')
+      && sh2d.includes('id="v3d-ctrls"') && sh2d.includes('id="demo-trail"')
+      && sh2d.includes("DON'T") && sh2d.includes('BREATHING'),
+      'openExSheet("skull") renders balanced divs, camera/path bar, and tabbed coaching card');
+    api.G.openExAnim('skull');
+    const an2d = els['#ovl'].innerHTML;
+    ok(divBalance(an2d) === 0 && an2d.includes('id="v3d-ctrls"') && an2d.includes('BREATH'),
+      'openExAnim("skull") renders balanced divs, path controls, and breath badge');
+    api.G.closeModal();
+
+    ok(!!origS3D, 'S3D_APP initializes cleanly inside app sandbox');
+    if (origS3D) {
+      /* Library 3D badges follow S3D_APP.has3D regardless of WebGL capability */
+      const libHtml = api.libListHTML();
+      ok(libHtml.includes('Back Squat') && libHtml.includes('<span class="b3d">3D</span>'),
+        'libListHTML renders .b3d badge for 3D-supported lifts');
+
+      /* Test 3D sheet rendering, badges, S3D_APP.seek/setTrail/setCamera integration */
+      let seekCalls = [], trailCalls = [], camCalls = [];
+      const origSeek = origS3D.seek, origSetTrail = origS3D.setTrail, origSetCam = origS3D.setCamera;
+      origS3D.capable = () => true;
+      origS3D.seek = (el, t) => { seekCalls.push(t); };
+      origS3D.setTrail = (el, on) => { trailCalls.push(on); };
+      origS3D.setCamera = (el, p) => { camCalls.push(p); };
+
+      advance(1000);
+      api.G.openExSheet('squat');
+      const sqHtml = els['#ovl'].innerHTML;
+      ok(divBalance(sqHtml) === 0 && sqHtml.includes('3D MEASURED') && sqHtml.includes('class="segb on" id="v3d-3d"'),
+        'openExSheet("squat") defaults to 3D with honest 3D MEASURED badge and balanced divs');
+      api.G.openExAnim('squat');
+      ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('3D MEASURED'),
+        'openExAnim("squat") defaults to 3D MEASURED with balanced divs');
+      api.G.closeModal();
+
+      fakeStage.__s3d = { ctx: {} };
+      api.G.demoScrub(250);
+      api.G.demoStep();
+      api.G.demoTrailToggle();
+      api.G.demoTrailToggle();
+      api.G.demoCam('side');
+      ok(seekCalls.length === 2 && Math.abs(seekCalls[0] - 0.25) < 1e-6,
+        'demoScrub & demoStep drive S3D_APP.seek when 3D stage is active');
+      ok(trailCalls.length === 2 && trailCalls[0] === false && trailCalls[1] === true,
+        'demoTrailToggle drives S3D_APP.setTrail when 3D stage is active');
+      ok(camCalls.length === 1 && camCalls[0] === 'side' && camBtns[1].isActive() && !camBtns[0].isActive(),
+        'demoCam("side") drives S3D_APP.setCamera and updates active camera button');
+
+      /* Provenance & 4 measured vs 16 guide contract (full 20-clip check when v2 S3D_APP is spliced) */
+      const map = origS3D.mapping();
+      const isV2 = typeof origS3D.badge === 'function';
+      if (isV2) {
+        const measured = ['squat', 'ohp', 'legext', 'machine-press'];
+        const guides = ['bench', 'incline-db', 'deadlift', 'rdl', 'pullup', 'chinup', 'row', 'pulldown', 'cablerow', 'lateral', 'curl', 'pushdown', 'dip', 'pushup', 'hipthrust', 'bulgarian'];
+        ok(Object.keys(map).length === 20, 'S3D_APP.mapping() has 20 lifts (4 measured + 16 guide)');
+        ok(measured.every(id => origS3D.badge(id) === '3D MEASURED' && origS3D.isMeasured(id) && !origS3D.isGuide(id)),
+          '4 video-measured lifts carry 3D MEASURED badge');
+        ok(guides.every(id => origS3D.badge(id) === '3D GUIDE' && origS3D.isGuide(id) && !origS3D.isMeasured(id)),
+          '16 biomechanical guide lifts carry 3D GUIDE badge (never 3D MEASURED)');
+        ok(measured.concat(guides).every(id => typeof origS3D.provenance(id) === 'string' && origS3D.provenance(id).length > 10 && origS3D.phaseAligned(id) === true && Array.isArray(origS3D.cuesFor(id)) && origS3D.cuesFor(id).length === 4),
+          'all 20 3D clips report provenance, 3.14s phase alignment, and 4-phase cues');
+        ok(typeof origS3D.presets === 'function' && origS3D.presets().join(',') === '3/4,side,front,rear',
+          'S3D_APP.presets() exposes 3/4,side,front,rear');
+        advance(1000);
+        api.G.openExSheet('bench');
+        const bHtml = els['#ovl'].innerHTML;
+        ok(divBalance(bHtml) === 0 && bHtml.includes('3D GUIDE') && !bHtml.includes('3D MEASURED'),
+          'openExSheet("bench") displays honest 3D GUIDE badge and never 3D MEASURED');
+        api.G.closeModal();
+      } else {
+        ok(Object.keys(map).length === 4 && ['squat', 'ohp', 'legext', 'machine-press'].every(id => origS3D.has3D(id) && origS3D.provenance(id)),
+          'pre-splice S3D_APP exposes 4 measured lifts with provenance');
+      }
+
+      origS3D.seek = origSeek;
+      origS3D.setTrail = origSetTrail;
+      origS3D.setCamera = origSetCam;
+    }
+  } finally {
+    sandbox.document.getElementById = origGetById;
+    if (origS3D) origS3D.capable = origCapable;
+    if (!api.__demoState().demoTrail) api.G.demoTrailToggle();
+    while (api.__demoState().demoSpeed !== 1) api.G.demoSpeedCycle();
   }
 }
 

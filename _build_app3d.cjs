@@ -51,9 +51,24 @@ const OLD_END = '<!-- FORGE-3D END -->';
    working build that simply offers 3D for fewer exercises — which is strictly better than aborting,
    because an abort here only tempts someone into stubbing a clip, and a stub is exactly the
    fabrication this whole pipeline exists to prevent. A missing CORE module still aborts. */
-const REQUIRED = ['_s3d_core.js', '_s3d_render.js', '_s3d_clips_measured.js', '_s3d_props.js', '_s3d_app.js'];
+const REQUIRED = [
+  '_s3d_core.js',
+  '_s3d_sculpt.js',
+  '_s3d_render_v2.js',
+  '_s3d_clips_measured.js',
+  '_s3d_clip_guide.js',
+  '_s3d_props.js',
+  '_s3d_props_v2.js',
+  '_s3d_app.js'
+];
 const CLIPS = ['_s3d_clip_squat.js', '_s3d_clip_press.js', '_s3d_clip_legext.js', '_s3d_clip_machinepress.js'];
-const MODULES = [REQUIRED[0], REQUIRED[1], ...CLIPS, ...REQUIRED.slice(2)];
+const MODULES = [
+  REQUIRED[0],
+  REQUIRED[1],
+  REQUIRED[2],
+  ...CLIPS,
+  ...REQUIRED.slice(3)
+];
 
 /* Clips deliberately NOT inlined, each with the reason it is held back. A defective clip is worse
    than a missing one: the app would render it under the "3D MEASURED" badge with a real source and
