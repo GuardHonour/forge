@@ -1,111 +1,215 @@
-/* _s3d_app.js — FORGE's in-app 3D technique view.
+/* _s3d_app.js — FORGE's in-app 3D technique view (Phase 2: sculpted mannequin + 20 movements).
    Inlined into index.html by _build_app3d.cjs. Consumes:
-     window.S3D          — _s3d_core.js, the rigged-character engine (shared with the node audit)
-     window.S3D_RENDER   — _s3d_render.js, the WebGL2 renderer extracted from the viewer
-     window.S3D_MEASURED — _s3d_clips_measured.js, the clips derived from measured reference angles
+     window.S3D           — _s3d_core.js, the rigged-character engine
+     window.S3D_SCULPT    — _s3d_sculpt.js, sculpted athletic mesh + 13-zone VLM muscles
+     window.S3D_RENDER_V2 — _s3d_render_v2.js, studio WebGL2 renderer (falls back to S3D_RENDER)
+     window.S3D_MEASURED  — _s3d_clips_measured.js, 4 video-measured clips
+     window.S3D_GUIDE     — _s3d_clip_guide.js, 16 biomechanically authored 3D guide clips
+     window.S3D_PROPS_V2  — _s3d_props_v2.js, equipment props (falls back to S3D_PROPS)
 
-   WHY THIS EXISTS
-   The 48 library demos are a 2D vector engine: one skeleton, one 200x200 viewBox, authored as limb
-   targets. That engine is stylised and it is NOT measured. A separate body of work measured real
-   licensed reference video by pose estimation and produced joint angles that drive a 3D rig. Those
-   measured angles were only viewable on a published page outside the app. This module puts the same
-   3D character inside the app, driven by the same measured numbers.
-
-   WHAT IT DELIBERATELY DOES NOT DO
-   It does not put 3D on every exercise. Only exercises whose movement was actually measured from
-   licensed reference video get a 3D clip, because the entire value of this view is that the motion
-   is measured. Filling the rest would mean inventing motion and presenting it as measurement, which
-   is the failure this project spent its effort eliminating. `has3D()` is the single gate, and the
-   app falls back to its own 2D demo everywhere else.
-
-   IT PLUGS INTO THE EXISTING LOOP CONTRACT
-   `startAnimLoop` in index.html advances `el.__t` (0..1 over CYCLE) on `el.__raf` and honours the
-   global `demoPlay`. This module reuses ALL THREE, so `demoToggle()` and `demoStep()` drive the 3D
-   view with no changes at all, and `stopDemo()` (called by `closeModal()`) cancels the frame loop on
-   every close path. The clip is sampled at `el.__t * clip.duration`; because every measured clip is
-   3.14 s with keys on the app's own tempo boundaries (1500/320/1000/320 ms), that fraction lands on
-   the same phase the HUD is naming. If a clip's duration ever drifts off 3.14 the pose and the phase
-   label would disagree, so `phaseAligned` reports it rather than hiding it.
+   Honest provenance contract:
+   - Only the 4 clips whose joint angles were measured from licensed reference video
+     (`squat`, `ohp`, `legext`, `machine-press`, gated on M.TARGETS[clip]) carry `'3D MEASURED'`
+     and `Measured from <source> · <licence>`.
+   - The 16 authored biomechanical lifts (gated on S3D_GUIDE.GUIDE[clip] + S3D.CLIPS[clip])
+     carry `'3D GUIDE'` and `'Biomechanical 3D guide · 3.14s tempo · drag to orbit, pinch to zoom'`.
+   - Runs cleanly in both browser (window.S3D_APP) and Node (module.exports) with zero DOM
+     calls at module load time.
 */
-(function (root) {
+(function (root, factory) {
+  var api = factory(root);
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root && api) root.S3D_APP = api;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function (root) {
   'use strict';
 
-  var S3D = root.S3D, R = root.S3D_RENDER, M = root.S3D_MEASURED, PR = root.S3D_PROPS;
-  if (!S3D || !R || !M || !PR) return;           /* the app degrades to its 2D demos */
+  var isNode = typeof require === 'function' && typeof module !== 'undefined' && module.exports;
+  var S3D = (root && root.S3D) || null;
+  var SC = (root && root.S3D_SCULPT) || null;
+  var R = (root && (root.S3D_RENDER_V2 || root.S3D_RENDER)) || null;
+  var M = (root && root.S3D_MEASURED) || null;
+  var GD = (root && root.S3D_GUIDE) || (S3D && S3D.GUIDE ? { GUIDE: S3D.GUIDE } : null);
+  var PR = (root && (root.S3D_PROPS_V2 || root.S3D_PROPS)) || null;
 
-  /* App exercise id -> measured clip name.
-     Every entry here is a mapping that was checked by hand against the reference that was measured:
-     a squat is a squat, an overhead press is an overhead press, a leg extension is a leg extension,
-     and a machine chest press is a machine chest press. Deliberately absent: `machine-ohp`, which
-     looks close to the measured barbell overhead press but is a different machine and a different
-     movement path, and the CDC arm-extension and bicep-machine clips, whose elbow range is shared by
-     several exercises (a pushdown and an overhead extension have the same elbow angle) so the angles
-     cannot say which exercise they belong to. Guessing either would be a wrong-variant reference,
-     which is worse than none because it looks authoritative. */
-  var CLIP_FOR_EX = {
+  if (isNode) {
+    if (!S3D) { try { S3D = require('./_s3d_core.js'); } catch (e) {} }
+    if (!SC) { try { SC = require('./_s3d_sculpt.js'); } catch (e) {} }
+    if (!R) { try { R = require('./_s3d_render_v2.js'); } catch (e) {} }
+    if (!M) { try { M = require('./_s3d_clips_measured.js'); } catch (e) {} }
+    if (!GD && S3D && S3D.GUIDE) GD = { GUIDE: S3D.GUIDE };
+    if (!GD) { try { GD = require('./_s3d_clip_guide.js'); } catch (e) {} }
+    if (!PR) {
+      try { require('./_s3d_props.js'); } catch (e) {}
+      try { PR = require('./_s3d_props_v2.js'); } catch (e) {}
+    }
+  }
+
+  if (!S3D || !R) return null;
+
+  var MEASURED_FOR_EX = {
     'squat': 'squat',
     'ohp': 'press',
     'legext': 'legext',
     'machine-press': 'machinepress'
   };
 
-  var TEMPO_CYCLE_MS = 3140;                     /* index.html CYCLE, the app's shared tempo */
-  var PHASE_DUR_S = 3.14;                        /* that tempo expressed in seconds */
+  var GUIDE_FOR_EX = {
+    'bench': 'bench',
+    'incline-db': 'incline-db',
+    'deadlift': 'deadlift',
+    'rdl': 'rdl',
+    'pullup': 'pullup',
+    'chinup': 'chinup',
+    'row': 'row',
+    'pulldown': 'pulldown',
+    'cablerow': 'cablerow',
+    'lateral': 'lateral',
+    'curl': 'curl',
+    'pushdown': 'pushdown',
+    'dip': 'dip',
+    'pushup': 'pushup',
+    'hipthrust': 'hipthrust',
+    'bulgarian': 'bulgarian'
+  };
+
+  var MEASURED_CUES = {
+    'squat': [
+      'Sit back between your hips, knees tracking toes, lower under control',
+      'Pause cleanly at depth with ribs braced and midfoot planted',
+      'Drive the floor away evenly through midfoot and stand tall',
+      'Lock hips and knees softly at top, reset breath before next rep'
+    ],
+    'ohp': [
+      'Lower the bar under control to collarbone level, forearms vertical',
+      'Brief pause at the rack with glutes and abs braced tight',
+      'Press straight overhead, tucking chin then pushing head through',
+      'Finish stacked over midfoot with shoulders active at lockout'
+    ],
+    'legext': [
+      'Lower the shin pad smoothly without letting the stack slam',
+      'Hold deep knee bend briefly with hips anchored to the pad',
+      'Extend knees smoothly through the full arc to squeeze quads',
+      'Pause for a beat at top extension before lowering again'
+    ],
+    'machine-press': [
+      'Control handles back toward mid-chest, elbows ~45 deg below shoulders',
+      'Brief stretch pause at bottom while keeping shoulder blades pinned',
+      'Press handles forward smoothly without shrugging shoulders',
+      'Pause just short of harsh elbow snap at top extension'
+    ]
+  };
+
+  var MEASURED_MUSCLES = {
+    'squat': { p: ['quads', 'glutes'], s: ['abs'] },
+    'ohp': { p: ['frontdelts', 'sidedelts'], s: ['triceps', 'abs'] },
+    'legext': { p: ['quads'], s: [] },
+    'machine-press': { p: ['chest'], s: ['triceps'] }
+  };
+
+  var VLM_KEYS = [
+    'chest', 'frontdelts', 'sidedelts', 'reardelts',
+    'biceps', 'triceps', 'lats', 'midback',
+    'quads', 'hams', 'glutes', 'calves', 'abs'
+  ];
+  var VLM_SET = {};
+  for (var vi = 0; vi < VLM_KEYS.length; vi++) VLM_SET[VLM_KEYS[vi]] = 1;
+
+  var PRESET_NAMES = ['3/4', 'side', 'front', 'rear'];
+  var DEFAULT_34_CAM = { yaw: 34, pitch: 10, dist: 390 };
+  var TEMPO_CYCLE_MS = 3140;
+  var PHASE_DUR_S = 3.14;
 
   var _ch = null, _geo = null, _props = null, _gl3 = null;
+  var _pool = null, _activeEl = null, _trails = {};
+
   function character() {
     if (!_ch) {
-      _ch = S3D.buildCharacter();
-      _geo = S3D.packGeometry(_ch);
-      _props = PR.build(_ch);
+      if (SC && typeof SC.buildCharacter === 'function' && typeof SC.packGeometry === 'function') {
+        _ch = SC.buildCharacter({ s3d: S3D });
+        _geo = SC.packGeometry(_ch);
+      } else {
+        _ch = S3D.buildCharacter();
+        _geo = S3D.packGeometry(_ch);
+      }
+      _props = PR ? PR.build(_ch) : null;
     }
     return _ch;
   }
-  /* Equipment for this instant. Wrapped because a prop is scenery: if it ever fails it must not take
-     the measured figure down with it. */
+
   function propsFor(ev, clipName) {
-    try { return PR.frame(_props, _ch, S3D, ev, clipName, S3D.sample); }
+    if (!PR || !_props) return [];
+    try { return PR.frame(_props, _ch, S3D, ev, clipName, S3D.sample) || []; }
     catch (e) { return []; }
   }
 
-  function clipFor(id) {
-    var n = CLIP_FOR_EX[id];
-    if (!n || !S3D.CLIPS[n]) return null;
-    /* A registered clip is not enough, and this guard is load-bearing. _s3d_core.js ships SANDBOX
-       clips of its own, one of which is ALSO called 'squat' (duration 3.6 s, no measured targets,
-       authored as a solver demo). Without this check, if the measured squat clip ever failed to
-       arrive the app would render that sandbox motion under the measured badge and a genuine-looking
-       provenance line: invented movement presented as measured, which is worse than offering no 3D
-       at all, because it looks authoritative. Only a clip that records its measured targets counts. */
+  function guideMap() {
+    return (GD && GD.GUIDE) || (S3D && S3D.GUIDE) || null;
+  }
+
+  function measuredClipFor(id) {
+    var n = MEASURED_FOR_EX[id];
+    if (!n || !S3D.CLIPS || !S3D.CLIPS[n]) return null;
+    /* Only a clip that records its measured targets counts as 3D MEASURED. */
     if (!M || !M.TARGETS || !M.TARGETS[n]) return null;
     return n;
   }
+
+  function guideClipFor(id) {
+    var n = GUIDE_FOR_EX[id];
+    if (!n || !S3D.CLIPS || !S3D.CLIPS[n]) return null;
+    var gm = guideMap();
+    if (!gm || !gm[n]) return null;
+    return n;
+  }
+
+  function clipFor(id) {
+    return measuredClipFor(id) || guideClipFor(id);
+  }
+  function isMeasured(id) { return !!measuredClipFor(id); }
+  function isGuide(id) { return !measuredClipFor(id) && !!guideClipFor(id); }
   function has3D(id) { return !!clipFor(id); }
 
-  /* Can this device actually run it? Asked once and cached, because a failed webgl2 request is
-     expensive and because the answer must be the same for every exercise in a session. */
+  function badge(id) {
+    if (measuredClipFor(id)) return '3D MEASURED';
+    if (guideClipFor(id)) return '3D GUIDE';
+    return '';
+  }
+
   function capable() {
     if (_gl3 === null) {
       try {
-        var c = document.createElement('canvas');
-        _gl3 = !!(c.getContext('webgl2'));
+        if (typeof document === 'undefined' || !document || !document.createElement) {
+          _gl3 = false;
+        } else {
+          var c = document.createElement('canvas');
+          c.width = 1; c.height = 1;
+          var gl = c && c.getContext && c.getContext('webgl2');
+          _gl3 = !!(gl && typeof gl.createProgram === 'function' && (!gl.isContextLost || !gl.isContextLost()));
+          if (gl && gl.getExtension) {
+            try {
+              var lose = gl.getExtension('webgl_lose_context');
+              if (lose) lose.loseContext();
+            } catch (e2) {}
+          }
+        }
       } catch (e) { _gl3 = false; }
     }
     return _gl3;
   }
 
-  /* The provenance line. A measured view has to say what it was measured from, and for the CC-BY
-     reference that is also the attribution the licence requires — so it is rendered on screen, not
-     buried in a file. Read defensively: if a clip records no provenance we say so plainly rather
-     than printing nothing, because silence would read as "no source needed". */
   function provenance(id) {
-    var name = clipFor(id);
-    if (!name) return '';
-    var t = (M.TARGETS && M.TARGETS[name]) || null;
-    if (!t) return 'Measured reference \u2014 source not recorded';
-    var src = t.source || t.title || 'source not recorded';
-    var lic = t.licence || '';
-    return 'Measured from ' + src + (lic ? ' \u00b7 ' + lic : ' \u00b7 licence not recorded');
+    var mName = measuredClipFor(id);
+    if (mName) {
+      var t = (M && M.TARGETS && M.TARGETS[mName]) || null;
+      if (!t) return 'Measured reference \u2014 source not recorded';
+      var src = t.source || t.title || 'source not recorded';
+      var lic = t.licence || '';
+      return 'Measured from ' + src + (lic ? ' \u00b7 ' + lic : ' \u00b7 licence not recorded');
+    }
+    if (guideClipFor(id)) {
+      return 'Biomechanical 3D guide \u00b7 3.14s tempo \u00b7 drag to orbit, pinch to zoom';
+    }
+    return '';
   }
 
   function phaseAligned(id) {
@@ -114,149 +218,586 @@
     return !!clip && Math.abs(clip.duration - PHASE_DUR_S) < 1e-6;
   }
 
-  /* ---------------------------------------------------------------- the view */
-  function destroy(el) {
-    if (!el || !el.__s3d) return;
-    var s = el.__s3d;
-    if (el.__raf) { cancelAnimationFrame(el.__raf); el.__raf = 0; }
-    /* Release the GL context explicitly. Browsers cap live WebGL contexts (Chrome allows ~16) and
-       every open/close of a sheet would otherwise leak one until the oldest is silently dropped. */
+  function cuesFor(id) {
+    if (measuredClipFor(id) && MEASURED_CUES[id]) return MEASURED_CUES[id].slice();
+    var gName = guideClipFor(id), gm = guideMap();
+    if (gName && gm && gm[gName] && Array.isArray(gm[gName].cues)) {
+      return gm[gName].cues.slice();
+    }
+    return [];
+  }
+
+  function presets() {
+    return PRESET_NAMES.slice();
+  }
+
+  function defaultCamFor(id, clipName) {
+    var gm = guideMap();
+    var meta = gm && gm[clipName];
+    if (isGuide(id) && meta && meta.camera &&
+        isFinite(meta.camera.yaw) && isFinite(meta.camera.pitch) && isFinite(meta.camera.dist)) {
+      return { yaw: meta.camera.yaw, pitch: meta.camera.pitch, dist: meta.camera.dist };
+    }
+    return { yaw: DEFAULT_34_CAM.yaw, pitch: DEFAULT_34_CAM.pitch, dist: DEFAULT_34_CAM.dist };
+  }
+
+  function parseAccentRgb(raw) {
+    var fallback = [0.796, 0.953, 0.227];
+    if (!raw) return fallback;
+    if (Array.isArray(raw) && raw.length >= 3) {
+      var ar = +raw[0], ag = +raw[1], ab = +raw[2];
+      if (isFinite(ar) && isFinite(ag) && isFinite(ab)) return [ar, ag, ab];
+    }
+    var s = String(raw).trim();
+    if (s.charAt(0) === '#') {
+      var h = s.slice(1);
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      if (/^[0-9a-fA-F]{6}$/.test(h)) {
+        return [
+          parseInt(h.slice(0, 2), 16) / 255,
+          parseInt(h.slice(2, 4), 16) / 255,
+          parseInt(h.slice(4, 6), 16) / 255
+        ];
+      }
+    }
+    var m = s.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/i);
+    if (m) {
+      return [
+        Math.max(0, Math.min(1, +m[1] / 255)),
+        Math.max(0, Math.min(1, +m[2] / 255)),
+        Math.max(0, Math.min(1, +m[3] / 255))
+      ];
+    }
+    return fallback;
+  }
+
+  function readAccentRgb(env) {
+    var raw = '';
     try {
-      var lose = s.ctx && s.ctx.gl && s.ctx.gl.getExtension('webgl_lose_context');
+      if (env && env.accent) raw = typeof env.accent === 'function' ? env.accent() : env.accent;
+    } catch (e) {}
+    if (!raw && typeof document !== 'undefined' && document && document.documentElement && typeof getComputedStyle === 'function') {
+      try { raw = getComputedStyle(document.documentElement).getPropertyValue('--volt'); } catch (e) {}
+    }
+    return parseAccentRgb(raw);
+  }
+
+  function filterVlm(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    for (var i = 0; i < arr.length; i++) {
+      var k = String(arr[i] || '').toLowerCase();
+      if (VLM_SET[k] && out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
+  }
+
+  function resolveMasks(id, clipName, env) {
+    var pList = [], sList = [];
+    if (env && env.muscles && (Array.isArray(env.muscles.p) || Array.isArray(env.muscles.s))) {
+      pList = filterVlm(env.muscles.p);
+      sList = filterVlm(env.muscles.s);
+    }
+    if (!pList.length && !sList.length) {
+      var gm = guideMap();
+      var meta = gm && gm[clipName];
+      if (meta && (Array.isArray(meta.primaryMuscles) || Array.isArray(meta.muscles))) {
+        pList = filterVlm(meta.primaryMuscles || meta.muscles);
+        sList = filterVlm(meta.secondaryMuscles || []);
+      } else if (MEASURED_MUSCLES[id]) {
+        pList = MEASURED_MUSCLES[id].p.slice();
+        sList = MEASURED_MUSCLES[id].s.slice();
+      }
+    }
+    if (typeof R.resolveMask === 'function') {
+      return {
+        primary: R.resolveMask(pList),
+        secondary: R.resolveMask(sList)
+      };
+    }
+    return { primary: null, secondary: null };
+  }
+
+  function smooth01(f) {
+    var x = f < 0 ? 0 : (f > 1 ? 1 : f);
+    return x * x * (3 - 2 * x);
+  }
+
+  /* Smooth muscle tension across the 3.14s tempo:
+     - 0.00..0.48 (lowering): soft 0.38..0.55
+     - 0.48..0.58 (hold): 0.55..0.62
+     - 0.58..0.90 (concentric drive): pulses smoothly up to 1.00, easing to 0.52
+     - 0.90..1.00 (top hold): 0.52..0.38 */
+  function activationAt(t) {
+    var u = ((Number(t) || 0) % 1 + 1) % 1;
+    if (u <= 0.48) return 0.38 + 0.17 * smooth01(u / 0.48);
+    if (u <= 0.58) return 0.55 + 0.07 * smooth01((u - 0.48) / 0.10);
+    if (u <= 0.90) {
+      var f = (u - 0.58) / 0.32;
+      var s = Math.sin(Math.PI * f);
+      return (0.62 - 0.10 * f) + 0.43 * s * s;
+    }
+    return 0.52 - 0.14 * smooth01((u - 0.90) / 0.10);
+  }
+
+  var QID = [0, 0, 0, 1];
+  function sampleFkOnly(sk, clip, time) {
+    var dur = clip.duration;
+    var t = clip.loop ? ((time % dur) + dur) % dur : S3D.clamp(time, 0, dur);
+    var keys = clip.keys, k0 = keys[0], k1 = keys[keys.length - 1];
+    for (var i = 0; i < keys.length - 1; i++) {
+      if (t >= keys[i].t && t <= keys[i + 1].t) { k0 = keys[i]; k1 = keys[i + 1]; break; }
+    }
+    var span = Math.max(1e-6, k1.t - k0.t);
+    var f = S3D.clamp((t - k0.t) / span, 0, 1);
+    f = f * f * (3 - 2 * f);
+    var q = {}, n;
+    var p0 = k0.p || {}, p1 = k1.p || {};
+    for (n in p0) {
+      var qa = p0[n] || QID, qb = p1[n] || QID;
+      q[n] = (qa === qb) ? qa : S3D.qSlerp(qa, qb, f);
+    }
+    for (n in p1) {
+      if (q[n] === undefined) q[n] = S3D.qSlerp(QID, p1[n] || QID, f);
+    }
+    var r0 = k0.root || [0, 0, 0], r1 = k1.root || [0, 0, 0];
+    var rootPos = (r0[0] === r1[0] && r0[1] === r1[1] && r0[2] === r1[2]) ? r0 : S3D.lerpV(r0, r1, f);
+    var W = S3D.fk(sk, q, rootPos);
+    if (k0.ik && k1.ik) {
+      var ikName;
+      for (ikName in k0.ik) {
+        var a = k0.ik[ikName], b = k1.ik[ikName];
+        if (!a || !b) continue;
+        S3D.ikTwoBone(sk, ikName, S3D.lerpV(a.t, b.t, f), S3D.lerpV(a.pole || [0, 0, 1], b.pole || [0, 0, 1], f), q, W);
+      }
+      W = S3D.fk(sk, q, rootPos);
+    }
+    return W.p;
+  }
+
+  function sampleJointTrail(ch, clipName, frames, pickFn) {
+    var clip = S3D.CLIPS[clipName];
+    if (!clip) return [];
+    var n = frames || 48;
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var tm = clip.duration * i / (n - 1);
+      var p = sampleFkOnly(ch.sk, clip, tm);
+      pts.push(pickFn(p));
+    }
+    return pts;
+  }
+
+  function trailFor(id, frames) {
+    var clipName = clipFor(id);
+    if (!clipName) return [];
+    var n = frames || 48;
+    var key = id + ':' + clipName + ':' + n;
+    if (_trails[key]) return _trails[key];
+    var ch = character();
+    var pts;
+    if (isGuide(id) && GD && typeof GD.trailPoints === 'function') {
+      pts = GD.trailPoints(ch, clipName, n, S3D);
+    } else if (clipName === 'legext') {
+      pts = sampleJointTrail(ch, clipName, n, function (p) {
+        return [(p.ankleL[0] + p.ankleR[0]) * 0.5, (p.ankleL[1] + p.ankleR[1]) * 0.5, (p.ankleL[2] + p.ankleR[2]) * 0.5];
+      });
+    } else {
+      pts = sampleJointTrail(ch, clipName, n, function (p) {
+        return [(p.wrL[0] + p.wrR[0]) * 0.5, (p.wrL[1] + p.wrR[1]) * 0.5, (p.wrL[2] + p.wrR[2]) * 0.5];
+      });
+    }
+    _trails[key] = pts;
+    return pts;
+  }
+
+  function trailPayloadFor(id, clipName, frames) {
+    var pts = trailFor(id, frames || 48);
+    var gm = guideMap(), meta = gm && gm[clipName];
+    if (isGuide(id) && meta && meta.anchor && meta.anchor.type === 'wrL+wrR') {
+      var n = frames || 48;
+      var rKey = id + ':' + clipName + ':R:' + n;
+      if (!_trails[rKey]) {
+        var ch = character();
+        _trails[rKey] = sampleJointTrail(ch, clipName, n, function (p) { return p.wrR.slice(); });
+      }
+      return [pts, _trails[rKey]];
+    }
+    return pts;
+  }
+
+  /* ------------------------------------------------------------------ view lifecycle */
+  function destroy(el) {
+    if (!el) return;
+    if (el.__raf) { cancelAnimationFrame(el.__raf); el.__raf = 0; }
+    if (_pool && _pool.unbind) {
+      try { _pool.unbind(); } catch (e) {}
+      _pool.unbind = null;
+    }
+    var cv = (el.__s3d && el.__s3d.canvas) || (_pool && _pool.canvas);
+    if (cv && cv.parentNode === el) {
+      try { el.removeChild(cv); } catch (e) {}
+    }
+    if (_activeEl === el) _activeEl = null;
+    if (el.__s3d) el.__s3d = null;
+    el.innerHTML = '';
+  }
+
+  function dispose() {
+    if (_activeEl) destroy(_activeEl);
+    var p = _pool;
+    _pool = null;
+    var c = p && p.canvas;
+    if (p && p.unbind) { try { p.unbind(); } catch (e) {} }
+    try {
+      var gl = (p && p.ctx && p.ctx.gl) || (c && c.getContext && c.getContext('webgl2'));
+      var lose = gl && gl.getExtension && gl.getExtension('webgl_lose_context');
       if (lose) lose.loseContext();
     } catch (e) {}
-    el.__s3d = null;
-    el.innerHTML = '';
+    _gl3 = null;
+  }
+
+  function setCamera(el, preset) {
+    if (!el || !el.__s3d) return false;
+    var st = el.__s3d;
+    var target = null;
+    if (preset === '3/4' || preset === 'default') target = st.defaultCam;
+    else if (preset === 'side') target = { yaw: 88, pitch: 6, dist: 380 };
+    else if (preset === 'front') target = { yaw: 0, pitch: 8, dist: 385 };
+    else if (preset === 'rear') target = { yaw: 180, pitch: 10, dist: 390 };
+    if (!target) return false;
+    st.targetYaw = target.yaw;
+    st.targetPitch = target.pitch;
+    st.targetDist = target.dist;
+    st.preset = preset === 'default' ? '3/4' : preset;
+    st.camLerping = true;
+    st.interacted = true;
+    /* Step partway immediately so even single-frame / paused captures reflect the move. */
+    var dy = ((st.targetYaw - st.yaw + 540) % 360) - 180;
+    st.yaw += dy * 0.35;
+    st.pitch += (st.targetPitch - st.pitch) * 0.35;
+    st.dist += (st.targetDist - st.dist) * 0.35;
+    if (st.drawNow) st.drawNow();
+    return true;
+  }
+
+  function setTrail(el, on) {
+    if (!el || !el.__s3d) return false;
+    el.__s3d.trail = !!on;
+    el.__s3d.interacted = true;
+    if (el.__s3d.drawNow) el.__s3d.drawNow();
+    return true;
+  }
+
+  function seek(el, t) {
+    if (!el || !el.__s3d) return false;
+    var u = Number(t);
+    if (!isFinite(u)) u = 0;
+    u = ((u % 1) + 1) % 1;
+    el.__t = u;
+    el.__s3d.interacted = true;
+    if (el.__s3d.drawNow) el.__s3d.drawNow();
+    if (el.__s3d.onFrame) {
+      try { el.__s3d.onFrame(el.__t); } catch (e) {}
+    }
+    return true;
+  }
+
+  function bindCanvasControls(canvas, el, st) {
+    var ptrs = {};
+    var lastTapTs = 0, lastTapX = 0, lastTapY = 0;
+    function activeIds() { return Object.keys(ptrs); }
+
+    var onDown = function (e) {
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var ids = activeIds();
+      if (ids.length === 1) {
+        var now = Date.now();
+        if (now - lastTapTs < 300 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28) {
+          setCamera(el, '3/4');
+          lastTapTs = 0;
+        } else {
+          lastTapTs = now; lastTapX = e.clientX; lastTapY = e.clientY;
+        }
+        st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        st.pinchDist = 0;
+        st.camLerping = false;
+      } else if (ids.length >= 2) {
+        var a = ptrs[ids[0]], b = ptrs[ids[1]];
+        st.pinchDist = Math.hypot(b.x - a.x, b.y - a.y);
+        st.drag = null;
+        st.pinching = 1;
+        st.camLerping = false;
+      }
+    };
+
+    var onMove = function (e) {
+      if (!ptrs[e.pointerId]) return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = activeIds();
+      if (ids.length >= 2) {
+        var a = ptrs[ids[0]], b = ptrs[ids[1]];
+        var d = Math.hypot(b.x - a.x, b.y - a.y);
+        if (st.pinchDist > 1 && d > 1) {
+          st.dist = Math.max(180, Math.min(680, st.dist * (st.pinchDist / d)));
+          st.interacted = true;
+        }
+        st.pinchDist = d;
+        st.pinched = 1;
+      } else if (st.drag && st.drag.id === e.pointerId) {
+        st.yaw += (e.clientX - st.drag.x) * 0.55;
+        st.pitch = Math.max(-70, Math.min(80, st.pitch + (e.clientY - st.drag.y) * 0.35));
+        st.drag.x = e.clientX;
+        st.drag.y = e.clientY;
+        st.interacted = true;
+      }
+    };
+
+    var onRelease = function (e) {
+      delete ptrs[e.pointerId];
+      var ids = activeIds();
+      if (ids.length === 1) {
+        var rem = ptrs[ids[0]];
+        st.drag = { id: +ids[0], x: rem.x, y: rem.y };
+        st.pinchDist = 0;
+        st.pinching = 0;
+      } else if (!ids.length) {
+        st.drag = null;
+        st.pinchDist = 0;
+        st.pinching = 0;
+      }
+    };
+
+    var onDbl = function (e) {
+      e.preventDefault();
+      setCamera(el, '3/4');
+    };
+
+    var onWheel = function (e) {
+      e.preventDefault();
+      st.camLerping = false;
+      st.dist = Math.max(180, Math.min(680, st.dist + e.deltaY * 0.45));
+      st.interacted = true;
+    };
+
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onRelease);
+    canvas.addEventListener('pointercancel', onRelease);
+    canvas.addEventListener('dblclick', onDbl);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+
+    return function unbind() {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onRelease);
+      canvas.removeEventListener('pointercancel', onRelease);
+      canvas.removeEventListener('dblclick', onDbl);
+      canvas.removeEventListener('wheel', onWheel);
+    };
   }
 
   function start(el, id, env) {
     if (!el || !has3D(id) || !capable()) return false;
+    if (_activeEl && _activeEl !== el) destroy(_activeEl);
     destroy(el);
-    /* The app's play flag (`demoPlay`) is a local in index.html's script scope, not a window global.
-       Rather than reach for it by a scoping trick, the app passes it in — which keeps this module
-       loadable and testable on its own, and makes the dependency explicit at the call site. */
     env = env || {};
     var isPlaying = env.playing || function () { return true; };
     var prefersStill = env.reduced || function () {
       try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
       catch (e) { return false; }
     };
-    /* The phase label and progress bar live in the app's shared HUD. The 2D loop updates them from
-       its own frame; if this loop did not, the HUD would freeze on whatever the last 2D frame left
-       there while the 3D body kept moving — the screen would confidently name the wrong phase. The
-       app passes its own updater in, so `stageAt()` stays the single source of phase truth. */
     var onFrame = env.onFrame || function () {};
 
     var clipName = clipFor(id), clip = S3D.CLIPS[clipName], ch = character();
-    /* `.animstage` carries 6px of padding per side and `clientWidth` INCLUDES padding, so the content
-       box is 12px narrower. Sizing straight from clientWidth overflows the card by 12px. */
     var size = Math.max(180, Math.min(340, (el.clientWidth || 300) - 12));
     var dpr = Math.min(2, root.devicePixelRatio || 1);
+    var pw = Math.round(size * dpr), ph = Math.round(size * dpr);
 
-    var canvas = document.createElement('canvas');
-    canvas.width = Math.round(size * dpr);
-    canvas.height = Math.round(size * dpr);
-    canvas.style.width = '100%';
-    /* height:auto is load-bearing. The stylesheet only sets `height:auto` for `.animstage svg`, and a
-       canvas is not an svg — without it the canvas lays out at its ATTRIBUTE height (size*dpr, so
-       ~680px at dpr 2) while being stretched to 100% wide, giving a squashed figure in a tall box. */
-    canvas.style.height = 'auto';
-    canvas.style.aspectRatio = '1 / 1';
-    canvas.style.display = 'block';
-    canvas.style.borderRadius = '12px';
-    canvas.style.touchAction = 'none';            /* so a drag orbits instead of scrolling the sheet */
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Three-dimensional technique demonstration, measured from reference video');
+    var canvas, ctx;
+    var lost = !!(_pool && _pool.ctx && _pool.ctx.gl && _pool.ctx.gl.isContextLost && _pool.ctx.gl.isContextLost());
+    if (lost) _pool = null;
+
+    var canReuse = !!(_pool && _pool.renderer === R && _pool.ctx && _pool.ctx.gl);
+    if (canReuse) {
+      canvas = _pool.canvas;
+      ctx = _pool.ctx;
+      if (_pool.unbind) {
+        try { _pool.unbind(); } catch (e) {}
+        _pool.unbind = null;
+      }
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+    } else {
+      canvas = document.createElement('canvas');
+      canvas.width = pw;
+      canvas.height = ph;
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+      canvas.style.aspectRatio = '1 / 1';
+      canvas.style.display = 'block';
+      canvas.style.borderRadius = '12px';
+      canvas.style.touchAction = 'none';
+      canvas.setAttribute('role', 'img');
+      try { ctx = R.makeCtx(canvas, ch, _geo); }
+      catch (e) { _pool = null; destroy(el); el.innerHTML = ''; return false; }
+      _pool = { canvas: canvas, ctx: ctx, renderer: R, unbind: null };
+    }
+    canvas.setAttribute('aria-label', isMeasured(id)
+      ? 'Three-dimensional technique demonstration, measured from reference video'
+      : 'Three-dimensional biomechanical technique guide');
     el.appendChild(canvas);
 
-    var ctx;
-    try { ctx = R.makeCtx(canvas, ch, _geo); }
-    catch (e) { destroy(el); el.innerHTML = ''; return false; }   /* shader/context failure: 2D demo wins */
+    var defCam = defaultCamFor(id, clipName);
+    var masks = resolveMasks(id, clipName, env);
+    var trailPayload = trailPayloadFor(id, clipName, 48);
+    var trailDefault = env.trail !== undefined ? !!(typeof env.trail === 'function' ? env.trail() : env.trail) : true;
+    var still = !!prefersStill();
 
     var st = el.__s3d = {
-      ctx: ctx, canvas: canvas, clip: clipName,
-      yaw: 30, pitch: 8, dist: 430, drag: null,
-      pinching: 0, pinched: 0
+      ctx: ctx, canvas: canvas, clip: clipName, id: id,
+      defaultCam: defCam,
+      yaw: defCam.yaw, pitch: defCam.pitch, dist: defCam.dist,
+      targetYaw: defCam.yaw, targetPitch: defCam.pitch, targetDist: defCam.dist,
+      preset: '3/4', camLerping: false,
+      drag: null, pinchDist: 0, pinching: 0, pinched: 0,
+      trail: trailDefault,
+      trailPts: trailPayload,
+      primaryMask: masks.primary,
+      secondaryMask: masks.secondary,
+      stillMode: still,
+      interacted: false,
+      onFrame: onFrame,
+      drawNow: null
     };
 
-    /* Orbit / zoom. Pointer events cover mouse, pen and touch in one path, which matters because
-       this sheet is read at 360-430 px on a phone. */
-    canvas.addEventListener('pointerdown', function (e) {
-      st.drag = { x: e.clientX, y: e.clientY };
-      canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener('pointermove', function (e) {
-      if (!st.drag) return;
-      st.yaw += (e.clientX - st.drag.x) * 0.5;
-      st.pitch = Math.max(-70, Math.min(80, st.pitch + (e.clientY - st.drag.y) * 0.3));
-      st.drag = { x: e.clientX, y: e.clientY };
-    });
-    var release = function () { st.drag = null; };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', release);
-    canvas.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      st.dist = Math.max(160, Math.min(1000, st.dist + e.deltaY * 0.5));
-    }, { passive: false });
+    var drawNow = function () {
+      var u = el.__t || 0;
+      var ev = S3D.sample(ch, clipName, u * clip.duration);
+      var cam = R.camera('persp', canvas.width / canvas.height, st.yaw, st.pitch, st.dist);
+      var accentRgb = readAccentRgb(env);
+      R.draw(ctx, ev, cam, {
+        skeleton: !!st.skeleton,
+        props: propsFor(ev, clipName),
+        primaryMask: st.primaryMask,
+        secondaryMask: st.secondaryMask,
+        activation: activationAt(u),
+        accentRgb: accentRgb,
+        accent: accentRgb,
+        trail: st.trail ? st.trailPts : null,
+        trailProgress: u
+      });
+    };
+    st.drawNow = drawNow;
+
+    _activeEl = el;
+    _pool.unbind = bindCanvasControls(canvas, el, st);
 
     el.__id = id;
     el.__t = 0;
-    var t0 = null, last = null;
+    var lastTs = null;
 
     var frame = function (ts) {
-      if (t0 === null) { t0 = ts; last = ts; }
-      if (isPlaying()) {
-        /* Same arithmetic as startAnimLoop, so `demoStep` and the progress bar stay in step. */
-        el.__t = (((ts - t0) % TEMPO_CYCLE_MS) + TEMPO_CYCLE_MS) % TEMPO_CYCLE_MS / TEMPO_CYCLE_MS;
-      } else {
-        t0 = ts - (el.__t || 0) * TEMPO_CYCLE_MS;
+      if (lastTs === null) lastTs = ts;
+      var dt = Math.max(0, Math.min(100, ts - lastTs));
+      lastTs = ts;
+      var speed = 1;
+      try {
+        var sp = typeof env.speed === 'function' ? env.speed() : env.speed;
+        if (typeof sp === 'number' && isFinite(sp) && sp > 0) speed = sp;
+      } catch (e) {}
+
+      if (isPlaying() && !st.stillMode) {
+        el.__t = ((el.__t + dt * speed / TEMPO_CYCLE_MS) % 1 + 1) % 1;
       }
-      last = ts;
-      var ev = S3D.sample(ch, clipName, el.__t * clip.duration);
-      R.draw(ctx, ev, R.camera('persp', canvas.width / canvas.height, st.yaw, st.pitch, st.dist),
-             { skeleton: !!st.skeleton, props: propsFor(ev, clipName) });
+
+      if (!st.drag && !st.pinchDist && st.camLerping) {
+        var alpha = Math.min(1, Math.max(0.14, dt * 0.012));
+        var dy = ((st.targetYaw - st.yaw + 540) % 360) - 180;
+        var dp = st.targetPitch - st.pitch;
+        var dd = st.targetDist - st.dist;
+        st.yaw += dy * alpha;
+        st.pitch += dp * alpha;
+        st.dist += dd * alpha;
+        if (Math.abs(dy) < 0.05 && Math.abs(dp) < 0.05 && Math.abs(dd) < 0.2) {
+          st.yaw = st.targetYaw;
+          st.pitch = st.targetPitch;
+          st.dist = st.targetDist;
+          st.camLerping = false;
+        }
+      }
+
+      if (!st.stillMode || st.drag || st.pinchDist || st.camLerping || st.interacted) {
+        drawNow();
+      }
       try { onFrame(el.__t); } catch (e) {}
       el.__raf = requestAnimationFrame(frame);
     };
 
     try {
-      var ev0 = S3D.sample(ch, clipName, 0);
-      R.draw(ctx, ev0, R.camera('persp', canvas.width / canvas.height, st.yaw, st.pitch, st.dist),
-             { props: propsFor(ev0, clipName) });
+      if (still) {
+        var a = S3D.sample(ch, clipName, 0), b = S3D.sample(ch, clipName, clip.duration * 0.5);
+        var acc0 = readAccentRgb(env);
+        var half = Math.floor(canvas.width / 2), vy = Math.floor((canvas.width - half) / 2);
+        ctx.gl.clearColor(0.051, 0.059, 0.075, 1);
+        ctx.gl.clear(ctx.gl.COLOR_BUFFER_BIT | ctx.gl.DEPTH_BUFFER_BIT);
+        R.drawCell(ctx, 0, vy, half, a, R.camera('persp', 1, st.yaw, st.pitch, st.dist), {
+          props: propsFor(a, clipName),
+          primaryMask: st.primaryMask,
+          secondaryMask: st.secondaryMask,
+          activation: activationAt(0),
+          accentRgb: acc0,
+          accent: acc0,
+          trail: st.trail ? st.trailPts : null,
+          trailProgress: 0
+        });
+        R.drawCell(ctx, half, vy, half, b, R.camera('persp', 1, st.yaw, st.pitch, st.dist), {
+          props: propsFor(b, clipName),
+          primaryMask: st.primaryMask,
+          secondaryMask: st.secondaryMask,
+          activation: activationAt(0.5),
+          accentRgb: acc0,
+          accent: acc0,
+          trail: st.trail ? st.trailPts : null,
+          trailProgress: 0.5
+        });
+      } else {
+        drawNow();
+      }
     } catch (e) { destroy(el); return false; }
 
-    if (prefersStill()) {
-      /* Respect the preference: draw the two extremes side by side as one still instead of
-         animating, exactly as the 2D engine does with renderStill(). */
-      try {
-        var a = S3D.sample(ch, clipName, 0), b = S3D.sample(ch, clipName, clip.duration * 0.5);
-        R.drawCell(ctx, 0, 0, canvas.width, a, R.camera('persp', 1, st.yaw, st.pitch, st.dist),
-                   { props: propsFor(a, clipName) });
-        R.drawCell(ctx, canvas.width / 2, 0, canvas.width / 2, b,
-                   R.camera('persp', 1, st.yaw, st.pitch, st.dist),
-                   { props: propsFor(b, clipName) });
-      } catch (e) {}
-      el.__raf = requestAnimationFrame(frame);      /* still orbitable, just not advancing */
-      return true;
-    }
     el.__raf = requestAnimationFrame(frame);
     return true;
   }
 
-  root.S3D_APP = {
+  return {
     has3D: has3D,
     capable: capable,
     clipFor: clipFor,
+    isMeasured: isMeasured,
+    isGuide: isGuide,
+    badge: badge,
     provenance: provenance,
     phaseAligned: phaseAligned,
+    cuesFor: cuesFor,
+    presets: presets,
+    setCamera: setCamera,
+    setTrail: setTrail,
+    seek: seek,
+    trailFor: trailFor,
     start: start,
     destroy: destroy,
-    /* Exposed so the audit and the browser probes can ask what the app believes without
-       re-deriving the mapping. */
+    dispose: dispose,
     mapping: function () {
       var out = {};
-      Object.keys(CLIP_FOR_EX).forEach(function (k) { out[k] = CLIP_FOR_EX[k]; });
+      Object.keys(MEASURED_FOR_EX).forEach(function (k) { out[k] = MEASURED_FOR_EX[k]; });
+      Object.keys(GUIDE_FOR_EX).forEach(function (k) { out[k] = GUIDE_FOR_EX[k]; });
       return out;
     }
   };
-})(typeof window !== 'undefined' ? window : this);
+});
