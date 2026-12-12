@@ -79,7 +79,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
-  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openCustomEx','openSplitBuilder','PTCoach'];
+  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3177,8 +3177,8 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     /* 1. Build tags, BAK_KEEP, freshProfile, adoptBackup, PTCoach surface */
     const swSrc4 = fs.readFileSync('sw.js', 'utf8');
     const swBuild4 = (swSrc4.match(/const BUILD = '([^']+)'/) || [])[1];
-    ok(api.APP_BUILD === '2026-12-12e' && swBuild4 === '2026-12-12e',
-      'APP_BUILD === sw.js BUILD === 2026-12-12e');
+    ok(api.APP_BUILD === swBuild4 && api.APP_BUILD >= '2026-12-12e',
+      'APP_BUILD === sw.js BUILD (' + api.APP_BUILD + ')');
     ok(!!api.PTCoach && typeof api.PTCoach.gradeWeekly === 'function' && typeof api.PTCoach.buildCoachSession === 'function',
       'PTCoach engine is mounted and exposed cleanly');
     ok(['meso', 'progStyle', 'checkin'].every(k => api.BAK_KEEP.indexOf(k) >= 0),
@@ -3497,6 +3497,111 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     live().dayEx = origDayEx;
     live().bwLog = origBw;
     api.syncRoutinesFromState();
+    api.saveLS();
+  }
+}
+
+/* ---------- 42. SCROLL PRESERVATION · sheets & main view ---------- */
+sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retention');
+{
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
+  ok(api.APP_BUILD === '2026-12-12f' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-12f (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+
+  const ovl = getEl('#ovl');
+  const origClassList = ovl.classList;
+  const origOvlQs = ovl.querySelector;
+  const origOvlHtml = ovl.innerHTML;
+  const origScrollTo = sandbox.scrollTo;
+  const origScrollY = sandbox.scrollY;
+  const origProgStyle = JSON.parse(JSON.stringify(api.__S().progStyle || {}));
+  const origInjuries = JSON.parse(JSON.stringify((api.prof().injuries) || []));
+  const origSfx = api.__S().sfx;
+
+  try {
+    let sheetNode = null;
+    let ovlHtml = '';
+    const classes = new Set();
+    Object.defineProperty(ovl, 'innerHTML', {
+      configurable: true,
+      get() { return ovlHtml; },
+      set(v) {
+        ovlHtml = String(v || '');
+        sheetNode = ovlHtml.includes('class="sheet"') ? Object.assign(makeEl(), { isConnected: true }) : null;
+      }
+    });
+    ovl.classList = {
+      add(c) { classes.add(c); },
+      remove(c) { classes.delete(c); },
+      toggle(c, f) { const on = f === undefined ? !classes.has(c) : !!f; if (on) this.add(c); else this.remove(c); },
+      contains(c) { return classes.has(c); }
+    };
+    ovl.querySelector = s => (s === '.sheet' && classes.has('on')) ? sheetNode : null;
+
+    sandbox.scrollTo = (_x, y) => { sandbox.scrollY = y; };
+    sandbox.scrollY = 520;
+
+    /* Profile in-place repaint keeps sheet node & scrollTop */
+    api.openProfile();
+    ok(api.modalOpen() && !!sheetNode, 'openProfile opens sheet');
+    const profSheet = sheetNode;
+    profSheet.scrollTop = 450;
+    api.G.toggleInjury('Shoulders');
+    ok(sheetNode === profSheet && profSheet.scrollTop === 450 && profSheet.innerHTML.includes('Your profile'),
+      'G.toggleInjury repaints Profile in place keeping sheet node and scrollTop=450');
+
+    /* Settings in-place repaint keeps sheet node & scrollTop */
+    advance(1000);
+    api.G.openSettings();
+    const setSheet = sheetNode;
+    ok(setSheet && setSheet !== profSheet, 'opening a different modal creates a fresh sheet node');
+    setSheet.scrollTop = 420;
+    api.G.setSfx(false);
+    ok(sheetNode === setSheet && setSheet.scrollTop === 420 && setSheet.innerHTML.includes('Settings'),
+      'G.setSfx repaints Settings in place keeping sheet node and scrollTop=420');
+
+    /* Check-in in-place repaint keeps sheet node & scrollTop */
+    api.openCheckin();
+    const ckSheet = sheetNode;
+    ckSheet.scrollTop = 180;
+    api.G.setCheckinVal('sleep', 2);
+    ok(sheetNode === ckSheet && ckSheet.scrollTop === 180 && ckSheet.innerHTML.includes('5-Sec Check-In'),
+      'G.setCheckinVal repaints Check-In in place keeping sheet node and scrollTop=180');
+
+    /* ProgStyle in-place repaint keeps sheet node & scrollTop */
+    api.openProgStyle('bench');
+    const psSheet = sheetNode;
+    psSheet.scrollTop = 200;
+    api.G.setProgStyle('bench', 'topback');
+    ok(sheetNode === psSheet && psSheet.scrollTop === 200 && psSheet.innerHTML.includes('Top Set'),
+      'G.setProgStyle repaints Progression Style in place keeping sheet node and scrollTop=200');
+
+    /* Simulate background scroll drift while modal open -> closeModal restores pre-modal scrollY */
+    sandbox.scrollY = 0;
+    api.G.closeModal();
+    ok(!api.modalOpen() && sandbox.scrollY === 520,
+      'closeModal closes sheet and restores pre-modal window.scrollY=520 (got ' + sandbox.scrollY + ')');
+
+    /* rerender() keeps scrollY on same tab, resets on tab switch or nav(v, true) */
+    api.nav('coach');
+    ok(sandbox.scrollY === 0, 'switching tab via nav("coach") resets scrollY to 0');
+    sandbox.scrollY = 640;
+    api.rerender();
+    ok(sandbox.scrollY === 640, 'same-tab rerender() preserves window.scrollY=640');
+    api.nav('coach', true);
+    ok(sandbox.scrollY === 0, 'nav("coach", true) explicitly resets window.scrollY to 0');
+    api.nav('train', true);
+  } finally {
+    delete ovl.innerHTML;
+    ovl.classList = origClassList;
+    ovl.querySelector = origOvlQs;
+    ovl.innerHTML = origOvlHtml;
+    sandbox.scrollTo = origScrollTo;
+    sandbox.scrollY = origScrollY;
+    api.__S().progStyle = origProgStyle;
+    api.prof().injuries = origInjuries;
+    if (origSfx === undefined) delete api.__S().sfx; else api.__S().sfx = origSfx;
     api.saveLS();
   }
 }
