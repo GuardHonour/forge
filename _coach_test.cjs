@@ -76,7 +76,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'diagnose','vCoach','rxRows','avoided','confidence','adherence','acwr','balance','deloadCheck','rampCheck','readiness',
   'weekStreak','streakTarget','project','seed','todayISO','addDays','mondayOf','fw','wl','dw','uw','snapW','gridOf','stepLoad','isBw','isBwEx','scoreByReps','loadLbl','wCell','compactW','repLoad','allLifts','recentPRs','scoreOf','sessionLoad','loadTrend','e1Baseline','slopeXY','progIndex','nextDayName','latest','entryVol','vTrain','KINDS','setKind','kindOf','isWarm','countsVol','countsE1','volSets','e1Sets','warmCount','ROUTINES','parseBackup','adoptBackup','backupState','backupLine','hasPreImport','sortHist','recountSession','curEditSession','openSessionEdit','bwSorted','bwLatest','bwSeries','bwAt','logBw','bwTrend','svgBw','bwSection','U','muscleSets','SBD_NORMS','SBD_LIFTS','SBD_DECILES','IPF_CLASSES','stdSex','stdClass','stdRatio','stdBand','standardsSection','G','adjustAfterSet',
   'vProg','vHist','vPlan','vLib','compW','locW','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
-  'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady'];
+  'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
+  'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl};';
@@ -2522,7 +2523,256 @@ sect('REGRESSION 2026-12 · bug fixes and UI contract');
     live().profile = origProf;
     live().bwLog = origBw;
     live().dayEx = origDayEx;
+    api.syncRoutinesFromState();
     sandbox.document.createElement = origCreateEl;
+    if (typeof api.saveLS === 'function') api.saveLS();
+  }
+}
+
+/* ---------- 38. PHASE 1 · athletic UI, body map, plate loader, rest HUD, live dock, supersets, SFX & finish poster ---------- */
+sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & finish poster');
+{
+  const origHist = live().hist;
+  const origUnit = live().unit;
+  const origSfx = live().sfx;
+  const origBar = live().barKg;
+  const origGetById = sandbox.document.getElementById;
+  const origCreateEl = sandbox.document.createElement;
+  const origAC = sandbox.AudioContext;
+  try {
+    /* 1. Static & structural invariants */
+    const swSrc2 = fs.readFileSync('sw.js', 'utf8');
+    const swBuild2 = (swSrc2.match(/const BUILD = '([^']+)'/) || [])[1];
+    ok(api.APP_BUILD === swBuild2 && api.APP_BUILD === '2026-12-12b', 'APP_BUILD and sw.js BUILD match (' + api.APP_BUILD + ')');
+    ok((src.match(/env\(safe-area/g) || []).length === 2, 'CSS preserves exact 2 env(safe-area-inset-*) declarations');
+    ok((src.match(/<script>/g) || []).length === 1 && src.includes('FORGE-3D BEGIN') && src.includes('FORGE-3D END'),
+      'single <script> block and FORGE-3D markers preserved');
+    ok(/<div id="livedock"[^>]*><\/div>\s*<nav id="nav">\s*<span id="nav-ind"/.test(src),
+      '#livedock sits right above <nav id="nav"> and #nav-ind sits inside <nav id="nav">');
+    ok(!/font-family:\s*var\(--font-display\)(?!\s*,)/.test(src),
+      'every CSS font-family:var(--font-display) rule includes fallback');
+
+    /* 2. Interactive SVG anatomical muscle body map + 4 surfaces */
+    const bmHeat = api.svgBodyMap({ chest: 0.9, lats: 0.3 }, { mode: 'heat', status: { lats: 'under' }, details: { chest: '12 sets', lats: '2 sets' } });
+    ok(bmHeat.includes('viewBox="0 0 320 200"') && bmHeat.includes('>FRONT<') && bmHeat.includes('>BACK<'),
+      'svgBodyMap renders 320x200 Front & Back silhouettes');
+    const bmIds = ['chest', 'frontdelts', 'sidedelts', 'reardelts', 'biceps', 'triceps', 'lats', 'midback', 'quads', 'hams', 'glutes', 'calves', 'abs', 'forearms', 'erectors'];
+    ok(bmIds.every(m => bmHeat.includes('data-m="' + m + '"')), 'svgBodyMap renders all 15 clickable muscle groups');
+    ok(bmHeat.includes('data-m="lats" fill="var(--hot)"') && bmHeat.includes('data-m="chest" fill="var(--volt)"'),
+      'svgBodyMap heat mode highlights under-target muscles in --hot and trained in --volt');
+    const bmTarget = api.svgBodyMap({ chest: 1, triceps: 0.45 }, { mode: 'target' });
+    ok(bmTarget.includes('data-m="chest" fill="var(--volt)" fill-opacity="0.92"') && bmTarget.includes('data-m="triceps" fill="var(--volt)" fill-opacity="0.38"'),
+      'svgBodyMap target mode distinguishes primary (0.92) vs secondary (0.38)');
+    let tapErr = null;
+    try { api.G.bodyMapTap('chest', 'Chest', '12 / 15 sets'); } catch (e) { tapErr = e; }
+    ok(!tapErr, 'G.bodyMapTap runs cleanly without throwing');
+
+    live().hist = api.seed().hist;
+    const trHtml = api.vTrain();
+    const coHtml = api.vCoach();
+    const prHtml = api.vProg();
+    ok(trHtml.includes('poster-cta') && trHtml.includes('bm-svg') && divBalance(trHtml) === 0,
+      'vTrain renders Volt poster CTA and next-day target muscle map with balanced divs');
+    ok(coHtml.includes('Weekly volume audit') && coHtml.includes('bm-svg') && divBalance(coHtml) === 0,
+      'vCoach renders body map in Weekly volume audit with balanced divs');
+    ok(prHtml.includes('Hard sets by muscle') && prHtml.includes('bm-svg') && divBalance(prHtml) === 0,
+      'vProg renders body map in Hard sets by muscle with balanced divs');
+
+    advance(1000);
+    api.G.openExSheet('bench');
+    const exHtml = els['#ovl'].innerHTML;
+    ok(exHtml.includes('TARGET MUSCLES') && exHtml.includes('bm-svg') && divBalance(exHtml) === 0,
+      'openExSheet renders TARGET MUSCLES body map with balanced divs');
+    api.G.closeModal();
+
+    /* 3. Color-coded barbell plate loader + clickable .rxplates + live hint */
+    live().unit = 'kg';
+    live().barKg = 20;
+    const pbSvgKg = api.svgPlateBar(api.barbellPlates(102.5));
+    ok(pbSvgKg.includes('<svg') && pbSvgKg.includes('#2f7cf6') && pbSvgKg.includes('#a6aeb8') && pbSvgKg.includes('20 KG BAR'),
+      'svgPlateBar renders color-coded kg plates and bar weight');
+    live().unit = 'lb';
+    const pbSvgLb = api.svgPlateBar(api.barbellPlates(102.06));
+    ok(pbSvgLb.includes('45 LB BAR') && pbSvgLb.includes('#2f7cf6'),
+      'svgPlateBar switches cleanly to lb plates');
+    live().unit = 'kg';
+
+    api.G.openPlateCalc(100, 'Barbell Bench Press');
+    const pcHtml = els['#ovl'].innerHTML;
+    ok(pcHtml.includes('Plate Loader') && pcHtml.includes('id="pc-vis"') && pcHtml.includes('id="pc-w"') && divBalance(pcHtml) === 0,
+      'openPlateCalc renders balanced Plate Loader modal with live SVG and weight input');
+    const fakePcVis = makeEl();
+    const fakePcW = makeEl();
+    sandbox.document.getElementById = id => (id === 'pc-vis' ? fakePcVis : id === 'pc-w' ? fakePcW : null);
+    api.G.plateCalcBump(1);
+    ok(fakePcW.value === '102.5' && fakePcVis.innerHTML.includes('#a6aeb8'),
+      'plateCalcBump(+1) steps 2.5 kg and updates live SVG bar');
+    api.G.plateCalcInput('140');
+    ok(fakePcVis.innerHTML.includes('20 + 20 + 20'),
+      'plateCalcInput updates live SVG breakdown');
+    api.G.plateCalcBar(15);
+    ok(api.barSetting() === 15 && els['#ovl'].innerHTML.includes('15 KG BAR'),
+      'plateCalcBar(15) updates bar weight toggle in place');
+    live().barKg = 20;
+    sandbox.document.getElementById = origGetById;
+    api.G.closeModal();
+
+    /* 4. Live dock + Rest Timer HUD + Supersets + Finish Poster */
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sessHtml = api.vSession();
+    ok(/<button[^>]*class="rxplates"[^>]*onclick="G\.openPlateCalc\(/.test(sessHtml) && sessHtml.includes('Session muscle map') && divBalance(sessHtml) === 0,
+      'vSession renders tappable .rxplates button, session muscle map, and balanced divs');
+
+    /* Live dock visibility across tabs */
+    const dockEl = makeEl();
+    let bodyHasDock = false;
+    const origToggle = sandbox.document.body.classList.toggle;
+    sandbox.document.body.classList.toggle = (cls, on) => { if (cls === 'has-dock') bodyHasDock = !!on; };
+    sandbox.document.getElementById = id => (id === 'livedock' ? dockEl : null);
+    api.G.nav('train');
+    ok(!bodyHasDock && dockEl.innerHTML === '', 'live dock hidden on Train tab');
+    api.G.nav('coach');
+    ok(bodyHasDock && dockEl.innerHTML.includes('RESUME') && dockEl.innerHTML.includes('data-dock-elap'),
+      'live dock renders on non-Train tab with active session + RESUME button + live timer');
+    api.G.nav('train');
+    sandbox.document.body.classList.toggle = origToggle;
+    sandbox.document.getElementById = origGetById;
+
+    /* Rest Timer HUD + presets + countdown SFX */
+    api.G.openRestHud();
+    const hudHtml = els['#ovl'].innerHTML;
+    ok(hudHtml.includes('id="hud-fg"') && hudHtml.includes('id="hud-time"') && hudHtml.includes('restPreset(90)') && divBalance(hudHtml) === 0,
+      'openRestHud renders balanced timer HUD with SVG ring and preset chips');
+    api.G.restPreset(90);
+    ok(api.T.total === 90 && api.T.end > FakeDate.now(), 'restPreset(90) starts 90s rest timer');
+    api.restStop(false);
+    api.G.closeModal();
+
+    /* Supersets: link, render rail/badge, alternate checkSet, combined rest, unlink cleanup */
+    api.G.toggleSuperset(0);
+    const sLive = api.sessRef();
+    ok(sLive.entries[0].ss === 'A' && sLive.entries[1].ss === 'A',
+      'toggleSuperset(0) pairs entries 0 and 1 under shared group A');
+    const ssHtml = api.vSession();
+    ok(ssHtml.includes('ss-card') && ssHtml.includes('ss-end') && ssHtml.includes('SUPERSET A') && ssHtml.includes('Unlink A'),
+      'vSession renders Volt left rail classes (.ss-card, .ss-end), SUPERSET A badge, and Unlink button');
+
+    api.restStop(false);
+    sLive.entries[0].sets.forEach(st => { st.w = 80; st.r = 8; });
+    sLive.entries[1].sets.forEach(st => { st.w = 65; st.r = 10; });
+    api.G.checkSet(0, 0);
+    ok(api.T.end === null && sLive.entries[0].sets[0].done === true && !sLive.entries[1].sets[0].done,
+      'superset checkSet on first entry holds combined rest timer until partner completes round');
+    api.G.checkSet(1, 0);
+    const wantSSRest = Math.max(api.EXBY[sLive.entries[0].id].def.rest, api.EXBY[sLive.entries[1].id].def.rest);
+    ok(api.T.end !== null && api.T.label === 'SUPERSET A' && api.T.total === wantSSRest,
+      'completing partner round fires combined rest timer ("SUPERSET A", ' + wantSSRest + 's)');
+    api.restStop(false);
+
+    api.G.toggleSuperset(0);
+    ok(!sLive.entries[0].ss && !sLive.entries[1].ss,
+      'unlinking entry clears en.ss and cleans solo partner');
+
+    /* 5. Finish Poster + downloadPoster + patchSetUI fallback */
+    advance(1000);
+    api.G.finishFlow();
+    const finHtml = els['#ovl'].innerHTML;
+    ok(finHtml.includes('poster-head') && finHtml.includes('Save Poster (.png)') && finHtml.includes('Save session') && divBalance(finHtml) === 0,
+      'finishFlow renders balanced athletic finish poster with PNG download button');
+    let dlErr = null;
+    try { api.G.downloadPoster(); } catch (e) { dlErr = e; }
+    ok(!dlErr, 'G.downloadPoster runs safely in Node stub without throwing');
+    api.G.closeModal();
+
+    ok(api.patchSetUI(0, 0, { fromCheck: true }) === false && api.patchSetUI(99, 0) === false,
+      'patchSetUI falls back safely when card/DOM nodes are absent or disconnected');
+    {
+      const origQS = sandbox.document.querySelector;
+      const origQSA = sandbox.document.querySelectorAll;
+      const fakeCard = makeEl(); fakeCard.isConnected = true;
+      const fakeRow = makeEl(); fakeRow.isConnected = true;
+      const fakeChk = makeEl();
+      const fakeVol = makeEl();
+      const fakeSets = makeEl();
+      const fakeFill = makeEl();
+      const fakeProgTxt = makeEl();
+      fakeRow.querySelector = s => (s === '.chk' ? fakeChk : null);
+      sandbox.document.getElementById = id => (id === 'xcard-0' ? fakeCard : null);
+      sandbox.document.querySelector = s => (s === '[data-row="0-0"]' ? fakeRow
+        : s === '[data-vol]' ? fakeVol
+        : s === '[data-sets]' ? fakeSets
+        : s === '.sess-prog-fill' ? fakeFill
+        : s === '[data-prog-txt]' ? fakeProgTxt : origQS(s));
+      sandbox.document.querySelectorAll = () => [];
+      ok(api.patchSetUI(0, 0, { fromCheck: true }) === true && fakeFill.style.width && fakeProgTxt.textContent.includes('%'),
+        'patchSetUI updates progress fill, sets text, and volume in place when DOM is connected');
+      sandbox.document.getElementById = origGetById;
+      sandbox.document.querySelector = origQS;
+      sandbox.document.querySelectorAll = origQSA;
+    }
+
+    /* 6. Web Audio SFX & haptics setting + BAK_KEEP + throttle */
+    ok(api.sfxOn() === true, 'sfxOn() defaults to true');
+    ok(api.BAK_KEEP.indexOf('sfx') >= 0, 'BAK_KEEP includes sfx');
+    api.G.setSfx(false);
+    ok(api.sfxOn() === false && live().sfx === false, 'G.setSfx(false) mutes SFX');
+    const sfxOscs = [];
+    sandbox.AudioContext = function () {
+      return {
+        state: 'running', currentTime: 0, destination: {},
+        resume: () => Promise.resolve(),
+        createBuffer: () => ({}), createBufferSource: () => ({ buffer: null, connect() {}, start() {} }),
+        createOscillator: () => ({ type: 'sine', frequency: { setValueAtTime(f) { sfxOscs.push(f); } }, connect() {}, start() {}, stop() {} }),
+        createGain: () => ({ gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} })
+      };
+    };
+    ok(api.playSfx('check') === false, 'muted SFX produces zero oscillators');
+    api.G.setSfx(true);
+    api.G.closeModal();
+    api.playSfx('tick');
+    api.playSfx('tick'); /* within 55ms -> throttled */
+    const afterTick = sfxOscs.length;
+    advance(80);
+    api.playSfx('tick');
+    ok(afterTick === 1 && sfxOscs.length === 2, 'playSfx("tick") throttles calls within 55ms');
+    const beforePr = sfxOscs.length;
+    api.playSfx('pr');
+    ok(sfxOscs.length === beforePr + 4, 'playSfx("pr") synthesizes 4-note fanfare');
+
+    /* 7. QA audit fixes: slide clip, --on-volt AA contrast across all 8 themes, safeVibrate guard */
+    ok(/main\{[^}]*overflow-x:\s*clip/.test(src), 'main uses overflow-x:clip so vinR/vinL slides never trigger horizontal overflow');
+    const crRatio = (a, b) => { const la = api.relLum(a), lb = api.relLum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+    const lowOnVolt = Object.entries(api.THEMES).map(([id, t]) => {
+      const on = t.vars.on || api.bestOn(t.vars.volt);
+      return { id, r: crRatio(t.vars.volt, on) };
+    }).filter(x => x.r < 4.5);
+    ok(lowOnVolt.length === 0, 'all 8 themes pass WCAG AA >=4.5:1 for --on-volt on --volt' + (lowOnVolt.length ? ' FAILED: ' + JSON.stringify(lowOnVolt) : ''));
+
+    let vibCalled = 0;
+    const origNav = Object.getOwnPropertyDescriptor(sandbox, 'navigator');
+    sandbox.navigator.vibrate = () => { vibCalled++; };
+    sandbox.navigator.userActivation = { hasBeenActive: false };
+    api.safeVibrate(20);
+    ok(vibCalled === 0, 'safeVibrate suppresses navigator.vibrate before user activation');
+    sandbox.navigator.userActivation = { hasBeenActive: true };
+    api.safeVibrate(20);
+    ok(vibCalled === 1, 'safeVibrate permits navigator.vibrate after user activation');
+    delete sandbox.navigator.vibrate;
+    delete sandbox.navigator.userActivation;
+    if (origNav && origNav.value) Object.assign(sandbox.navigator, origNav.value);
+
+    advance(1000);
+    api.G.discard();
+  } finally {
+    live().hist = origHist;
+    live().unit = origUnit;
+    live().sfx = origSfx;
+    live().barKg = origBar;
+    sandbox.document.getElementById = origGetById;
+    sandbox.document.createElement = origCreateEl;
+    sandbox.AudioContext = origAC;
+    api.restStop(false);
     if (typeof api.saveLS === 'function') api.saveLS();
   }
 }
