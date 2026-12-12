@@ -78,7 +78,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'vProg','vHist','vPlan','vLib','compW','locW','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
-  'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D'];
+  'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
+  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openCustomEx','openSplitBuilder'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -2165,12 +2166,13 @@ sect('LIVE SESSION · in-place exercise swap (with confirm guard) and card reord
   ok(!swapHtml.includes('Back Squat') && !swapHtml.includes("doLiveSwap(0,'incline-db')"),
     'live swap pool excludes other muscle groups and exercises already in the session');
 
-  /* Swap unticked entry: replaces in-place with nextLoad() prefill, leaves template untouched */
-  const expectedDbW = api.nextLoad('db-bench').w;
+  /* Swap unticked entry: replaces in-place with translateLoad() prefill on untrained target, leaves template untouched */
+  const prevBenchW = sLive.entries[0].sets[0].w;
+  const expectedDbW = api.latest('db-bench') ? api.nextLoad('db-bench').w : api.translateLoad('bench', 'db-bench', prevBenchW).w;
   api.G.doLiveSwap(0, 'db-bench');
   ok(sLive.entries[0].id === 'db-bench', 'doLiveSwap(0, "db-bench") swaps entry 0 in-place');
   ok(sLive.entries[0].sets.length === api.EXBY['db-bench'].def.s && sLive.entries[0].sets.every(s => s.w === expectedDbW && !s.done),
-    'swapped entry is prefilled from nextLoad("db-bench") (' + expectedDbW + ' kg)');
+    'swapped entry is prefilled from translateLoad("bench","db-bench",' + prevBenchW + ') (' + expectedDbW + ' kg)');
   ok(api.ROUTINES['upper-a'].ex.map(x => x.id).join(',') === origRoutIds && JSON.stringify(live().dayEx || {}) === origDayEx,
     'live swap does NOT mutate the underlying routine template or S.dayEx');
   ok(api.loadSess().entries[0].id === 'db-bench', 'live swap persists to forge.v1_sess');
@@ -2789,24 +2791,24 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
     /* 1. Build tag & structural invariants */
     const swSrc3 = fs.readFileSync('sw.js', 'utf8');
     const swBuild3 = (swSrc3.match(/const BUILD = '([^']+)'/) || [])[1];
-    ok(api.APP_BUILD === '2026-12-12c' && swBuild3 === '2026-12-12c',
-      'APP_BUILD === sw.js BUILD === 2026-12-12c');
+    ok(api.APP_BUILD === '2026-12-12d' && swBuild3 === '2026-12-12d',
+      'APP_BUILD === sw.js BUILD === 2026-12-12d');
     ok((src.match(/env\(safe-area/g) || []).length === 2,
       'env(safe-area count remains exactly 2');
 
-    /* 2. demoHUD tag uniformity + scrubber, speed, cue elements across all 48 IDs */
+    /* 2. demoHUD tag uniformity + scrubber, speed, cue elements across all 85 IDs */
     const demoIds = Object.keys(api.DEMOS);
     const tagsOf = id => (api.demoHUD(id).match(/<[^>]+>/g) || []).join('');
     const diffHud = demoIds.filter(id => tagsOf(id) !== tagsOf(demoIds[0]));
-    ok(demoIds.length === 48 && diffHud.length === 0,
-      'demoHUD tag skeleton is 100% uniform across all 48 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
+    ok(demoIds.length === 85 && diffHud.length === 0,
+      'demoHUD tag skeleton is 100% uniform across all 85 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
     const sampleHud = api.demoHUD('bench');
     ok(sampleHud.includes('id="demo-scrub"') && sampleHud.includes('G.demoScrub(this.value)')
       && sampleHud.includes('id="demo-spd"') && sampleHud.includes('G.demoSpeedCycle()')
       && sampleHud.includes('id="demo-cue"'),
       'demoHUD ships #demo-scrub, #demo-spd, and #demo-cue wired to G handlers');
     ok(demoIds.every(id => ['away', 'hold', 'home', 'holdHome'].every(p => typeof api.phaseCueFor(id, p) === 'string' && api.phaseCueFor(id, p).trim().length > 0)),
-      'phaseCueFor returns non-empty dynamic cues for every phase across all 48 exercises');
+      'phaseCueFor returns non-empty dynamic cues for every phase across all 85 exercises');
 
     /* 3. Speed cycle (1 -> 1.5 -> 0.5 -> 1), scrubber, step, trail toggle, camera presets */
     const fakeSpd = makeEl();
@@ -2866,14 +2868,14 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
       'drawBody(P, hl) overlays target-muscle accent glow while drawBody(P) works without hl');
 
     /* 5. FORM_GUIDE coverage + openExSheet tabs (EXECUTION / MISTAKES & BREATH) */
-    const all48Ids = api.EXS.map(e => e.id);
-    const fgBad = all48Ids.filter(id => {
+    const all85Ids = api.BASE_EXS.map(e => e.id);
+    const fgBad = all85Ids.filter(id => {
       const g = api.FORM_GUIDE && api.FORM_GUIDE[id];
       return !g || typeof g.breath !== 'string' || !g.breath.trim()
         || !Array.isArray(g.mistakes) || g.mistakes.length < 2
         || g.mistakes.some(pair => !Array.isArray(pair) || !pair[0] || !pair[1]);
     });
-    ok(fgBad.length === 0, 'FORM_GUIDE covers all 48 exercises with breath and >=2 [dont, do] pairs'
+    ok(all85Ids.length === 85 && fgBad.length === 0, 'FORM_GUIDE covers all 85 exercises with breath and >=2 [dont, do] pairs'
       + (fgBad.length ? ' BAD: ' + fgBad.join(',') : ''));
 
     const tabExec = makeEl(), tabForm = makeEl(), paneExec = makeEl(), paneForm = makeEl();
@@ -2980,7 +2982,185 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
   }
 }
 
+/* ---------- 40. PHASE 3 · 85 MOVEMENTS, CUSTOM CREATORS, DISCOVERY, SMART SWAPS & ANALYTICS ---------- */
+sect('PHASE 3 · 85 exercises, 8 splits, library discovery, custom builders, smart swaps, analytics & day config');
+{
+  const live = api.__S;
+  live().hist = api.seed().hist;
+  live().unit = 'kg';
+
+  /* 1. 85 built-in exercises with pattern tags + 8 built-in splits */
+  ok(api.BASE_EXS.length === 85 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
+    'all 85 built-in exercises define canonical pattern tags');
+  ok(Object.keys(api.BASE_SPLITS).length === 8 && api.BASE_SPLITS.fb3 && api.BASE_SPLITS.pb4,
+    'BASE_SPLITS defines all 8 built-in splits including Full Body (fb3) and Powerbuilding (pb4)');
+  ok(api.BASE_SPLITS.fb3.days.length === 3 && api.BASE_SPLITS.pb4.days.length === 4,
+    'fb3 has 3 days and pb4 has 4 days');
+  ok(['customEx', 'customSplits', 'dayCfg', 'favs', 'exNotes'].every(k => api.BAK_KEEP.indexOf(k) >= 0),
+    'BAK_KEEP includes all 5 additive Phase 3 store keys');
+  const adBak = api.adoptBackup({ v: 2, hist: [], customEx: [{ id: 'cx_a', n: 'Test' }], customSplits: [{ id: 'cs_a', name: 'S', days: [] }], dayCfg: { 'upper-a': { bench: { s: 4 } } }, favs: ['bench'], exNotes: { bench: 'Pause' }, bad: 'drop' });
+  ok(adBak.customEx.length === 1 && adBak.customSplits.length === 1 && adBak.dayCfg['upper-a'].bench.s === 4 && adBak.favs[0] === 'bench' && adBak.exNotes.bench === 'Pause' && adBak.bad === undefined,
+    'adoptBackup preserves all Phase 3 keys and drops unknown payload keys');
+
+  /* 2. Smart swaps & load translation */
+  const benchPool = api.smartSwapPool('bench', []);
+  ok(benchPool.length > 5 && benchPool[0].tier === 1 && benchPool[0].label === 'SAME PATTERN',
+    'smartSwapPool("bench") ranks SAME PATTERN tier 1 options first');
+  ok(benchPool.some(x => x.id === 'db-bench' && x.tier === 1) && benchPool.some(x => x.id === 'cable-fly' && x.tier === 2),
+    'smartSwapPool("bench") separates db-bench (Tier 1 SAME PATTERN) and cable-fly (Tier 2 SAME MUSCLE)');
+  const ohpPool = api.smartSwapPool('ohp', []);
+  ok(ohpPool.some(x => x.id === 'lateral' && x.tier === 2) && ohpPool.some(x => x.id === 'reverse-pecdec' && x.tier === 3),
+    'smartSwapPool("ohp") classifies lateral as SAME MUSCLE and reverse-pecdec as SAME GROUP');
+
+  const tlHist = api.translateLoad('bench', 'incline-db', 100);
+  ok(tlHist.src === 'history' && tlHist.w === api.nextLoad('incline-db').w,
+    'translateLoad uses nextLoad when target exercise has logged history');
+  const tlDb = api.translateLoad('bench', 'db-bench', 100);
+  ok(tlDb.src === 'est' && tlDb.w === 38,
+    'translateLoad translates 100 kg Barbell -> 38 kg Dumbbell (0.38x snapped to 2 kg grid)');
+  const tlBb = api.translateLoad('db-bench', 'incline-bench', 30);
+  ok(tlBb.src === 'est' && tlBb.w === 62.5,
+    'translateLoad translates 30 kg Dumbbell -> 62.5 kg Barbell (2.1x snapped to 2.5 kg grid)');
+  const tlMac = api.translateLoad('bench', 'smith-bench', 100);
+  ok(tlMac.src === 'est' && tlMac.w === 85,
+    'translateLoad translates 100 kg Barbell -> 85 kg Machine');
+  const tlCab = api.translateLoad('bench', 'cable-fly', 100);
+  ok(tlCab.src === 'est' && tlCab.w === 45,
+    'translateLoad translates 100 kg Barbell -> 45 kg Cable');
+  const tlBw = api.translateLoad('bench', 'dip', 100);
+  ok(tlBw.src === 'est' && tlBw.w === 0,
+    'translateLoad translates weighted -> bodyweight exercise as 0 (BW)');
+
+  advance(1000);
+  api.G.startRoutine('upper-a');
+  api.G.openSwap(null, 0);
+  const swSheet = els['#ovl'].innerHTML;
+  ok(divBalance(swSheet) === 0 && swSheet.includes('SAME PATTERN') && swSheet.includes('est. start'),
+    'renderSwapSheet renders tier badges and translated starting weights with balanced divs');
+  api.G.doLiveSwap(0, 'smith-bench');
+  const expectedSmithW = api.translateLoad('bench', 'smith-bench', api.nextLoad('bench').w).w;
+  ok(api.sessRef().entries[0].id === 'smith-bench' && api.sessRef().entries[0].sets[0].w === expectedSmithW,
+    'doLiveSwap prefills translated weight when swapping into an untrained lift (' + expectedSmithW + ' kg)');
+  api.G.discard();
+
+  /* 3. Library discovery: Favorites, Modes, Sub-muscle pills, Body Map filter */
+  api.G.nav('lib');
+  api.G.toggleFav('bench');
+  ok(api.isFav('bench') && live().favs.includes('bench'), 'G.toggleFav("bench") adds favorite to S.favs');
+  api.G.libMode('fav');
+  const favHtml = api.libListHTML();
+  ok(favHtml.includes('Barbell Bench Press') && !favHtml.includes('Back Squat'),
+    'libMode("fav") filters library to favorited exercises');
+  api.G.libMode('3d');
+  const d3Html = api.libListHTML();
+  ok(d3Html.includes('Back Squat') && d3Html.includes('<span class="b3d">3D</span>'),
+    'libMode("3d") filters to 3D exercises');
+  api.G.libMode('recent');
+  ok(api.libListHTML().includes('Barbell Bench Press'),
+    'libMode("recent") shows recently trained lifts');
+  api.G.libMode('all');
+  api.G.toggleLibMap();
+  const libMapView = api.vLib();
+  ok(divBalance(libMapView) === 0 && libMapView.includes('G.libMuscle(\'chest\')'),
+    'toggleLibMap renders interactive body map wired to G.libMuscle');
+  api.G.libMuscle('chest');
+  ok(api.libListHTML().includes('Barbell Bench Press') && !api.libListHTML().includes('Back Squat'),
+    'libMuscle("chest") filters library to chest movements');
+  api.G.libMuscle('chest');
+  ok(api.libListHTML().includes('Back Squat'),
+    'tapping same muscle again clears libMuscle filter');
+  api.G.toggleLibMap();
+
+  /* 4. Custom Exercise Creator + custom exercise sheet safety */
+  api.openCustomEx();
+  ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('New custom exercise'),
+    'openCustomEx() renders balanced creator sheet');
+  const cx = api.G.saveCustomEx(null, { n: 'Neck Harness Extension', g: 'Back', cat: 'Barbell', mode: 'std', m: ['midback'], m2: ['erectors'], s: 3, min: 12, max: 15, rest: 90, inc: 2.5, start: 10, cue: 'Control extension slowly.' });
+  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 86,
+    'saveCustomEx creates unique cx_<slug>_<hash> exercise and hydrates EXS/EXBY');
+  ok(api.exMuscles(cx.id).p[0] === 'midback', 'exMuscles resolves custom exercise primary muscle cleanly');
+  api.G.libMode('custom');
+  ok(api.libListHTML().includes('Neck Harness Extension') && api.libListHTML().includes('Custom'),
+    'libMode("custom") lists created custom exercise');
+  api.G.libMode('all');
+  advance(1000);
+  api.G.openExSheet(cx.id);
+  const cxSheet = els['#ovl'].innerHTML;
+  ok(divBalance(cxSheet) === 0 && !cxSheet.includes('id="anim-stage"') && cxSheet.includes('TARGET MUSCLES') && cxSheet.includes('Edit') && cxSheet.includes('Delete'),
+    'openExSheet on custom exercise skips anim-stage gracefully and renders balanced sheet with Edit/Delete');
+  api.G.openExAnim(cx.id);
+  ok(!els['#ovl'].innerHTML.includes('id="anim-stage"'), 'openExAnim on custom exercise falls back cleanly without crash');
+  api.G.closeModal();
+
+  /* 5. Exercise Detail Analytics & Personal Form Note */
+  api.G.saveExNote('bench', 'Pinkies on rings, pause 1s');
+  ok(api.exNoteOf('bench') === 'Pinkies on rings, pause 1s', 'saveExNote stores personal cue in S.exNotes');
+  advance(1000);
+  api.G.openExSheet('bench');
+  const benchSheet = els['#ovl'].innerHTML;
+  ok(divBalance(benchSheet) === 0 && benchSheet.includes('PERSONAL FORM NOTE') && benchSheet.includes('Pinkies on rings, pause 1s')
+    && benchSheet.includes('e1RM TRAJECTORY') && benchSheet.includes('PR TIMELINE') && benchSheet.includes('LAST 5 SESSIONS') && benchSheet.includes('SIMILAR ALTERNATIVES'),
+    'openExSheet("bench") renders balanced analytics, PR timeline, last 5 sessions, form note, and alternatives');
+  api.G.closeModal();
+
+  advance(1000);
+  api.G.startRoutine('upper-a');
+  ok(api.vSession().includes('FORM CUE') && api.vSession().includes('Pinkies on rings, pause 1s'),
+    'Personal Form Note appears as FORM CUE hint on live Train card');
+  api.G.discard();
+
+  /* 6. Day Config overrides + template supersets + Custom Split Builder */
+  api.G.openDayEdit('upper-a');
+  ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('+ Add lift'),
+    'upgraded openDayEdit renders balanced sheet with + Add lift and per-exercise config');
+  api.G.editDayCfg('upper-a', 'bench', 's', 4);
+  api.G.editDayCfg('upper-a', 'bench', 'min', 6);
+  api.G.editDayCfg('upper-a', 'bench', 'max', 10);
+  api.G.editDayCfg('upper-a', 'bench', 'rest', 150);
+  api.G.editDaySs('upper-a', 0);
+  api.G.closeModal();
+
+  advance(1000);
+  api.G.startRoutine('upper-a');
+  const cfgEntry = api.sessRef().entries[0];
+  ok(cfgEntry.sets.length === 4 && cfgEntry.sets[0].r === 10 && cfgEntry.ss === 'A' && cfgEntry._cfg && cfgEntry._cfg.rest === 150,
+    'startRoutine applies S.dayCfg overrides (4 sets, 6-10 reps, 150s rest, template SS A)');
+  api.G.discard();
+  api.G.resetDayEdit('upper-a');
+  api.G.closeModal();
+
+  api.openSplitBuilder();
+  ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('Create custom split'),
+    'openSplitBuilder renders balanced builder modal');
+  const cs = api.G.saveCustomSplit(null, {
+    name: 'Tri-Phase',
+    desc: '3-day custom test split',
+    days: [
+      { label: 'Push', ex: ['bench', 'ohp'] },
+      { label: 'Pull', ex: ['row', 'pullup'] },
+      { label: 'Legs', ex: ['squat', 'rdl'] }
+    ]
+  });
+  ok(cs && /^cs_tri-phase_/.test(cs.id) && api.SPLITS[cs.id] && live().split === cs.id,
+    'saveCustomSplit saves, hydrates SPLITS/ROUTINES, and activates custom split');
+  const planCustomHtml = api.vPlan();
+  ok(divBalance(planCustomHtml) === 0 && planCustomHtml.includes('Tri-Phase') && planCustomHtml.includes('Edit split'),
+    'vPlan renders custom split with Edit/Delete controls');
+  advance(1000);
+  api.G.startNext();
+  ok(api.sessRef() && api.sessRef().name === 'Push' && api.sessRef().entries.length === 2,
+    'custom split starts cleanly in Train');
+  api.G.discard();
+
+  /* Cleanup custom artifacts so later checks stay clean */
+  api.G.delCustomSplit(cs.id);
+  ok(!api.SPLITS[cs.id] && live().split === 'ul4', 'delCustomSplit removes custom split and restores ul4');
+  api.G.delCustomEx(cx.id);
+  ok(!api.EXBY[cx.id] && api.EXS.length === 85, 'delCustomEx removes custom exercise cleanly');
+}
+
 console.log('\n==============================');
 console.log(pass + ' passed, ' + fail + ' failed');
 console.log(fail === 0 ? 'COACH TEST: ALL GREEN' : 'COACH TEST: FAILURES');
 process.exit(fail === 0 ? 0 : 1);
+

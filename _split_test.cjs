@@ -59,18 +59,18 @@ function bootApp(storage) {
 const storage = makeStorage();
 let app = bootApp(storage);
 
-section('SPLIT DATA · six splits defined');
-ok(Object.keys(app.SPLITS).length === 6, '6 splits: ' + Object.keys(app.SPLITS).map(s => app.SPLITS[s].name).join(', '));
+section('SPLIT DATA · eight splits defined');
+ok(Object.keys(app.SPLITS).length === 8, '8 splits: ' + Object.keys(app.SPLITS).map(s => app.SPLITS[s].name).join(', '));
 for (const [id, sp] of Object.entries(app.SPLITS)) {
-  ok(sp.days.length >= 4 && sp.days.every(d => app.ROUTINES[d.rid]), sp.name + ': ' + sp.days.length + ' valid days');
+  ok(sp.days.length >= 3 && sp.days.every(d => app.ROUTINES[d.rid]), sp.name + ': ' + sp.days.length + ' valid days');
 }
 // every routine in every split references real exercises
 let badRefs = [];
 for (const [rid, r] of Object.entries(app.ROUTINES)) {
   for (const px of r.ex) if (!app.EXBY[px.id]) badRefs.push(rid + ':' + px.id);
 }
-ok(badRefs.length === 0, 'all 33 routines reference real exercises' + (badRefs.length ? ' BAD: ' + badRefs.join(',') : ''));
-ok(app.EXS.length === 48, 'library grew to 48 exercises (' + app.EXS.length + ')');
+ok(badRefs.length === 0, 'all ' + Object.keys(app.ROUTINES).length + ' routines reference real exercises' + (badRefs.length ? ' BAD: ' + badRefs.join(',') : ''));
+ok(app.EXS.length === 85, 'library grew to 85 exercises (' + app.EXS.length + ')');
 
 section('CALISTHENICS SPLIT · purity check');
 {
@@ -142,7 +142,7 @@ section('SWITCHING · rotation follows active split');
     // plan view renders for ALL splits without crashing
     let crashed = '';
     for (const sid of Object.keys(app4.SPLITS)) { app4.S.split = sid; try { app4.fns.vPlan(); } catch (e) { crashed += sid + ':' + e.message + '; '; } }
-    ok(!crashed, 'Plan view renders for all 6 splits' + (crashed ? ' CRASH: ' + crashed : ''));
+    ok(!crashed, 'Plan view renders for all 8 splits' + (crashed ? ' CRASH: ' + crashed : ''));
     const trHtml = app4.fns.vTrain();
     ok(trHtml.includes('Bro Split'), 'Train home shows active split name');
     ok(trHtml.includes('Customize this day'), 'per-day customize affordance present');
