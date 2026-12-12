@@ -130,7 +130,7 @@ ok(app.S.hist.length === 0, 'zero sessions on first run');
 ok(app.S.unit === 'kg' && app.S.theme === 'volt', 'clean defaults');
 
 section('LIBRARY · taxonomy complete');
-ok(app.EXS.length === 48, '48 exercises (' + app.EXS.length + ')');
+ok(app.EXS.length === 85, '85 exercises (' + app.EXS.length + ')');
 const catsOk = ['Barbell','Dumbbell','Machine','Cable','Calisthenic'].every(c => app.EXS.some(e => e.cat === c));
 ok(catsOk, 'all five equipment categories present');
 ok(app.EXS.every(e => app.ANIMS[e.id]), 'every exercise maps to its OWN animation rig');
@@ -227,7 +227,7 @@ section('VIEWS · all five render across states');
   ok(tr.includes('Next in your program') || tr.includes('logged') || tr.includes('Fresh app'), 'Train: program banner present (state-aware)');
   ok(app2.fns.vHist().includes('session'), 'History renders with records');
   ok(app2.fns.vProg().includes('PROGRESS'), 'Progress renders');
-  ok(app2.fns.vLib().includes('48 movements'), 'Library renders');
+  ok(app2.fns.vLib().includes('85 movements'), 'Library renders');
   ok(app2.fns.vPlan().includes('Upper / Lower'), 'Plan renders (crash fixed)');
 }
 
