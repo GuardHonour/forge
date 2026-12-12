@@ -704,6 +704,70 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .spb-day{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
 .spb-pick{max-height:220px;overflow-y:auto;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 
+/* ---------- phase 4: PT coach, scorecards, mesocycle, check-in, nudges ---------- */
+.pt-grade-top{display:flex;align-items:center;gap:14px}
+.pt-grade-badge{width:64px;height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border:1.5px solid var(--volt);background:var(--volt);color:var(--on-volt);box-shadow:0 4px 16px color-mix(in srgb,var(--volt) 22%,transparent)}
+.pt-grade-badge.mid{background:var(--card2);color:var(--ink);border-color:var(--volt);box-shadow:none}
+.pt-grade-badge.low{background:var(--card2);color:var(--ink);border-color:var(--hot);box-shadow:none}
+.pt-grade-ltr{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:30px;line-height:.95;letter-spacing:.02em}
+.pt-grade-pts{font-size:9.5px;font-weight:800;letter-spacing:.08em;margin-top:3px;opacity:.88;font-variant-numeric:tabular-nums}
+.pt-grade-hl{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.1;text-transform:uppercase}
+.pt-grade-verdict{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.45}
+.pt-factors{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:9px}
+.pt-frow-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px}
+.pt-flab{font-weight:700;color:var(--ink)}
+.pt-fval{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pt-fdet{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.35}
+.pt-brief-hl{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:var(--mut);line-height:1.55}
+.pt-brief-hl li+li{margin-top:3px}
+.pt-brief-act{margin-top:10px;padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--volt) 9%,var(--card2));border:1px solid color-mix(in srgb,var(--volt) 35%,var(--line));font-size:12px;color:var(--ink);line-height:1.45}
+.meso-strip{display:grid;gap:6px;margin:10px 0}
+.meso-wk{border:1px solid var(--line2);border-radius:9px;background:var(--card2);padding:7px 4px;text-align:center;color:var(--dim)}
+.meso-wk.past{background:color-mix(in srgb,var(--volt) 12%,var(--card2));border-color:color-mix(in srgb,var(--volt) 40%,var(--line));color:var(--ink)}
+.meso-wk.cur{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.meso-wk.dl{border-style:dashed}
+.meso-wk-n{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:14px;line-height:1}
+.meso-wk-p{font-size:8.5px;font-weight:800;letter-spacing:.06em;margin-top:3px;text-transform:uppercase}
+.meso-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ck-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);margin-bottom:12px;box-shadow:var(--shadow-card)}
+.ck-banner.active{border-color:color-mix(in srgb,var(--volt) 42%,var(--line))}
+.ck-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-family:var(--font-display),system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);background:var(--card2);color:var(--ink)}
+.ck-badge.primed{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.ck-badge.solid{border-color:var(--volt);color:var(--ink)}
+.ck-badge.manage{background:color-mix(in srgb,var(--gold) 16%,var(--card2));border-color:var(--gold);color:var(--ink)}
+.ck-badge.fatigued{background:color-mix(in srgb,var(--hot) 16%,var(--card2));border-color:var(--hot);color:var(--ink)}
+.ck-row{padding:10px 0;border-bottom:1px dashed var(--line)}
+.ck-row:last-child{border-bottom:0}
+.ck-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.ck-lbl{font-weight:700;font-size:13.5px;color:var(--ink)}
+.ck-sub{font-size:11px;color:var(--dim)}
+.ck-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ck-pill{height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:16px}
+.ck-pill.on{background:var(--volt);color:var(--on-volt);border-color:var(--volt)}
+.rxstyle{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--volt) 45%,var(--line2));background:color-mix(in srgb,var(--volt) 10%,var(--card2));color:var(--ink);vertical-align:middle;white-space:nowrap}
+.rxstyle:hover{border-color:var(--volt)}
+.ptdiff{background:var(--card);border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 4px 0 0 var(--volt),var(--shadow-card);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.ptdiff-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ptdiff-kicker{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:.1em;color:var(--volt);text-transform:uppercase}
+[data-theme="paper"] .ptdiff-kicker{color:var(--ink)}
+.ptdiff-list{margin:0;padding-left:16px;font-size:12px;color:var(--mut);line-height:1.5}
+.ptdiff-list li+li{margin-top:3px}
+.ptdiff-rev{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:var(--r);border:1px dashed var(--line2);background:var(--card);margin-bottom:12px;font-size:12px;color:var(--mut)}
+.ptnudge{display:flex;align-items:center;gap:8px;margin-top:9px;padding:9px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--volt) 42%,var(--line));background:color-mix(in srgb,var(--volt) 9%,var(--card2))}
+.ptnudge.ease,.ptnudge.manage{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--card2))}
+.ptnudge-body{flex:1;min-width:0}
+.ptnudge-t{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.ptnudge-m{font-size:12px;color:var(--mut);margin-top:2px;line-height:1.4}
+.poster-grade-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.poster-grade-pill{min-width:56px;padding:8px 11px;border-radius:10px;background:var(--on-volt);color:var(--volt);text-align:center;flex:0 0 auto}
+.poster-grade-ltr{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:26px;line-height:.95}
+.poster-grade-pts{font-size:9px;font-weight:800;letter-spacing:.08em;margin-top:2px;opacity:.9}
+.hgrade{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.04em;vertical-align:1px}
+.hgrade.hi{border-color:color-mix(in srgb,var(--volt) 55%,var(--line2));background:color-mix(in srgb,var(--volt) 16%,var(--card2))}
+.hgrade.lo{border-color:color-mix(in srgb,var(--hot) 55%,var(--line2));background:color-mix(in srgb,var(--hot) 14%,var(--card2))}
+.ps-card{width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);margin-bottom:8px;transition:border-color .15s,background .15s}
+.ps-card.on{border-width:1.5px;border-color:var(--volt);background:color-mix(in srgb,var(--volt) 8%,var(--card))}
+
 @media (min-width:820px){
   #frame{max-width:680px}
   #pill{width:min(648px,calc(100vw - 24px))}
@@ -1362,8 +1426,9 @@ function freshProfile(){return{
   rir:2,                /* default effort target in reps in reserve */
   injuries:[],          /* muscle ids / patterns to route around, e.g. ['shoulders'] */
   standardsOn:false,    /* opt-in: published powerlifting comparison bands */
+  coachMode:'pt',       /* 'pt' | 'strict' — personal trainer autonomy vs strict evidence-only */
 };}
-function freshState(){return{v:2,unit:'kg',theme:'volt',split:'ul4',dayEx:{},dayCfg:{},customEx:[],customSplits:[],favs:[],exNotes:{},hist:[],prog:null,profile:freshProfile(),bwLog:[]}}
+function freshState(){return{v:2,unit:'kg',theme:'volt',split:'ul4',dayEx:{},dayCfg:{},customEx:[],customSplits:[],favs:[],exNotes:{},hist:[],prog:null,profile:freshProfile(),bwLog:[],meso:null,progStyle:{},checkin:null}}
 let S=loadLS();
 if(!S||typeof S!=='object'||!Array.isArray(S.hist)){S=freshState();saveLS()}
 else{if(!S.unit)S.unit='kg';if(!S.theme)S.theme='volt';if(S.hist.length&&!S.prog)S.prog=null;if(!S.split)S.split='ul4';
@@ -1376,6 +1441,9 @@ else{if(!S.unit)S.unit='kg';if(!S.theme)S.theme='volt';if(S.hist.length&&!S.prog
   if(!S.dayCfg||typeof S.dayCfg!=='object'||Array.isArray(S.dayCfg))S.dayCfg={};
   if(!Array.isArray(S.favs))S.favs=[];
   if(!S.exNotes||typeof S.exNotes!=='object'||Array.isArray(S.exNotes))S.exNotes={};
+  if(!S.progStyle||typeof S.progStyle!=='object'||Array.isArray(S.progStyle))S.progStyle={};
+  if(!S.meso||typeof S.meso!=='object'||Array.isArray(S.meso))S.meso=null;
+  if(!S.checkin||typeof S.checkin!=='object'||Array.isArray(S.checkin))S.checkin=null;
   if(!S.profile||typeof S.profile!=='object')S.profile=freshProfile();
   else{const d=freshProfile();Object.keys(d).forEach(k=>{if(S.profile[k]===undefined)S.profile[k]=d[k]})}}
 const prof=()=>S.profile||(S.profile=freshProfile());
@@ -2302,6 +2370,10 @@ function openProfile(){
   if(p.bw==null)missing.push('a bodyweight (unlocks strength standards)');
   if(!p.sex)missing.push('a comparison table (strength standards only)');
   const seg=(key,opts,cur,cast)=>opts.map(o=>'<button class="fchip'+(String(cur)===String(o.v)?' on':'')+'" onclick="G.setProfile(\''+key+'\',\''+o.v+'\''+(cast?','+cast:'')+')">'+o.n+'</button>').join('');
+  const cm=(p.coachMode==='strict')?'strict':'pt';
+  const cmEff=cm==='strict'
+    ?'<b>Strict Evidence</b> is active: workouts start strictly from your template with zero automatic rewrites, keeping observations advisory only.'
+    :'<b>Personal Trainer</b> is active: starting a workout automatically applies injury/pain swaps, lagging-muscle bonus sets, mesocycle deload trims, fatigue check-in adjustments, and variation rotations (all 1-tap revertible).';
   /* Effect lines are computed from the same tables the engine reads, so the
      profile cannot claim a calibration the app does not perform. */
   openModal('<div class="grab"></div><h2>Your profile</h2>'
@@ -2327,6 +2399,10 @@ function openProfile(){
    +INJGROUPS.map(g=>{const on=(p.injuries||[]).indexOf(g)>=0;
       return '<button class="fchip'+(on?' on':'')+'" onclick="G.toggleInjury(\''+g+'\')">'+g+'</button>'}).join('')+'</div>'
    +'<div class="pfx">Flagging an area stops the coach prescribing loads for it and asks you to swap those lifts. It is not a diagnosis — for anything sharp, radiating, numb or swollen, see a professional.</div></div>'
+   +'<div class="card" style="margin-top:10px"><div class="sect-t" style="margin-bottom:8px">COACH AUTONOMY</div><div class="chiprow">'
+   +'<button type="button" class="fchip'+(cm==='pt'?' on':'')+'" onclick="G.setCoachMode(\'pt\')">Personal Trainer</button>'
+   +'<button type="button" class="fchip'+(cm==='strict'?' on':'')+'" onclick="G.setCoachMode(\'strict\')">Strict Evidence</button></div>'
+   +'<div class="pfx">'+cmEff+'</div></div>'
    +'<div class="pfx" style="margin-top:14px;text-align:center">'+(missing.length?'Still missing: '+missing.join(' · ')+'. Everything else is set.':'Everything the coach needs is set.')+'</div>'
    +'<button class="btn btn-pri btn-block" style="margin-top:14px" onclick="G.saveProfile()">Save profile</button>'
    +'<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="G.closeModal()">Cancel</button>');
@@ -2382,6 +2458,127 @@ function volRow(r){
    +'<span class="volsets">'+r.sets+'<small>/'+(r.lm?r.lm[1]:'—')+'</small></span>'
    +'<span class="pillst '+r.status+'">'+(VOL_LABEL[r.status]||r.status)+'</span></div>';
 }
+let __ck=null;
+function ensureCheckinDraft(){
+  if(!__ck){
+    const cur=(S&&S.checkin&&S.checkin.date===todayISO())?S.checkin:null;
+    __ck={sleep:cur?cur.sleep:4,soreness:cur?cur.soreness:2,energy:cur?cur.energy:4,motivation:cur?cur.motivation:4};
+  }
+  return __ck;
+}
+function checkinImpactText(sc){
+  if(!sc)return '';
+  if(sc.state==='PRIMED')return 'Full loads & volume · push the top of your rep ranges.';
+  if(sc.state==='SOLID')return 'Full loads & volume · session runs as prescribed.';
+  if(sc.state==='MANAGE')return 'Moderate fatigue · working loads eased ~5% so bar speed stays crisp.';
+  return 'High fatigue · working loads eased ~10% and 1 working set trimmed per lift.';
+}
+function checkinBannerHTML(){
+  const today=todayISO();
+  const ck=(S&&S.checkin&&S.checkin.date===today)?S.checkin:null;
+  if(ck){
+    const sc=PTCoach.scoreCheckin(ck);
+    const cls=sc.state.toLowerCase();
+    return '<div class="ck-banner active">'
+      +'<div style="min-width:0;flex:1">'
+        +'<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">'
+          +'<span class="ck-badge '+cls+'">'+sc.state+' · '+sc.score+'</span>'
+          +'<span style="font-size:11.5px;font-weight:700;color:var(--ink)">Today\'s check-in</span>'
+        +'</div>'
+        +'<div style="font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.4">'+esc(checkinImpactText(sc))+'</div>'
+      +'</div>'
+      +'<div style="display:flex;gap:6px;flex:0 0 auto">'
+        +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.openCheckin()">Edit</button>'
+        +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.clearCheckin()" aria-label="Clear check-in">×</button>'
+      +'</div>'
+    +'</div>';
+  }
+  return '<div class="ck-banner">'
+    +'<div style="min-width:0;flex:1">'
+      +'<div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)">Pre-session check-in · 5 sec</div>'
+      +'<div style="font-size:12px;color:var(--dim);margin-top:3px;line-height:1.4">Log sleep, soreness, energy &amp; motivation so today\'s sets fit your readiness.</div>'
+    +'</div>'
+    +'<button type="button" class="btn btn-sm btn-pri" style="flex:0 0 auto" onclick="G.openCheckin()">5-Sec Check-In</button>'
+  +'</div>';
+}
+function checkinHTML(){
+  const d=ensureCheckinDraft();
+  const sc=PTCoach.scoreCheckin(d);
+  const cls=sc.state.toLowerCase();
+  const hasToday=!!(S&&S.checkin&&S.checkin.date===todayISO());
+  const canRetuneLive=!!(sess&&sess.routineId&&prof().coachMode!=='strict'&&!sess.entries.some(e=>e.sets.some(s=>s.done)));
+  const rows=[
+    {k:'sleep',n:'Sleep',lo:'1 poor',hi:'5 deep'},
+    {k:'soreness',n:'Freshness / Soreness',lo:'1 fresh',hi:'5 very sore'},
+    {k:'energy',n:'Energy',lo:'1 drained',hi:'5 wired'},
+    {k:'motivation',n:'Motivation',lo:'1 flat',hi:'5 locked in'}
+  ];
+  return '<div class="grab"></div><h2>5-Sec Check-In</h2>'
+    +'<div class="shsub">Rate how you feel right now. Today\'s loads and set counts tune automatically in PT mode.</div>'
+    +'<div class="card card-hero" style="margin-bottom:10px">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+        +'<span class="ck-badge '+cls+'">'+sc.state+' · '+sc.score+'/100</span>'
+        +'<span style="font-size:11px;font-weight:700;color:var(--mut)">'+Math.round(sc.loadMult*100)+'% load · '+(sc.setDelta===0?'full sets':sc.setDelta+' set/lift')+'</span>'
+      +'</div>'
+      +'<div style="font-size:12px;color:var(--mut);margin-top:7px;line-height:1.45">'+esc(checkinImpactText(sc))+'</div>'
+    +'</div>'
+    +'<div class="card">'
+      +rows.map(r=>'<div class="ck-row">'
+        +'<div class="ck-head"><span class="ck-lbl">'+r.n+'</span><span class="ck-sub">'+r.lo+' · '+r.hi+'</span></div>'
+        +'<div class="ck-pills">'
+          +[1,2,3,4,5].map(v=>'<button type="button" class="ck-pill'+(d[r.k]===v?' on':'')+'" onclick="G.setCheckinVal(\''+r.k+'\','+v+')" aria-label="'+r.n+' '+v+' of 5">'+v+'</button>').join('')
+        +'</div>'
+      +'</div>').join('')
+    +'</div>'
+    +(canRetuneLive?'<button type="button" class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.saveCheckin(true)">Save &amp; tune active session</button><button type="button" class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.saveCheckin()">Save check-in only</button>'
+      :'<button type="button" class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.saveCheckin()">Save check-in</button>')
+    +(hasToday?'<button type="button" class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.clearCheckin()">Clear today\'s check-in</button>':'')
+    +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.closeModal()">Cancel</button>';
+}
+function openCheckin(){
+  const cur=(S&&S.checkin&&S.checkin.date===todayISO())?S.checkin:null;
+  __ck={sleep:cur?cur.sleep:4,soreness:cur?cur.soreness:2,energy:cur?cur.energy:4,motivation:cur?cur.motivation:4};
+  openModal(checkinHTML());
+}
+function progStyleTag(stId){
+  return {double:'DOUBLE',topback:'TOP+BACK',dynamic:'DYNAMIC',repgoal:'REP GOAL'}[stId]||'DOUBLE';
+}
+function openProgStyle(exId){
+  const ex=EXBY[exId];if(!ex)return;
+  const cur=(S.progStyle&&S.progStyle[exId])||'double';
+  const rec=PTCoach.recommendStyle(ex,prof());
+  const order=['double','topback','dynamic','repgoal'];
+  openModal('<div class="grab"></div><h2>'+esc(ex.n)+'</h2>'
+    +'<div class="shsub">Choose how this lift progresses session to session.</div>'
+    +'<div class="card" style="margin-bottom:10px;border-color:color-mix(in srgb,var(--volt) 35%,var(--line))">'
+      +'<div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--volt)">Coach pick · '+esc(rec.name)+'</div>'
+      +'<div style="font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45">'+esc(rec.reason)+'</div>'
+    +'</div>'
+    +order.map(id=>{
+      const meta=PTCoach.PROG_STYLES[id],on=cur===id,isRec=rec.style===id;
+      const nl=PTCoach.nextLoadStyled(exId,id);
+      let prevTxt='';
+      if(id==='topback'&&nl.topW!==undefined&&nl.backW!==undefined){
+        prevTxt='Set 1: '+loadLbl(ex,nl.topW)+' · Back-offs: '+loadLbl(ex,nl.backW)+' (-12%)';
+      }else if(id==='dynamic'&&Array.isArray(nl.perSet)){
+        prevTxt='Per-set: '+nl.perSet.map(w=>loadLbl(ex,w)).join(' / ');
+      }else if(id==='repgoal'&&nl.repGoal){
+        prevTxt=loadLbl(ex,nl.w)+' · target '+nl.repGoal+' total '+repLower(ex);
+      }else{
+        prevTxt='All working sets @ '+loadLbl(ex,nl.w);
+      }
+      return '<button type="button" class="ps-card'+(on?' on':'')+'" onclick="G.setProgStyle(\''+exId+'\',\''+id+'\')">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+          +'<span style="font-weight:800;font-size:14px;color:var(--ink)">'+esc(meta.name)+(on?' ✓':'')+'</span>'
+          +(isRec?'<span class="rxstyle">Recommended</span>':'')
+        +'</div>'
+        +'<div style="font-size:12px;color:var(--mut);margin-top:4px;line-height:1.4">'+esc(meta.desc)+'</div>'
+        +'<div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-top:6px">'+esc(prevTxt)+'</div>'
+      +'</button>';
+    }).join('')
+    +(S.progStyle&&S.progStyle[exId]?'<button type="button" class="btn btn-ghost btn-block" style="margin-top:4px" onclick="G.setProgStyle(\''+exId+'\',\'\')">Reset to default (Double)</button>':'')
+    +'<button type="button" class="btn btn-pri btn-block" style="margin-top:10px" onclick="G.closeModal()">Done</button>');
+}
 function rxRows(rid){
   const r=ROUTINES[rid];if(!r)return '';
   return r.ex.map(px=>{
@@ -2391,9 +2588,14 @@ function rxRows(rid){
     if(avoided(px.id))
       return '<div class="rxrow"><span class="rxn">'+esc(ex.n)+'<div class="rxr" style="color:var(--hot)">You flagged this area — no load prescribed. Swap the lift or leave it out.</div></span>'
        +'<span class="rxw" style="color:var(--hot)">—</span></div>';
-    const nl=nextLoad(px.id),held=!!nl.override;
-    return '<div class="rxrow"><span class="rxn">'+esc(ex.n)+'<div class="rxr">'+esc(nl.note)+'</div></span>'
-     +'<span class="rxw">'+loadLbl(ex,nl.w)+'</span>'
+    const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(px.id):nextLoad(px.id);
+    const stId=nl.style||'double';
+    const held=!!nl.override;
+    const stBtn='<button type="button" class="rxstyle" style="margin-left:6px" onclick="G.openProgStyle(\''+px.id+'\')" aria-label="Progression style '+progStyleTag(stId)+' for '+escA(ex.n)+'">'+progStyleTag(stId)+'</button>';
+    const backSub=(stId==='topback'&&nl.backW!==undefined&&Math.abs(nl.backW-nl.w)>1e-9)
+      ?('<div style="font-size:10px;color:var(--dim);font-weight:700;text-align:right">back '+loadLbl(ex,nl.backW)+'</div>'):'';
+    return '<div class="rxrow"><span class="rxn">'+esc(ex.n)+stBtn+'<div class="rxr">'+esc(nl.note)+'</div></span>'
+     +'<span class="rxw">'+loadLbl(ex,nl.w)+backSub+'</span>'
      +'<button class="btn btn-xs btn-ghost" style="flex:0 0 auto" aria-label="'+(held?'undo holding':'hold the load on')+' '+esc(ex.n)+'" onclick="G.'+(held?'clearOverride':'override')+'(\''+px.id+'\')">'+(held?'Undo':'Hold')+'</button></div>';
   }).join('');
 }
@@ -2402,6 +2604,7 @@ function vCoach(){
   if(!S.hist.length){
     return '<div class="hero"><div class="hero-kicker">COACH</div><h1 class="hero-big">Let\'s set<br>your baseline.</h1>'
      +'<div class="hero-sub">The coach reads your log and tells you what to change. With nothing logged yet there is nothing to read — so have a first session and it fills in.</div></div>'
+     +checkinBannerHTML()
      +'<div class="card card-hero hover" onclick="G.openProfile()"><div class="sect-h" style="margin-bottom:4px"><span class="sect-t">Set up your profile</span><span class="sect-s">'+(pf.onboarded?'edit':'2 min')+'</span></div>'
      +'<div style="font-size:13px;color:var(--mut);line-height:1.55">Goal, experience, days a week, effort target, bodyweight and anything to route around. Every recommendation below is calibrated from these, and each answer in the profile says what it changes.</div></div>'
      +'<div class="card" style="margin-top:10px"><div class="sect-t" style="margin-bottom:8px">What it will track</div>'
@@ -2411,6 +2614,11 @@ function vCoach(){
   const rd=d.readiness,ac=d.acwr,cf=confidence();
   const dot={green:'var(--volt)',amber:'var(--gold)',red:'var(--hot)',grey:'var(--dim)'}[rd.level]||'var(--dim)';
   const next=progIndex();
+  const wkCard=PTCoach.gradeWeekly();
+  const brief=PTCoach.weeklyBrief();
+  const meso=PTCoach.computeMesoState();
+  const badgeTone=wkCard.score>=80?'':(wkCard.score>=60?' mid':' low');
+
   let h='<div class="hero" style="padding-top:2px">'
    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'
    +'<div class="hero-kicker" style="margin-bottom:0">COACH · READINESS</div>'
@@ -2419,6 +2627,53 @@ function vCoach(){
    +'<div class="hero-sub">'+esc(rd.msg)+'</div>'
    +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="confchip">'+esc(cf.label)+' · '+cf.sessions+' session'+(cf.sessions===1?'':'s')+'</span>'
    +'<span style="font-size:11.5px;color:var(--dim)">'+esc(cf.msg)+'</span></div></div>';
+
+  /* 5-sec pre-session check-in banner */
+  h+=checkinBannerHTML();
+
+  /* weekly A-F scorecard */
+  h+='<div class="sect"><div class="sect-h"><span class="sect-t">Weekly scorecard</span><span class="sect-s">last 7 days · '+wkCard.sessionsThisWeek+'/'+wkCard.targetDays+' sessions</span></div>'
+   +'<div class="card card-hero">'
+     +'<div class="pt-grade-top">'
+       +'<div class="pt-grade-badge'+badgeTone+'"><div class="pt-grade-ltr">'+esc(wkCard.grade)+'</div><div class="pt-grade-pts">'+wkCard.score+'/100</div></div>'
+       +'<div style="min-width:0;flex:1"><div class="pt-grade-hl">'+esc(wkCard.headline)+'</div><div class="pt-grade-verdict">'+esc(wkCard.verdict)+'</div></div>'
+     +'</div>'
+     +'<div class="pt-factors">'
+       +wkCard.factors.map(f=>'<div>'
+         +'<div class="pt-frow-top"><span class="pt-flab">'+esc(f.label)+'</span><span class="pt-fval">'+f.score+'/100</span></div>'
+         +'<div class="voltrack" style="height:7px;margin-top:4px"><span class="volfill" style="width:'+Math.max(3,f.score)+'%;background:'+(f.score<55?'var(--hot)':(f.score<75?'var(--gold)':'var(--volt)'))+'"></span></div>'
+         +'<div class="pt-fdet">'+esc(f.detail)+'</div>'
+       +'</div>').join('')
+     +'</div>'
+   +'</div></div>';
+
+  /* weekly coach brief */
+  h+='<div class="sect"><div class="sect-h"><span class="sect-t">Coach brief</span><span class="sect-s">'+esc(brief.headline)+'</span></div>'
+   +'<div class="card">'
+     +'<div style="font-size:13px;color:var(--ink);line-height:1.5;font-weight:600">'+esc(brief.summary)+'</div>'
+     +(brief.highlights&&brief.highlights.length?'<ul class="pt-brief-hl">'+brief.highlights.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
+     +'<div class="pt-brief-act"><b>Game plan:</b> '+esc(brief.nextAction)+'</div>'
+   +'</div></div>';
+
+  /* mesocycle / training block */
+  let wkCells='';
+  for(let w=1;w<=meso.length;w++){
+    const isCur=w===meso.week,isPast=w<meso.week,isLast=w===meso.length;
+    const wTag=isLast?(meso.deloadSkipped?'SKIP':'DEL'):(w===meso.length-1?'OVR':'ACC');
+    wkCells+='<div class="meso-wk'+(isCur?' cur':(isPast?' past':''))+(isLast?' dl':'')+'"><div class="meso-wk-n">W'+w+'</div><div class="meso-wk-p">'+wTag+'</div></div>';
+  }
+  h+='<div class="sect"><div class="sect-h"><span class="sect-t">Training block · #'+meso.blockNumber+'</span><span class="sect-s">week '+meso.week+' of '+meso.length+' · '+esc(meso.phase)+'</span></div>'
+   +'<div class="card">'
+     +'<div style="font-size:12.5px;color:var(--mut);line-height:1.45">'+esc(meso.summary)+'</div>'
+     +'<div class="meso-strip" style="grid-template-columns:repeat('+meso.length+',1fr)">'+wkCells+'</div>'
+     +'<div class="meso-ctrl">'
+       +[4,5,6].map(n=>'<button type="button" class="fchip'+(meso.length===n?' on':'')+'" style="padding:5px 10px;font-size:11.5px" onclick="G.setMesoLen('+n+')">'+n+' wk</button>').join('')
+       +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.toggleSkipDeload()">'+(meso.deloadSkipped?'Resume Deload':'Skip Deload')+'</button>'
+       +(!meso.isDeload?'<button type="button" class="btn btn-xs btn-ghost" onclick="G.triggerDeload()">Deload Now</button>':'')
+       +'<button type="button" class="btn btn-xs btn-pri" onclick="G.newMesoBlock()">New Block</button>'
+     +'</div>'
+   +'</div></div>';
+
   /* readiness + load stats */
   h+='<div class="statrow" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px">'
    +'<div class="stat"><div class="sv" style="color:'+dot+'">'+rd.label+'</div><div class="sl">Readiness</div>'
@@ -2432,7 +2687,7 @@ function vCoach(){
    +'<div class="card card-hero"><div style="font-size:12px;color:var(--dim);margin-bottom:6px">'+esc(next.split.name)+' · session '+(next.idx+1)+' of '+next.split.days.length+'</div>'
    +rxRows(next.next.rid)
    +'<button class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.startNext()">Start '+esc(next.next.label)+'</button></div>';
-  const rxList=ROUTINES[next.next.rid].ex.map(p=>({id:p.id,nl:nextLoad(p.id)})).filter(x=>x.nl.w>0);
+  const rxList=ROUTINES[next.next.rid].ex.map(p=>({id:p.id,nl:PTCoach.nextLoadStyled(p.id)})).filter(x=>x.nl.w>0);
   const ramp=rxList.length?warmupRamp(rxList[0].nl.w,(EXBY[rxList[0].id]||{def:{}}).def.inc):[];
   if(ramp.length)h+='<div style="font-size:11.5px;color:var(--dim);margin-top:8px;text-align:center">Warm-up to your first working weight ('+wl()+'): '
    +ramp.map(r=>fw(r.w)+'×'+r.r).join(' → ')+'</div>';
@@ -4230,6 +4485,7 @@ function vTrain(){
     +'<h1 class="hero-big">'+(tw.n?'Week is live.<br>'+tw.n+' session'+(tw.n>1?'s':'')+' down.':(tw.v?'Mid-week.<br>Keep it rolling.':'Ready when you are.'))+'</h1>'
     +'<div class="hero-sub">'+(lw?'Last week you moved <b>'+locW(lw)+'</b>. Beat it.':(tw.v?'<b>'+locW(tw.v)+'</b> moved so far this week.':'No sessions yet. The first one counts double.'))+'</div></div>'
     +nextDayBanner()
+    +checkinBannerHTML()
     +nextPreview
     +onboard
     +'<div style="height:18px"></div>'
@@ -4290,7 +4546,10 @@ function rirNote(nl){
 function adjustAfterSet(en,ex,st,k){
   if(!countsVol(st))return false;                     /* working sets only */
   const dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
-  const adj=en.adj,fromR=adj?adj.r:dd.min,fromW=adj?adj.w:nextLoad(en.id).w;
+  let wk=0;for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;
+  const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
+  const defW=(nl.perSet&&nl.perSet[wk]!==undefined)?nl.perSet[wk]:nl.w;
+  const adj=en.adj,fromR=adj?adj.r:dd.min,fromW=adj?adj.w:defW;
   if(st.r>=fromR)return false;                        /* met the target — nothing to fix */
   if(Math.abs(st.w-fromW)>stepKg(dd)+0.001)return false;   /* dialled their own load */
   const near=(fromR-st.r)<=1;
@@ -4341,10 +4600,11 @@ function patchSetUI(i,k,opts){
   if(opts.bump==='r'&&rv&&rv.classList){rv.classList.remove('valpop');void rv.offsetWidth;rv.classList.add('valpop')}
   if(dv){
     const sDate=(sess&&sess.date)||todayISO(),pv=prevSum(en.id,sDate),prevWork=pv?volSets(pv.e.sets):[];
-    let prevSet=null;
-    if(!isWarm(st)){let wk=0;for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;prevSet=prevWork[wk]||null;}
-    const nl=nextLoad(en.id);
-    dv.innerHTML=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,nl.w,pv?pv.sd:null);
+    let prevSet=null,wk=0;
+    if(!isWarm(st)){for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;prevSet=prevWork[wk]||null;}
+    const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
+    const setTgtW=(!isWarm(st)&&nl.perSet&&nl.perSet[wk]!==undefined)?nl.perSet[wk]:nl.w;
+    dv.innerHTML=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,setTgtW,pv?pv.sd:null);
   }
   if(opts.fromCheck){
     const card=(typeof document.getElementById==='function')?document.getElementById('xcard-'+i):null;
@@ -4408,19 +4668,40 @@ function vSession(){
     });
     h+='</div>';
   }
+  if(sess.coachDiff&&sess.coachDiff.length&&!sess.reverted){
+    h+='<div class="ptdiff">'
+      +'<div class="ptdiff-head">'
+        +'<span class="ptdiff-kicker">COACH ADJUSTED · '+sess.coachDiff.length+'</span>'
+        +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.revertCoachDiff()">Revert to base plan</button>'
+      +'</div>'
+      +'<ul class="ptdiff-list">'
+        +sess.coachDiff.map(d=>'<li><b>'+esc(d.detail)+'</b> — '+esc(d.reason)+'</li>').join('')
+      +'</ul>'
+    +'</div>';
+  }else if(sess.reverted){
+    h+='<div class="ptdiff-rev"><span>Coach adjustments reverted</span>'
+      +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.reapplyCoachDiff()">Re-apply</button></div>';
+  }
   sess.entries.forEach((en,i)=>{
     const ex=EXBY[en.id]||{id:en.id,n:en.id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}},pv=prevSum(en.id,sDate);
     const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
+    const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
     /* ONE prescription engine on this card: the same RIR-aware nextLoad the Coach
        uses, so the load in Train and the load in the Coach cannot drift apart. */
-    const nl=nextLoad(en.id),nw=nl.w,db=exDb(en.id);
+    const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,stId):nextLoad(en.id),nw=nl.w,db=exDb(en.id);
     const curWork=volSets(en.sets);
     const workN=curWork.length||dd.s;
     const prevWork=pv?volSets(pv.e.sets):[];
     const bwf=isBwEx(ex);
     const fromW=(typeof nl.from==='number'&&(bwf||nl.from>0))?nl.from:null;
     let progLine='';
-    if(bwf||nw>0){
+    if(stId==='topback'&&nl.topW!==undefined&&nl.backW!==undefined&&Math.abs(nl.topW-nl.backW)>1e-9){
+      progLine='Set 1 top set at <b>'+loadLbl(ex,nl.topW)+'</b> · back-off sets at <b>'+loadLbl(ex,nl.backW)+'</b> (-12%).';
+    }else if(stId==='dynamic'&&Array.isArray(nl.perSet)&&nl.perSet.some(w=>Math.abs(w-nw)>1e-9)){
+      progLine='Per-set loads: '+nl.perSet.map((w,idx)=>'S'+(idx+1)+' <b>'+loadLbl(ex,w)+'</b>').join(' · ')+'.';
+    }else if(stId==='repgoal'&&nl.repGoal){
+      progLine='All '+workN+' working set'+(workN===1?'':'s')+' at <b>'+loadLbl(ex,nw)+'</b> — chase <b>'+nl.repGoal+' total '+repLower(ex)+'</b> across sets.';
+    }else if(bwf||nw>0){
       const now='<b>'+loadLbl(ex,nw)+'</b>';
       const setsTxt='All '+workN+' working set'+(workN===1?'':'s')+' at '+now;
       if(fromW===null)progLine=setsTxt+' — first time with this lift.';
@@ -4484,6 +4765,7 @@ function vSession(){
     h+='<div class="rxbar">'
       +'<span class="rxpill rxtgt" title="'+(adj?'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor':'Prescribed rep range for '+esc(ex.n))+'">'
         +(adj?'<b>'+dd.s+'×'+adj.r+'</b>':'<b>'+dd.s+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
+      +'<button type="button" class="rxpill rxstyle" onclick="G.openProgStyle(\''+en.id+'\')" aria-label="Progression style '+progStyleTag(stId)+' for '+escA(ex.n)+'">'+progStyleTag(stId)+'</button>'
       +(bwf
         ?'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+loadLbl(ex,tgtW)+'</b></span>'
         :'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+fw(tgtW)+'</b> '+wl()+(db?' ea':'')+'</span>')
@@ -4494,12 +4776,26 @@ function vSession(){
       +(rirNote(nl)?'<div class="rxwhy" style="color:var(--dim)">'+esc(rirNote(nl))+'</div>':'')
       +'</details>';
     if(en._pr&&pv)h+='<div class="prbanner">VOLUME PR · beat '+dShort(pv.sd)+' by +'+compW(doneV-entryVol(pv.e,pv.sd))+'</div>';
+    if(en._nudge&&!exDone){
+      const nd=en._nudge;
+      const hasRem=en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
+      if(hasRem){
+        const canApply=(typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR)));
+        h+='<div class="ptnudge '+esc(nd.tone||'neutral')+'">'
+          +'<div class="ptnudge-body"><div class="ptnudge-t">'+esc(nd.title)+'</div><div class="ptnudge-m">'+esc(nd.message)+'</div></div>'
+          +(canApply?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.applyNudge('+i+')">Apply</button>':'')
+          +'<button type="button" class="btn btn-xs btn-ghost" style="flex:0 0 auto" onclick="G.dismissNudge('+i+')" aria-label="Dismiss coaching nudge">×</button>'
+          +'</div>';
+      }
+    }
     h+='<div class="setcols" aria-hidden="true"><span>Weight</span><span>Reps</span><span>Done</span></div>';
     let wkIdx=0;
     en.sets.forEach((st,k)=>{
       const isWu=isWarm(st);
+      const wIdx=isWu?0:wkIdx;
       const prevSet=isWu?null:(prevWork[wkIdx++]||null);
-      const chip=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,nw,pv?pv.sd:null);
+      const rowTgtW=(!isWu&&!adj&&Array.isArray(nl.perSet)&&nl.perSet[wIdx]!==undefined)?nl.perSet[wIdx]:nw;
+      const chip=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,rowTgtW,pv?pv.sd:null);
       const kd=kindOf(st);
       h+='<div class="setrow'+(st.done?' done':'')+(isWu?' wu':'')+'" data-row="'+i+'-'+k+'">'
         +'<button class="chk'+(st.done?' on':'')+'" data-i="'+i+'" data-k="'+k+'" aria-label="Complete set '+(k+1)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>'
@@ -4887,9 +5183,12 @@ function histListHTML(){
     /* the PR count is derived here, not read from the stored bare count, so the
        number above the fold and the badges below it can never disagree */
     const prs=sessPrs(s);
+    const sg=(typeof PTCoach!=='undefined'&&PTCoach.gradeSession)?PTCoach.gradeSession(s):null;
+    const hgCls=sg?(sg.score>=86?' hi':(sg.score<60?' lo':'')):'';
+    const hgBadge=sg?'<span class="hgrade'+hgCls+'" title="Session score '+sg.score+'/100">'+esc(sg.grade)+'</span>':'';
     out+='<div class="card histcard"><div class="hrow" role="button" tabindex="0" onclick="G.openHist(\''+s.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();G.openHist(\''+s.id+'\')}" aria-expanded="'+open+'">'
       +'<div class="hdate"><div class="hd-dot">'+new Date(s.date+'T00:00:00').getDate()+'</div><div style="font-size:9.5px;color:var(--dim);font-weight:700;margin-top:3px">'+new Date(s.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'}).toUpperCase()+'</div></div>'
-      +'<div style="flex:1;min-width:0"><div class="hname">'+esc(s.name)+'</div>'
+      +'<div style="flex:1;min-width:0"><div class="hname">'+esc(s.name)+hgBadge+'</div>'
       +'<div class="hmeta">'+dShort(s.date)+' · '+s.entries.reduce((a,e)=>a+volSets(e.sets).length,0)+' sets · '+hhmm(s.dur||0)+(prs.length?' · <span style="color:var(--gold);font-weight:800">'+prs.length+' PR</span>':'')+'</div></div>'
       +'<div class="hvol"><div class="hv">'+comp(dw(sessVol(s)))+'</div><div class="hu">'+wl()+' VOL</div></div></div>';
     if(open){
@@ -5598,6 +5897,11 @@ function finishFlow(){
     if(pv&&v>entryVol(pv.e,pv.sd))prs.push({n:(EXBY[en.id]?EXBY[en.id].n:en.id),d:v-entryVol(pv.e,pv.sd)})});
   const prevSame=S.hist.slice().reverse().find(s=>sess.routineId&&s.routineId===sess.routineId);
   const dpct=prevSame?Math.round((tv/sessVol(prevSame)-1)*100):null;
+  const previewSess={
+    id:sess.id||'preview',date:sDate,name:sess.name,routineId:sess.routineId,deload:!!sess.deload,dur:dur,
+    entries:sess.entries.map(en=>({id:en.id,sets:(en.sets||[]).filter(s=>s.done)})).filter(en=>en.sets.length)
+  };
+  const sg=(typeof PTCoach!=='undefined'&&PTCoach.gradeSession)?PTCoach.gradeSession(previewSess):null;
   const sessSc={},sessDet={};
   sess.entries.forEach(en=>{
     if(!en.sets.some(s=>s.done&&countsVol(s)))return;
@@ -5606,9 +5910,13 @@ function finishFlow(){
     mx.s.forEach(m=>{if(!sessSc[m]){sessSc[m]=0.45;sessDet[m]='Assisting today'}});
   });
   openModal('<div class="grab"></div>'
-  +'<div class="poster-head"><div class="poster-kicker">SESSION COMPLETE · '+esc(dShort(sDate).toUpperCase())+'</div>'
-  +'<div class="poster-title">'+esc(sess.name)+'</div>'
-  +'<div class="poster-vol">'+locW(tv)+' · '+hhmm(dur)+'</div></div>'
+  +'<div class="poster-head"><div class="poster-grade-row">'
+    +'<div style="min-width:0;flex:1"><div class="poster-kicker">SESSION COMPLETE · '+esc(dShort(sDate).toUpperCase())+'</div>'
+    +'<div class="poster-title">'+esc(sess.name)+'</div>'
+    +'<div class="poster-vol">'+locW(tv)+' · '+hhmm(dur)+'</div></div>'
+    +(sg?'<div class="poster-grade-pill"><div class="poster-grade-ltr">'+esc(sg.grade)+'</div><div class="poster-grade-pts">'+sg.score+'/100</div></div>':'')
+  +'</div></div>'
+  +(sg?'<div class="card" style="margin-bottom:10px"><div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)">'+esc(sg.headline)+'</div><div style="font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45">'+esc(sg.verdict)+'</div></div>':'')
   +'<div class="sumgrid">'
   +'<div class="bigstat"><div class="bv">'+comp(dw(tv))+'</div><div class="bl">Vol '+wl()+'</div><div class="bd '+(dpct==null?'flat':dpct>=0?'up':'down')+'">'+(dpct==null?'baseline':(dpct>=0?'▲ +':'▼ ')+dpct+'%')+'</div></div>'
   +'<div class="bigstat"><div class="bv">'+dn+'</div><div class="bl">Sets'+(dwarm?' +'+dwarm+' wu':'')+'</div></div>'
@@ -5672,7 +5980,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx'];
+const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx','meso','progStyle','checkin'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -5701,6 +6009,9 @@ function adoptBackup(d){
   out.customSplits=Array.isArray(out.customSplits)?out.customSplits:[];
   out.favs=Array.isArray(out.favs)?out.favs:[];
   out.exNotes=(out.exNotes&&typeof out.exNotes==='object'&&!Array.isArray(out.exNotes))?out.exNotes:{};
+  out.progStyle=(out.progStyle&&typeof out.progStyle==='object'&&!Array.isArray(out.progStyle))?out.progStyle:{};
+  if(!out.meso||typeof out.meso!=='object'||Array.isArray(out.meso))out.meso=null;
+  if(!out.checkin||typeof out.checkin!=='object'||Array.isArray(out.checkin))out.checkin=null;
   return out;
 }
 function sortHist(){S.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));return S.hist}
@@ -6046,10 +6357,2346 @@ function standardsSection(){
    +'<button class="btn btn-sm btn-ghost btn-block" style="margin-top:12px" onclick="G.setStandards(false)">Hide standards</button></div></div>';
 }
 
+/* ================= PHASE 4: PERSONAL TRAINER COACH ENGINE ================= */
+const PTCoach = (function () {
+  'use strict';
+
+  var LB = 2.2046226218;
+  var LBSTEP = 5;
+  var RIR_HARD = 4;
+  var WSEC = 0.5;
+
+  var PROG_STYLES = {
+    double: {
+      id: 'double',
+      name: 'Double Progression',
+      short: 'Double',
+      desc: 'Hold load until every working set hits the top of the rep range, then add one grid step.'
+    },
+    topback: {
+      id: 'topback',
+      name: 'Top Set + Back-Off',
+      short: 'Top + Back-off',
+      desc: 'Push Set 1 as a heavy top set, then drop ~12% for crisp volume back-off sets.'
+    },
+    dynamic: {
+      id: 'dynamic',
+      name: 'Dynamic Double Progression',
+      short: 'Dynamic',
+      desc: 'Each working set advances independently the moment that slot hits the rep ceiling.'
+    },
+    repgoal: {
+      id: 'repgoal',
+      name: 'Total Rep Goal',
+      short: 'Rep Goal',
+      desc: 'Chase a combined rep target across all working sets; add weight once total reps clear it.'
+    }
+  };
+
+  var DEFAULT_TAGMAP = {
+    'chest': 'chest', 'upper chest': 'chest', 'lower chest': 'chest', 'pecs': 'chest',
+    'lats': 'lats', 'back': 'lats+midback',
+    'mid-back': 'midback', 'traps': 'midback',
+    'front delts': 'frontdelts', 'delts': 'frontdelts+sidedelts', 'front + side delts': 'frontdelts+sidedelts',
+    'side delts': 'sidedelts', 'shoulders': 'sidedelts',
+    'rear delts': 'reardelts', 'rotator cuff': 'rotatorcuff',
+    'biceps': 'biceps', 'brachialis': 'biceps',
+    'triceps': 'triceps', 'forearms': 'forearms', 'grip': 'forearms',
+    'quads': 'quads', 'hamstrings': 'hams', 'glutes': 'glutes', 'calves': 'calves', 'adductors': 'adductors',
+    'abs': 'abs', 'core': 'abs', 'lower back': 'erectors', 'hip flexors': 'hipflexors'
+  };
+
+  var DEFAULT_VLM = {
+    chest:      { novice: [6, 12, 18], intermediate: [8, 15, 22], advanced: [10, 18, 26] },
+    lats:       { novice: [6, 12, 18], intermediate: [8, 15, 22], advanced: [10, 18, 26] },
+    midback:    { novice: [6, 12, 18], intermediate: [8, 15, 22], advanced: [10, 18, 26] },
+    frontdelts: { novice: [4,  9, 14], intermediate: [6, 12, 18], advanced: [8, 15, 22] },
+    sidedelts:  { novice: [4, 10, 16], intermediate: [6, 14, 22], advanced: [8, 18, 28] },
+    reardelts:  { novice: [4, 10, 16], intermediate: [6, 13, 20], advanced: [8, 16, 24] },
+    biceps:     { novice: [4,  9, 14], intermediate: [6, 12, 18], advanced: [8, 15, 22] },
+    triceps:    { novice: [4,  9, 14], intermediate: [6, 12, 18], advanced: [8, 15, 22] },
+    quads:      { novice: [6, 12, 18], intermediate: [8, 15, 22], advanced: [10, 18, 26] },
+    hams:       { novice: [5, 10, 16], intermediate: [7, 14, 20], advanced: [9, 17, 24] },
+    glutes:     { novice: [5, 10, 16], intermediate: [7, 14, 20], advanced: [9, 17, 24] },
+    calves:     { novice: [4, 10, 16], intermediate: [6, 13, 20], advanced: [8, 16, 24] },
+    abs:        { novice: [4,  9, 14], intermediate: [6, 12, 18], advanced: [8, 15, 20] }
+  };
+
+  var DEFAULT_GOAL_TUNE = {
+    hypertrophy: { mev: 1, mav: 1, mrv: 1 },
+    strength:    { mev: 1, mav: 0.85, mrv: 0.9 },
+    general:     { mev: 0.8, mav: 0.75, mrv: 0.85 }
+  };
+
+  var DEFAULT_MUSCLES = [
+    { id: 'chest', n: 'Chest', g: 'Chest', lm: 1 },
+    { id: 'lats', n: 'Lats', g: 'Back', lm: 1 },
+    { id: 'midback', n: 'Upper back', g: 'Back', lm: 1 },
+    { id: 'frontdelts', n: 'Front delts', g: 'Shoulders', lm: 1 },
+    { id: 'sidedelts', n: 'Side delts', g: 'Shoulders', lm: 1 },
+    { id: 'reardelts', n: 'Rear delts', g: 'Shoulders', lm: 1 },
+    { id: 'biceps', n: 'Biceps', g: 'Arms', lm: 1 },
+    { id: 'triceps', n: 'Triceps', g: 'Arms', lm: 1 },
+    { id: 'quads', n: 'Quads', g: 'Legs', lm: 1 },
+    { id: 'hams', n: 'Hamstrings', g: 'Legs', lm: 1 },
+    { id: 'glutes', n: 'Glutes', g: 'Legs', lm: 1 },
+    { id: 'calves', n: 'Calves', g: 'Legs', lm: 1 },
+    { id: 'abs', n: 'Abs', g: 'Core', lm: 1 },
+    { id: 'erectors', n: 'Spinal erectors', g: 'Back', lm: 0 },
+    { id: 'forearms', n: 'Forearms / grip', g: 'Arms', lm: 0 },
+    { id: 'adductors', n: 'Adductors', g: 'Legs', lm: 0 },
+    { id: 'hipflexors', n: 'Hip flexors', g: 'Core', lm: 0 },
+    { id: 'rotatorcuff', n: 'Rotator cuff', g: 'Shoulders', lm: 0 }
+  ];
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function deepClone(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function isoOfLocal(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function daysBetween(fromISO, toISO) {
+    if (!fromISO || !toISO) return 0;
+    var a = Date.parse(fromISO + 'T00:00:00Z');
+    var b = Date.parse(toISO + 'T00:00:00Z');
+    if (!isFinite(a) || !isFinite(b)) return 0;
+    return Math.round((b - a) / 86400000);
+  }
+
+  function addDaysLocal(ds, n) {
+    var d = new Date(ds + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    return isoOfLocal(d);
+  }
+
+  function mondayOfLocal(ds) {
+    var d = new Date(ds + 'T00:00:00');
+    var k = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - k);
+    return isoOfLocal(d);
+  }
+
+  function resolveCtx(rawCtx) {
+    var c = rawCtx || {};
+
+    var _S = (c.S !== undefined) ? c.S : (typeof c.__S === 'function' ? c.__S() : (typeof S !== 'undefined' ? S : null));
+    if (!_S || typeof _S !== 'object') _S = { v: 2, unit: 'kg', split: 'ul4', hist: [], profile: {} };
+    if (!Array.isArray(_S.hist)) _S.hist = [];
+
+    var _hostMatchesS = (!c.S) || (typeof c.__S === 'function' ? c.S === c.__S() : (typeof S === 'undefined' || c.S === S));
+
+    var _EXS = c.EXS || (typeof EXS !== 'undefined' ? EXS : []);
+    var _EXBY = c.EXBY || (typeof EXBY !== 'undefined' && !c.EXS ? EXBY : null);
+    if (!_EXBY) {
+      _EXBY = {};
+      for (var i = 0; i < _EXS.length; i++) _EXBY[_EXS[i].id] = _EXS[i];
+    }
+    var _ROUTINES = c.ROUTINES || (typeof ROUTINES !== 'undefined' ? ROUTINES : {});
+    var _MUSCLES = c.MUSCLES || (typeof MUSCLES !== 'undefined' ? MUSCLES : DEFAULT_MUSCLES);
+    var _TAGMAP = c.TAGMAP || (typeof TAGMAP !== 'undefined' ? TAGMAP : DEFAULT_TAGMAP);
+    var _VLM = c.VLM || (typeof VLM !== 'undefined' ? VLM : DEFAULT_VLM);
+    var _GOAL_TUNE = c.GOAL_TUNE || (typeof GOAL_TUNE !== 'undefined' ? GOAL_TUNE : DEFAULT_GOAL_TUNE);
+
+    var _profFn = (typeof c.prof === 'function') ? c.prof : ((_hostMatchesS && typeof prof === 'function') ? prof : null);
+    var _getProf = function () {
+      var base = {
+        onboarded: false, goal: 'hypertrophy', level: 'intermediate',
+        days: 4, bw: null, sex: null, rir: 2, injuries: [], standardsOn: false, coachMode: 'pt'
+      };
+      var raw = (_S && _S.profile && typeof _S.profile === 'object') ? _S.profile : (_profFn ? _profFn() : {});
+      if (raw && typeof raw === 'object') {
+        Object.keys(raw).forEach(function (k) {
+          if (raw[k] !== undefined) base[k] = raw[k];
+        });
+      }
+      if (!Array.isArray(base.injuries)) base.injuries = [];
+      if (!base.coachMode) base.coachMode = 'pt';
+      return base;
+    };
+
+    var _todayFn = (typeof c.today === 'string')
+      ? function () { return c.today; }
+      : (typeof c.todayISO === 'function' ? c.todayISO : ((_hostMatchesS && typeof todayISO === 'function') ? todayISO : function () { return isoOfLocal(new Date()); }));
+    var _addDays = c.addDays || (typeof addDays === 'function' ? addDays : addDaysLocal);
+    var _mondayOf = c.mondayOf || (typeof mondayOf === 'function' ? mondayOf : mondayOfLocal);
+
+    var _U = function () { return (_S && _S.unit) || 'kg'; };
+    var _dw = function (kg) { return _U() === 'kg' ? kg : kg * LB; };
+    var _uw = function (v) { return _U() === 'kg' ? v : v / LB; };
+    var _wl = function () { return _U() === 'kg' ? 'kg' : 'lb'; };
+    var _fw = function (kg) {
+      var v = Math.round(_dw(kg) * 100) / 100;
+      return Number.isInteger(v) ? '' + v : String(v);
+    };
+    var _gridOf = function (inc) { return _U() === 'kg' ? (inc > 0 ? inc : 1.25) : LBSTEP / LB; };
+    var _snapTo = function (kg, inc, dir) {
+      var s = _gridOf(inc), q = kg / s;
+      return (dir === 'down' ? Math.floor(q) : dir === 'up' ? Math.ceil(q) : Math.round(q)) * s;
+    };
+    var _snapW = function (kg, inc) { return _snapTo(kg, inc); };
+    var _stepLoad = function (w, d, ex) {
+      var s = _gridOf(ex && ex.def && ex.def.inc);
+      var kg = _U() === 'kg' ? w + d * s : _uw(_dw(w) + d * s);
+      return (ex && (ex.bw || ex.bwPlus)) ? kg : Math.max(0, kg);
+    };
+
+    var _isBwEx = c.isBwEx || (typeof isBwEx === 'function' ? isBwEx : function (ex) { return !!(ex && (ex.bw || ex.bwPlus)); });
+    var _impCount = c.impCount || (typeof impCount === 'function' ? impCount : function (id) { return (_EXBY[id] && _EXBY[id].imp) || 1; });
+    var _isWarm = c.isWarm || (typeof isWarm === 'function' ? isWarm : function (s) { return !!(s && s.k === 'wu'); });
+    var _countsVol = c.countsVol || (typeof countsVol === 'function' ? countsVol : function (s) { return !_isWarm(s); });
+    var _countsE1 = c.countsE1 || (typeof countsE1 === 'function' ? countsE1 : function (s) {
+      var k = s && s.k;
+      return k !== 'wu' && k !== 'drop' && k !== 'back';
+    });
+    var _volSets = c.volSets || (typeof volSets === 'function' ? volSets : function (sets) { return (sets || []).filter(_countsVol); });
+    var _e1Sets = c.e1Sets || (typeof e1Sets === 'function' ? e1Sets : function (sets) { return (sets || []).filter(_countsE1); });
+
+    var _hasRir = function (st) { return !!(st && typeof st.rir === 'number'); };
+    var _setRirOf = c.setRirOf || (typeof setRirOf === 'function' ? setRirOf : function (st, en) {
+      return (st && typeof st.rir === 'number') ? st.rir : ((en && typeof en.rir === 'number') ? en.rir : null);
+    });
+    var _entryRir = c.entryRir || (typeof entryRir === 'function' ? entryRir : function (en) {
+      if (!en) return null;
+      var w = _volSets(en.sets || []), use = w.length ? w : (en.sets || []);
+      var mn = null;
+      use.forEach(function (st) { if (_hasRir(st) && (mn === null || st.rir < mn)) mn = st.rir; });
+      if (mn !== null) return mn;
+      return (typeof en.rir === 'number') ? en.rir : null;
+    });
+
+    var _bwAt = function (date) {
+      var l = (_S.bwLog || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      var v = null;
+      l.forEach(function (e) { if (e && e.date <= date) v = e.kg; });
+      return v == null ? (_getProf().bw == null ? null : _getProf().bw) : v;
+    };
+
+    var _repLoad = function (id, w, date) {
+      var ex = _EXBY[id];
+      if (ex && _isBwEx(ex)) {
+        var bw = _bwAt(date || _todayFn());
+        if (bw > 0) return Math.max(0, bw + w) * _impCount(id);
+      }
+      return Math.max(0, w) * _impCount(id);
+    };
+
+    var _entryVol = function (en, date) {
+      return _volSets(en.sets).reduce(function (a, s) { return a + _repLoad(en.id, s.w, date) * s.r; }, 0);
+    };
+    var _sessVol = function (s) {
+      return (s.entries || []).reduce(function (a, e) { return a + _entryVol(e, s.date); }, 0);
+    };
+    var _e1 = c.e1 || (typeof e1 === 'function' ? e1 : function (w, r, rir) {
+      return r > 0 ? Math.max(0, w) * (1 + (r + (rir || 0)) / 30) : 0;
+    });
+    var _bestE1 = c.bestE1 || (typeof bestE1 === 'function' ? bestE1 : function (en) {
+      return _e1Sets(en.sets).reduce(function (a, s) {
+        return Math.max(a, _e1(s.w, s.r, _setRirOf(s, en) || 0));
+      }, 0);
+    });
+    var _e1conf = c.e1conf || (typeof e1conf === 'function' ? e1conf : function (w, r, rir) {
+      var er = r + (rir || 0);
+      var cf = er <= 5 ? 'high' : (er <= 8 ? 'medium' : (er <= 12 ? 'low' : 'poor'));
+      return { w: w, r: r, rir: rir || 0, eff: er, e1: er > 12 ? w * (1 + 12 / 30) : _e1(w, r, rir), conf: cf, ok: er <= 12 };
+    });
+
+    var _loadLbl = function (ex, w) {
+      if (_isBwEx(ex)) return w > 0 ? ('+' + _fw(w) + ' ' + _wl()) : w === 0 ? 'BW' : (_fw(-w) + ' assist');
+      return _fw(w) + ' ' + _wl() + (ex && ex.db ? ' ea' : '');
+    };
+    var _repWord = function (ex) { return (ex && ex.def && ex.def.unit === 'sec') ? 'sec' : 'reps'; };
+
+    var _tagToMuscles = function (t) {
+      var v = _TAGMAP[String(t || '').toLowerCase()];
+      return v ? v.split('+') : [];
+    };
+    var _exMuscles = c.exMuscles || (typeof exMuscles === 'function' && !c.EXS ? exMuscles : function (id) {
+      var ex = _EXBY[id];
+      if (!ex) return { p: [], s: [] };
+      var p = [], s = [];
+      (ex.m || []).forEach(function (t) { _tagToMuscles(t).forEach(function (m) { if (p.indexOf(m) < 0) p.push(m); }); });
+      (ex.m2 || []).forEach(function (t) { _tagToMuscles(t).forEach(function (m) { if (p.indexOf(m) < 0 && s.indexOf(m) < 0) s.push(m); }); });
+      return { p: p, s: s };
+    });
+
+    var _scoreByReps = function (exId) {
+      var ex = _EXBY[exId];
+      if (!ex || !_isBwEx(ex)) return false;
+      return !_S.hist.some(function (s) {
+        return (s.entries || []).some(function (en) {
+          return en.id === exId && (en.sets || []).some(function (st) { return st.w > 0; });
+        });
+      });
+    };
+
+    var _lastOcc = function (exId, before, excludeId) {
+      var b = null;
+      for (var i = 0; i < _S.hist.length; i++) {
+        var s = _S.hist[i];
+        if (!s || (excludeId && s.id === excludeId)) continue;
+        if (before && s.date >= before) continue;
+        for (var j = 0; j < (s.entries || []).length; j++) {
+          var e = s.entries[j];
+          if (e && e.id === exId && _volSets(e.sets).length && (!b || s.date > b.sd)) {
+            b = { sd: s.date, s: s, e: e };
+          }
+        }
+      }
+      return b;
+    };
+    var _latest = function (exId) { return _lastOcc(exId, null, null); };
+
+    var _exHistory = function (exId) {
+      var bw = _scoreByReps(exId), out = [];
+      var sorted = _S.hist.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      sorted.forEach(function (s) {
+        var en = (s.entries || []).find(function (x) { return x.id === exId && x.sets && x.sets.length; });
+        if (!en) return;
+        var sets = _volSets(en.sets);
+        if (!sets.length) return;
+        var top = sets.reduce(function (a, b) { return (b.w * b.r > a.w * a.r ? b : a); }, sets[0]);
+        out.push({
+          date: s.date, sid: s.id,
+          e1: bw ? sets.reduce(function (a, x) { return a + x.r; }, 0) : _bestE1(en),
+          top: top, reps: sets.reduce(function (a, x) { return a + x.r; }, 0),
+          sets: sets.length, vol: _entryVol(en, s.date), rir: _entryRir(en)
+        });
+      });
+      return out;
+    };
+
+    var _setStats = function (en) {
+      var n = 0, v = 0;
+      _volSets((en && en.sets) || []).forEach(function (st) {
+        var r = _setRirOf(st, en);
+        var w = r === null ? 1 : (r > RIR_HARD ? 0.5 : 1);
+        n += w;
+        if (r !== null) v += w;
+      });
+      return { n: n, verified: v };
+    };
+
+    var _muscleVolume = function (from, to) {
+      var out = {};
+      _MUSCLES.forEach(function (m) {
+        out[m.id] = { id: m.id, sets: 0, vol: 0, sess: 0, last: null, verified: 0, unverified: 0, _sd: {} };
+      });
+      _S.hist.forEach(function (s) {
+        if (from && s.date < from) return;
+        if (to && s.date > to) return;
+        (s.entries || []).forEach(function (en) {
+          var mx = _exMuscles(en.id), st = _setStats(en), n = st.n;
+          if (!n) return;
+          var v = _entryVol(en, s.date), vn = st.verified;
+          var touch = function (id, mult) {
+            if (!out[id]) return;
+            out[id].sets += n * mult;
+            out[id].vol += v * mult;
+            out[id].verified += vn * mult;
+            out[id].unverified += (n - vn) * mult;
+            out[id]._sd[s.date] = 1;
+            if (!out[id].last || s.date > out[id].last) out[id].last = s.date;
+          };
+          mx.p.forEach(function (id) { touch(id, 1); });
+          mx.s.forEach(function (id) { touch(id, WSEC); });
+        });
+      });
+      _MUSCLES.forEach(function (m) {
+        var o = out[m.id];
+        o.sets = Math.round(o.sets * 10) / 10;
+        o.verified = Math.round(o.verified * 10) / 10;
+        o.unverified = Math.round(o.unverified * 10) / 10;
+        o.sess = Object.keys(o._sd).length;
+        delete o._sd;
+      });
+      return out;
+    };
+
+    var _landmarks = function (mid) {
+      var t = _VLM[mid];
+      if (!t) return null;
+      var pf = _getProf();
+      var lv = pf.level || 'intermediate';
+      var b = t[lv] || t.intermediate;
+      var k = _GOAL_TUNE[pf.goal] || _GOAL_TUNE.hypertrophy;
+      var r = [Math.max(1, Math.round(b[0] * k.mev)), Math.round(b[1] * k.mav), Math.round(b[2] * k.mrv)];
+      if (r[1] <= r[0]) r[1] = r[0] + 1;
+      if (r[2] <= r[1]) r[2] = r[1] + 1;
+      return r;
+    };
+
+    var _volStatus = function (sets, lm) {
+      if (!lm) return 'untracked';
+      if (sets < lm[0]) return 'under';
+      if (sets > lm[2]) return 'over';
+      if (sets >= lm[1]) return 'optimal';
+      return 'ok';
+    };
+
+    var _volumeCheck = function () {
+      var to = _todayFn(), from = _addDays(to, -6);
+      var mv = _muscleVolume(from, to), rows = [];
+      _MUSCLES.filter(function (m) { return m.lm; }).forEach(function (m) {
+        var v = mv[m.id], lm = _landmarks(m.id);
+        rows.push({
+          id: m.id, n: m.n, g: m.g, sets: v.sets, vol: v.vol, sess: v.sess, lm: lm,
+          status: _volStatus(v.sets, lm), last: v.last,
+          pct: lm ? Math.min(999, Math.round(v.sets / lm[1] * 100)) : 0,
+          freqOk: v.sess >= 2
+        });
+      });
+      return rows.sort(function (a, b) { return b.sets - a.sets; });
+    };
+
+    var _volumeGaps = function () {
+      var rows = _volumeCheck();
+      return {
+        rows: rows.slice(),
+        under: rows.filter(function (r) { return r.status === 'under'; }).sort(function (a, b) { return a.sets - b.sets; }),
+        over: rows.filter(function (r) { return r.status === 'over'; }),
+        infrequent: rows.filter(function (r) { return r.sets > 0 && !r.freqOk; }),
+        untrained: rows.filter(function (r) { return r.sets === 0; })
+      };
+    };
+
+    var _rirTrust = function (rir, prev, want) {
+      if (rir === null || rir === undefined) return { ok: false, why: 'no effort logged' };
+      var d = rir - want;
+      if (d === 0) return { ok: false, why: 'effort was exactly on target' };
+      var lvl = _getProf().level;
+      if (Math.abs(d) >= 2 && lvl !== 'novice') return { ok: true, why: 'a decisive effort reading' };
+      var pd = (prev && typeof prev.rir === 'number') ? prev.rir - want : null;
+      if (pd !== null && Math.abs(pd) >= 1 && ((pd > 0) === (d > 0))) {
+        return { ok: true, why: 'the same effort signal appeared two sessions running' };
+      }
+      return { ok: false, why: 'one effort reading is inside its own error — wait for the signal to repeat' };
+    };
+
+    var _avoided = function (id) {
+      var inj = _getProf().injuries || [];
+      if (!inj.length) return false;
+      var ex = _EXBY[id];
+      return !!(ex && inj.indexOf(ex.g) >= 0);
+    };
+
+    var _swapPool = c.swapPool || ((_hostMatchesS && typeof swapPool === 'function') ? swapPool : function (curId, usedIds) {
+      var cur = _EXBY[curId];
+      if (!cur) return [];
+      var used = usedIds || [];
+      return _EXS.filter(function (e) { return e.g === cur.g && e.id !== cur.id && used.indexOf(e.id) < 0; });
+    });
+    var _smartSwapPool = c.smartSwapPool || ((_hostMatchesS && typeof smartSwapPool === 'function') ? smartSwapPool : null);
+    var _translateLoad = c.translateLoad || ((_hostMatchesS && typeof translateLoad === 'function') ? translateLoad : null);
+
+    var _effDef = c.effDef || (typeof effDef === 'function' ? effDef : function (ex, cfg) {
+      var d = (ex && ex.def) || { s: 3, min: 8, max: 12, rest: 90, inc: 2.5, start: 20 };
+      if (!cfg) return d;
+      var s = (typeof cfg.s === 'number' && cfg.s >= 1 && cfg.s <= 12) ? Math.round(cfg.s) : d.s;
+      var mn = (typeof cfg.min === 'number' && cfg.min >= 1 && cfg.min <= 100) ? Math.round(cfg.min) : d.min;
+      var mx = (typeof cfg.max === 'number' && cfg.max >= 1 && cfg.max <= 200) ? Math.max(mn, Math.round(cfg.max)) : Math.max(mn, d.max);
+      var rst = (typeof cfg.rest === 'number' && cfg.rest >= 15 && cfg.rest <= 600) ? Math.round(cfg.rest) : d.rest;
+      return Object.assign({}, d, { s: s, min: mn, max: mx, rest: rst });
+    });
+    var _dayCfgOf = c.dayCfgOf || function (rid, exId) {
+      return (rid && exId && _S && _S.dayCfg && _S.dayCfg[rid] && _S.dayCfg[rid][exId]) ? _S.dayCfg[rid][exId] : null;
+    };
+
+    var _weekKeys = function (n) {
+      var out = [], m = _mondayOf(_todayFn());
+      for (var i = n - 1; i >= 0; i--) out.push(_addDays(m, -7 * i));
+      return out;
+    };
+
+    var _adherence = function (n) {
+      var wks = _weekKeys(n || 4);
+      var per = wks.map(function (k) { return _S.hist.filter(function (s) { return _mondayOf(s.date) === k; }).length; });
+      var done = per.reduce(function (a, b) { return a + b; }, 0);
+      return { perWeek: per, avg: per.length ? done / per.length : 0, target: (_getProf().days || 4), weeks: wks.length };
+    };
+
+    var _balance = function () {
+      var to = _todayFn(), from = _addDays(to, -27), mv = _muscleVolume(from, to);
+      var g = function (id) { return mv[id] ? mv[id].sets : 0; };
+      var pairs = [
+        ['chest', 'midback', 'Horizontal push : pull'],
+        ['quads', 'hams', 'Quad : hamstring'],
+        ['biceps', 'triceps', 'Elbow flexor : extensor']
+      ];
+      return pairs.map(function (pair) {
+        var a = pair[0], b = pair[1], label = pair[2];
+        var x = g(a), y = g(b), r = y > 0 ? x / y : null;
+        return {
+          a: a, b: b, label: label, x: x, y: y, ratio: r,
+          note: r == null ? 'not enough data' : (r > 1.25 ? 'push-biased' : (r < 0.8 ? 'pull-biased' : 'balanced'))
+        };
+      });
+    };
+
+    var _typicalError = function (exId) {
+      var h = _exHistory(exId).filter(function (p) { return p.e1 > 0; });
+      if (h.length < 6) return { te: 0.04, source: 'assumed' };
+      var d = [];
+      for (var i = 1; i < h.length; i++) d.push((h[i].e1 - h[i - 1].e1) / h[i - 1].e1);
+      if (d.length < 5) return { te: 0.04, source: 'assumed' };
+      var m = d.reduce(function (a, b) { return a + b; }, 0) / d.length;
+      var v = d.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (d.length - 1);
+      return { te: Math.max(0.01, Math.sqrt(v) / Math.SQRT2), source: 'measured' };
+    };
+
+    var _swc = function (exId) {
+      var v = _exHistory(exId).map(function (p) { return p.e1; }).filter(function (x) { return x > 0; });
+      if (v.length < 4) return 0.025;
+      var m = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+      if (!m) return 0.025;
+      var sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (v.length - 1));
+      return Math.max(0.025, 0.2 * (sd / m));
+    };
+
+    var _stallInfo = function (exId) {
+      var h = _exHistory(exId).filter(function (p) { return p.e1 > 0; });
+      if (h.length < 4) return { enough: false, sessions: h.length };
+      var last4 = h.slice(-4), prev4 = h.slice(-8, -4);
+      var best = -1, bestI = 0;
+      h.forEach(function (p, i) { if (p.e1 > best) { best = p.e1; bestI = i; } });
+      var since = h.length - 1 - bestI;
+      if (prev4.length < 2) return { enough: false, sessions: h.length, since: since, best: best, bestDate: h[bestI].date };
+      var mxLast = Math.max.apply(null, last4.map(function (p) { return p.e1; }));
+      var mxPrev = Math.max.apply(null, prev4.map(function (p) { return p.e1; }));
+      var s = _swc(exId), te = _typicalError(exId).te;
+      var mean = last4.reduce(function (a, p) { return a + p.e1; }, 0) / last4.length;
+      var within = mean > 0 && last4.every(function (p) { return Math.abs(p.e1 - mean) / mean <= te; });
+      return {
+        enough: true, sessions: h.length, since: since, best: best, bestDate: h[bestI].date,
+        te: te, swc: s, mxLast: mxLast, mxPrev: mxPrev,
+        flat: (mxLast < mxPrev * (1 + s)) && within
+      };
+    };
+
+    var _nextLoadFallback = function (exId) {
+      var ex = _EXBY[exId];
+      if (!ex) return { w: 0, jump: 0, rir: null, conf: null, note: '', why: '' };
+      var d = ex.def, L = _latest(exId), want = _getProf().rir, bwf = _isBwEx(ex);
+      if (!L) {
+        return {
+          w: bwf ? 0 : d.start, jump: 0, rir: null, conf: null,
+          note: bwf ? 'Bodyweight — the rep is the target, not the load.' : 'First time with this lift — start conservative and leave 2-3 reps in reserve.',
+          why: bwf ? 'With no history the honest opening is your own bodyweight.' : 'With no history the opening load is a baseline you will dial in within one session.'
+        };
+      }
+      if (bwf) {
+        var bs = _volSets(L.e.sets || []), rir = _entryRir(L.e);
+        if (!bs.length) return { w: 0, jump: 0, rir: null, conf: null, note: 'Only warm-ups logged · start at bodyweight.', why: 'A ramp is not evidence of capacity.' };
+        var mx = Math.max.apply(null, bs.map(function (s) { return s.w; }));
+        var inc = _gridOf(d.inc);
+        var allTop = bs.every(function (s) { return s.r >= d.max; }), anyLow = bs.some(function (s) { return s.r < d.min; });
+        var w = mx, note = '', why = '';
+        if (allTop) {
+          w = mx + inc;
+          note = mx < 0 ? ('Topped the range with ' + _fw(-mx) + ' ' + _wl() + ' of help — take ' + _fw(inc) + ' off the band.') : (mx === 0 ? ('Bodyweight owned at the top of the range — add ' + _fw(inc) + ' ' + _wl() + '.') : ('Hit ' + d.max + 's across — add ' + _fw(inc) + ' ' + _wl() + '.'));
+          why = 'Every set reached the top of the rep range.';
+        } else if (anyLow) {
+          if (mx === 0) {
+            w = 0;
+            note = 'Own the form · bodyweight for now, chase the rep floor.';
+            why = 'Bodyweight is the floor of this lift — reps come first.';
+          } else {
+            w = mx - inc;
+            note = mx < 0 ? ('Short of reps even with help — take ' + _fw(inc) + ' more ' + _wl() + ' of assistance and rebuild.') : ('Short of the rep floor with ' + _loadLbl(ex, mx) + ' — drop ' + _fw(inc) + ' ' + _wl() + ' and rebuild the reps.');
+            why = 'Missing the rep floor calls for one step easier.';
+          }
+        } else {
+          note = 'Same load · chase reps until every set reaches ' + d.max + '.';
+          why = 'Inside the rep range, reps are the cheapest progression available.';
+        }
+        return {
+          w: w, jump: (w > mx ? 1 : (w < mx ? -1 : 0)), rir: rir,
+          conf: _e1conf(Math.max(0, mx), Math.max.apply(null, bs.map(function (s) { return s.r; })), rir),
+          delta: null, trust: { ok: false, why: 'on a bodyweight lift the rep count sets the progression, not the effort reading' },
+          note: note, why: why, from: mx, pct: 0, bwset: true
+        };
+      }
+      var sets = _volSets(L.e.sets || []).filter(function (s) { return s.w > 0; });
+      if (!sets.length) return { w: d.start, jump: 0, rir: null, conf: null, note: 'Log a weighted set and this becomes exact.', why: 'No weighted sets recorded yet.' };
+      var mxW = Math.max.apply(null, sets.map(function (s) { return s.w; }));
+      var rirW = _entryRir(L.e);
+      var h = _exHistory(exId), prevS = h.length >= 2 ? h[h.length - 2] : null;
+      if (_S.over && _S.over[exId] === _todayFn()) {
+        return {
+          w: mxW, jump: 0, rir: rirW, conf: _e1conf(mxW, Math.max.apply(null, sets.map(function (s) { return s.r; })), rirW),
+          delta: null, trust: { ok: false, why: 'you overrode this one' }, override: true, from: mxW, pct: 0,
+          note: 'You chose to hold this load — recorded.', why: 'Overrides are kept as training data.'
+        };
+      }
+      var trust = _rirTrust(rirW, prevS, want);
+      var delta = trust.ok ? (rirW - want) : null;
+      var allTopW = sets.every(function (s) { return s.r >= d.max; }), anyLowW = sets.some(function (s) { return s.r < d.min; });
+      var factor = 1, noteW = '', whyW = '';
+      if (allTopW) {
+        if (delta !== null && delta >= 2) { factor = 1.075; noteW = 'Topped the range with ' + rirW + ' still in reserve — take the double jump.'; whyW = 'Every set reached ' + d.max + ' reps with effort to spare.'; }
+        else if (delta !== null && delta <= -1) { factor = 1 + (d.inc / mxW) * 0.5; noteW = 'Topped the range but it cost you — smaller jump, rebuild the reps.'; whyW = 'You hit the rep target close to maximal effort.'; }
+        else { factor = 1 + (d.inc / mxW); noteW = 'Hit ' + d.max + 's across — add ' + _fw(d.inc) + ' ' + _wl() + '.'; whyW = 'Every set reached the top of the rep range.'; }
+      } else if (anyLowW) {
+        if (delta !== null && delta >= 2) { noteW = 'Reps fell but you had ' + rirW + ' left — hold the load and push.'; whyW = 'Sets ended early rather than load being too heavy.'; }
+        else if (delta !== null && delta <= -1) { factor = 0.95; noteW = 'Grinding and short of reps — back off about 5% and rebuild.'; whyW = 'Maximal effort with missed reps is a fatigue signal.'; }
+        else { noteW = 'Own the form · same load, chase the rep floor.'; whyW = 'Technique before load.'; }
+      } else {
+        noteW = 'Same load · chase reps until every set reaches ' + d.max + '.';
+        whyW = 'Inside the rep range, reps are the cheapest progression available.';
+      }
+      if (factor > 1.05) {
+        var prevEasy = prevS && prevS.rir !== null && (prevS.rir - want) >= 2;
+        if (!prevEasy) { factor = 1.05; noteW = 'One clear jump this time — repeat it next session before going bigger.'; whyW = 'A single easy session is weak evidence.'; }
+      }
+      if (factor > 1 && prevS && prevS.top && mxW > prevS.top.w + 0.001) {
+        var damped = mxW + (mxW * factor - mxW) * 0.6;
+        factor = damped / mxW;
+      }
+      factor = clamp(factor, 0.90, 1.10);
+      var gstep = _gridOf(d.inc), partial = factor > 1 && (factor - 1) * mxW < gstep - 1e-9;
+      var cap = mxW * 1.10;
+      var wOut = partial ? _snapTo(mxW * factor, d.inc, 'down') : _snapW(mxW * factor, d.inc);
+      while (wOut > cap + 1e-9 && wOut - gstep >= 0) wOut = _snapW(wOut - gstep, d.inc);
+      return {
+        w: wOut, jump: (wOut > mxW ? 1 : (wOut < mxW ? -1 : 0)), rir: rirW,
+        conf: _e1conf(mxW, Math.max.apply(null, sets.map(function (s) { return s.r; })), rirW),
+        delta: delta, trust: trust, note: noteW, why: whyW, from: mxW,
+        pct: mxW ? Math.round((wOut / mxW - 1) * 1000) / 10 : 0
+      };
+    };
+
+    var _useHost = _hostMatchesS;
+    var _nextLoad = (_useHost && typeof c.nextLoad === 'function') ? c.nextLoad :
+                    (_useHost && typeof nextLoad === 'function') ? nextLoad : _nextLoadFallback;
+
+    return {
+      S: _S,
+      EXS: _EXS,
+      EXBY: _EXBY,
+      ROUTINES: _ROUTINES,
+      MUSCLES: _MUSCLES,
+      prof: _getProf,
+      todayISO: _todayFn,
+      addDays: _addDays,
+      mondayOf: _mondayOf,
+      U: _U,
+      dw: _dw,
+      uw: _uw,
+      wl: _wl,
+      fw: _fw,
+      gridOf: _gridOf,
+      snapTo: _snapTo,
+      snapW: _snapW,
+      stepLoad: _stepLoad,
+      isBwEx: _isBwEx,
+      impCount: _impCount,
+      isWarm: _isWarm,
+      countsVol: _countsVol,
+      countsE1: _countsE1,
+      volSets: _volSets,
+      e1Sets: _e1Sets,
+      hasRir: _hasRir,
+      setRirOf: _setRirOf,
+      entryRir: _entryRir,
+      bwAt: _bwAt,
+      repLoad: _repLoad,
+      entryVol: _entryVol,
+      sessVol: _sessVol,
+      e1: _e1,
+      bestE1: _bestE1,
+      e1conf: _e1conf,
+      loadLbl: _loadLbl,
+      repWord: _repWord,
+      exMuscles: _exMuscles,
+      scoreByReps: _scoreByReps,
+      lastOcc: _lastOcc,
+      latest: _latest,
+      exHistory: _exHistory,
+      setStats: _setStats,
+      effDef: _effDef,
+      dayCfgOf: _dayCfgOf,
+      muscleVolume: (_useHost && typeof c.muscleVolume === 'function') ? c.muscleVolume : _muscleVolume,
+      landmarks: (_useHost && typeof c.landmarks === 'function') ? c.landmarks : _landmarks,
+      volumeCheck: (_useHost && typeof c.volumeCheck === 'function') ? c.volumeCheck : _volumeCheck,
+      volumeGaps: (_useHost && typeof c.volumeGaps === 'function') ? c.volumeGaps : _volumeGaps,
+      rirTrust: (_useHost && typeof c.rirTrust === 'function') ? c.rirTrust : _rirTrust,
+      avoided: (_useHost && typeof c.avoided === 'function') ? c.avoided : _avoided,
+      swapPool: _swapPool,
+      smartSwapPool: _smartSwapPool,
+      translateLoad: _translateLoad,
+      adherence: (_useHost && typeof c.adherence === 'function') ? c.adherence : _adherence,
+      balance: (_useHost && typeof c.balance === 'function') ? c.balance : _balance,
+      stallInfo: (_useHost && typeof c.stallInfo === 'function') ? c.stallInfo : _stallInfo,
+      nextLoad: _nextLoad,
+      confidence: (_useHost && typeof c.confidence === 'function') ? c.confidence : function () {
+        var n = _S.hist.length;
+        var days = n ? Math.max(0, daysBetween(_S.hist[0].date, _todayFn())) : 0;
+        var withRir = _S.hist.filter(function (s) { return (s.entries || []).some(function (e) { return _entryRir(e) !== null; }); }).length;
+        var rirPct = n ? Math.round(withRir / n * 100) : 0;
+        var level = n < 3 ? 'calibrating' : (n < 10 ? 'low' : (n < 30 ? 'moderate' : 'solid'));
+        var label = n < 3 ? 'Calibrating' : (n < 10 ? 'Early read' : (n < 30 ? 'Building' : 'Solid'));
+        return { level: level, label: label, sessions: n, days: days, rirPct: rirPct };
+      },
+      readiness: (_useHost && typeof c.readiness === 'function') ? c.readiness : function () {
+        var last = _S.hist.length ? _S.hist[_S.hist.length - 1] : null;
+        var days = last ? Math.max(0, daysBetween(last.date, _todayFn())) : null;
+        return { level: days === null ? 'grey' : (days === 0 ? 'amber' : 'green'), days: days };
+      },
+      recentPRs: (_useHost && typeof c.recentPRs === 'function') ? c.recentPRs : function (days) {
+        var cut = _addDays(_todayFn(), -(days || 28)), out = [], best = {};
+        _S.hist.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (s) {
+          (s.entries || []).forEach(function (en) {
+            if (!en.sets || !_volSets(en.sets).length) return;
+            var sc = _scoreByReps(en.id) ? _volSets(en.sets).reduce(function (a, st) { return a + st.r; }, 0) : _bestE1(en);
+            var prev = best[en.id] || 0;
+            if (s.date >= cut && prev > 0 && sc > prev + 0.01) {
+              out.push({ date: s.date, id: en.id, name: _EXBY[en.id] ? _EXBY[en.id].n : en.id, score: sc, delta: sc - prev });
+            }
+            if (sc > prev) best[en.id] = sc;
+          });
+        });
+        return out;
+      },
+      progIndex: (_useHost && typeof c.progIndex === 'function') ? c.progIndex : function () {
+        var keys = Object.keys(_ROUTINES);
+        var first = keys[0] || 'upper-a';
+        var last = _S.hist.filter(function (s) { return s.routineId && _ROUTINES[s.routineId]; }).slice(-1)[0];
+        if (!last) return { next: { rid: first, label: _ROUTINES[first] ? _ROUTINES[first].name : first } };
+        var idx = keys.indexOf(last.routineId);
+        var nxt = keys[(idx + 1) % keys.length];
+        return { next: { rid: nxt, label: _ROUTINES[nxt] ? _ROUTINES[nxt].name : nxt } };
+      },
+      checkin: c.checkin || null
+    };
+  }
+
+  /* ================= 1. SESSION & WEEKLY A-F SCORECARDS ================= */
+
+  function scoreToLetter(score) {
+    var s = Math.round(clamp(Number(score) || 0, 0, 100));
+    if (s >= 93) return 'A+';
+    if (s >= 86) return 'A';
+    if (s >= 80) return 'B+';
+    if (s >= 72) return 'B';
+    if (s >= 60) return 'C';
+    if (s >= 45) return 'D';
+    return 'F';
+  }
+
+  function gradeSession(s, rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    if (!s || !Array.isArray(s.entries) || !s.entries.length) {
+      return {
+        score: 0, grade: 'F',
+        verdict: 'No working sets recorded in this session.',
+        headline: 'Empty session',
+        prs: 0, workingSets: 0, tonnage: 0,
+        factors: [
+          { key: 'overload', label: 'Progressive Overload', score: 0, weight: 0.35, detail: 'No exercises logged' },
+          { key: 'execution', label: 'Rep Floor & Effort', score: 0, weight: 0.25, detail: 'No sets logged' },
+          { key: 'volume', label: 'Working Set Volume', score: 0, weight: 0.25, detail: '0 working sets' },
+          { key: 'balance', label: 'Plan Completion', score: 0, weight: 0.15, detail: 'Nothing completed' }
+        ],
+        breakdown: { overload: 0, execution: 0, volume: 0, balance: 0 }
+      };
+    }
+
+    var sDate = s.date || ctx.todayISO();
+    var wantRir = ctx.prof().rir;
+    var workTotal = 0, prs = 0, progressed = 0, matched = 0;
+    var overloadSum = 0, overloadCount = 0;
+    var repFloorHits = 0, repFloorTotal = 0;
+    var rirVerified = 0, rirAligned = 0;
+    var pushSets = 0, pullSets = 0;
+    var musclesHit = {};
+
+    s.entries.forEach(function (en) {
+      var ex = ctx.EXBY[en.id];
+      if (!ex) return;
+      var wSets = ctx.volSets(en.sets);
+      if (!wSets.length) return;
+
+      workTotal += wSets.length;
+      var mx = ctx.exMuscles(en.id);
+      mx.p.forEach(function (m) {
+        musclesHit[m] = (musclesHit[m] || 0) + wSets.length;
+        if (m === 'chest' || m === 'frontdelts' || m === 'triceps') pushSets += wSets.length;
+        if (m === 'lats' || m === 'midback' || m === 'reardelts' || m === 'biceps') pullSets += wSets.length;
+      });
+
+      var topRepsHits = 0;
+      wSets.forEach(function (st) {
+        repFloorTotal++;
+        if (st.r >= ex.def.min) repFloorHits++;
+        if (st.r >= ex.def.max) topRepsHits++;
+        var rir = ctx.setRirOf(st, en);
+        if (rir !== null) {
+          rirVerified++;
+          if (Math.abs(rir - wantRir) <= 1.5) rirAligned++;
+        }
+      });
+
+      var prev = ctx.lastOcc(en.id, sDate, s.id);
+      overloadCount++;
+      if (!prev) {
+        var baseHit = wSets.filter(function (st) { return st.r >= ex.def.min; }).length / wSets.length;
+        overloadSum += Math.round(74 + 14 * baseHit);
+      } else {
+        var curVol = ctx.entryVol(en, sDate);
+        var prevVol = ctx.entryVol(prev.e, prev.sd);
+        if (prevVol > 0 && curVol > prevVol) prs++;
+
+        var byReps = ctx.scoreByReps(en.id);
+        if (byReps) {
+          var curMaxW = Math.max.apply(null, wSets.map(function (x) { return x.w; }));
+          var prevW = ctx.volSets(prev.e.sets);
+          var prevMaxW = prevW.length ? Math.max.apply(null, prevW.map(function (x) { return x.w; })) : 0;
+          var curReps = wSets.reduce(function (a, x) { return a + x.r; }, 0);
+          var prevReps = prevW.reduce(function (a, x) { return a + x.r; }, 0);
+          if (curMaxW > prevMaxW + 0.001 || (Math.abs(curMaxW - prevMaxW) < 0.001 && curReps > prevReps)) {
+            progressed++;
+            overloadSum += 96;
+          } else if (Math.abs(curMaxW - prevMaxW) < 0.001 && curReps === prevReps) {
+            matched++;
+            overloadSum += 82;
+          } else if (curReps >= prevReps * 0.85 && !s.deload) {
+            overloadSum += 66;
+          } else {
+            overloadSum += s.deload ? 82 : 46;
+          }
+        } else {
+          var curE1 = ctx.bestE1(en);
+          var prevE1 = ctx.bestE1(prev.e);
+          var e1Ratio = prevE1 > 0 ? curE1 / prevE1 : 1;
+          var volRatio = prevVol > 0 ? curVol / prevVol : 1;
+          if (s.deload) {
+            overloadSum += (e1Ratio >= 0.90) ? 88 : 65;
+          } else if (e1Ratio >= 1.005 || (volRatio > 1.01 && e1Ratio >= 0.995)) {
+            progressed++;
+            overloadSum += (e1Ratio >= 1.02 || volRatio > 1.04) ? 98 : 94;
+          } else if (e1Ratio >= 0.99 || volRatio >= 0.98 || topRepsHits === wSets.length) {
+            matched++;
+            overloadSum += 82;
+          } else if (e1Ratio >= 0.95) {
+            overloadSum += 66;
+          } else {
+            overloadSum += 44;
+          }
+        }
+      }
+    });
+
+    if (workTotal === 0) {
+      return {
+        score: 0, grade: 'F',
+        verdict: 'Only warm-up sets logged — add working sets to score the session.',
+        headline: 'Warm-ups only',
+        prs: 0, workingSets: 0, tonnage: 0,
+        factors: [
+          { key: 'overload', label: 'Progressive Overload', score: 0, weight: 0.35, detail: '0 working sets' },
+          { key: 'execution', label: 'Rep Floor & Effort', score: 0, weight: 0.25, detail: '0 working sets' },
+          { key: 'volume', label: 'Working Set Volume', score: 0, weight: 0.25, detail: '0 working sets' },
+          { key: 'balance', label: 'Plan Completion', score: 0, weight: 0.15, detail: '0 working sets' }
+        ],
+        breakdown: { overload: 0, execution: 0, volume: 0, balance: 0 }
+      };
+    }
+
+    var overloadScore = overloadCount ? Math.round(clamp(overloadSum / overloadCount, 0, 100)) : 75;
+    var floorRate = repFloorTotal ? repFloorHits / repFloorTotal : 1;
+    var rirPart = rirVerified ? (6 + 8 * (rirAligned / rirVerified)) : 6;
+    var execScore = Math.round(clamp(floorRate * 86 + rirPart, 0, 100));
+
+    var rt = s.routineId && ctx.ROUTINES[s.routineId];
+    var plannedSets = rt ? rt.ex.reduce(function (a, px) {
+      var ex = ctx.EXBY[px.id];
+      return a + (ex ? ex.def.s : 3);
+    }, 0) : Math.max(12, s.entries.length * 3);
+    if (s.deload) plannedSets = Math.max(4, Math.round(plannedSets * 0.75));
+    var volRatioSess = plannedSets > 0 ? workTotal / plannedSets : 1;
+    var volScore;
+    if (volRatioSess >= 0.90 && volRatioSess <= 1.25) volScore = 95;
+    else if (volRatioSess > 1.25) volScore = Math.round(clamp(95 - (volRatioSess - 1.25) * 35, 65, 95));
+    else if (volRatioSess >= 0.70) volScore = Math.round(75 + (volRatioSess - 0.70) * 100);
+    else volScore = Math.round(clamp(volRatioSess / 0.70 * 70, 20, 70));
+
+    var balanceScore = 85, balanceDetail = '';
+    if (rt) {
+      var doneEntries = s.entries.filter(function (en) { return ctx.volSets(en.sets).length > 0; }).length;
+      var compRate = rt.ex.length ? doneEntries / rt.ex.length : 1;
+      balanceScore = Math.round(clamp(compRate * 92 + (pushSets > 0 && pullSets > 0 ? 6 : 0), 25, 100));
+      balanceDetail = doneEntries + ' of ' + rt.ex.length + ' template lifts completed';
+    } else {
+      var nMuscles = Object.keys(musclesHit).length;
+      balanceScore = nMuscles >= 3 ? 92 : (nMuscles === 2 ? 84 : 70);
+      if (pushSets > 0 && pullSets > 0) {
+        var r = pushSets / pullSets;
+        if (r >= 0.65 && r <= 1.5) balanceScore = Math.min(100, balanceScore + 6);
+      }
+      balanceDetail = nMuscles + ' muscle group' + (nMuscles === 1 ? '' : 's') + ' trained';
+    }
+
+    var total = Math.round(clamp(
+      overloadScore * 0.35 + execScore * 0.25 + volScore * 0.25 + balanceScore * 0.15, 0, 100
+    ));
+    var grade = scoreToLetter(total);
+
+    var headline, verdict;
+    if (s.deload) {
+      headline = total >= 80 ? 'Sharp deload execution' : 'Lighter week logged';
+      verdict = 'Kept bar weight sharp while trimming fatigue — right on script for a recovery week.';
+    } else if (total >= 93) {
+      headline = prs ? 'Peak session · ' + prs + ' volume PR' + (prs > 1 ? 's' : '') : 'A+ training execution';
+      verdict = 'You beat prior numbers across the board while hitting every planned set and rep floor.';
+    } else if (total >= 86) {
+      headline = prs ? 'Strong progress · ' + prs + ' PR' + (prs > 1 ? 's' : '') : 'Strong work';
+      verdict = 'Overload moved forward cleanly and working volume landed right on target.';
+    } else if (total >= 72) {
+      headline = 'Solid work in the bank';
+      verdict = repFloorHits < repFloorTotal
+        ? 'Volume is done; a few sets fell short of the rep floor — repeat loads cleanly before adding weight.'
+        : 'Steady session. Chase top-of-range reps next time out to unlock the next jump.';
+    } else if (total >= 60) {
+      headline = 'Mixed output';
+      verdict = volRatioSess < 0.75
+        ? 'Session finished lighter than planned volume; prioritize recovery and full set completion next round.'
+        : 'Several lifts drifted below recent numbers or rep floors — hold weights steady until reps stabilize.';
+    } else {
+      headline = 'Tough day on the floor';
+      verdict = 'Output sat well below baseline. Check sleep and recovery, then rebuild cleanly next session.';
+    }
+
+    return {
+      score: total,
+      grade: grade,
+      headline: headline,
+      verdict: verdict,
+      prs: prs,
+      workingSets: workTotal,
+      tonnage: Math.round(ctx.sessVol(s)),
+      factors: [
+        {
+          key: 'overload', label: 'Progressive Overload', score: overloadScore, weight: 0.35,
+          detail: progressed + ' lift' + (progressed === 1 ? '' : 's') + ' progressed, ' + matched + ' held steady' + (prs ? ' (' + prs + ' volume PR' + (prs > 1 ? 's' : '') + ')' : '')
+        },
+        {
+          key: 'execution', label: 'Rep Floor & Effort', score: execScore, weight: 0.25,
+          detail: repFloorHits + '/' + repFloorTotal + ' working sets cleared the rep floor' + (rirVerified ? ' · RIR logged on ' + rirVerified : '')
+        },
+        {
+          key: 'volume', label: 'Working Set Volume', score: volScore, weight: 0.25,
+          detail: workTotal + ' working sets vs ~' + plannedSets + ' planned'
+        },
+        {
+          key: 'balance', label: 'Plan Completion', score: balanceScore, weight: 0.15,
+          detail: balanceDetail
+        }
+      ],
+      breakdown: {
+        overload: overloadScore,
+        execution: execScore,
+        volume: volScore,
+        balance: balanceScore
+      }
+    };
+  }
+
+  function gradeWeekly(rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = ctx.S;
+    var pf = ctx.prof();
+    var today = ctx.todayISO();
+
+    if (!_S.hist || !_S.hist.length) {
+      return {
+        score: 0, grade: 'F',
+        sufficient: false,
+        headline: 'No baseline yet',
+        verdict: 'Log your first session to unlock weekly overload, volume, consistency, and balance scoring.',
+        windowDays: 7,
+        sessionsThisWeek: 0,
+        targetDays: pf.days || 4,
+        factors: [
+          { key: 'overload', label: 'Progressive Overload', score: 0, weight: 0.25, detail: 'No sessions logged yet' },
+          { key: 'volume', label: 'Volume Target Hit-Rate', score: 0, weight: 0.30, detail: '0 of 13 muscles trained' },
+          { key: 'consistency', label: 'Consistency', score: 0, weight: 0.25, detail: '0 vs ' + (pf.days || 4) + ' days/wk target' },
+          { key: 'balance', label: 'Push / Pull Balance', score: 0, weight: 0.20, detail: 'No data yet' }
+        ],
+        breakdown: { overload: 0, volume: 0, consistency: 0, balance: 0 }
+      };
+    }
+
+    var from7 = ctx.addDays(today, -6);
+    var sess7 = _S.hist.filter(function (s) { return s.date >= from7 && s.date <= today; });
+    var targetDays = Math.max(1, pf.days || 4);
+
+    var vc = ctx.volumeCheck();
+    var volPoints = 0, optimalOrOk = 0, underN = 0, overN = 0;
+    vc.forEach(function (r) {
+      if (r.status === 'optimal') {
+        volPoints += r.freqOk ? 100 : 94;
+        optimalOrOk++;
+      } else if (r.status === 'ok') {
+        var span = Math.max(1, r.lm[1] - r.lm[0]);
+        var frac = (r.sets - r.lm[0]) / span;
+        volPoints += Math.round(78 + frac * 16 + (r.freqOk ? 3 : 0));
+        optimalOrOk++;
+      } else if (r.status === 'under') {
+        underN++;
+        volPoints += Math.round(clamp((r.sets / Math.max(1, r.lm[0])) * 65, 0, 65));
+      } else if (r.status === 'over') {
+        overN++;
+        volPoints += Math.round(clamp(85 - (r.sets - r.lm[2]) * 8, 40, 85));
+      }
+    });
+    var volumeScore = vc.length ? Math.round(clamp(volPoints / vc.length, 0, 100)) : 0;
+
+    var adh4 = ctx.adherence(4);
+    var recent3Avg = adh4.perWeek.length >= 4
+      ? (adh4.perWeek[0] + adh4.perWeek[1] + adh4.perWeek[2]) / 3
+      : adh4.avg;
+    var ratio7 = Math.min(1.05, sess7.length / targetDays);
+    var ratioRecent = Math.min(1.05, recent3Avg / targetDays);
+    var consistencyScore;
+    if (sess7.length >= targetDays) {
+      consistencyScore = 100;
+    } else if (sess7.length === 0) {
+      consistencyScore = Math.round(clamp(ratioRecent * 45, 0, 55));
+    } else {
+      consistencyScore = Math.round(clamp((ratio7 * 0.65 + ratioRecent * 0.35) * 100, 0, 100));
+    }
+
+    var winSessions = sess7.length ? sess7 : _S.hist.filter(function (s) { return s.date >= ctx.addDays(today, -27); });
+    var recentLifts = {};
+    winSessions.forEach(function (s) {
+      (s.entries || []).forEach(function (en) {
+        if (ctx.volSets(en.sets).length) recentLifts[en.id] = 1;
+      });
+    });
+    var liftIds = Object.keys(recentLifts);
+    var ovSum = 0, ovCnt = 0, upCnt = 0, flatCnt = 0;
+    liftIds.forEach(function (id) {
+      var h = ctx.exHistory(id);
+      if (h.length < 2) { ovSum += 78; ovCnt++; return; }
+      var last = h[h.length - 1], prev = h[h.length - 2];
+      var st = ctx.stallInfo(id);
+      ovCnt++;
+      if (last.e1 > prev.e1 * 1.005 || last.vol > prev.vol * 1.01) {
+        upCnt++; ovSum += 95;
+      } else if (st && st.enough && st.flat) {
+        flatCnt++; ovSum += 56;
+      } else if (last.e1 >= prev.e1 * 0.985) {
+        ovSum += 80;
+      } else {
+        ovSum += 54;
+      }
+    });
+    var prsRecent = ctx.recentPRs(14).length;
+    var overloadScore = ovCnt ? Math.round(clamp((ovSum / ovCnt) + Math.min(5, prsRecent * 1.5), 0, 100)) : 50;
+
+    var bal = ctx.balance();
+    var pairScores = [], balDetails = [];
+    bal.forEach(function (b) {
+      if (b.x === 0 && b.y === 0) return;
+      if (b.x > 0 && b.y === 0) { pairScores.push(35); balDetails.push(b.label + ' one-sided'); return; }
+      if (b.x === 0 && b.y > 0) { pairScores.push(35); balDetails.push(b.label + ' one-sided'); return; }
+      var r = b.ratio;
+      if (r >= 0.78 && r <= 1.28) { pairScores.push(98); balDetails.push(b.label + ' ' + r.toFixed(2) + ':1'); }
+      else if (r >= 0.55 && r <= 1.50) { pairScores.push(84); balDetails.push(b.label + ' ' + r.toFixed(2) + ':1'); }
+      else if (r >= 0.45 && r <= 1.70) { pairScores.push(72); balDetails.push(b.label + ' ' + r.toFixed(2) + ':1'); }
+      else { pairScores.push(52); balDetails.push(b.label + ' ' + r.toFixed(2) + ':1'); }
+    });
+    var balanceScore = pairScores.length
+      ? Math.round(clamp(pairScores.reduce(function (a, b) { return a + b; }, 0) / pairScores.length, 0, 100))
+      : 60;
+
+    var total = Math.round(clamp(
+      overloadScore * 0.25 + volumeScore * 0.30 + consistencyScore * 0.25 + balanceScore * 0.20, 0, 100
+    ));
+    var grade = scoreToLetter(total);
+
+    var headline, verdict;
+    if (total >= 90) {
+      headline = 'Firing on all cylinders';
+      verdict = 'Consistency, volume targets, overload, and push-pull symmetry are all aligned — keep running the split.';
+    } else if (total >= 80) {
+      headline = 'Strong training week';
+      verdict = underN
+        ? 'Solid adherence and overload; shore up ' + underN + ' under-target muscle' + (underN > 1 ? 's' : '') + ' next week.'
+        : 'Productive workload across muscles with clean push-pull distribution.';
+    } else if (total >= 70) {
+      headline = 'Solid base, room to tighten';
+      verdict = sess7.length < targetDays
+        ? 'Hit ' + sess7.length + ' of ' + targetDays + ' planned sessions this week — closing the consistency gap lifts every metric.'
+        : 'Stay patient on loads and fill lagging muscle targets without adding junk sets.';
+    } else if (total >= 55) {
+      headline = 'Inconsistent week';
+      verdict = sess7.length === 0
+        ? 'Zero sessions logged in the last 7 days — get back on your next scheduled day and rebuild momentum.'
+        : 'Volume or balance fell off target; focus on completing your core days cleanly.';
+    } else {
+      headline = 'Off track this week';
+      verdict = 'Training frequency and weekly set targets are well below plan — book a straightforward session to reset the rhythm.';
+    }
+
+    return {
+      score: total,
+      grade: grade,
+      sufficient: true,
+      headline: headline,
+      verdict: verdict,
+      windowDays: 7,
+      sessionsThisWeek: sess7.length,
+      targetDays: targetDays,
+      factors: [
+        {
+          key: 'overload', label: 'Progressive Overload', score: overloadScore, weight: 0.25,
+          detail: ovCnt
+            ? (upCnt + ' progressing · ' + flatCnt + ' flat (no measurable change) · ' + prsRecent + ' PRs/14d')
+            : 'Not enough lift comparisons yet'
+        },
+        {
+          key: 'volume', label: 'Volume Target Hit-Rate', score: volumeScore, weight: 0.30,
+          detail: optimalOrOk + '/' + vc.length + ' muscles at or above MEV' + (underN ? ' · ' + underN + ' low' : '') + (overN ? ' · ' + overN + ' high' : '')
+        },
+        {
+          key: 'consistency', label: 'Consistency', score: consistencyScore, weight: 0.25,
+          detail: sess7.length + ' sessions in last 7d vs ' + targetDays + '/wk target (4wk avg ' + adh4.avg.toFixed(1) + ')'
+        },
+        {
+          key: 'balance', label: 'Push / Pull Balance', score: balanceScore, weight: 0.20,
+          detail: balDetails.length ? balDetails.join(' · ') : 'Log push and pull movements to score distribution'
+        }
+      ],
+      breakdown: {
+        overload: overloadScore,
+        volume: volumeScore,
+        consistency: consistencyScore,
+        balance: balanceScore
+      }
+    };
+  }
+
+  /* ================= 2. 5-SECOND PRE-SESSION CHECK-IN ================= */
+
+  function normFive(v, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return clamp(Math.round(n), 1, 5);
+  }
+
+  function scoreCheckin(checkin) {
+    var c = checkin || {};
+    var sleep = normFive(c.sleep, 3);
+    var soreness = normFive(c.soreness, 3);
+    var energy = normFive(c.energy, 3);
+    var motivation = normFive(c.motivation, 3);
+
+    var sNorm = (sleep - 1) / 4 * 100;
+    var fNorm = ((6 - soreness) - 1) / 4 * 100;
+    var eNorm = (energy - 1) / 4 * 100;
+    var mNorm = (motivation - 1) / 4 * 100;
+
+    var score = Math.round(clamp(sNorm * 0.32 + eNorm * 0.30 + fNorm * 0.24 + mNorm * 0.14, 0, 100));
+    var state, loadMult, setDelta;
+    if (score >= 82) { state = 'PRIMED'; loadMult = 1.0; setDelta = 0; }
+    else if (score >= 58) { state = 'SOLID'; loadMult = 1.0; setDelta = 0; }
+    else if (score >= 38) { state = 'MANAGE'; loadMult = 0.95; setDelta = 0; }
+    else { state = 'FATIGUED'; loadMult = 0.90; setDelta = -1; }
+
+    return {
+      score: score,
+      state: state,
+      loadMult: loadMult,
+      setDelta: setDelta,
+      checkin: { sleep: sleep, soreness: soreness, energy: energy, motivation: motivation }
+    };
+  }
+
+  function applyCheckin(entries, checkin, rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var scored = scoreCheckin(checkin);
+    var outEntries = deepClone(entries || []);
+    var trimmedSets = 0, easedLifts = 0;
+
+    outEntries.forEach(function (en) {
+      if (!en || !Array.isArray(en.sets)) return;
+      var ex = ctx.EXBY[en.id];
+      if (!ex) return;
+      var bwf = ctx.isBwEx(ex);
+      var inc = ctx.gridOf(ex.def && ex.def.inc);
+
+      if (scored.setDelta < 0) {
+        var workIdxs = [];
+        for (var i = 0; i < en.sets.length; i++) {
+          if (ctx.countsVol(en.sets[i]) && !en.sets[i].done) workIdxs.push(i);
+        }
+        var totalWork = en.sets.filter(ctx.countsVol).length;
+        var toCut = Math.min(Math.abs(scored.setDelta), Math.max(0, totalWork - 1));
+        for (var c = 0; c < toCut && workIdxs.length > 0; c++) {
+          var rmIdx = workIdxs.pop();
+          en.sets.splice(rmIdx, 1);
+          trimmedSets++;
+        }
+      }
+
+      if (scored.loadMult < 1) {
+        var changedLoad = false;
+        en.sets.forEach(function (st) {
+          if (st.done || !ctx.countsVol(st)) return;
+          if (bwf) {
+            if (st.w > 0) {
+              var nwBw = ctx.snapTo(Math.max(0, st.w * scored.loadMult), ex.def.inc, 'down');
+              if (nwBw >= st.w) nwBw = Math.max(0, ctx.stepLoad(st.w, -1, ex));
+              if (Math.abs(nwBw - st.w) > 1e-9) { st.w = nwBw; changedLoad = true; }
+            } else if (st.w < 0 && scored.state === 'FATIGUED') {
+              st.w = ctx.stepLoad(st.w, -1, ex);
+              changedLoad = true;
+            } else if (st.w === 0 && scored.state === 'FATIGUED' && st.r > ex.def.min) {
+              st.r = Math.max(ex.def.min, st.r - 1);
+            }
+          } else if (st.w > 0) {
+            var target = st.w * scored.loadMult;
+            var snapped = ctx.snapTo(target, ex.def.inc, 'down');
+            if (snapped >= st.w && st.w > inc) snapped = ctx.stepLoad(st.w, -1, ex);
+            snapped = Math.max(inc, snapped);
+            if (Math.abs(snapped - st.w) > 1e-9) { st.w = snapped; changedLoad = true; }
+          }
+        });
+        if (changedLoad) easedLifts++;
+      }
+    });
+
+    var summary;
+    if (scored.state === 'PRIMED') {
+      summary = 'Primed (' + scored.score + '/100) — full loads and volume kept. Push the top of your rep ranges.';
+    } else if (scored.state === 'SOLID') {
+      summary = 'Solid readiness (' + scored.score + '/100) — session runs as prescribed.';
+    } else if (scored.state === 'MANAGE') {
+      summary = 'Manageable fatigue (' + scored.score + '/100) — working loads eased ~5%' + (easedLifts ? ' across ' + easedLifts + ' lift' + (easedLifts > 1 ? 's' : '') : '') + ' so form stays crisp.';
+    } else {
+      summary = 'Fatigued (' + scored.score + '/100) — loads eased ~10% and ' + trimmedSets + ' working set' + (trimmedSets === 1 ? '' : 's') + ' trimmed to protect bar speed.';
+    }
+
+    return {
+      score: scored.score,
+      state: scored.state,
+      loadMult: scored.loadMult,
+      setDelta: scored.setDelta,
+      entries: outEntries,
+      summary: summary,
+      checkin: scored.checkin
+    };
+  }
+
+  /* ================= 3. 4-6 WEEK MESOCYCLE ENGINE ================= */
+
+  function normalizeMesoLength(len) {
+    var n = Number(len);
+    if (n === 4 || n === 5 || n === 6) return n;
+    if (n < 4) return 4;
+    if (n > 6) return 6;
+    return 5;
+  }
+
+  function extractSAndHist(SOrCtx, histArg, rawCtx) {
+    var ctx = resolveCtx(rawCtx || ((SOrCtx && SOrCtx.S) ? SOrCtx : null));
+    var _S = (SOrCtx && SOrCtx.S) ? SOrCtx.S : (SOrCtx || ctx.S);
+    if (!_S || typeof _S !== 'object') _S = ctx.S;
+    var hist = Array.isArray(histArg) ? histArg : (Array.isArray(_S.hist) ? _S.hist : []);
+    return { S: _S, hist: hist, ctx: ctx };
+  }
+
+  function computeMesoState(SArg, histArg, rawCtx) {
+    var parsed = extractSAndHist(SArg, histArg, rawCtx);
+    var _S = parsed.S, hist = parsed.hist, ctx = parsed.ctx;
+    var today = ctx.todayISO();
+    var m = (_S && _S.meso && typeof _S.meso === 'object') ? _S.meso : null;
+
+    var length = normalizeMesoLength(m && m.length);
+    var deloadSkipped = !!(m && m.deloadSkipped);
+    var blockNumber = (m && typeof m.blockNumber === 'number' && m.blockNumber >= 1) ? Math.round(m.blockNumber) : 1;
+
+    var startDate, week;
+    if (m && typeof m.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.startDate)) {
+      startDate = m.startDate;
+      var elapsedDays = Math.max(0, daysBetween(startDate, today));
+      var rawWeek = Math.floor(elapsedDays / 7) + 1;
+      week = clamp(rawWeek, 1, length);
+    } else if (m && typeof m.week === 'number' && m.week >= 1) {
+      week = clamp(Math.round(m.week), 1, length);
+      startDate = ctx.addDays(today, -(week - 1) * 7);
+    } else {
+      startDate = today;
+      week = 1;
+    }
+
+    var scheduledPhase = (week === length) ? 'DELOAD' : (week === length - 1 ? 'OVERREACH' : 'ACCUMULATION');
+    var isDeload = (week === length) && !deloadSkipped;
+    var phase = isDeload ? 'DELOAD' : (week === length && deloadSkipped ? 'OVERREACH' : scheduledPhase);
+
+    var blockSessions = hist.filter(function (s) { return s && s.date >= startDate && s.date <= today; });
+    var weekStart = ctx.addDays(startDate, (week - 1) * 7);
+    var weekEnd = ctx.addDays(weekStart, 6);
+    var weekSessions = blockSessions.filter(function (s) { return s.date >= weekStart && s.date <= weekEnd; });
+
+    var setScale = isDeload ? 0.75 : 1.0;
+    var summary;
+    if (isDeload) {
+      summary = 'Week ' + week + ' of ' + length + ' (Deload) — cut working sets ~25%, keep bar weights and training days intact.';
+    } else if (week === length && deloadSkipped) {
+      summary = 'Week ' + week + ' of ' + length + ' (Deload skipped) — running normal working volume; start a new block after this week.';
+    } else if (phase === 'OVERREACH') {
+      summary = 'Week ' + week + ' of ' + length + ' (Overreach) — peak training week before next week\'s scheduled deload.';
+    } else {
+      summary = 'Week ' + week + ' of ' + length + ' (Accumulation) — steady progressive overload and target set volume.';
+    }
+
+    return {
+      week: week,
+      length: length,
+      phase: phase,
+      scheduledPhase: scheduledPhase,
+      startDate: startDate,
+      deloadSkipped: deloadSkipped,
+      isDeload: isDeload,
+      blockNumber: blockNumber,
+      setScale: setScale,
+      loadScale: 1.0,
+      preserveLoad: true,
+      preserveFrequency: true,
+      blockSessions: blockSessions.length,
+      weekSessions: weekSessions.length,
+      weekStart: weekStart,
+      weekEnd: weekEnd,
+      blockComplete: (m && m.startDate) ? (Math.floor(Math.max(0, daysBetween(startDate, today)) / 7) + 1 > length) : false,
+      summary: summary
+    };
+  }
+
+  function ensureMesoObj(_S, ctx) {
+    if (!_S || typeof _S !== 'object') return null;
+    if (!_S.meso || typeof _S.meso !== 'object') {
+      var st = computeMesoState(_S, _S.hist, ctx);
+      _S.meso = {
+        length: st.length,
+        startDate: st.startDate,
+        deloadSkipped: false,
+        blockNumber: st.blockNumber
+      };
+    }
+    return _S.meso;
+  }
+
+  function skipDeload(SArg, rawCtx, flag) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = (SArg && SArg.S) ? SArg.S : (SArg || ctx.S);
+    var m = ensureMesoObj(_S, ctx);
+    m.deloadSkipped = (flag === undefined) ? !m.deloadSkipped : !!flag;
+    return computeMesoState(_S, _S.hist, ctx);
+  }
+
+  function startNewBlock(SArg, optsOrCtx, rawCtx) {
+    var opts = {}, c = rawCtx;
+    if (optsOrCtx && typeof optsOrCtx === 'object') {
+      if (optsOrCtx.EXS || optsOrCtx.ROUTINES || optsOrCtx.S) c = c || optsOrCtx;
+      else opts = optsOrCtx;
+    } else if (typeof optsOrCtx === 'number') {
+      opts = { length: optsOrCtx };
+    }
+    var ctx = resolveCtx(c);
+    var _S = (SArg && SArg.S) ? SArg.S : (SArg || ctx.S);
+    var prevLen = (_S && _S.meso && _S.meso.length) ? _S.meso.length : 5;
+    var prevNum = (_S && _S.meso && typeof _S.meso.blockNumber === 'number') ? _S.meso.blockNumber : 0;
+    var len = normalizeMesoLength(opts.length || prevLen);
+    var startDate = opts.startDate || ctx.todayISO();
+
+    _S.meso = {
+      length: len,
+      startDate: startDate,
+      deloadSkipped: false,
+      blockNumber: prevNum + 1
+    };
+    return computeMesoState(_S, _S.hist, ctx);
+  }
+
+  function setMesoLength(SArg, len, rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = (SArg && SArg.S) ? SArg.S : (SArg || ctx.S);
+    var m = ensureMesoObj(_S, ctx);
+    m.length = normalizeMesoLength(len);
+    return computeMesoState(_S, _S.hist, ctx);
+  }
+
+  /* ================= 5. PER-LIFT PROGRESSION STYLES ================= */
+
+  function recommendStyle(ex, profile) {
+    if (!ex || !ex.def) return { style: 'double', name: PROG_STYLES.double.name, reason: 'Standard double progression fits most lifts.' };
+    var p = profile || {};
+    var goal = p.goal || 'hypertrophy';
+    var level = p.level || 'intermediate';
+    var d = ex.def;
+    var bwf = !!(ex.bw || ex.bwPlus);
+
+    if (d.unit === 'sec' || (bwf && d.max >= 15)) {
+      return { style: 'repgoal', name: PROG_STYLES.repgoal.name, reason: 'Total rep target absorbs set-to-set fatigue on high-rep bodyweight work.' };
+    }
+    if (bwf) {
+      return { style: 'double', name: PROG_STYLES.double.name, reason: 'Clean rep range climbing keeps weighted or assisted bodyweight work honest.' };
+    }
+    if (ex.cat === 'Barbell' && d.min <= 6 && (goal === 'strength' || level !== 'novice') && ex.g !== 'Arms') {
+      return { style: 'topback', name: PROG_STYLES.topback.name, reason: 'Heavy top set drives peak force while -12% back-off sets build quality volume.' };
+    }
+    if (level !== 'novice' && (d.min >= 10 || ex.cat === 'Dumbbell' || ex.cat === 'Cable' || ex.cat === 'Machine')) {
+      if (d.min >= 12) {
+        return { style: 'repgoal', name: PROG_STYLES.repgoal.name, reason: 'Total rep goal works well on high-rep isolations where later sets naturally drop reps.' };
+      }
+      return { style: 'dynamic', name: PROG_STYLES.dynamic.name, reason: 'Dynamic progression advances fresh early sets without waiting for fatigued late sets.' };
+    }
+    return { style: 'double', name: PROG_STYLES.double.name, reason: 'Classic double progression builds a steady base before adding load.' };
+  }
+
+  function setProgStyle(SArg, exId, style) {
+    if (!SArg || typeof SArg !== 'object' || !exId) return null;
+    if (!style || !PROG_STYLES[style]) {
+      if (SArg.progStyle) delete SArg.progStyle[exId];
+      return null;
+    }
+    SArg.progStyle = SArg.progStyle || {};
+    SArg.progStyle[exId] = style;
+    return style;
+  }
+
+  function repGoalThreshold(ex, nSets) {
+    var d = ex.def;
+    var s = nSets || d.s || 3;
+    var mid = d.min + (d.max - d.min) * 0.75;
+    return Math.max(s * d.min + (d.max > d.min ? 1 : 0), Math.round(s * mid));
+  }
+
+  function nextLoadStyled(exId, styleArg, rawCtx) {
+    var style = styleArg, c = rawCtx;
+    if (styleArg && typeof styleArg === 'object') {
+      if (typeof styleArg.style === 'string' && !styleArg.EXS) style = styleArg.style;
+      else { c = styleArg; style = null; }
+    }
+    var ctx = resolveCtx(c);
+    var _S = ctx.S;
+    var ex = ctx.EXBY[exId];
+    if (!ex) return { style: 'double', w: 0, perSet: [], note: '', why: '' };
+
+    var chosen = (style && PROG_STYLES[style])
+      ? style
+      : ((_S.progStyle && _S.progStyle[exId] && PROG_STYLES[_S.progStyle[exId]]) ? _S.progStyle[exId] : 'double');
+
+    var d = ex.def, bwf = ctx.isBwEx(ex), inc = ctx.gridOf(d.inc), nSets = d.s || 3;
+    var base = ctx.nextLoad(exId);
+
+    var snapProposed = function (wVal) {
+      if (bwf) return wVal === 0 ? 0 : ctx.snapW(wVal, d.inc);
+      return wVal > 0 ? Math.max(inc, ctx.snapW(wVal, d.inc)) : 0;
+    };
+
+    var L = ctx.latest(exId);
+    var want = ctx.prof().rir;
+
+    if (chosen === 'double') {
+      var wDbl = (!L && !bwf) ? snapProposed(base.w) : (L ? snapProposed(base.w) : base.w);
+      var dblPerSet = [];
+      for (var i = 0; i < nSets; i++) dblPerSet.push(wDbl);
+      return Object.assign({}, base, {
+        style: 'double',
+        w: wDbl,
+        perSet: dblPerSet,
+        targetReps: d.max,
+        setPlan: dblPerSet.map(function (w) { return { w: w, r: d.max }; })
+      });
+    }
+
+    if (chosen === 'topback') {
+      var computeBack = function (wTop) {
+        if (bwf) {
+          if (wTop > 0) {
+            var bwDrop = ctx.snapW(Math.max(0, wTop * 0.88), d.inc);
+            if (bwDrop >= wTop) bwDrop = Math.max(0, ctx.stepLoad(wTop, -1, ex));
+            return bwDrop;
+          }
+          return wTop;
+        }
+        if (!(wTop > 0)) return 0;
+        var b = ctx.snapW(wTop * 0.88, d.inc);
+        if (b >= wTop && wTop > inc) b = ctx.stepLoad(wTop, -1, ex);
+        return Math.max(inc, b);
+      };
+
+      var topW = snapProposed(base.w), noteTB = base.note, whyTB = base.why, jumpTB = base.jump || 0, fromTB = base.from;
+      if (L) {
+        var bsTB = ctx.volSets(L.e.sets || []);
+        if (bsTB.length) {
+          var heaviest = bsTB.reduce(function (a, b) { return b.w > a.w ? b : a; }, bsTB[0]);
+          var mxTB = heaviest.w;
+          fromTB = mxTB;
+          var rirTB = ctx.entryRir(L.e);
+          var hTB = ctx.exHistory(exId), prevTB = hTB.length >= 2 ? hTB[hTB.length - 2] : null;
+          var trustTB = ctx.rirTrust(rirTB, prevTB, want);
+          if (_S.over && _S.over[exId] === ctx.todayISO()) {
+            topW = snapProposed(mxTB); jumpTB = 0;
+            noteTB = 'Override active — holding top set at ' + ctx.loadLbl(ex, topW) + '.';
+          } else if (bwf) {
+            if (heaviest.r >= d.max) {
+              topW = ctx.stepLoad(mxTB, 1, ex); jumpTB = 1;
+              noteTB = 'Top set hit ' + d.max + ' reps — step top set to ' + ctx.loadLbl(ex, topW) + ' with -12% back-offs.';
+            } else if (heaviest.r < d.min) {
+              topW = mxTB === 0 ? 0 : ctx.stepLoad(mxTB, -1, ex); jumpTB = topW < mxTB ? -1 : 0;
+              noteTB = 'Top set short of ' + d.min + ' reps — ' + (topW < mxTB ? 'step down' : 'hold') + ' and rebuild.';
+            } else {
+              topW = snapProposed(mxTB); jumpTB = 0;
+              noteTB = 'Top set at ' + ctx.loadLbl(ex, topW) + ' (chase ' + d.max + '), back-offs at -12%.';
+            }
+          } else if (mxTB > 0) {
+            if (heaviest.r >= d.max) {
+              var factorTB = (trustTB.ok && (rirTB - want) >= 2) ? 1.05 : (1 + inc / mxTB);
+              factorTB = clamp(factorTB, 0.90, 1.10);
+              topW = ctx.snapW(mxTB * factorTB, d.inc);
+              while (topW > mxTB * 1.10 + 1e-9 && topW - inc >= 0) topW = ctx.snapW(topW - inc, d.inc);
+              if (topW <= mxTB && mxTB + inc <= mxTB * 1.10 + 1e-9) topW = ctx.snapW(mxTB + inc, d.inc);
+              jumpTB = topW > mxTB ? 1 : 0;
+              noteTB = 'Top set hit ' + d.max + ' — push Set 1 to ' + ctx.loadLbl(ex, topW) + ', back-offs -12%.';
+              whyTB = 'Top set drives peak strength; back-off sets at -12% lock in quality volume.';
+            } else if (heaviest.r < d.min && trustTB.ok && (rirTB - want) <= -1) {
+              topW = Math.max(inc, ctx.snapW(mxTB * 0.95, d.inc));
+              jumpTB = -1;
+              noteTB = 'Top set grinded short — ease top set ~5% and keep crisp back-offs.';
+              whyTB = 'Maximal effort below rep floor signals fatigue.';
+            } else {
+              topW = snapProposed(mxTB); jumpTB = 0;
+              noteTB = 'Hold top set at ' + ctx.loadLbl(ex, topW) + ' until Set 1 hits ' + d.max + '; back-offs -12%.';
+              whyTB = 'Build reps on Set 1 while back-off sets accumulate clean volume.';
+            }
+          }
+        }
+      }
+      var backW = computeBack(topW);
+      var tbPerSet = [topW];
+      for (var tbi = 1; tbi < nSets; tbi++) tbPerSet.push(backW);
+      var backTarget = Math.min(d.max + 2, Math.max(d.min + 1, d.max));
+      return Object.assign({}, base, {
+        style: 'topback',
+        w: topW,
+        topW: topW,
+        backW: backW,
+        jump: jumpTB,
+        from: fromTB,
+        perSet: tbPerSet,
+        setPlan: tbPerSet.map(function (w, idx) {
+          return { w: w, r: idx === 0 ? d.max : backTarget, role: idx === 0 ? 'top' : 'backoff' };
+        }),
+        note: noteTB,
+        why: whyTB || 'Top set peaks intensity; -12% back-off sets preserve bar speed and volume.'
+      });
+    }
+
+    if (chosen === 'dynamic') {
+      if (!L) {
+        var dynInit = [], wInitDyn = snapProposed(base.w);
+        for (var di = 0; di < nSets; di++) dynInit.push(wInitDyn);
+        return Object.assign({}, base, {
+          style: 'dynamic', w: wInitDyn, perSet: dynInit,
+          setPlan: dynInit.map(function (w) { return { w: w, r: d.max }; })
+        });
+      }
+      var prevWork = ctx.volSets(L.e.sets || []);
+      if (!prevWork.length) {
+        var dynEmpty = [], wEmptyDyn = snapProposed(base.w);
+        for (var de = 0; de < nSets; de++) dynEmpty.push(wEmptyDyn);
+        return Object.assign({}, base, {
+          style: 'dynamic', w: wEmptyDyn, perSet: dynEmpty,
+          setPlan: dynEmpty.map(function (w) { return { w: w, r: d.max }; })
+        });
+      }
+      var rirDyn = ctx.entryRir(L.e);
+      var dynPerSet = [], dynPlan = [], upSlots = 0;
+      for (var k = 0; k < nSets; k++) {
+        var ps = prevWork[k] || prevWork[prevWork.length - 1];
+        var sw = ps.w, nextW = snapProposed(sw), nextR = d.max;
+        if (ps.r >= d.max) {
+          if (bwf) {
+            nextW = ctx.stepLoad(sw, 1, ex);
+          } else {
+            var stepped = ctx.snapW(sw + inc, d.inc);
+            nextW = (stepped <= sw * 1.10 + 1e-9) ? stepped : snapProposed(sw);
+          }
+          if (nextW > sw + 1e-9) upSlots++;
+          nextR = d.min;
+        } else if (ps.r < d.min) {
+          if (bwf && sw !== 0) nextW = snapProposed(ctx.stepLoad(sw, -1, ex));
+          else if (!bwf && rirDyn !== null && rirDyn <= 0 && sw > inc) nextW = snapProposed(ctx.stepLoad(sw, -1, ex));
+          nextR = d.min;
+        } else {
+          nextW = snapProposed(sw);
+          nextR = Math.min(d.max, ps.r + 1);
+        }
+        dynPerSet.push(nextW);
+        dynPlan.push({ w: nextW, r: nextR });
+      }
+      var headW = dynPerSet[0], prevHead = prevWork[0].w;
+      return Object.assign({}, base, {
+        style: 'dynamic',
+        w: headW,
+        jump: headW > prevHead + 1e-9 ? 1 : (headW < prevHead - 1e-9 ? -1 : 0),
+        from: prevHead,
+        perSet: dynPerSet,
+        setPlan: dynPlan,
+        note: upSlots
+          ? ('Dynamic progression · ' + upSlots + ' set' + (upSlots > 1 ? 's' : '') + ' earned a weight bump (' + dynPerSet.map(function (w) { return ctx.loadLbl(ex, w); }).join(' / ') + ').')
+          : 'Dynamic progression · chase ' + d.max + ' on each set independently before bumping.',
+        why: 'Each set advances as soon as that slot hits ' + d.max + ' reps, without waiting on fatigued later sets.'
+      });
+    }
+
+    if (chosen === 'repgoal') {
+      var goal = repGoalThreshold(ex, nSets);
+      if (!L) {
+        var rgInit = [], wInitRG = snapProposed(base.w);
+        for (var rgi = 0; rgi < nSets; rgi++) rgInit.push(wInitRG);
+        return Object.assign({}, base, {
+          style: 'repgoal', w: wInitRG, repGoal: goal, lastTotalReps: 0, perSet: rgInit,
+          setPlan: rgInit.map(function (w) { return { w: w, r: d.max }; }),
+          note: (bwf ? 'Bodyweight' : 'Starting load') + ' · total rep goal ' + goal + ' across ' + nSets + ' sets.'
+        });
+      }
+      var rgWork = ctx.volSets(L.e.sets || []);
+      if (!rgWork.length) {
+        var rgNone = [], wNoneRG = snapProposed(base.w);
+        for (var rgn = 0; rgn < nSets; rgn++) rgNone.push(wNoneRG);
+        return Object.assign({}, base, {
+          style: 'repgoal', w: wNoneRG, repGoal: goal, lastTotalReps: 0, perSet: rgNone,
+          setPlan: rgNone.map(function (w) { return { w: w, r: d.max }; })
+        });
+      }
+      var goalScaled = repGoalThreshold(ex, rgWork.length);
+      var totReps = rgWork.reduce(function (a, s) { return a + s.r; }, 0);
+      var mxRG = Math.max.apply(null, rgWork.map(function (s) { return s.w; }));
+      var rirRG = ctx.entryRir(L.e);
+      var wRG = snapProposed(mxRG), jumpRG = 0, noteRG = '', whyRG = '';
+
+      if (_S.over && _S.over[exId] === ctx.todayISO()) {
+        noteRG = 'Override active — holding ' + ctx.loadLbl(ex, wRG) + ' toward ' + goalScaled + ' total ' + ctx.repWord(ex) + '.';
+        whyRG = 'Overrides are kept as training data.';
+      } else if (totReps >= goalScaled) {
+        if (bwf) { wRG = ctx.stepLoad(mxRG, 1, ex); }
+        else {
+          var candRG = ctx.snapW(mxRG + inc, d.inc);
+          wRG = candRG <= mxRG * 1.10 + 1e-9 ? candRG : snapProposed(mxRG);
+        }
+        jumpRG = wRG > mxRG + 1e-9 ? 1 : 0;
+        noteRG = 'Cleared ' + totReps + '/' + goalScaled + ' total ' + ctx.repWord(ex) + ' — bump load to ' + ctx.loadLbl(ex, wRG) + '.';
+        whyRG = 'Total working reps met the rep-goal threshold (' + goalScaled + '), earning the next weight.';
+      } else if (totReps < rgWork.length * d.min && ((rirRG !== null && rirRG <= 0) || (bwf && mxRG !== 0))) {
+        wRG = bwf ? snapProposed(ctx.stepLoad(mxRG, -1, ex)) : Math.max(inc, snapProposed(ctx.stepLoad(mxRG, -1, ex)));
+        jumpRG = wRG < mxRG - 1e-9 ? -1 : 0;
+        noteRG = 'Fell short (' + totReps + '/' + goalScaled + ' ' + ctx.repWord(ex) + ') — ease to ' + ctx.loadLbl(ex, wRG) + ' and rebuild volume.';
+        whyRG = 'Aggregate reps fell below the set floor.';
+      } else {
+        noteRG = 'Logged ' + totReps + '/' + goalScaled + ' total ' + ctx.repWord(ex) + ' — hold ' + ctx.loadLbl(ex, wRG) + ' and add ' + (goalScaled - totReps) + ' more across sets.';
+        whyRG = 'Total rep goal rewards adding reps on any set until aggregate volume crosses ' + goalScaled + '.';
+      }
+
+      var rgPerSet = [];
+      for (var rgj = 0; rgj < nSets; rgj++) rgPerSet.push(wRG);
+      return Object.assign({}, base, {
+        style: 'repgoal',
+        w: wRG,
+        jump: jumpRG,
+        from: mxRG,
+        repGoal: goalScaled,
+        lastTotalReps: totReps,
+        perSet: rgPerSet,
+        setPlan: rgPerSet.map(function (w) { return { w: w, r: d.max }; }),
+        note: noteRG,
+        why: whyRG
+      });
+    }
+
+    return base;
+  }
+
+  /* ================= 4. AUTO-REWRITING SESSION BUILDER + 1-TAP REVERT ================= */
+
+  function hasRecentTier2Pain(_S, exId, today, addDaysFn) {
+    var pain = (_S && Array.isArray(_S.pain)) ? _S.pain : [];
+    var cutoff = addDaysFn(today, -30);
+    return pain.some(function (p) {
+      return p && p.exId === exId && Number(p.tier) <= 2 && (!p.date || p.date >= cutoff);
+    });
+  }
+
+  function makeEntryForId(exId, ctx, styleOverride, cfg) {
+    var ex = ctx.EXBY[exId];
+    if (!ex) return null;
+    var style = styleOverride || (ctx.S.progStyle && ctx.S.progStyle[exId]) || 'double';
+    var nl = nextLoadStyled(exId, style, ctx);
+    var dd = ctx.effDef ? ctx.effDef(ex, cfg) : ex.def;
+    var n = (dd && dd.s) || 3;
+    var sets = [];
+    for (var i = 0; i < n; i++) {
+      var sp = nl.setPlan && (nl.setPlan[i] || nl.setPlan[nl.setPlan.length - 1]);
+      var w = sp ? sp.w : nl.w;
+      var r = dd.max;
+      if (sp && (nl.style === 'topback' || nl.style === 'dynamic')) {
+        r = (cfg && (cfg.min || cfg.max)) ? clamp(sp.r, dd.min, dd.max) : sp.r;
+      }
+      sets.push({ w: w, r: r, done: false });
+    }
+    var out = { id: exId, sets: sets, _pr: false, style: nl.style || 'double' };
+    if (cfg && cfg.ss) out.ss = cfg.ss;
+    if (cfg && (cfg.s || cfg.min || cfg.max || cfg.rest)) {
+      out._cfg = { s: dd.s, min: dd.min, max: dd.max, rest: dd.rest };
+    }
+    return out;
+  }
+
+  function applySwapLoadTranslation(oldEn, newEn, ctx) {
+    if (!oldEn || !newEn || ctx.latest(newEn.id) || typeof ctx.translateLoad !== 'function') return;
+    var oldWork = ctx.volSets(oldEn.sets || []);
+    var fromW = (oldWork[0] && typeof oldWork[0].w === 'number') ? oldWork[0].w : ctx.nextLoad(oldEn.id).w;
+    var tl = ctx.translateLoad(oldEn.id, newEn.id, fromW);
+    if (!tl || tl.src !== 'est' || typeof tl.w !== 'number') return;
+    var newEx = ctx.EXBY[newEn.id];
+    if (!newEx) return;
+    if (newEn.style === 'topback' && tl.w > 0) {
+      var inc = ctx.gridOf(newEx.def && newEx.def.inc);
+      var back = ctx.isBwEx(newEx)
+        ? ctx.snapW(Math.max(0, tl.w * 0.88), newEx.def.inc)
+        : Math.max(inc, ctx.snapW(tl.w * 0.88, newEx.def.inc));
+      newEn.sets.forEach(function (st, idx) { st.w = idx === 0 ? tl.w : back; });
+    } else {
+      newEn.sets.forEach(function (st) { st.w = tl.w; });
+    }
+  }
+
+  function pickInjuryReplacement(exId, usedIds, ctx) {
+    var cur = ctx.EXBY[exId];
+    if (!cur) return null;
+    var inj = ctx.prof().injuries || [];
+    var today = ctx.todayISO();
+    var isSafe = function (cand) {
+      if (!cand || cand.id === exId) return false;
+      if (usedIds.indexOf(cand.id) >= 0) return false;
+      if (ctx.avoided(cand.id)) return false;
+      if (hasRecentTier2Pain(ctx.S, cand.id, today, ctx.addDays)) return false;
+      if (inj.length) {
+        var mx = ctx.exMuscles(cand.id);
+        var hitsInjuredPrimary = mx.p.some(function (mid) {
+          var mObj = ctx.MUSCLES.find(function (m) { return m.id === mid; });
+          return mObj && inj.indexOf(mObj.g) >= 0;
+        });
+        if (hitsInjuredPrimary) return false;
+      }
+      return true;
+    };
+
+    var catRank = { Machine: 0, Cable: 1, Dumbbell: 2, Calisthenic: 3, Barbell: 4 };
+    if (typeof ctx.smartSwapPool === 'function') {
+      var smart = ctx.smartSwapPool(exId, usedIds).filter(function (it) { return isSafe(it && it.ex); });
+      if (smart.length) {
+        smart.sort(function (a, b) {
+          if (a.tier !== b.tier) return a.tier - b.tier;
+          return (catRank[a.ex.cat] || 9) - (catRank[b.ex.cat] || 9);
+        });
+        return smart[0].ex;
+      }
+    }
+
+    var sameGroup = ctx.swapPool(exId, usedIds).filter(isSafe);
+    if (sameGroup.length) {
+      sameGroup.sort(function (a, b) { return (catRank[a.cat] || 9) - (catRank[b.cat] || 9); });
+      return sameGroup[0];
+    }
+
+    var curMx = ctx.exMuscles(exId);
+    var lowerGroups = { Legs: 1, Core: 1 };
+    var curIsLower = !!lowerGroups[cur.g];
+
+    var scored = ctx.EXS.filter(isSafe).map(function (cand) {
+      var cMx = ctx.exMuscles(cand.id);
+      var sc = 0;
+      curMx.s.forEach(function (sm) {
+        if (cMx.p.indexOf(sm) >= 0) sc += 25;
+        if (cMx.s.indexOf(sm) >= 0) sc += 10;
+      });
+      if (inj.length) {
+        cMx.s.forEach(function (sm) {
+          var mObj = ctx.MUSCLES.find(function (m) { return m.id === sm; });
+          if (mObj && inj.indexOf(mObj.g) >= 0) sc -= 18;
+        });
+      }
+      var candIsLower = !!lowerGroups[cand.g];
+      if (candIsLower === curIsLower) sc += 12;
+      if (cand.cat === 'Cable' || cand.cat === 'Machine') sc += 6;
+      else if (cand.cat === 'Dumbbell') sc += 3;
+      return { ex: cand, score: sc };
+    });
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored.length ? scored[0].ex : null;
+  }
+
+  function pickStallVariation(exId, usedIds, ctx) {
+    var cur = ctx.EXBY[exId];
+    if (!cur) return null;
+    var today = ctx.todayISO();
+    if (typeof ctx.smartSwapPool === 'function') {
+      var smart = ctx.smartSwapPool(exId, usedIds).filter(function (it) {
+        var c = it && it.ex;
+        return c && !ctx.avoided(c.id) && !hasRecentTier2Pain(ctx.S, c.id, today, ctx.addDays);
+      });
+      if (smart.length) {
+        var diffSmart = smart.filter(function (it) { return it.ex.cat !== cur.cat; });
+        return diffSmart.length ? diffSmart[0].ex : smart[0].ex;
+      }
+    }
+    var pool = ctx.swapPool(exId, usedIds).filter(function (c) {
+      return !ctx.avoided(c.id) && !hasRecentTier2Pain(ctx.S, c.id, today, ctx.addDays);
+    });
+    if (!pool.length) return null;
+    var diffCat = pool.filter(function (c) { return c.cat !== cur.cat; });
+    return diffCat.length ? diffCat[0] : pool[0];
+  }
+
+  function buildCoachSession(rid, rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = ctx.S;
+    var pf = ctx.prof();
+    var targetRid = rid || ctx.progIndex().next.rid;
+    var rt = ctx.ROUTINES[targetRid];
+    if (!rt) return null;
+
+    var coachMode = (pf.coachMode === 'strict') ? 'strict' : 'pt';
+    var baseEntries = rt.ex.map(function (px) {
+      var cfg = ctx.dayCfgOf ? ctx.dayCfgOf(targetRid, px.id) : null;
+      return makeEntryForId(px.id, ctx, null, cfg);
+    }).filter(Boolean);
+    var entries = deepClone(baseEntries);
+    var coachDiff = [];
+    var suggestions = [];
+
+    var meso = computeMesoState(_S, _S.hist, ctx);
+    var checkinInput = ctx.checkin || (_S.checkin && _S.checkin.date === ctx.todayISO() ? _S.checkin : null);
+    var checkinRes = checkinInput ? scoreCheckin(checkinInput) : null;
+
+    if (coachMode === 'strict') {
+      entries.forEach(function (en) {
+        if (ctx.avoided(en.id) || hasRecentTier2Pain(_S, en.id, ctx.todayISO(), ctx.addDays)) {
+          suggestions.push({ kind: 'injury_swap', exId: en.id, reason: 'Area flagged in profile or pain log — consider swapping.' });
+        }
+        var st = ctx.stallInfo(en.id);
+        if (st && st.enough && st.flat && st.since >= 4) {
+          suggestions.push({ kind: 'stall_swap', exId: en.id, reason: 'No measurable progress for ' + st.since + ' sessions.' });
+        }
+      });
+      if (meso.isDeload) {
+        suggestions.push({ kind: 'deload_trim', reason: 'Mesocycle week ' + meso.week + ' — optional ~20-25% set reduction.' });
+      }
+      return {
+        t0: Date.now(),
+        date: ctx.todayISO(),
+        routineId: targetRid,
+        name: rt.name,
+        coachMode: 'strict',
+        mesoWeek: meso.week,
+        mesoPhase: meso.phase,
+        deload: false,
+        entries: entries,
+        baseEntries: deepClone(baseEntries),
+        coachDiff: coachDiff,
+        suggestions: suggestions,
+        reverted: false
+      };
+    }
+
+    var today = ctx.todayISO();
+
+    /* 1. Injury / Tier-2 pain auto-swaps (runs even if entry has _cfg override) */
+    for (var i = 0; i < entries.length; i++) {
+      var en = entries[i];
+      var painHit = hasRecentTier2Pain(_S, en.id, today, ctx.addDays);
+      if (ctx.avoided(en.id) || painHit) {
+        var usedIds = entries.map(function (x) { return x.id; });
+        var rep = pickInjuryReplacement(en.id, usedIds, ctx);
+        if (rep) {
+          var newEn = makeEntryForId(rep.id, ctx, null, null);
+          applySwapLoadTranslation(en, newEn, ctx);
+          if (en.ss) newEn.ss = en.ss;
+          var oldEx = ctx.EXBY[en.id];
+          entries[i] = newEn;
+          coachDiff.push({
+            kind: 'injury_swap',
+            exId: en.id,
+            targetId: rep.id,
+            reason: painHit ? 'Recent tier 1-2 pain report on ' + (oldEx ? oldEx.n : en.id) : (oldEx ? oldEx.g : 'Area') + ' flagged to route around',
+            detail: 'Swapped ' + (oldEx ? oldEx.n : en.id) + ' → ' + rep.n + ' (1-tap revert restores template)'
+          });
+        }
+      }
+    }
+
+    /* 2. Persistent flat-lift variation swap (skip entries with explicit user _cfg) */
+    if (!meso.isDeload) {
+      for (var j = 0; j < entries.length; j++) {
+        var enS = entries[j];
+        if (enS._cfg) continue;
+        var alreadySwapped = coachDiff.some(function (d) { return d.targetId === enS.id; });
+        if (alreadySwapped) continue;
+        var st = ctx.stallInfo(enS.id);
+        if (st && st.enough && st.flat && st.since >= 4) {
+          var usedNow = entries.map(function (x) { return x.id; });
+          var alt = pickStallVariation(enS.id, usedNow, ctx);
+          if (alt) {
+            var altEn = makeEntryForId(alt.id, ctx, null, null);
+            applySwapLoadTranslation(enS, altEn, ctx);
+            if (enS.ss) altEn.ss = enS.ss;
+            var curEx = ctx.EXBY[enS.id];
+            entries[j] = altEn;
+            coachDiff.push({
+              kind: 'stall_swap',
+              exId: enS.id,
+              targetId: alt.id,
+              reason: 'No measurable progress for ' + st.since + ' sessions',
+              detail: 'Rotated ' + (curEx ? curEx.n : enS.id) + ' → ' + alt.n + ' for a fresh variation'
+            });
+          }
+        }
+      }
+    }
+
+    /* 3. Lagging-muscle bonus set (prefer entries.length - 1 down to 1; skip _cfg entries) */
+    var isFatiguedCheckin = checkinRes && checkinRes.state === 'FATIGUED';
+    if (!meso.isDeload && !isFatiguedCheckin && _S.hist.length >= 2) {
+      var gaps = ctx.volumeGaps();
+      var candidates = gaps.under.length ? gaps.under : gaps.rows.filter(function (r) { return r.lm && r.sets < r.lm[1] * 0.75; }).sort(function (a, b) {
+        return (a.sets / Math.max(1, a.lm[1])) - (b.sets / Math.max(1, b.lm[1]));
+      });
+      var bonusDone = false;
+      for (var gIdx = 0; gIdx < candidates.length && !bonusDone; gIdx++) {
+        var lag = candidates[gIdx];
+        if (pf.injuries && pf.injuries.indexOf(lag.g) >= 0) continue;
+        var matchIdx = -1;
+        for (var ei = entries.length - 1; ei >= 1; ei--) {
+          if (entries[ei]._cfg) continue;
+          var exCand = ctx.EXBY[entries[ei].id];
+          if (!exCand) continue;
+          if (ctx.exMuscles(exCand.id).p.indexOf(lag.id) >= 0 && entries[ei].sets.length < 5) {
+            if (exCand.cat !== 'Barbell') { matchIdx = ei; break; }
+            if (matchIdx < 0) matchIdx = ei;
+          }
+        }
+        if (matchIdx < 0 && entries.length > 0 && !entries[0]._cfg && entries[0].sets.length < 5) {
+          var ex0 = ctx.EXBY[entries[0].id];
+          if (ex0 && ctx.exMuscles(ex0.id).p.indexOf(lag.id) >= 0) matchIdx = 0;
+        }
+        if (matchIdx >= 0) {
+          var targetEn = entries[matchIdx];
+          var lastSt = targetEn.sets[targetEn.sets.length - 1] || { w: 0, r: ctx.EXBY[targetEn.id].def.max };
+          targetEn.sets.push({ w: lastSt.w, r: lastSt.r, done: false });
+          bonusDone = true;
+          coachDiff.push({
+            kind: 'bonus_set',
+            exId: targetEn.id,
+            muscleId: lag.id,
+            reason: lag.n + ' is under weekly target (' + lag.sets + ' vs ' + lag.lm[0] + ' min sets)',
+            detail: 'Added +1 working set to ' + ctx.EXBY[targetEn.id].n + ' (' + (targetEn.sets.length - 1) + ' → ' + targetEn.sets.length + ' sets)'
+          });
+        }
+      }
+    }
+
+    /* 4. Mesocycle final-week deload trim (~25% working set reduction preserving bar weight & frequency) */
+    var deloadApplied = false;
+    if (meso.isDeload) {
+      var totalWorkBefore = entries.reduce(function (a, e) { return a + ctx.volSets(e.sets).length; }, 0);
+      var targetCut = Math.max(1, Math.round(totalWorkBefore * 0.25));
+      var trimmedByEntry = entries.map(function () { return 0; });
+      var passOrder = [];
+      for (var pIdx = entries.length - 1; pIdx >= 0; pIdx--) if (!entries[pIdx]._cfg) passOrder.push(pIdx);
+      for (var pCfg = entries.length - 1; pCfg >= 0; pCfg--) if (entries[pCfg]._cfg) passOrder.push(pCfg);
+      var cutsMade = 0, guard = 0;
+      while (cutsMade < targetCut && guard < 20) {
+        guard++;
+        var progressedCut = false;
+        for (var po = 0; po < passOrder.length && cutsMade < targetCut; po++) {
+          var idxE = passOrder[po];
+          var curWorkN = ctx.volSets(entries[idxE].sets).length;
+          if (curWorkN >= 3) {
+            entries[idxE].sets.pop();
+            trimmedByEntry[idxE]++;
+            cutsMade++;
+            progressedCut = true;
+          }
+        }
+        if (!progressedCut) break;
+      }
+      if (cutsMade === 0 && totalWorkBefore >= 4) {
+        for (var po2 = 0; po2 < passOrder.length && cutsMade < targetCut; po2++) {
+          var idxE2 = passOrder[po2];
+          if (ctx.volSets(entries[idxE2].sets).length >= 2) {
+            entries[idxE2].sets.pop();
+            trimmedByEntry[idxE2]++;
+            cutsMade++;
+          }
+        }
+      }
+      if (cutsMade > 0) {
+        deloadApplied = true;
+        entries.forEach(function (e, idxE) {
+          if (trimmedByEntry[idxE] > 0) {
+            var afterN = ctx.volSets(e.sets).length;
+            coachDiff.push({
+              kind: 'deload_trim',
+              exId: e.id,
+              reason: 'Mesocycle week ' + meso.week + '/' + meso.length + ' deload',
+              detail: 'Trimmed ' + ctx.EXBY[e.id].n + ' sets ' + (afterN + trimmedByEntry[idxE]) + ' → ' + afterN + ' (bar weight preserved)'
+            });
+          }
+        });
+      }
+    }
+
+    /* 5. Pre-session check-in fatigue adjustment */
+    var appliedCheckin = null;
+    if (checkinInput) {
+      var snapBefore = entries.map(function (e) {
+        var wk0 = ctx.volSets(e.sets)[0] || e.sets[0];
+        return { id: e.id, n: e.sets.length, w: wk0 ? wk0.w : 0 };
+      });
+      appliedCheckin = applyCheckin(entries, checkinInput, ctx);
+      entries = appliedCheckin.entries;
+      if (appliedCheckin.state === 'MANAGE' || appliedCheckin.state === 'FATIGUED') {
+        entries.forEach(function (e, idxE) {
+          var prev = snapBefore[idxE];
+          var wk0 = ctx.volSets(e.sets)[0] || e.sets[0];
+          var nw = wk0 ? wk0.w : 0;
+          if (e.sets.length !== prev.n || Math.abs(nw - prev.w) > 1e-9) {
+            coachDiff.push({
+              kind: 'checkin_adjust',
+              exId: e.id,
+              reason: 'Check-in ' + appliedCheckin.state + ' (' + appliedCheckin.score + '/100)',
+              detail: ctx.EXBY[e.id].n + ': ' + prev.n + '→' + e.sets.length + ' sets @ ' + ctx.loadLbl(ctx.EXBY[e.id], nw)
+            });
+          }
+        });
+      }
+    }
+
+    return {
+      t0: Date.now(),
+      date: today,
+      routineId: targetRid,
+      name: rt.name,
+      coachMode: 'pt',
+      mesoWeek: meso.week,
+      mesoPhase: meso.phase,
+      deload: deloadApplied,
+      checkin: appliedCheckin,
+      entries: entries,
+      baseEntries: deepClone(baseEntries),
+      coachDiff: coachDiff,
+      suggestions: suggestions,
+      reverted: false
+    };
+  }
+
+  function revertCoachSession(s) {
+    if (!s || !Array.isArray(s.baseEntries)) return s;
+    return Object.assign({}, s, {
+      entries: deepClone(s.baseEntries),
+      coachDiff: [],
+      deload: false,
+      reverted: true,
+      revertedDiffCount: Array.isArray(s.coachDiff) ? s.coachDiff.length : 0
+    });
+  }
+
+  /* ================= 6. WEEKLY COACH BRIEF & MID-SESSION NUDGES ================= */
+
+  function weeklyBrief(rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = ctx.S;
+    var pf = ctx.prof();
+    var card = gradeWeekly(ctx);
+    var meso = computeMesoState(_S, _S.hist, ctx);
+    var conf = ctx.confidence();
+    var rd = ctx.readiness();
+    var gaps = ctx.volumeGaps();
+    var prs = ctx.recentPRs(7);
+    var next = ctx.progIndex();
+
+    if (!_S.hist.length) {
+      return {
+        headline: 'Day 1 · Ready to set your baseline',
+        grade: card.grade,
+        score: card.score,
+        meso: meso,
+        scorecard: card,
+        summary: 'Nothing logged yet. Your ' + (pf.goal || 'hypertrophy') + ' profile is targeting ' + (pf.days || 4) + ' days a week — log your opening session (' + next.next.label + ') and record effort (RIR) so the coach can calibrate from real sets.',
+        highlights: [
+          'Target frequency: ' + (pf.days || 4) + ' sessions/week (' + (pf.level || 'intermediate') + ')',
+          'Mesocycle block: Week 1 of ' + meso.length + ' (' + meso.phase + ')'
+        ],
+        nextAction: 'Start ' + next.next.label + ' to set opening baselines.'
+      };
+    }
+
+    var highlights = [];
+    if (prs.length) highlights.push(prs.length + ' volume PR' + (prs.length > 1 ? 's' : '') + ' logged in the last 7 days');
+    if (gaps.under.length) {
+      highlights.push('Under minimum sets: ' + gaps.under.slice(0, 3).map(function (u) { return u.n + ' (' + u.sets + '/' + u.lm[0] + ')'; }).join(', '));
+    } else {
+      highlights.push('All tracked muscles hit or cleared minimum effective sets');
+    }
+    if (gaps.over.length) {
+      highlights.push('Past recovery ceiling: ' + gaps.over.slice(0, 2).map(function (o) { return o.n + ' (' + o.sets + '/' + o.lm[2] + ')'; }).join(', '));
+    }
+    if (meso.isDeload) {
+      highlights.push('Mesocycle Week ' + meso.week + '/' + meso.length + ': ~25% set reduction active, bar weight preserved');
+    } else {
+      highlights.push('Mesocycle Week ' + meso.week + '/' + meso.length + ' · ' + meso.phase);
+    }
+
+    var summaryParts = [
+      'Weekly scorecard: ' + card.grade + ' (' + card.score + '/100). ' + card.verdict
+    ];
+    if (meso.isDeload) {
+      summaryParts.push('This is your scheduled deload week — trim working sets by roughly a quarter while keeping the same exercises and bar weights.');
+    } else if (gaps.under.length) {
+      summaryParts.push('Priority next session: add clean working sets to ' + gaps.under.slice(0, 2).map(function (u) { return u.n.toLowerCase(); }).join(' and ') + '.');
+    } else {
+      summaryParts.push('Next up in the rotation: ' + next.next.label + ' (' + conf.label + ' confidence across ' + conf.sessions + ' sessions).');
+    }
+
+    return {
+      headline: 'Week ' + meso.week + '/' + meso.length + ' ' + meso.phase + ' · Grade ' + card.grade + ' (' + card.score + '/100)',
+      grade: card.grade,
+      score: card.score,
+      meso: meso,
+      scorecard: card,
+      readiness: rd,
+      confidence: conf,
+      summary: summaryParts.join(' '),
+      highlights: highlights,
+      nextAction: meso.isDeload
+        ? 'Run ' + next.next.label + ' with deload set trim (~25% fewer sets).'
+        : 'Start ' + next.next.label + (gaps.under.length ? ' and bring up ' + gaps.under[0].n.toLowerCase() + ' volume.' : ' and chase top-range reps.')
+    };
+  }
+
+  function midSessionNudge(en, st, k, exArg, rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    if (!en || !st) return null;
+    var ex = exArg || ctx.EXBY[en.id];
+    if (!ex || !ex.def) return null;
+    var d = ex.def;
+
+    if (ctx.isWarm(st)) {
+      return {
+        kind: 'warmup',
+        tone: 'info',
+        title: 'Warm-up logged',
+        message: 'Groove is primed — working sets start next.',
+        setIndex: k,
+        suggestedW: null,
+        suggestedR: null
+      };
+    }
+
+    var bwf = ctx.isBwEx(ex);
+    var inc = ctx.gridOf(d.inc);
+    var wantRir = ctx.prof().rir;
+    var rir = ctx.setRirOf(st, en);
+    var nextStepW = bwf ? ctx.stepLoad(st.w, 1, ex) : (ctx.snapW(st.w + inc, d.inc) <= st.w * 1.10 + 1e-9 ? ctx.snapW(st.w + inc, d.inc) : st.w);
+    var remWork = [];
+    for (var j = k + 1; j < (en.sets || []).length; j++) {
+      var s2 = en.sets[j];
+      if (!s2.done && ctx.countsVol(s2)) remWork.push({ idx: j, set: s2 });
+    }
+    var hasMore = remWork.length > 0;
+    var nextNum = hasMore ? (remWork[0].idx + 1) : null;
+
+    if (st.r < d.min) {
+      var near = (d.min - st.r) <= 1;
+      var easeW = near ? st.w : (bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(ctx.stepLoad(st.w, -1, ex), inc));
+      return {
+        kind: 'missed_floor',
+        tone: 'ease',
+        title: near ? 'Just short of rep floor' : 'Below rep floor — adjust load',
+        message: hasMore
+          ? (near
+              ? 'Hold ' + ctx.loadLbl(ex, st.w) + ' and match ' + st.r + ' ' + ctx.repWord(ex) + ' on Set ' + nextNum + '.'
+              : 'Drop to ' + ctx.loadLbl(ex, easeW) + ' on Set ' + nextNum + ' aiming for ' + st.r + '+ ' + ctx.repWord(ex) + ' so quality stays high.')
+          : 'Short of the ' + d.min + '-' + ctx.repWord(ex) + ' floor today — hold or ease one step next session.',
+        setIndex: k,
+        suggestedW: easeW,
+        suggestedR: st.r
+      };
+    }
+
+    var crushedMax = (st.r > d.max) || (st.r >= d.max && rir !== null && rir >= wantRir + 2);
+    if (crushedMax && hasMore) {
+      var canBump = nextStepW > st.w + 1e-9;
+      return {
+        kind: 'beat_max',
+        tone: 'push',
+        title: 'Crushed top reps on Set ' + (k + 1),
+        message: canBump
+          ? 'You beat the ' + d.max + '-' + ctx.repWord(ex) + ' ceiling cleanly — bump Set ' + nextNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' or push closer to ' + wantRir + ' RIR.'
+          : 'Cleanly past ' + d.max + ' ' + ctx.repWord(ex) + ' — tighten rest and push Set ' + nextNum + ' closer to ' + wantRir + ' RIR.',
+        setIndex: k,
+        suggestedW: canBump ? nextStepW : st.w,
+        suggestedR: canBump ? d.min : Math.max(d.max, st.r)
+      };
+    }
+
+    if ((rir === 0 || st.k === 'fail') && hasMore) {
+      var dropOne = bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(inc, ctx.stepLoad(st.w, -1, ex));
+      var restSec = (en._cfg && en._cfg.rest) || d.rest;
+      return {
+        kind: 'early_failure',
+        tone: 'manage',
+        title: 'Zero in reserve early',
+        message: 'Set ' + (k + 1) + ' went to 0 RIR — rest full ' + restSec + 's and leave 1–2 in reserve on Set ' + nextNum + ' (or trim to ' + ctx.loadLbl(ex, dropOne) + ' if speed drops).',
+        setIndex: k,
+        suggestedW: st.w,
+        suggestedR: d.min
+      };
+    }
+
+    if (rir !== null && rir >= wantRir + 2 && hasMore) {
+      return {
+        kind: 'reserve_high',
+        tone: 'push',
+        title: 'Plenty left in the tank',
+        message: rir + ' RIR leaves room to push — add ' + ctx.fw(inc) + ' ' + ctx.wl() + ' on Set ' + nextNum + ' (' + ctx.loadLbl(ex, nextStepW) + ') or drive deeper toward ' + wantRir + ' RIR.',
+        setIndex: k,
+        suggestedW: nextStepW,
+        suggestedR: d.max
+      };
+    }
+
+    if (!hasMore) {
+      var workDone = ctx.volSets(en.sets || []).filter(function (x) { return x.done || x === st; });
+      var allTop = workDone.length > 0 && workDone.every(function (x) { return x.r >= d.max; });
+      if (allTop) {
+        return {
+          kind: 'ready_to_progress',
+          tone: 'positive',
+          title: 'Topped every set',
+          message: 'Every working set hit ' + d.max + '+ ' + ctx.repWord(ex) + ' — next session steps up to ' + ctx.loadLbl(ex, nextStepW) + '.',
+          setIndex: k,
+          suggestedW: nextStepW,
+          suggestedR: d.min
+        };
+      }
+      return {
+        kind: 'set_complete',
+        tone: 'positive',
+        title: 'Lift complete',
+        message: 'Solid finish at ' + ctx.loadLbl(ex, st.w) + ' × ' + st.r + '. Chase remaining reps to hit ' + d.max + ' across next time.',
+        setIndex: k,
+        suggestedW: st.w,
+        suggestedR: d.max
+      };
+    }
+
+    var prev = ctx.lastOcc(en.id, ctx.todayISO(), null);
+    if (prev) {
+      var prevWork = ctx.volSets(prev.e.sets || []);
+      var wkIdx = 0;
+      for (var m = 0; m < k; m++) if (!ctx.isWarm(en.sets[m])) wkIdx++;
+      var prevSt = prevWork[wkIdx];
+      if (prevSt) {
+        var curWorkScore = ctx.repLoad(en.id, st.w) * st.r;
+        var prevWorkScore = ctx.repLoad(en.id, prevSt.w, prev.sd) * prevSt.r;
+        if (curWorkScore > prevWorkScore + 0.01) {
+          return {
+            kind: 'beat_last',
+            tone: 'positive',
+            title: 'Ahead of last session',
+            message: 'Set ' + (k + 1) + ' beat last time (' + ctx.loadLbl(ex, prevSt.w) + ' × ' + prevSt.r + ') — carry that rhythm into Set ' + nextNum + '.',
+            setIndex: k,
+            suggestedW: st.w,
+            suggestedR: d.max
+          };
+        }
+      }
+    }
+
+    return {
+      kind: 'on_track',
+      tone: 'neutral',
+      title: 'Right on script',
+      message: 'Locked in at ' + ctx.loadLbl(ex, st.w) + ' × ' + st.r + ' — aim for ' + Math.min(d.max, st.r) + '–' + d.max + ' ' + ctx.repWord(ex) + ' at ~' + wantRir + ' RIR on Set ' + nextNum + '.',
+      setIndex: k,
+      suggestedW: st.w,
+      suggestedR: d.max
+    };
+  }
+
+  return {
+    PROG_STYLES: PROG_STYLES,
+    resolveCtx: resolveCtx,
+    scoreToLetter: scoreToLetter,
+    gradeSession: gradeSession,
+    gradeWeekly: gradeWeekly,
+    scoreCheckin: scoreCheckin,
+    applyCheckin: applyCheckin,
+    computeMesoState: computeMesoState,
+    skipDeload: skipDeload,
+    startNewBlock: startNewBlock,
+    setMesoLength: setMesoLength,
+    buildCoachSession: buildCoachSession,
+    revertCoachSession: revertCoachSession,
+    recommendStyle: recommendStyle,
+    nextLoadStyled: nextLoadStyled,
+    setProgStyle: setProgStyle,
+    weeklyBrief: weeklyBrief,
+    midSessionNudge: midSessionNudge
+  };
+})();
+if (typeof window !== 'undefined') window.PTCoach = PTCoach;
+if (typeof globalThis !== 'undefined' && globalThis.PTCoach !== PTCoach) globalThis.PTCoach = PTCoach;
+
 /* ================= ACTIONS ================= */
 const G={
   nav,
-  startRoutine(rid){const r=ROUTINES[rid];if(!r)return;sess={t0:Date.now(),date:todayISO(),routineId:rid,name:r.name,entries:r.ex.map(px=>mkEntry(px.id,null,dayCfgOf(rid,px.id)))};ui.cardFold={};ui.lastCard=null;nav('train');toast(r.name+' loaded · loads prefilled')},
+  startRoutine(rid){
+    const r=ROUTINES[rid];if(!r)return;
+    const built=(typeof PTCoach!=='undefined'&&PTCoach.buildCoachSession)?PTCoach.buildCoachSession(rid):null;
+    if(built){
+      sess=built;
+      if(Array.isArray(built.coachDiff)&&built.coachDiff.length){
+        sess._ptDiff=JSON.parse(JSON.stringify(built.coachDiff));
+        sess._ptEntries=JSON.parse(JSON.stringify(built.entries));
+        sess._ptDeload=!!built.deload;
+      }
+    }else{
+      sess={t0:Date.now(),date:todayISO(),routineId:rid,name:r.name,entries:r.ex.map(px=>mkEntry(px.id,null,dayCfgOf(rid,px.id)))};
+    }
+    ui.cardFold={};ui.lastCard=null;nav('train');
+    if(sess.coachDiff&&sess.coachDiff.length){
+      toast(r.name+' loaded · Coach adjusted ('+sess.coachDiff.length+')');
+    }else{
+      toast(r.name+' loaded · loads prefilled');
+    }
+  },
   startNext(){G.startRoutine(progIndex().next.rid)},
   setSplit(id){
     if(!SPLITS[id]||S.split===id)return;
@@ -6448,9 +9095,12 @@ const G={
     const isExDone=e=>{const w=volSets(e.sets);return w.length?w.every(s=>s.done):e.sets.length>0&&e.sets.every(s=>s.done)};
     const wasDone=isExDone(en),wasPr=!!en._pr;
     if(st.done){
+      const prevNudgeJson=en._nudge?JSON.stringify(en._nudge):'';
+      if(en._nudge&&en._nudge.setIndex>=k)delete en._nudge;
+      const nudgeChanged=(en._nudge?JSON.stringify(en._nudge):'')!==prevNudgeJson;
       st.done=false;delete st.ts;ui.lastCard=i;syncEntryPr(en);
       const nowDone=isExDone(en),nowPr=!!en._pr;
-      if(wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
+      if(!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
       else rerender();
       return;
     }
@@ -6466,6 +9116,15 @@ const G={
     const adjusted=adjustAfterSet(en,ex,st,k);
     if(adjusted)
       toast('<b>Eased off</b> · remaining sets aim at '+en.adj.r+' reps @ '+loadLbl(ex,en.adj.w)+(en.adj.near?' — same load, a target you just hit.':' — one step easier, finish the volume.'),'hot');
+    const prevNudgeJson=en._nudge?JSON.stringify(en._nudge):'';
+    const hasLaterWork=countsVol(st)&&en.sets.some((s2,j)=>j>k&&!s2.done&&countsVol(s2));
+    if(hasLaterWork&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
+      const nd=PTCoach.midSessionNudge(en,st,k,ex);
+      if(nd)en._nudge=nd;else delete en._nudge;
+    }else if(!hasLaterWork){
+      delete en._nudge;
+    }
+    const nudgeChanged=(en._nudge?JSON.stringify(en._nudge):'')!==prevNudgeJson;
     /* a warm-up can never be a volume PR — only working sets compete */
     const prDiff=countsVol(st)?syncEntryPr(en):0;
     const isNewPr=!wasPr&&en._pr&&prDiff>0;
@@ -6498,7 +9157,7 @@ const G={
     }
     if(!ssSwitched){
       const nowDone=isExDone(en),nowPr=!!en._pr;
-      if(!adjusted&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
+      if(!adjusted&&!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
       else rerender();
     }
   },
@@ -6583,6 +9242,11 @@ const G={
     const dn=sess.entries.reduce((a,en)=>a+en.sets.filter(s=>s.done&&countsVol(s)).length,0);
     const prs=[];
     sess.entries.forEach(en=>{const pv=prevSum(en.id,sDate);const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sDate)*s.r,0);if(pv&&v>entryVol(pv.e,pv.sd))prs.push({n:(EXBY[en.id]?EXBY[en.id].n:en.id),d:v-entryVol(pv.e,pv.sd)})});
+    const previewSess={
+      id:sess.id||'preview',date:sDate,name:sess.name,routineId:sess.routineId,deload:!!sess.deload,dur:dur,
+      entries:sess.entries.map(en=>({id:en.id,sets:(en.sets||[]).filter(s=>s.done)})).filter(en=>en.sets.length)
+    };
+    const sg=(typeof PTCoach!=='undefined'&&PTCoach.gradeSession)?PTCoach.gradeSession(previewSess):null;
     const c=(typeof document!=='undefined'&&document.createElement)?document.createElement('canvas'):null;
     if(!c||typeof c.getContext!=='function'){toast('Canvas unavailable');return false}
     c.width=1080;c.height=1350;
@@ -6601,11 +9265,22 @@ const G={
         ctx.textAlign='right';ctx.font='700 34px '+fontD;
         ctx.fillText(hhmm(dur).toUpperCase(),1016,142);ctx.textAlign='left';
         ctx.fillStyle=v.ink;ctx.font='700 76px '+fontD;
-        ctx.fillText(String(sess.name||'WORKOUT').toUpperCase().slice(0,22),64,310);
+        ctx.fillText(String(sess.name||'WORKOUT').toUpperCase().slice(0,18),64,310);
         ctx.fillStyle=acc;ctx.font='700 108px '+fontD;
         ctx.fillText(locW(tv).toUpperCase(),64,442);
         ctx.fillStyle=v.mut;ctx.font='700 24px '+fontB;
         ctx.fillText('TOTAL WORKING VOLUME',64,484);
+      }
+      if(sg){
+        ctx.fillStyle=acc;ctx.fillRect(844,242,172,172);
+        if(typeof ctx.fillText==='function'){
+          ctx.textAlign='center';
+          ctx.fillStyle=onAcc;ctx.font='700 84px '+fontD;
+          ctx.fillText(sg.grade,930,342);
+          ctx.font='700 22px '+fontB;
+          ctx.fillText('GRADE · '+sg.score,930,390);
+          ctx.textAlign='left';
+        }
       }
       const boxes=[[comp(dw(tv)),'VOL '+wl().toUpperCase(),v.ink],[String(dn),'WORKING SETS',v.ink],[String(prs.length),'VOLUME PRS',prs.length?v.gold:v.ink]];
       boxes.forEach((b,bi)=>{
@@ -6618,18 +9293,23 @@ const G={
         }
       });
       if(typeof ctx.fillText==='function'){
+        if(sg){
+          const deb=String(sg.headline+' — '+sg.verdict).slice(0,76);
+          ctx.fillStyle=v.mut;ctx.font='600 22px '+fontB;
+          ctx.fillText(deb,64,740);
+        }
         ctx.fillStyle=v.mut;ctx.font='700 22px '+fontB;
-        ctx.fillText('LIFTS COMPLETED',64,768);
-        let ly=824;
+        ctx.fillText('LIFTS COMPLETED',64,792);
+        let ly=846;
         sess.entries.filter(en=>en.sets.some(s=>s.done&&countsVol(s))).slice(0,6).forEach(en=>{
           const ex=EXBY[en.id]||{id:en.id,n:en.id,def:{inc:2.5}},ds=en.sets.filter(s=>s.done&&countsVol(s));
           const top=ds.reduce((a,b)=>(b.w>a.w?b:a),ds[0]);
-          ctx.fillStyle=v.card2;ctx.fillRect(64,ly-40,952,58);
-          ctx.fillStyle=en._pr?v.gold:v.ink;ctx.font='700 28px '+fontB;
+          ctx.fillStyle=v.card2;ctx.fillRect(64,ly-38,952,54);
+          ctx.fillStyle=en._pr?v.gold:v.ink;ctx.font='700 26px '+fontB;
           ctx.fillText((en._pr?'★ ':'')+ex.n,86,ly);
           ctx.textAlign='right';ctx.fillStyle=v.volt;
           ctx.fillText(ds.length+' × '+loadLbl(ex,top.w),992,ly);ctx.textAlign='left';
-          ly+=72;
+          ly+=66;
         });
         ctx.fillStyle=v.line;ctx.fillRect(64,1246,952,2);
         ctx.fillStyle=v.dim;ctx.font='700 22px '+fontB;
@@ -6848,6 +9528,7 @@ const G={
         return e;
       }).filter(en=>en.sets.length)};
     rec.prCount=sess.entries.filter(en=>en._pr).length;
+    if(sess.deload)rec.deload=true;
     S.hist.push(rec);S.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
     S.prog={lastDate:rec.date,lastRid:rec.routineId||null};
     saveLS();
@@ -7324,7 +10005,7 @@ const G={
     if(!confirm('Erase ALL history? This cannot be undone.'))return;
     if(!confirm('Absolutely sure? Every session goes away.'))return;
     const keep={restChime:S.restChime,wakeLock:S.wakeLock,barKg:S.barKg,sfx:S.sfx};
-    S={v:2,unit:S.unit||'kg',theme:S.theme||'volt',accent:S.accent,split:BASE_SPLITS[S.split]?S.split:'ul4',dayEx:{},dayCfg:{},customEx:[],customSplits:[],favs:[],exNotes:{},hist:[],prog:null,profile:freshProfile(),bwLog:[]};
+    S={v:2,unit:S.unit||'kg',theme:S.theme||'volt',accent:S.accent,split:BASE_SPLITS[S.split]?S.split:'ul4',dayEx:{},dayCfg:{},customEx:[],customSplits:[],favs:[],exNotes:{},hist:[],prog:null,profile:freshProfile(),bwLog:[],meso:null,progStyle:{},checkin:null};
     if(keep.restChime!==undefined)S.restChime=keep.restChime;
     if(keep.wakeLock!==undefined)S.wakeLock=keep.wakeLock;
     if(keep.barKg!==undefined)S.barKg=keep.barKg;
@@ -7337,6 +10018,159 @@ const G={
      exposed on G, so both were dead on tap */
   openExAnim,
   openProfile,
+  openCheckin,
+  setCheckinVal(k,v){
+    if(['sleep','soreness','energy','motivation'].indexOf(k)<0)return;
+    const d=ensureCheckinDraft();
+    d[k]=Math.max(1,Math.min(5,Math.round(Number(v)||3)));
+    const ov=$('#ovl');
+    if(modalOpen()||(ov&&ov.innerHTML&&ov.innerHTML.indexOf('5-Sec Check-In')>=0))openModal(checkinHTML());
+  },
+  saveCheckin(retuneLive){
+    const d=ensureCheckinDraft();
+    const sc=PTCoach.scoreCheckin(d);
+    S.checkin=Object.assign({date:todayISO()},sc.checkin,{score:sc.score,state:sc.state});
+    __ck=null;
+    saveLS();
+    if(retuneLive&&sess&&sess.routineId&&prof().coachMode!=='strict'&&!sess.entries.some(e=>e.sets.some(s=>s.done))){
+      const t0Keep=sess.t0;
+      const built=PTCoach.buildCoachSession(sess.routineId);
+      if(built){
+        built.t0=t0Keep;
+        sess=built;
+        if(Array.isArray(built.coachDiff)&&built.coachDiff.length){
+          sess._ptDiff=JSON.parse(JSON.stringify(built.coachDiff));
+          sess._ptEntries=JSON.parse(JSON.stringify(built.entries));
+          sess._ptDeload=!!built.deload;
+        }
+      }
+    }
+    closeModal();rerender();
+    toast('Check-in saved · '+sc.state+' ('+sc.score+'/100)');
+  },
+  clearCheckin(){
+    S.checkin=null;__ck=null;
+    saveLS();
+    if(modalOpen())closeModal();
+    rerender();
+    toast('Check-in cleared');
+  },
+  setMesoLen(n){
+    const st=PTCoach.setMesoLength(S,n);
+    saveLS();rerender();
+    toast('Training block · '+st.length+' weeks');
+  },
+  toggleSkipDeload(){
+    const st=PTCoach.skipDeload(S);
+    saveLS();rerender();
+    toast(st.deloadSkipped?'Deload skipped for this block':'Deload restored for Week '+st.length);
+  },
+  triggerDeload(){
+    const len=(S.meso&&S.meso.length)?(S.meso.length===4||S.meso.length===5||S.meso.length===6?S.meso.length:5):5;
+    const bn=(S.meso&&typeof S.meso.blockNumber==='number'&&S.meso.blockNumber>=1)?S.meso.blockNumber:1;
+    S.meso={length:len,startDate:addDays(todayISO(),-(len-1)*7),deloadSkipped:false,blockNumber:bn};
+    saveLS();rerender();
+    toast('Deload week active · sets trimmed ~25%, weights preserved');
+  },
+  newMesoBlock(){
+    if(!S.meso)S.meso={length:5,startDate:todayISO(),deloadSkipped:false,blockNumber:1};
+    const st=PTCoach.startNewBlock(S);
+    saveLS();rerender();
+    toast('Block #'+st.blockNumber+' started · Week 1 of '+st.length);
+  },
+  openProgStyle,
+  setProgStyle(exId,style){
+    if(!exId||!EXBY[exId])return;
+    const valid=(style&&PTCoach.PROG_STYLES&&PTCoach.PROG_STYLES[style])?style:null;
+    PTCoach.setProgStyle(S,exId,valid);
+    if(sess&&Array.isArray(sess.entries)){
+      const nl=PTCoach.nextLoadStyled(exId,valid||'double');
+      sess.entries.forEach(en=>{
+        if(en.id!==exId)return;
+        en.style=nl.style||'double';
+        if(!en.adj){
+          let wk=0;
+          en.sets.forEach(st=>{
+            if(!countsVol(st))return;
+            const w=(nl.perSet&&nl.perSet[wk]!==undefined)?nl.perSet[wk]:nl.w;
+            const sp=nl.setPlan&&(nl.setPlan[wk]||nl.setPlan[nl.setPlan.length-1]);
+            if(!st.done){
+              st.w=w;
+              if(sp&&!en._cfg)st.r=(nl.style==='topback'||nl.style==='dynamic')?sp.r:(EXBY[exId].def.max);
+            }
+            wk++;
+          });
+        }
+      });
+    }
+    saveLS();rerender();
+    const ov=$('#ovl');
+    if(modalOpen()||(ov&&ov.innerHTML&&ov.innerHTML.indexOf('Choose how this lift progresses')>=0))openProgStyle(exId);
+    const lbl=(PTCoach.PROG_STYLES[valid||'double']||{}).name||'Double Progression';
+    toast(EXBY[exId].n+' · '+lbl);
+  },
+  revertCoachDiff(){
+    if(!sess||!Array.isArray(sess.baseEntries))return;
+    if(Array.isArray(sess.coachDiff)&&sess.coachDiff.length){
+      sess._ptEntries=JSON.parse(JSON.stringify(sess.entries));
+      sess._ptDiff=JSON.parse(JSON.stringify(sess.coachDiff));
+      sess._ptDeload=!!sess.deload;
+    }
+    sess=PTCoach.revertCoachSession(sess);
+    ui.cardFold={};ui.lastCard=null;
+    rerender();
+    toast('Reverted to base plan');
+  },
+  reapplyCoachDiff(){
+    if(!sess||!sess.reverted)return;
+    if(Array.isArray(sess._ptEntries)&&Array.isArray(sess._ptDiff)&&sess._ptDiff.length){
+      sess.entries=JSON.parse(JSON.stringify(sess._ptEntries));
+      sess.coachDiff=JSON.parse(JSON.stringify(sess._ptDiff));
+      sess.deload=!!sess._ptDeload;
+      sess.reverted=false;
+    }else if(sess.routineId){
+      const rebuilt=PTCoach.buildCoachSession(sess.routineId);
+      if(rebuilt){
+        sess.entries=rebuilt.entries;
+        sess.baseEntries=rebuilt.baseEntries;
+        sess.coachDiff=rebuilt.coachDiff;
+        sess.deload=!!rebuilt.deload;
+        sess.reverted=false;
+      }
+    }
+    ui.cardFold={};ui.lastCard=null;
+    rerender();
+    toast('Coach adjustments re-applied');
+  },
+  applyNudge(i){
+    const en=sess&&sess.entries[i];if(!en||!en._nudge)return;
+    const nd=en._nudge,ex=EXBY[en.id];
+    let changed=0;
+    en.sets.forEach((s2,j)=>{
+      if(j>nd.setIndex&&!s2.done&&countsVol(s2)){
+        if(typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW))s2.w=nd.suggestedW;
+        if(typeof nd.suggestedR==='number'&&isFinite(nd.suggestedR)&&nd.suggestedR>0)s2.r=nd.suggestedR;
+        changed++;
+      }
+    });
+    delete en._nudge;
+    ui.lastCard=i;
+    rerender();
+    toast(changed?('Applied to '+changed+' remaining set'+(changed===1?'':'s')+(ex&&typeof nd.suggestedW==='number'?' · '+loadLbl(ex,nd.suggestedW):'')):'No remaining sets to update');
+  },
+  dismissNudge(i){
+    const en=sess&&sess.entries[i];if(!en||!en._nudge)return;
+    delete en._nudge;
+    ui.lastCard=i;
+    rerender();
+  },
+  setCoachMode(v){
+    prof().coachMode=(v==='strict')?'strict':'pt';
+    saveLS();
+    const ov=$('#ovl');
+    if(modalOpen()||(ov&&ov.innerHTML&&ov.innerHTML.indexOf('COACH AUTONOMY')>=0))openProfile();else rerender();
+    toast('Coach mode · '+(prof().coachMode==='strict'?'Strict Evidence':'Personal Trainer'));
+  },
   /* The profile field takes a value in the DISPLAY unit and stores kg. Storing it
      raw was a unit bug: in lb mode re-saving an untouched field silently
      rewrote 80 kg as 176. */
@@ -7483,7 +10317,7 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-12d';
+const APP_BUILD='2026-12-12e';
 try{
   const seen=localStorage.getItem('forge_build');
   if(seen && seen!==APP_BUILD){

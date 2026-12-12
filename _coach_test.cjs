@@ -79,7 +79,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
-  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openCustomEx','openSplitBuilder'];
+  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openCustomEx','openSplitBuilder','PTCoach'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -2791,8 +2791,8 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
     /* 1. Build tag & structural invariants */
     const swSrc3 = fs.readFileSync('sw.js', 'utf8');
     const swBuild3 = (swSrc3.match(/const BUILD = '([^']+)'/) || [])[1];
-    ok(api.APP_BUILD === '2026-12-12d' && swBuild3 === '2026-12-12d',
-      'APP_BUILD === sw.js BUILD === 2026-12-12d');
+    ok(api.APP_BUILD === swBuild3 && api.APP_BUILD >= '2026-12-12d',
+      'APP_BUILD === sw.js BUILD (' + api.APP_BUILD + ')');
     ok((src.match(/env\(safe-area/g) || []).length === 2,
       'env(safe-area count remains exactly 2');
 
@@ -3157,6 +3157,348 @@ sect('PHASE 3 · 85 exercises, 8 splits, library discovery, custom builders, sma
   ok(!api.SPLITS[cs.id] && live().split === 'ul4', 'delCustomSplit removes custom split and restores ul4');
   api.G.delCustomEx(cx.id);
   ok(!api.EXBY[cx.id] && api.EXS.length === 85, 'delCustomEx removes custom exercise cleanly');
+}
+
+/* ---------- 41. PHASE 4 · PERSONAL TRAINER COACH ---------- */
+sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, auto-rewrites & nudges');
+{
+  const live = api.__S;
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origProf = JSON.parse(JSON.stringify(live().profile || api.freshProfile()));
+  const origUnit = live().unit;
+  const origMeso = live().meso ? JSON.parse(JSON.stringify(live().meso)) : null;
+  const origProgStyle = JSON.parse(JSON.stringify(live().progStyle || {}));
+  const origCheckin = live().checkin ? JSON.parse(JSON.stringify(live().checkin)) : null;
+  const origPain = JSON.parse(JSON.stringify(live().pain || []));
+  const origDayCfg = JSON.parse(JSON.stringify(live().dayCfg || {}));
+  const origDayEx = JSON.parse(JSON.stringify(live().dayEx || {}));
+  const origBw = JSON.parse(JSON.stringify(live().bwLog || []));
+  try {
+    /* 1. Build tags, BAK_KEEP, freshProfile, adoptBackup, PTCoach surface */
+    const swSrc4 = fs.readFileSync('sw.js', 'utf8');
+    const swBuild4 = (swSrc4.match(/const BUILD = '([^']+)'/) || [])[1];
+    ok(api.APP_BUILD === '2026-12-12e' && swBuild4 === '2026-12-12e',
+      'APP_BUILD === sw.js BUILD === 2026-12-12e');
+    ok(!!api.PTCoach && typeof api.PTCoach.gradeWeekly === 'function' && typeof api.PTCoach.buildCoachSession === 'function',
+      'PTCoach engine is mounted and exposed cleanly');
+    ok(['meso', 'progStyle', 'checkin'].every(k => api.BAK_KEEP.indexOf(k) >= 0),
+      'BAK_KEEP includes meso, progStyle, and checkin');
+    ok(api.freshProfile().coachMode === 'pt', 'freshProfile().coachMode defaults to pt');
+    const ad4 = api.adoptBackup({
+      v: 2, hist: [],
+      meso: { length: 5, startDate: api.todayISO(), deloadSkipped: false, blockNumber: 2 },
+      progStyle: { squat: 'topback' },
+      checkin: { date: api.todayISO(), sleep: 4, soreness: 2, energy: 4, motivation: 4, score: 75, state: 'SOLID' }
+    });
+    ok(ad4.meso && ad4.meso.blockNumber === 2 && ad4.progStyle.squat === 'topback' && ad4.checkin.state === 'SOLID',
+      'adoptBackup preserves meso, progStyle, and checkin');
+
+    /* 2. Empty baseline + Weekly & Session A-F Scorecards + Brief */
+    live().unit = 'kg';
+    live().hist = [];
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, bw: 80, days: 4, rir: 2 });
+    live().meso = null;
+    live().progStyle = {};
+    live().checkin = null;
+    live().pain = [];
+    live().dayCfg = {};
+
+    const emptyWk = api.PTCoach.gradeWeekly();
+    ok(emptyWk.grade === 'F' && emptyWk.sufficient === false && emptyWk.factors.length === 4,
+      'gradeWeekly returns F with 4 factors on empty history');
+    const emptySess = api.PTCoach.gradeSession({ date: api.todayISO(), entries: [] });
+    ok(emptySess.grade === 'F' && emptySess.score === 0, 'gradeSession returns F on empty session');
+
+    live().hist = api.seed().hist;
+    /* Add a complete 4-day recent week across the last 6 days so weekly scorecard & brief evaluate active training */
+    const today = api.todayISO();
+    const prevBench = api.latest('bench');
+    const bwPrev = prevBench ? prevBench.e.sets[0].w : 80;
+    const prevSq = api.latest('squat');
+    const sqPrev = prevSq ? prevSq.e.sets[0].w : 100;
+    const prevOhp = api.latest('ohp');
+    const ohpPrev = prevOhp ? prevOhp.e.sets[0].w : 55;
+    const prevDl = api.latest('deadlift');
+    const dlPrev = prevDl ? prevDl.e.sets[0].w : 120;
+    live().hist.push(
+      {
+        id: 'p4-l1', date: api.addDays(today, -5), name: 'Lower A', routineId: 'lower-a', dur: 3300,
+        entries: [
+          { id: 'squat', sets: [{ w: sqPrev + 2.5, r: 8, rir: 2 }, { w: sqPrev + 2.5, r: 8, rir: 2 }, { w: sqPrev + 2.5, r: 8, rir: 2 }] },
+          { id: 'rdl', sets: [{ w: 92.5, r: 8, rir: 2 }, { w: 92.5, r: 8, rir: 2 }, { w: 92.5, r: 8, rir: 2 }] },
+          { id: 'legpress', sets: [{ w: 145, r: 12, rir: 2 }, { w: 145, r: 12, rir: 2 }, { w: 145, r: 12, rir: 2 }] },
+          { id: 'legcurl', sets: [{ w: 45, r: 12, rir: 2 }, { w: 45, r: 12, rir: 2 }, { w: 45, r: 12, rir: 2 }] },
+          { id: 'calf', sets: [{ w: 60, r: 15, rir: 2 }, { w: 60, r: 15, rir: 2 }, { w: 60, r: 15, rir: 2 }] },
+          { id: 'hlr', sets: [{ w: 0, r: 12, rir: 2 }, { w: 0, r: 12, rir: 2 }, { w: 0, r: 12, rir: 2 }] }
+        ]
+      },
+      {
+        id: 'p4-u2', date: api.addDays(today, -3), name: 'Upper B', routineId: 'upper-b', dur: 3100,
+        entries: [
+          { id: 'ohp', sets: [{ w: ohpPrev + 2.5, r: 8, rir: 2 }, { w: ohpPrev + 2.5, r: 8, rir: 2 }, { w: ohpPrev + 2.5, r: 8, rir: 2 }] },
+          { id: 'pullup', sets: [{ w: 0, r: 10, rir: 2 }, { w: 0, r: 10, rir: 2 }, { w: 0, r: 10, rir: 2 }] },
+          { id: 'cablerow', sets: [{ w: 62.5, r: 12, rir: 2 }, { w: 62.5, r: 12, rir: 2 }, { w: 62.5, r: 12, rir: 2 }] },
+          { id: 'lateral', sets: [{ w: 12, r: 15, rir: 2 }, { w: 12, r: 15, rir: 2 }, { w: 12, r: 15, rir: 2 }] },
+          { id: 'hammer', sets: [{ w: 14, r: 12, rir: 2 }, { w: 14, r: 12, rir: 2 }, { w: 14, r: 12, rir: 2 }] },
+          { id: 'facepull', sets: [{ w: 22.5, r: 15, rir: 2 }, { w: 22.5, r: 15, rir: 2 }, { w: 22.5, r: 15, rir: 2 }] }
+        ]
+      },
+      {
+        id: 'p4-l2', date: api.addDays(today, -1), name: 'Lower B', routineId: 'lower-b', dur: 3400,
+        entries: [
+          { id: 'deadlift', sets: [{ w: dlPrev + 2.5, r: 5, rir: 2 }, { w: dlPrev + 2.5, r: 5, rir: 2 }, { w: dlPrev + 2.5, r: 5, rir: 2 }] },
+          { id: 'lunge', sets: [{ w: 22, r: 10, rir: 2 }, { w: 22, r: 10, rir: 2 }, { w: 22, r: 10, rir: 2 }] },
+          { id: 'legext', sets: [{ w: 60, r: 12, rir: 2 }, { w: 60, r: 12, rir: 2 }, { w: 60, r: 12, rir: 2 }] },
+          { id: 'legcurl', sets: [{ w: 45, r: 12, rir: 2 }, { w: 45, r: 12, rir: 2 }, { w: 45, r: 12, rir: 2 }] },
+          { id: 'crunch', sets: [{ w: 0, r: 18, rir: 2 }, { w: 0, r: 18, rir: 2 }, { w: 0, r: 18, rir: 2 }] },
+          { id: 'calf', sets: [{ w: 60, r: 15, rir: 2 }, { w: 60, r: 15, rir: 2 }, { w: 60, r: 15, rir: 2 }] }
+        ]
+      },
+      {
+        id: 'p4-s1', date: today, name: 'Upper A', routineId: 'upper-a', dur: 3200,
+        entries: [
+          { id: 'bench', sets: [{ w: bwPrev + 2.5, r: 8, rir: 2 }, { w: bwPrev + 2.5, r: 8, rir: 2 }, { w: bwPrev + 2.5, r: 8, rir: 2 }] },
+          { id: 'row', sets: [{ w: 72.5, r: 10, rir: 2 }, { w: 72.5, r: 10, rir: 2 }, { w: 72.5, r: 10, rir: 2 }] },
+          { id: 'incline-db', sets: [{ w: 28, r: 12, rir: 2 }, { w: 28, r: 12, rir: 2 }, { w: 28, r: 12, rir: 2 }] },
+          { id: 'pullup', sets: [{ w: 0, r: 10, rir: 2 }, { w: 0, r: 10, rir: 2 }, { w: 0, r: 10, rir: 2 }] },
+          { id: 'curl', sets: [{ w: 14, r: 12, rir: 2 }, { w: 14, r: 12, rir: 2 }, { w: 14, r: 12, rir: 2 }] },
+          { id: 'pushdown', sets: [{ w: 25, r: 14, rir: 2 }, { w: 25, r: 14, rir: 2 }, { w: 25, r: 14, rir: 2 }] }
+        ]
+      }
+    );
+    const wkCard = api.PTCoach.gradeWeekly();
+    const sessCard = api.PTCoach.gradeSession(live().hist[live().hist.length - 1]);
+    const brief = api.PTCoach.weeklyBrief();
+    ok(wkCard.sufficient && wkCard.score >= 78 && wkCard.factors.length === 4,
+      'gradeWeekly scores seeded+recent week cleanly (' + wkCard.grade + ' / ' + wkCard.score + ')');
+    ok(sessCard.score >= 80 && !Number.isNaN(sessCard.score) && sessCard.factors.length === 4,
+      'gradeSession scores progressive session cleanly (' + sessCard.grade + ' / ' + sessCard.score + ')');
+    ok(brief.headline && brief.summary && Array.isArray(brief.highlights) && brief.nextAction,
+      'weeklyBrief returns headline, summary, highlights, and nextAction');
+
+    /* 3. Check-In Modal + Stale Check-In + lb grid */
+    api.G.openCheckin();
+    const ckModal = els['#ovl'].innerHTML;
+    ok(divBalance(ckModal) === 0 && ckModal.includes('5-Sec Check-In') && ckModal.includes('G.setCheckinVal'),
+      'openCheckin renders balanced 4-metric modal');
+    api.G.setCheckinVal('sleep', 1);
+    api.G.setCheckinVal('soreness', 5);
+    api.G.setCheckinVal('energy', 1);
+    api.G.setCheckinVal('motivation', 2);
+    ok(els['#ovl'].innerHTML.includes('FATIGUED'), 'setCheckinVal live-updates state badge to FATIGUED');
+    api.G.saveCheckin();
+    ok(!api.modalOpen() && live().checkin && live().checkin.date === today && live().checkin.state === 'FATIGUED',
+      'saveCheckin persists S.checkin with today date and FATIGUED state');
+
+    const coachCkHtml = api.vCoach();
+    const trainCkHtml = api.vTrain();
+    ok(divBalance(coachCkHtml) === 0 && divBalance(trainCkHtml) === 0
+      && coachCkHtml.includes('FATIGUED') && trainCkHtml.includes('FATIGUED')
+      && coachCkHtml.includes('Weekly scorecard') && coachCkHtml.includes('Coach brief') && coachCkHtml.includes('Training block'),
+      'vCoach and vTrain render balanced check-in banner, scorecard, brief, and training block cards');
+
+    /* lb mode check-in snaps strictly onto 5-lb grid */
+    live().unit = 'lb';
+    const lbBenchEntry = { id: 'bench', sets: [{ w: api.uw(135), r: 8, done: false }, { w: api.uw(135), r: 8, done: false }, { w: api.uw(135), r: 8, done: false }] };
+    const lbCheck = api.PTCoach.applyCheckin([lbBenchEntry], live().checkin);
+    const lbSetW = Math.round(api.dw(lbCheck.entries[0].sets[0].w) * 100) / 100;
+    ok(lbCheck.entries[0].sets.length === 2 && lbSetW % 5 === 0 && lbSetW < 135,
+      'lb mode fatigued check-in steps strictly onto 5-lb grid (' + lbSetW + ' lb, 2 sets)');
+    live().unit = 'kg';
+
+    /* Stale yesterday check-in must not alter today's session */
+    live().checkin.date = api.addDays(today, -1);
+    const staleBuilt = api.PTCoach.buildCoachSession('upper-a');
+    ok(!staleBuilt.coachDiff.some(d => d.kind === 'checkin_adjust'),
+      'yesterday S.checkin does not adjust today buildCoachSession');
+    api.G.clearCheckin();
+    ok(!live().checkin, 'clearCheckin removes S.checkin');
+
+    /* 4. Mesocycle controls: 4/5/6 wk, Skip/Resume, Deload Now, New Block */
+    const initMeso = api.PTCoach.computeMesoState(live(), live().hist);
+    ok(initMeso.week === 1 && initMeso.isDeload === false, 'computeMesoState starts on Week 1 when S.meso is absent');
+    api.G.setMesoLen(4);
+    ok(live().meso && live().meso.length === 4 && api.vCoach().includes('W4'),
+      'G.setMesoLen(4) updates S.meso.length and renders W1..W4 strip');
+    api.G.triggerDeload();
+    const dlState = api.PTCoach.computeMesoState(live(), live().hist);
+    ok(dlState.isDeload === true && dlState.phase === 'DELOAD',
+      'G.triggerDeload activates DELOAD week immediately');
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const dlSess = api.sessRef();
+    ok(dlSess.deload === true && dlSess.coachDiff.some(d => d.kind === 'deload_trim') && api.vSession().includes('COACH ADJUSTED'),
+      'startRoutine on deload week trims working sets and renders COACH ADJUSTED banner');
+    dlSess.entries[0].sets[0].done = true;
+    advance(1000);
+    api.G.save();
+    ok(live().hist[live().hist.length - 1].deload === true, 'G.save persists deload:true on deload session');
+    live().hist.pop(); /* clean up synthetic saved deload session */
+
+    api.G.toggleSkipDeload();
+    ok(api.PTCoach.computeMesoState(live(), live().hist).deloadSkipped === true,
+      'G.toggleSkipDeload skips deload cleanly');
+    api.G.newMesoBlock();
+    const blk2 = api.PTCoach.computeMesoState(live(), live().hist);
+    ok(blk2.blockNumber === 2 && blk2.week === 1 && !blk2.isDeload,
+      'G.newMesoBlock starts Block #2 at Week 1');
+    live().meso = null;
+
+    /* 5. Progression styles + openProgStyle + setProgStyle + rxRows + vSession */
+    const recSq = api.PTCoach.recommendStyle(api.EXBY['squat'], live().profile);
+    ok(recSq.style === 'topback', 'recommendStyle picks topback for intermediate squat (' + recSq.style + ')');
+    api.G.openProgStyle('squat');
+    const psHtml = els['#ovl'].innerHTML;
+    ok(divBalance(psHtml) === 0 && psHtml.includes('Top Set + Back-Off') && psHtml.includes('Recommended'),
+      'openProgStyle renders balanced 4-style sheet with Recommended badge');
+    api.G.setProgStyle('squat', 'topback');
+    api.G.setProgStyle('curl', 'dynamic');
+    api.G.setProgStyle('pushup', 'repgoal');
+    api.G.closeModal();
+    ok(live().progStyle.squat === 'topback' && live().progStyle.curl === 'dynamic' && live().progStyle.pushup === 'repgoal',
+      'G.setProgStyle persists per-lift progression styles');
+
+    const nlTB = api.PTCoach.nextLoadStyled('squat', 'topback');
+    ok(nlTB.topW > 0 && nlTB.backW < nlTB.topW && nlTB.perSet[0] === nlTB.topW && nlTB.perSet[1] === nlTB.backW,
+      'topback prescribes Set 1 top set (' + nlTB.topW + ') and -12% back-offs (' + nlTB.backW + ')');
+
+    /* lb mode snap check on topback */
+    live().unit = 'lb';
+    const nlTbLb = api.PTCoach.nextLoadStyled('squat', 'topback');
+    const lbTopDisp = Math.round(api.dw(nlTbLb.topW) * 100) / 100;
+    const lbBackDisp = Math.round(api.dw(nlTbLb.backW) * 100) / 100;
+    ok(lbTopDisp % 5 === 0 && lbBackDisp % 5 === 0 && lbBackDisp < lbTopDisp,
+      'lb mode topback snaps both top and back-off weights onto 5-lb grid (' + lbTopDisp + ' / ' + lbBackDisp + ' lb)');
+    live().unit = 'kg';
+
+    ok(api.rxRows('lower-a').includes('TOP+BACK') && api.rxRows('upper-a').includes('DYNAMIC'),
+      'rxRows renders clickable TOP+BACK and DYNAMIC style pills');
+
+    /* 6. PT startRoutine auto-rewrites + 1-tap revert & re-apply + strict mode suppression */
+    /* Flag a shoulder tier-2 pain report to trigger injury swap + load translation */
+    api.G.painTier('ohp', 2);
+    api.G.closeModal();
+    advance(1000);
+    api.G.startRoutine('upper-b');
+    const ptSess = api.sessRef();
+    const vsPt = api.vSession();
+    ok(divBalance(vsPt) === 0 && ptSess.coachDiff.some(d => d.kind === 'injury_swap')
+      && vsPt.includes('COACH ADJUSTED') && vsPt.includes('Revert to base plan')
+      && !ptSess.entries.some(e => e.id === 'ohp')
+      && ptSess.baseEntries.some(e => e.id === 'ohp'),
+      'startRoutine auto-swaps injured lifts into safe substitutes while preserving baseEntries');
+    api.G.revertCoachDiff();
+    const revSess = api.sessRef();
+    const vsRev = api.vSession();
+    ok(revSess.reverted === true && revSess.entries.some(e => e.id === 'ohp') && vsRev.includes('Re-apply'),
+      'G.revertCoachDiff restores template and renders Re-apply button');
+    api.G.reapplyCoachDiff();
+    ok(api.sessRef().reverted === false && !api.sessRef().entries.some(e => e.id === 'ohp') && api.sessRef().coachDiff.length > 0,
+      'G.reapplyCoachDiff restores coach adjustments cleanly');
+    advance(1000);
+    api.G.discard();
+
+    /* Strict coachMode suppresses auto-rewrites while preserving profile .pfx contract */
+    api.G.setCoachMode('strict');
+    ok(live().profile.coachMode === 'strict', 'G.setCoachMode("strict") persists coachMode');
+    advance(1000);
+    api.G.startRoutine('upper-b');
+    const strictSess = api.sessRef();
+    ok(strictSess.coachDiff.length === 0 && strictSess.entries.some(e => e.id === 'ohp') && !api.vSession().includes('COACH ADJUSTED'),
+      'strict coachMode suppresses automatic session rewrites');
+    advance(1000);
+    api.G.discard();
+    api.G.setCoachMode('pt');
+    live().profile.injuries = [];
+    live().pain = [];
+
+    /* Verify S.dayCfg overrides still survive PTCoach.buildCoachSession */
+    api.G.editDayCfg('upper-a', 'bench', 's', 4);
+    api.G.editDayCfg('upper-a', 'bench', 'max', 10);
+    api.G.editDaySs('upper-a', 0);
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const cfgPt = api.sessRef().entries[0];
+    ok(cfgPt.id === 'bench' && cfgPt.sets.length === 4 && cfgPt.sets[0].r === 10 && cfgPt.ss === 'A' && !!cfgPt._cfg,
+      'PT buildCoachSession preserves S.dayCfg overrides and keeps entries[0] untouched by stall/bonus inflation');
+
+    /* 7. Mid-session live nudges (checkSet -> en._nudge -> .ptnudge -> Apply / Dismiss) */
+    cfgPt.sets[0].w = 80;
+    cfgPt.sets[0].r = 12; /* > max 8 -> beat_max nudge */
+    api.G.checkSet(0, 0);
+    ok(!!cfgPt._nudge && cfgPt._nudge.kind === 'beat_max' && api.vSession().includes('ptnudge') && api.vSession().includes('G.applyNudge(0)'),
+      'G.checkSet evaluates midSessionNudge into en._nudge and renders .ptnudge bar with Apply');
+    const nudgedW = cfgPt._nudge.suggestedW;
+    api.G.applyNudge(0);
+    ok(!cfgPt._nudge && cfgPt.sets[1].w === nudgedW && cfgPt.sets[2].w === nudgedW,
+      'G.applyNudge updates remaining undone working sets and clears nudge');
+    cfgPt.sets[1].r = 12;
+    api.G.checkSet(0, 1);
+    ok(!!cfgPt._nudge, 'second working set with remaining sets re-evaluates nudge');
+    api.G.dismissNudge(0);
+    ok(!cfgPt._nudge, 'G.dismissNudge clears nudge cleanly');
+
+    /* 8. Finish poster & History grade badges + PNG export */
+    advance(1000);
+    api.G.finishFlow();
+    const finHtml4 = els['#ovl'].innerHTML;
+    ok(divBalance(finHtml4) === 0 && finHtml4.includes('poster-grade-pill') && finHtml4.includes('/100'),
+      'finishFlow renders balanced A-F grade badge and 1-line PT debrief');
+    let dlErr4 = null;
+    try { api.G.downloadPoster(); } catch (e) { dlErr4 = e; }
+    ok(!dlErr4, 'downloadPoster with session grade runs safely in Node stub');
+    api.G.closeModal();
+    advance(1000);
+    api.G.discard();
+
+    const histHtml4 = api.vHist();
+    ok(divBalance(histHtml4) === 0 && histHtml4.includes('class="hgrade'),
+      'vHist renders compact session grade pills with balanced divs');
+
+    /* 9. Profile COACH AUTONOMY card + .pfx check (silent.length === 0) */
+    api.G.openProfile();
+    const profHtml4 = els['#ovl'].innerHTML;
+    const profChunks4 = profHtml4.split(/class="card"/).slice(1);
+    const silent4 = profChunks4.map((c, idx) => (/class="pfx"/.test(c) ? null : idx)).filter(n => n !== null);
+    ok(divBalance(profHtml4) === 0 && profHtml4.includes('COACH AUTONOMY') && silent4.length === 0
+      && !/\b(Six|Seven|Eight|Five|Four)\b/.test(profHtml4),
+      'openProfile includes COACH AUTONOMY card and every card keeps a .pfx measured-effect line');
+    api.G.closeModal();
+
+    /* 10. Evidence-first wording compliance across all PT outputs */
+    const sampleNudge = api.PTCoach.midSessionNudge(
+      { id: 'bench', sets: [{ w: 80, r: 10, done: true }, { w: 80, r: 8, done: false }] },
+      { w: 80, r: 10, done: true }, 0, api.EXBY['bench']
+    );
+    const sampleCk = api.PTCoach.applyCheckin(
+      [{ id: 'bench', sets: [{ w: 80, r: 8, done: false }] }],
+      { sleep: 1, soreness: 5, energy: 1, motivation: 1 }
+    );
+    const ptTexts = [
+      brief.headline, brief.summary, brief.nextAction, ...(brief.highlights || []),
+      wkCard.headline, wkCard.verdict, ...wkCard.factors.map(f => f.detail),
+      sessCard.headline, sessCard.verdict, ...sessCard.factors.map(f => f.detail),
+      sampleNudge ? (sampleNudge.title + ' ' + sampleNudge.message) : '',
+      sampleCk.summary,
+      ...ptSess.coachDiff.map(d => d.detail + ' ' + d.reason)
+    ].join('\n');
+    ok(!/\bprevent\w*|\bplateau\w*|\bdiagnos\w*|joint health|posture|in range/i.test(ptTexts),
+      'PTCoach outputs maintain evidence-first copy (no prevent/plateau/diagnos/joint health/posture/in range)');
+  } finally {
+    if (api.sessRef()) { try { api.G.discard(); } catch (e) {} }
+    live().hist = origHist;
+    live().profile = origProf;
+    live().unit = origUnit;
+    live().meso = origMeso;
+    live().progStyle = origProgStyle;
+    live().checkin = origCheckin;
+    live().pain = origPain;
+    live().dayCfg = origDayCfg;
+    live().dayEx = origDayEx;
+    live().bwLog = origBw;
+    api.syncRoutinesFromState();
+    api.saveLS();
+  }
 }
 
 console.log('\n==============================');
