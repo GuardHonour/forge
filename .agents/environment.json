@@ -1,0 +1,3 @@
+{
+  "install": "node -v && CHROME_BIN=\"${CHROME_EXECUTABLE:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}\" && test -n \"$CHROME_BIN\" && \"$CHROME_BIN\" --version && node _probe_boot_cost.cjs && node _runtime_test.cjs"
+}
