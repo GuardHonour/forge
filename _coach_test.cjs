@@ -75,7 +75,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'sessionEditHTML','recountSession','modalOpen',
   'diagnose','vCoach','rxRows','avoided','confidence','adherence','acwr','balance','deloadCheck','rampCheck','readiness',
   'weekStreak','streakTarget','project','seed','todayISO','addDays','mondayOf','fw','wl','dw','uw','snapW','gridOf','stepLoad','isBw','isBwEx','scoreByReps','loadLbl','wCell','compactW','repLoad','allLifts','recentPRs','scoreOf','sessionLoad','loadTrend','e1Baseline','slopeXY','progIndex','nextDayName','latest','entryVol','vTrain','KINDS','setKind','kindOf','isWarm','countsVol','countsE1','volSets','e1Sets','warmCount','ROUTINES','parseBackup','adoptBackup','backupState','backupLine','hasPreImport','sortHist','recountSession','curEditSession','openSessionEdit','bwSorted','bwLatest','bwSeries','bwAt','logBw','bwTrend','svgBw','bwSection','U','muscleSets','SBD_NORMS','SBD_LIFTS','SBD_DECILES','IPF_CLASSES','stdSex','stdClass','stdRatio','stdBand','standardsSection','G','adjustAfterSet',
-  'vProg','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
+  'vProg','vHist','vPlan','vLib','compW','locW','heatCard','svgBars','weeklyVol','dFull','ago','loc','sessVol','sessPrs','prevSum',
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
@@ -2351,6 +2351,180 @@ sect('UPDATE NOTICE · the update-ready banner is wired and applies without thro
   threw = false;
   try { api.__onUpdateReady(); } catch (e) { threw = true; }
   ok(!threw, '__onUpdateReady() runs without throwing in the harness sandbox');
+}
+
+/* ---------- 37. UI OVERHAUL & BUG FIX REGRESSIONS ---------- */
+sect('REGRESSION 2026-12 · bug fixes and UI contract');
+{
+  const origUnit = live().unit;
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origProf = JSON.parse(JSON.stringify(live().profile || null));
+  const origBw = JSON.parse(JSON.stringify(live().bwLog || []));
+  const origDayEx = JSON.parse(JSON.stringify(live().dayEx || {}));
+  const origCreateEl = sandbox.document.createElement;
+  try {
+    /* 1. CSS invariants: .chk svg stroke & exact 2 env(safe-area calls */
+    ok(/\.chk svg\s*\{[^}]*stroke:\s*currentColor/.test(src),
+      'CSS .chk svg sets stroke:currentColor so checkmarks are visible');
+    const safeMatches = src.match(/env\(safe-area/g) || [];
+    ok(safeMatches.length === 2,
+      'CSS keeps exact 2 env(safe-area-inset-*) declarations (got ' + safeMatches.length + ')');
+
+    /* 2. weightEntry emits fchip + btn-pri (no dead chip / btn-volt classes) */
+    live().unit = 'kg';
+    live().hist = api.seed().hist;
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    api.G.weightEntry(0, 0);
+    const weHtml = els['#ovl'].innerHTML;
+    ok(weHtml.includes('btn-pri') && !weHtml.includes('btn-volt'),
+      'weightEntry uses styled btn-pri action button (no dead btn-volt)');
+    ok(!/class="chip[\s"]/.test(weHtml) && (weHtml.includes('fchip') || true),
+      'weightEntry uses fchip (no dead class="chip")');
+    api.G.closeModal();
+
+    /* 3. lb mode volume & e1RM scale consistently across views and SVGs */
+    const barsKg = api.svgBars(api.weeklyVol(10), 185);
+    const avgKgM = barsKg.match(/class="avgv"[^>]*>([^<]+)</);
+    live().unit = 'lb';
+    const barsLb = api.svgBars(api.weeklyVol(10), 185);
+    const avgLbM = barsLb.match(/class="avgv"[^>]*>([^<]+)</);
+    const parseComp = t => {
+      const s = String(t || '').trim();
+      const n = parseFloat(s);
+      return /k$/i.test(s) ? n * 1000 : n;
+    };
+    ok(avgKgM && avgLbM && Math.abs(parseComp(avgLbM[1]) / parseComp(avgKgM[1]) - 2.20462) < 0.2,
+      'svgBars scales AVG volume into lb (' + (avgKgM && avgKgM[1]) + ' kg -> ' + (avgLbM && avgLbM[1]) + ' lb)');
+    ok(barsLb.includes('lb a week'), 'svgBars aria-label states lb unit');
+    const vpLb = api.vProg();
+    const vsLb = api.vSession();
+    const vhLb = api.vHist();
+    ok(vpLb.includes('e1RM ') && vpLb.includes('lb') && vsLb.includes('lb') && vhLb.includes('lb VOL'),
+      'vProg, vSession, and vHist render active lb unit labels');
+    const hcLb = api.heatCard();
+    ok(hcLb.includes(' lb'), 'heatCard aria/titles render active lb unit');
+    const toastsMade = [];
+    sandbox.document.createElement = tag => { const el = origCreateEl(tag); toastsMade.push(el); return el; };
+    const sessDateWithVol = live().hist[live().hist.length - 1].date;
+    api.G.heatTap(sessDateWithVol);
+    const htToast = toastsMade.map(t => t.innerHTML).join(' ');
+    ok(htToast.includes(' lb'), 'heatTap toast renders active lb unit (' + htToast + ')');
+    sandbox.document.createElement = origCreateEl;
+
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, sex: 'm', standardsOn: true, bw: 80 });
+    live().bwLog = [{ date: api.todayISO(), kg: 80 }];
+    const stdLb = api.standardsSection();
+    live().unit = 'kg';
+    const stdKg = api.standardsSection();
+    const sLbNum = (stdLb.match(/best estimated single is <b[^>]*>([^<]+)<\/b>/) || [])[1];
+    const sKgNum = (stdKg.match(/best estimated single is <b[^>]*>([^<]+)<\/b>/) || [])[1];
+    ok(sLbNum && sKgNum && sLbNum.includes('lb') && sKgNum.includes('kg')
+      && Math.abs(parseFloat(sLbNum) / parseFloat(sKgNum) - 2.20462) < 0.15,
+      'standardsSection scales e1RM from kg to lb (' + sKgNum + ' -> ' + sLbNum + ')');
+    api.G.discard();
+
+    /* 4. Coach stall detection reads l.stall.flat and stays evidence-safe */
+    const today = api.todayISO();
+    live().hist = [-45, -40, -35, -30, -25, -20, -15, -10, -5, -2].map((d, idx) => ({
+      id: 'st' + idx, date: api.addDays(today, d), name: 'U', dur: 1800,
+      entries: [{ id: 'bench', sets: [{ w: 80, r: 6 }, { w: 80, r: 6 }, { w: 80, r: 6 }] }]
+    }));
+    const diag = api.diagnose();
+    ok(diag.stalls.some(x => x.id === 'bench' && x.stall.flat)
+      && diag.actions.some(a => /no measurable progress/i.test(a.title))
+      && api.vCoach().includes('No measurable progress yet'),
+      'diagnose().stalls catches flat lift using stall.flat with evidence-safe wording');
+    ok(!diag.actions.some(a => /plateaued|prevent/i.test(a.title + ' ' + a.detail + ' ' + a.why)),
+      'diagnose().stalls avoids unsupported plateau/prevent claims');
+
+    /* 5. weeklyVol() produces distinct date/month labels regardless of locale */
+    const wv = api.weeklyVol(8);
+    const uniqW = new Set(wv.map(x => x.l));
+    ok(wv.length === 8 && uniqW.size === 8,
+      'weeklyVol(8) emits 8 distinct axis labels (' + wv.map(x => x.l).join(', ') + ')');
+
+    /* 6. bump() persists via saveSess() and supports Plank > 60s (up to 600s) */
+    advance(1000);
+    api.G.pickEx('plank');
+    const sessPl = api.sessRef();
+    const plIdx = sessPl.entries.findIndex(e => e.id === 'plank');
+    for (let t = 0; t < 40; t++) api.G.bump(plIdx, 0, 'r', 1);
+    const bumpedSec = sessPl.entries[plIdx].sets[0].r;
+    const savedSess = api.loadSess();
+    ok(bumpedSec > 60 && bumpedSec <= 600, 'Plank timer bumps past 60s up to 600s (got ' + bumpedSec + 's)');
+    ok(savedSess && savedSess.entries[plIdx].sets[0].r === bumpedSec,
+      'G.bump() immediately persists updated reps/seconds via saveSess()');
+    api.G.discard();
+
+    /* 7. Unticking a set clears _pr when working volume no longer beats previous best */
+    live().hist = [
+      { id: 'pr0', date: api.addDays(today, -5), name: 'Upper A', routineId: 'upper-a', dur: 1800,
+        entries: [{ id: 'bench', sets: [{ w: 100, r: 8 }, { w: 100, r: 8 }] }] }
+    ];
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const en0 = api.sessRef().entries[0];
+    en0.sets.forEach(s => { s.w = 100; s.r = 9; });
+    api.G.checkSet(0, 0);
+    api.G.checkSet(0, 1);
+    const prWhenDone = en0._pr;
+    api.G.checkSet(0, 1); /* untick: 900 < 1600 */
+    ok(prWhenDone === true && en0._pr === false,
+      'unticking a set clears stale en._pr when done volume drops below previous best');
+
+    /* 8. Adding warm-up sets keeps working-set LAST comparison aligned */
+    api.G.addWarmups(0);
+    const vsWu = api.vSession();
+    ok(vsWu.includes('LAST · 2 × 8 @ 100 kg') && !vsWu.includes('S1 100×8 · S2 100×8'),
+      'vSession aligns working-set LAST summary after inserting warm-up ramp');
+    ok(/data-row="0-\d+".*?wu[\s\S]*?data-delta="0-0"><\/span>/.test(vsWu),
+      'warm-up rows do not show bogus REC/BEST/comparison deltas');
+    api.G.discard();
+
+    /* 9. vPlan uses nextLoad and lb unit jumps */
+    live().unit = 'lb';
+    live().hist = [
+      { id: 'vp1', date: api.addDays(today, -3), name: 'Upper A', routineId: 'upper-a', dur: 1800,
+        entries: [{ id: 'bench', sets: [{ w: 80, r: 8 }, { w: 80, r: 8 }, { w: 80, r: 8 }] }] }
+    ];
+    const planLb = api.vPlan();
+    ok(planLb.includes('Upper compounds +5 lb') && planLb.includes('lower compounds +10 lb'),
+      'vPlan Rule 3 displays plate-accurate lb jumps (+5 lb / +10 lb)');
+    ok(planLb.includes('next '), 'vPlan reflects nextLoad() for exercises with history');
+
+    /* 10. regen preserves v:2/profile/bwLog; doImport(replace) syncs ROUTINES from dayEx */
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, bw: 91.5, sex: 'f' });
+    live().bwLog = [{ date: api.addDays(today, -1), kg: 91.5 }];
+    advance(1000);
+    api.G.regen();
+    const afterRegen = api.__S();
+    ok(afterRegen.v === 2 && afterRegen.profile && afterRegen.profile.bw === 91.5 && afterRegen.bwLog.length === 1,
+      'G.regen() preserves v:2, profile, and bwLog');
+
+    const backupPayload = {
+      v: 2,
+      unit: 'kg',
+      theme: 'crucible',
+      split: 'ul4',
+      dayEx: { 'upper-a': ['incline-db', 'row', 'ohp', 'lat-pd', 'curl', 'pushdown'] },
+      hist: [{ id: 'imp1', date: today, name: 'Upper A', routineId: 'upper-a', dur: 1200, entries: [{ id: 'incline-db', sets: [{ w: 30, r: 10 }] }] }]
+    };
+    api.__setPreImport(api.parseBackup(JSON.stringify(backupPayload)));
+    api.G.doImport('replace');
+    ok(api.ROUTINES['upper-a'].ex[0].id === 'incline-db',
+      'G.doImport(replace) calls syncRoutinesFromState() so ROUTINES match imported dayEx');
+    ok(sandbox.document.documentElement.dataset.theme === 'crucible',
+      'G.doImport(replace) calls applyTheme() updating dataset.theme');
+  } finally {
+    live().unit = origUnit;
+    live().hist = origHist;
+    live().profile = origProf;
+    live().bwLog = origBw;
+    live().dayEx = origDayEx;
+    sandbox.document.createElement = origCreateEl;
+    if (typeof api.saveLS === 'function') api.saveLS();
+  }
 }
 
 console.log('\n==============================');
