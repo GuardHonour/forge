@@ -92,7 +92,7 @@ const SETUP = `(function(){
       out.cards=document.querySelectorAll('.xcard').length;
       var first=document.querySelector('.xcard');
       out.firstCard=first?Math.round(first.getBoundingClientRect().width):-1;
-      var bars=document.querySelectorAll('.rxbar,.rirstrip,.xfoot,.xfoot2');
+      var bars=document.querySelectorAll('.rxbar,.xcard-foot,.xfoot2');
       out.groups=[];
       bars.forEach(function(b){
         var rc=b.getBoundingClientRect();
@@ -190,8 +190,8 @@ const SETUP = `(function(){
   if (!/@ 100 kg/.test(lastBefore)) {
     bad++; console.log('    FAIL: last session still reads as a per-set plan, not a record ("' + lastBefore + '")');
   }
-  /* open set 1's effort picker from the card, exactly as a thumb would */
-  await evaluate("document.querySelectorAll('.rirset')[1].click()");
+  /* open set 1's inline effort picker from the card, exactly as a thumb would */
+  await evaluate("document.querySelector('[data-row=\"0-0\"] .rirset').click()");
   await sleep(200);
   const picker = await evaluate(`(function(){
     var b=document.querySelector('.riropts');if(!b)return {open:false};
@@ -201,24 +201,23 @@ const SETUP = `(function(){
   })()`);
   const pick = await send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync('_train_effort.png', Buffer.from(pick.data, 'base64'));
-  /* choose 5 on set 1, then use the "All" shortcut for the rest */
+  /* choose 5 on set 1, then log 2 and 0 on sets 2 and 3 */
   const afterSet = await evaluate(`(function(){
     document.querySelectorAll('.riropt')[5].click();
     var e=sess.entries[0];
     return {rir0:e.sets[0].rir, logged:e.sets.filter(function(s){return typeof s.rir==='number'}).length,
-      chip:(document.querySelectorAll('.rirset')[1]||{textContent:''}).textContent.trim(),
-      hint:(document.querySelector('.rirhint')||{textContent:''}).textContent.trim(),
+      chip:(document.querySelector('[data-row="0-0"] .rirset')||{textContent:''}).textContent.trim(),
+      hint:rirHint(e),
       sheetStayedOpen: !!document.querySelector('#ovl .riropts')};
   })()`);
   /* the per-set path, one set at a time: 5, then 2, then 0 */
   const mixed = await evaluate(`(function(){
-    var btns=document.querySelectorAll('.rirset');
-    btns[2].click(); document.querySelectorAll('.riropt')[2].click();   /* set 2 = 2 */
-    btns[3].click(); document.querySelectorAll('.riropt')[0].click();   /* set 3 = 0 */
+    document.querySelector('[data-row="0-1"] .rirset').click(); document.querySelectorAll('.riropt')[2].click();   /* set 2 = 2 */
+    document.querySelector('[data-row="0-2"] .rirset').click(); document.querySelectorAll('.riropt')[0].click();   /* set 3 = 0 */
     var e=sess.entries[0];
     return {perSet:e.sets.map(function(s){return s.rir}).join(','),
-      hardest:entryRir(e), hint:(document.querySelector('.rirhint')||{textContent:''}).textContent.trim(),
-      chips:[].slice.call(document.querySelectorAll('.rirset')).map(function(b){return b.textContent.trim()})};
+      hardest:entryRir(e), hint:rirHint(e),
+      chips:[].slice.call(document.querySelectorAll('.xcard:not(.deck-off) .rirset')).map(function(b){return b.textContent.trim()})};
   })()`);
   const mixedShot = await send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync('_train_mixed.png', Buffer.from(mixedShot.data, 'base64'));

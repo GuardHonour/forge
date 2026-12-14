@@ -28,6 +28,7 @@
   --line:#333239; --line2:#40404a;
   --ink:#efeff2; --mut:#acacb4; --dim:#96969f;
   --volt:#cbf33a; --volt2:#b4dc22; --on-volt:#12150a;
+  --ss:#38bdf8; --on-ss:#07131a;
   --hot:#f47b74; --gold:#f2c358;
   --font-display:Oswald; --font-body:Archivo;
   --r:12px;
@@ -45,6 +46,10 @@
 }
 [data-theme="paper"]{
   --shadow-card:0 1px 3px rgba(26,27,24,.06), 0 4px 14px rgba(26,27,24,.035);
+  --ss:#0369a1; --on-ss:#ffffff;
+}
+[data-theme="midnight"],[data-theme="caliper"]{
+  --ss:#c084fc; --on-ss:#140821;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
@@ -99,7 +104,7 @@ body.in-sess main{display:flex;flex-direction:column;padding-bottom:10px}
 body.in-sess.resting main{padding-bottom:84px}
 body.in-sess main>.view{flex:1;display:flex;flex-direction:column;min-height:0}
 body.in-sess .sess-deck{flex:1;display:flex;flex-direction:column;min-height:0}
-body.in-sess .sess-deck .xcard:not(.deck-off):not(.ss-card){flex:1;display:flex;flex-direction:column}
+body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column}
 .view{animation:vin .2s var(--spring)}
 .view.vinR{animation:vinR .24s var(--spring)}
 .view.vinL{animation:vinL .24s var(--spring)}
@@ -214,7 +219,10 @@ body.in-sess .sess-deck .xcard:not(.deck-off):not(.ss-card){flex:1;display:flex;
 .exnav-pill.exnav-add{border-style:dashed;border-color:var(--line2);color:var(--dim);background:transparent}
 .exnav-pill.exnav-add:hover{color:var(--volt);border-color:var(--volt)}
 .exnav-n{font-family:var(--font-display),system-ui,sans-serif;font-size:10.5px;color:var(--dim)}
-.exnav-pill.active .exnav-n,.exnav-pill.done .exnav-n{color:var(--volt)}
+.exnav-pill.exnav-ss{border-color:color-mix(in srgb,var(--ss) 45%,var(--line))}
+.exnav-pill.exnav-ss.active{border-color:var(--ss);background:color-mix(in srgb,var(--ss) 14%,var(--card))}
+.exnav-pill.exnav-ss .exnav-n{color:var(--ss)}
+.exnav-pill.exnav-ss.done{border-color:color-mix(in srgb,var(--ss) 55%,transparent);color:var(--ss)}
 
 /* focused session deck */
 .sess-deck{position:relative;touch-action:pan-y;will-change:transform}
@@ -225,38 +233,120 @@ body.in-sess .sess-deck .xcard:not(.deck-off):not(.ss-card){flex:1;display:flex;
 .xcard.deck-in-l{animation:deckInL .18s var(--spring)}
 
 /* single-screen cockpit inside focused deck */
-.sess-deck .xcard{padding:13px 12px 12px;margin-bottom:0}
+.sess-deck .xcard{padding:11px 11px 10px;margin-bottom:0}
 .sess-deck .xcard.ss-card:not(.ss-end){margin-bottom:6px}
-.sess-deck .xnum{width:30px;height:30px;font-size:14px;border-radius:8px}
+.sess-deck .xnum{width:29px;height:29px;font-size:13.5px;border-radius:8px}
 .sess-deck .xhead{gap:9px}
-.sess-deck .xtitle{font-size:15.5px;line-height:1.15}
-.sess-deck .xsub{font-size:11.5px;margin-top:2px}
-.sess-deck .rxbar{margin-top:10px;gap:6px}
+.sess-deck .xtitle{font-size:15px;line-height:1.15}
+.sess-deck .xsub{font-size:11px;margin-top:1px}
+.sess-deck .rxbar{margin-top:7px;gap:5px}
 .sess-deck .rxpill{padding:3px 8px;font-size:10px}
 .sess-deck .rxtgt b,.sess-deck .rxnext b{font-size:12px}
-.rxmeta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:7px}
+.rxmeta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px}
 .sess-deck .rxplates{margin-top:0;padding:2px 8px;font-size:10px}
 .sess-deck .rxdetails{margin-top:0}
 .sess-deck .rxdetails[open]{flex-basis:100%}
-.sess-deck .rxprog{margin-top:7px;font-size:12px;line-height:1.35}
-.sess-deck .setcols{margin-top:12px;padding:0 8px;font-size:9px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 42px;gap:6px}
-.sess-deck .setrow{padding:7px 8px;margin-top:6px;gap:4px 6px;border-radius:11px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 42px}
-.sess-deck .setrow:last-of-type{margin-bottom:6px}
-.sess-deck .setidx{padding:1px 6px;font-size:10px;line-height:1.25;border-radius:5px}
+.sess-deck .rxprog{margin-top:5px;font-size:11.5px;line-height:1.3}
+.sess-deck .setcols{margin-top:8px;padding:0 7px;font-size:8.5px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px;gap:5px}
+.sess-deck .setrow{padding:5px 7px;margin-top:5px;gap:3px 5px;border-radius:10px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px}
+.sess-deck .setrow:last-of-type{margin-bottom:5px}
+.sethead-l{grid-area:idx;justify-self:start;display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.rirset.rir-inrow{min-height:20px;padding:1px 6px;font-size:9.5px;border-radius:5px;border:1px dashed var(--line2);background:transparent;color:var(--dim);font-weight:800;letter-spacing:.03em;gap:3px;white-space:nowrap;flex:0 0 auto}
+.rirset.rir-inrow.on{border-style:solid;border-color:var(--volt);background:color-mix(in srgb,var(--volt) 14%,transparent);color:var(--volt)}
+[data-theme="paper"] .rirset.rir-inrow.on{color:var(--ink)}
+.ef-e0{--ef:#60a5fa}.ef-e1{--ef:#34d399}.ef-e2{--ef:#a3e635}.ef-e3{--ef:var(--volt)}.ef-e4{--ef:var(--gold)}.ef-e5{--ef:var(--hot)}
+.rirset.rir-inrow.on[class*="ef-"]{border-color:color-mix(in srgb,var(--ef) 70%,transparent);background:color-mix(in srgb,var(--ef) 14%,transparent);color:var(--ef)}
+[data-theme="paper"] .rirset.rir-inrow.on[class*="ef-"]{background:color-mix(in srgb,var(--ef) 16%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--ef) 60%,var(--line2))}
+.sess-deck .setidx{padding:1px 6px;font-size:10px;line-height:1.25;border-radius:5px;white-space:nowrap;flex:0 0 auto}
 .sess-deck .deltachip{padding:1px 6px;font-size:9.5px;line-height:1.25}
-.sess-deck .stepbox{height:42px;border-radius:10px}
-.sess-deck .stepbtn{min-height:42px;width:28px;font-size:16px}
-.sess-deck .stepval{font-size:15px}
-.sess-deck .chk{width:42px;height:42px;border-radius:10px}
-.sess-deck .chk svg{width:17px;height:17px}
-.sess-deck .rirstrip{margin-top:auto;padding-top:12px;gap:4px}
-.sess-deck .rirlab{font-size:9.5px}
-.sess-deck .rirset{min-height:29px;padding:2px 7px;gap:3px;border-radius:8px}
-.sess-deck .rirset .rn{font-size:9px}
-.sess-deck .rirset .rv{font-size:12px}
-.sess-deck .rirhint{font-size:9.5px;line-height:1.2;min-width:68px}
-.sess-deck .xfoot{margin-top:10px;gap:6px}
-.xmore{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.sess-deck .stepbox{height:38px;border-radius:9px}
+.sess-deck .stepbtn{min-height:38px;width:27px;font-size:15px}
+.sess-deck .stepval{font-size:14.5px}
+.sess-deck .chk{width:38px;height:38px;border-radius:9px}
+.sess-deck .chk svg{width:16px;height:16px}
+.sess-deck .xcard.xcard-dense{padding:9px 10px 8px}
+.sess-deck .xcard.xcard-dense .setcols{margin-top:6px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px}
+.sess-deck .xcard.xcard-dense .setrow{padding:4px 6px;margin-top:4px;gap:3px 5px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px}
+.sess-deck .xcard.xcard-dense .setrow:last-of-type{margin-bottom:4px}
+.sess-deck .xcard.xcard-dense .stepbox{height:36px}
+.sess-deck .xcard.xcard-dense .stepbtn{min-height:36px}
+.sess-deck .xcard.xcard-dense .stepval{font-size:14.5px}
+.sess-deck .xcard.xcard-dense .chk{width:38px;height:36px}
+.sess-deck .xcard.xcard-dense .xcard-foot{margin-top:5px;padding-top:6px}
+.xcue{margin-top:2px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--bg2) 65%,transparent);border:1px solid var(--line);font-size:11.5px;line-height:1.38;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.xcue b{font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--volt)}
+[data-theme="paper"] .xcue b{color:var(--ink)}
+.xcue span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xcard-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.set-seg{display:inline-flex;align-items:center;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);overflow:hidden;flex:0 0 auto}
+.set-seg button{min-width:26px;height:100%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mut);padding:0 4px}
+.set-seg button:hover:not(:disabled){color:var(--volt);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.set-seg button:disabled{opacity:.3;pointer-events:none}
+.set-seg span{font-size:11px;font-weight:700;color:var(--dim);padding:0 5px;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:30px}
+.xmore-pill{margin-left:auto}
+.xmore-pill:not([open]) .xfoot2{display:none}
+.xmore-pill[open]{flex:1 0 100%;margin-left:0}
+.xmore-btn{list-style:none;cursor:pointer}
+.xmore-btn::-webkit-details-marker{display:none}
+.xmore-pill[open] .xmore-btn{border-color:var(--volt);color:var(--volt)}
+.xmore-pill .xfoot2{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.ss-combined{padding:7px 10px 6px!important;border-width:1.5px;border-color:color-mix(in srgb,var(--ss) 58%,var(--line))!important;box-shadow:inset 4px 0 0 var(--ss),var(--shadow-card)!important;background:color-mix(in srgb,var(--ss) 4.5%,var(--card))}
+.ss-combined .xnum{width:26px;height:26px;font-size:13px;border-radius:7px}
+.ss-pair-head{display:flex;flex-direction:column;gap:2px;margin-top:3px;padding:3px 8px;border-radius:9px;background:color-mix(in srgb,var(--ss) 8%,var(--bg2));border:1px solid color-mix(in srgb,var(--ss) 28%,var(--line))}
+.ss-prow{display:flex;align-items:center;gap:6px;min-width:0;text-align:left;width:100%;line-height:1.25}
+.ss-pcode{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.06em;padding:1px 5px;border-radius:4px;background:var(--ss);color:var(--on-ss);flex:0 0 auto}
+.ss-pname{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.ss-ptgt{font-size:10px;font-weight:700;color:var(--ss);white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
+[data-theme="paper"] .ss-ptgt{color:var(--ss)}
+.ss-combined .ptnudge{margin-top:4px;padding:5px 8px;gap:6px}
+.ss-combined .ptnudge-t{font-size:10px}
+.ss-combined .ptnudge-m{font-size:11px;line-height:1.25;margin-top:1px}
+.ss-round{margin-top:2px;padding:2px 5px;border-radius:9px;background:color-mix(in srgb,var(--bg2) 66%,transparent);border:1px solid color-mix(in srgb,var(--ss) 26%,var(--line))}
+.ss-round:last-of-type{margin-bottom:2px}
+.ss-rhead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:2px}
+.ss-rtag{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--ss) 16%,transparent);border:1px solid color-mix(in srgb,var(--ss) 45%,transparent);color:var(--ss);flex:0 0 auto}
+.ss-reffs{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}
+.ss-combined .rir-inrow{min-height:18px;padding:1px 5px;font-size:9px}
+.sess-deck .ss-subrow{margin-top:2px;padding:2px 4px;background:var(--card);border:1px solid var(--line);border-radius:8px;grid-template-columns:26px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
+.sess-deck .ss-subrow .stepbox{height:30px;border-radius:7px}
+.sess-deck .ss-subrow .stepbtn{min-height:30px;width:22px;font-size:13.5px}
+.sess-deck .ss-subrow .stepval{font-size:13px}
+.sess-deck .ss-subrow .chk{width:32px;height:30px;border-radius:7px}
+.sess-deck .ss-subrow .chk svg{width:14px;height:14px}
+.ss-rowtag{grid-area:idx;width:26px;height:30px;border-radius:7px;border:1px solid color-mix(in srgb,var(--ss) 40%,var(--line2));background:color-mix(in srgb,var(--ss) 14%,var(--card2));color:var(--ss);font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.03em;display:grid;place-items:center;padding:0}
+.ss-rowtag.kind-wu{color:var(--dim);border-color:var(--line2);background:var(--card2)}
+.ss-rowtag.kind-fail{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 45%,transparent)}
+.ss-rowtag.kind-drop{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.ss-combined .xcard-foot{margin-top:5px;padding-top:5px}
+#rir-pop{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab));z-index:46;
+  width:min(488px,calc(100vw - 24px));
+  background:color-mix(in srgb,var(--card2) 97%,var(--bg));
+  border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line2));
+  border-radius:var(--r);padding:9px 12px 10px;
+  box-shadow:0 12px 34px rgba(0,0,0,.52);display:none;
+}
+body.resting #rir-pop{bottom:calc(148px + var(--sab))}
+[data-theme="paper"] #rir-pop{box-shadow:0 10px 28px rgba(26,27,24,.18)}
+#rir-pop.on{display:block;animation:pop .18s var(--spring)}
+.rirpop-top{display:flex;align-items:center;gap:8px}
+.rirpop-k{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--volt);text-transform:uppercase}
+[data-theme="paper"] .rirpop-k{color:var(--ink)}
+.rirpop-val{margin-left:auto;font-size:11px;font-weight:800;color:var(--ef,var(--ink));font-variant-numeric:tabular-nums}
+[data-theme="paper"] .rirpop-val{color:var(--ink)}
+.rirpop-x{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--dim);font-size:15px;line-height:1;background:var(--card);border:1px solid var(--line)}
+.rirpop-meter{position:relative;margin:8px 0 3px;padding:4px 0}
+.rirpop-meter::before{content:"";position:absolute;left:0;right:0;top:50%;height:7px;transform:translateY(-50%);border-radius:99px;background:linear-gradient(90deg,#60a5fa 0%,#34d399 20%,#a3e635 40%,var(--volt) 60%,var(--gold) 80%,var(--hot) 100%);opacity:.88;pointer-events:none}
+.rirpop-slider{position:relative;z-index:1;width:100%;margin:0;height:18px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.rirpop-slider::-webkit-slider-runnable-track{height:7px;background:transparent;border-radius:99px}
+.rirpop-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:2.5px solid var(--bg2);box-shadow:0 2px 8px rgba(0,0,0,.45);margin-top:-6.5px}
+.rirpop-slider::-moz-range-track{height:7px;background:transparent;border-radius:99px}
+.rirpop-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:2.5px solid var(--bg2);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.rirpop-scale{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.rirpop-nums{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.rirpop-btn{height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-family:var(--font-body),system-ui,sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.01em;padding:0 2px}
+.rirpop-btn.on{background:color-mix(in srgb,var(--ef,var(--volt)) 22%,var(--card2));border-color:var(--ef,var(--volt));color:var(--ef,var(--volt));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ef,var(--volt)) 45%,transparent)}
+[data-theme="paper"] .rirpop-btn.on{background:color-mix(in srgb,var(--ef,var(--volt)) 26%,var(--card));color:var(--ink)}
 .xmore-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:var(--dim);padding:1px 0}
 .xmore-sum::-webkit-details-marker{display:none}
 .xmore-sum:hover{color:var(--mut)}
@@ -268,11 +358,11 @@ body.in-sess .sess-deck .xcard:not(.deck-off):not(.ss-card){flex:1;display:flex;
 .xcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-card);scroll-margin-top:76px;transition:border-color .15s}
 .xcard.active{border-width:1.5px;border-color:color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 4px 0 0 var(--volt),var(--shadow-card)}
 .xcard.xcard-done{padding:12px 14px;background:color-mix(in srgb,var(--card) 82%,var(--bg2))}
-.xcard.ss-card{border-left:4px solid var(--volt)}
+.xcard.ss-card{border-width:1.5px;border-color:color-mix(in srgb,var(--ss) 55%,var(--line));box-shadow:inset 4px 0 0 var(--ss),var(--shadow-card);background:color-mix(in srgb,var(--ss) 4%,var(--card))}
 .xcard.ss-card:not(.ss-end){margin-bottom:4px;border-bottom-left-radius:4px}
 .xcard.ss-mid,.xcard.ss-end{border-top-left-radius:4px}
-.ssbadge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:5px;background:var(--volt);color:var(--on-volt);font-family:var(--font-display),system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;vertical-align:1px}
-.ss-btn-on{border-color:var(--volt);color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,transparent)}
+.ssbadge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:5px;background:var(--ss);color:var(--on-ss);font-family:var(--font-display),system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;vertical-align:1px}
+.ss-btn-on{border-color:var(--ss);color:var(--ss);background:color-mix(in srgb,var(--ss) 12%,transparent)}
 .xdone-row{display:flex;align-items:center;gap:10px}
 .xdone-chk{width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--volt) 16%,transparent);border:1px solid color-mix(in srgb,var(--volt) 40%,transparent);color:var(--volt);display:grid;place-items:center;flex:0 0 auto}
 .xdone-chk svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -627,6 +717,7 @@ body.has-dock #pill{bottom:calc(144px + var(--sab))}
 .pickrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 6px;border-bottom:1px solid var(--line);border-radius:8px}
 .pickrow:hover{background:color-mix(in srgb,var(--card2) 55%,transparent)}
 .pk-add{width:30px;height:30px;border-radius:9px;background:var(--volt);color:var(--on-volt);display:grid;place-items:center;font-weight:800;font-size:17px;flex:0 0 auto;margin-left:auto}
+.pk-add.ss-pick-btn{width:auto;min-width:56px;height:30px;padding:0 11px;font-size:12px;letter-spacing:.02em;white-space:nowrap;background:var(--ss);color:var(--on-ss)}
 .searchbox{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;color:var(--ink);font:500 14px var(--font-body),system-ui,sans-serif;margin-bottom:12px}
 .searchbox::placeholder{color:var(--dim)}
 
@@ -733,9 +824,12 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .rirset.wu{opacity:.62}
 .rirall{font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-style:dashed}
 .rirhint{font-size:10px;color:var(--dim);margin-left:auto;text-align:right;line-height:1.3;flex:1 1 auto;min-width:86px}
-.riropts{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
-.riropt{height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-family:var(--font-display),system-ui,sans-serif;font-size:18px;font-weight:600}
+.riropts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.riropt{height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-family:var(--font-body),system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;line-height:1.1}
+.riropt-l{font-size:11.5px;font-weight:800}
+.riropt-s{font-size:9px;opacity:.75;font-weight:700}
 .riropt.on{background:var(--volt);color:var(--on-volt);border-color:var(--volt)}
+.riropt.on[class*="ef-"]{background:var(--ef);border-color:var(--ef);color:#0a0b0d}
 .rirscale{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);font-weight:600;margin-top:6px}
 .confchip{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--mut)}
 
@@ -820,7 +914,7 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .ck-pill.on{background:var(--volt);color:var(--on-volt);border-color:var(--volt)}
 .rxstyle{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--volt) 45%,var(--line2));background:color-mix(in srgb,var(--volt) 10%,var(--card2));color:var(--ink);vertical-align:middle;white-space:nowrap}
 .rxstyle:hover{border-color:var(--volt)}
-.ptdiff{background:var(--card);border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 4px 0 0 var(--volt),var(--shadow-card);border-radius:var(--r);padding:6px 11px;margin-bottom:8px}
+.ptdiff{background:var(--card);border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 4px 0 0 var(--volt),var(--shadow-card);border-radius:var(--r);padding:5px 11px;margin-bottom:6px}
 .ptdiff-head{display:flex;align-items:center;gap:8px;margin-bottom:0;cursor:pointer;list-style:none}
 .ptdiff-head::-webkit-details-marker{display:none}
 .ptdiff-kicker{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.08em;color:var(--volt);text-transform:uppercase;flex:0 0 auto}
@@ -890,18 +984,24 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
   body.has-dock main{padding-bottom:224px}
   body.in-sess main{padding-bottom:10px}
   body.in-sess.resting main{padding-bottom:82px}
-  .sess-sticky{top:calc(57px + var(--sat));margin:-16px -12px 8px;padding:6px 12px 6px}
+  .sess-sticky{top:calc(57px + var(--sat));margin:-16px -12px 6px;padding:5px 12px 5px}
   .sess-name{font-size:15.5px}
   .sess-meta{font-size:10.5px;gap:4px}
   .sess-brief-btn{padding:0 8px;font-size:10.5px;min-height:28px}
   .sess-sticky .endbtn{padding:0 8px;font-size:10.5px;min-height:28px}
   .hero-big{font-size:36px;line-height:.98}
   .xcard{padding:12px}
-  .sess-deck .xcard{padding:12px 11px 11px}
+  .sess-deck .xcard{padding:10px 10px 9px}
+  .sess-deck .xcard.xcard-dense{padding:9px 10px 8px}
   .setcols{padding:0 8px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 44px}
   .setrow{padding:8px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 44px;gap:5px}
-  .sess-deck .setcols{padding:0 7px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 42px;gap:6px}
-  .sess-deck .setrow{padding:7px 7px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 42px;gap:4px 6px}
+  .sess-deck .setcols{padding:0 6px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px;gap:5px}
+  .sess-deck .setrow{padding:5px 6px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px;gap:3px 5px}
+  .sess-deck .xcard.xcard-dense .setcols{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px}
+  .sess-deck .xcard.xcard-dense .setrow{padding:4px 6px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 38px;gap:3px 5px}
+  .sess-deck .ss-subrow{padding:2px 4px;grid-template-columns:24px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
+  .sess-deck .ss-subrow .chk{width:32px;height:30px}
+  .ss-rowtag{width:24px;height:30px;font-size:10.5px}
   .stepbtn{width:28px;font-size:15.5px}
   .sess-deck .stepbtn{width:26px;font-size:15px}
   .stepval{font-size:14.5px}
@@ -977,6 +1077,7 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
   </div>
 </div>
 
+<div id="rir-pop" role="region" aria-label="Log set effort"></div>
 <div id="ovl"></div>
 <canvas id="fx"></canvas>
 <div id="toasts"></div>
@@ -1227,7 +1328,7 @@ function saveSess(){
   syncWakeLock();
 }
 function loadSess(){try{const v=localStorage.getItem(KEY+'_sess');if(v){const o=JSON.parse(v);if(o&&o.entries){if(!o.date)o.date=isoOf(new Date(o.t0||Date.now()));return o}}}catch(e){}return null}
-const ui={view:'train',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,pickQ:'',pickG:'',pickCat:'All',cardFold:{},lastCard:null};
+const ui={view:'train',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,pickQ:'',pickG:'',pickCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
 const isFav=id=>!!(S&&Array.isArray(S.favs)&&S.favs.indexOf(id)>=0);
 const exNoteOf=id=>(S&&S.exNotes&&typeof S.exNotes[id]==='string')?S.exNotes[id]:'';
 const dayCfgOf=(rid,exId)=>(rid&&exId&&S&&S.dayCfg&&S.dayCfg[rid]&&S.dayCfg[rid][exId])?S.dayCfg[rid][exId]:null;
@@ -4600,7 +4701,7 @@ function rerender(opts){
   syncLiveDock();
   wireHolds();
 }
-function nav(v,toTop){ui.view=v;rerender(toTop?{top:true}:undefined)}
+function nav(v,toTop){hideRirPop();ui.view=v;rerender(toTop?{top:true}:undefined)}
 
 /* ================= RENDER: TRAIN ================= */
 function greet(){const h=new Date().getHours();return h<5?'Night shift mode':h<12?'Morning':h<17?'Arvo':h<22?'Evening':'Late night'}
@@ -4701,6 +4802,55 @@ function rirHint(en){
   const lg=loggedRir(en),tot=Math.max(1,volSets(en.sets).length);
   return 'hardest set '+v+' in reserve<br>'+(lg?lg+' of '+tot+' sets logged':'effort logged');
 }
+const EFFORT_LV=[
+  {rir:5,lvl:0,short:'Easy',name:'Easy',cue:'5+ reps left',tone:'e0'},
+  {rir:4,lvl:1,short:'Light',name:'Light',cue:'4 reps left',tone:'e1'},
+  {rir:3,lvl:2,short:'Mod',name:'Moderate',cue:'3 reps left',tone:'e2'},
+  {rir:2,lvl:3,short:'Hard',name:'Hard',cue:'2 reps left',tone:'e3'},
+  {rir:1,lvl:4,short:'Tough',name:'Very Hard',cue:'1 rep left',tone:'e4'},
+  {rir:0,lvl:5,short:'Max',name:'Max',cue:'0 left · all-out',tone:'e5'}
+];
+function effortMeta(rir){
+  const n=Math.max(0,Math.min(5,Math.round(Number(rir)||0)));
+  return EFFORT_LV[5-n]||EFFORT_LV[3];
+}
+let __rirPopTimer=null,__rirPopCtx=null;
+function rirPopDesc(v){
+  const m=effortMeta(v);
+  const tgt=prof().rir;
+  return m.name+' · '+m.cue+(m.rir===tgt?' (target)':'');
+}
+function hideRirPop(){
+  if(__rirPopTimer){clearTimeout(__rirPopTimer);__rirPopTimer=null}
+  __rirPopCtx=null;
+  if(typeof document==='undefined')return;
+  const el=document.getElementById('rir-pop');
+  if(el){if(el.classList)el.classList.remove('on');el.innerHTML=''}
+}
+function showRirPop(i,k){
+  if(!sess||!sess.entries||!sess.entries[i])return;
+  const en=sess.entries[i],st=en.sets&&en.sets[k],ex=EXBY[en.id];
+  if(!st||!ex||isWarm(st))return;
+  if(__rirPopTimer){clearTimeout(__rirPopTimer);__rirPopTimer=null}
+  __rirPopCtx={i:i,k:k};
+  const defV=hasRir(st)?st.rir:(typeof prof().rir==='number'?Math.max(0,Math.min(5,prof().rir)):2);
+  const m=effortMeta(defV);
+  if(typeof document!=='undefined'){
+    const el=document.getElementById('rir-pop');
+    if(el){
+      el.innerHTML='<div class="rirpop-top">'
+        +'<span class="rirpop-k">SET '+(k+1)+' EFFORT · '+esc(shortExName(ex))+'</span>'
+        +'<span class="rirpop-val ef-'+m.tone+'" id="rirpop-val">'+esc(rirPopDesc(defV))+'</span>'
+        +'<button type="button" class="rirpop-x" onclick="G.hideRirPop()" aria-label="Dismiss effort meter">×</button>'
+        +'</div>'
+        +'<div class="rirpop-meter"><input type="range" min="0" max="5" step="1" value="'+m.lvl+'" class="rirpop-slider" aria-label="Effort meter for set '+(k+1)+', Easy to Max" oninput="G.rirPopSlide(5-+this.value)" onchange="G.setSetRirQuick('+i+','+k+',5-+this.value)"></div>'
+        +'<div class="rirpop-scale"><span>Easy</span><span>Max</span></div>'
+        +'<div class="rirpop-nums">'+EFFORT_LV.map(lv=>'<button type="button" class="rirpop-btn ef-'+lv.tone+(m.rir===lv.rir?' on':'')+'" data-rir="'+lv.rir+'" onclick="G.setSetRirQuick('+i+','+k+','+lv.rir+')" aria-label="'+lv.name+' ('+lv.cue+')">'+lv.short+'</button>').join('')+'</div>';
+      if(el.classList)el.classList.add('on');
+    }
+  }
+  if(typeof setTimeout==='function')__rirPopTimer=setTimeout(hideRirPop,8000);
+}
 /* What the logged effort DID to the load now on the bar — in the engine's own
    words, including when the honest answer is "nothing yet". Without this the
    effort buttons look inert, which is exactly how they read before. */
@@ -4794,7 +4944,8 @@ function patchSetUI(i,k,opts){
     dv.innerHTML=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,setTgtW,pv?pv.sd:null);
   }
   if(opts.fromCheck){
-    const card=(typeof document.getElementById==='function')?document.getElementById('xcard-'+i):null;
+    const byId=(typeof document.getElementById==='function')?document.getElementById('xcard-'+i):null;
+    const card=(byId&&byId.isConnected)?byId:(row.closest?row.closest('.xcard'):null);
     if(!card||!card.isConnected||!row.isConnected)return false;
     if(row.classList)row.classList.toggle('done',!!st.done);
     const chk=row.querySelector('.chk');
@@ -4813,15 +4964,25 @@ function patchSetUI(i,k,opts){
   const ptEl=document.querySelector('[data-prog-txt]');if(ptEl)ptEl.textContent=dn+' / '+totWork+' sets · '+pct+'%';
   const pbEl=document.querySelector('.sess-prog');if(pbEl&&pbEl.setAttribute)pbEl.setAttribute('aria-valuenow',String(pct));
   const activeIdx=activeSessIdx();
+  const pages=sessDeckPages(sess.entries),pageIdx=deckPageIndexFor(pages,activeIdx),activePage=pages[pageIdx];
+  const actSet=new Set((activePage&&activePage.indices)||[activeIdx]);
   if(typeof document!=='undefined'&&document.querySelectorAll){
-    document.querySelectorAll('.xcard').forEach((c,idx)=>{if(c&&c.classList)c.classList.toggle('active',idx===activeIdx)});
-    document.querySelectorAll('.exnav-pill[data-exnav]').forEach((p,idx)=>{
+    document.querySelectorAll('.xcard').forEach(c=>{
+      if(!c||!c.classList)return;
+      const idx=+(String(c.id||'').replace('xcard-',''));
+      c.classList.toggle('active',actSet.has(idx));
+    });
+    document.querySelectorAll('.exnav-pill[data-exnav]').forEach(p=>{
       if(!p||!p.classList)return;
-      const e=sess.entries[idx];if(!e)return;
-      p.classList.toggle('active',idx===activeIdx);
-      p.classList.toggle('done',isEntryDone(e));
+      const rawGrp=(p.getAttribute&&p.getAttribute('data-exnav-group'))||String((p.dataset&&p.dataset.exnav)||'');
+      const idxs=rawGrp.split(',').map(x=>+x).filter(x=>isFinite(x)&&sess.entries[x]);
+      if(!idxs.length)return;
+      const isAct=idxs.some(idx=>actSet.has(idx));
+      const isDn=idxs.every(idx=>isEntryDone(sess.entries[idx]));
+      p.classList.toggle('active',isAct);
+      p.classList.toggle('done',isDn);
       if(p.setAttribute&&p.removeAttribute){
-        if(idx===activeIdx)p.setAttribute('aria-current','step');
+        if(isAct)p.setAttribute('aria-current','step');
         else p.removeAttribute('aria-current');
       }
     });
@@ -5072,9 +5233,20 @@ function vSession(){
       +'<div class="sess-prog-track"><div class="sess-prog-fill" style="width:'+pct+'%"></div></div>'
     +'</div>'
     +'<div class="exnav" role="tablist" aria-label="Workout exercises">';
-  sess.entries.forEach((en,i)=>{
-    const ex=EXBY[en.id]||{id:en.id,n:en.id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}},done=isEntryDone(en),act=i===activeIdx;
-    h+='<button type="button" data-exnav="'+i+'" class="exnav-pill'+(act?' active':'')+(done?' done':'')+'"'+(act?' aria-current="step"':'')+' onclick="G.focusCard('+i+')" aria-label="Jump to '+escA(ex.n)+'"><span class="exnav-n">'+(en.ss?esc(en.ss)+'·':'')+pad(i+1)+'</span>'+esc(shortExName(ex))+(done?' ✓':'')+'</button>';
+  pages.forEach(pg=>{
+    if(pg.indices.length>1){
+      const grp=pg.ss||'A',i0=pg.indices[0];
+      const names=pg.indices.map(idx=>{const e=EXBY[sess.entries[idx].id];return e?shortExName(e):sess.entries[idx].id});
+      const done=pg.indices.every(idx=>isEntryDone(sess.entries[idx]));
+      const act=pg.indices.some(idx=>idx===activeIdx);
+      h+='<button type="button" data-exnav="'+i0+'" data-exnav-group="'+pg.indices.join(',')+'" class="exnav-pill exnav-ss'+(act?' active':'')+(done?' done':'')+'"'+(act?' aria-current="step"':'')+' onclick="G.focusCard('+i0+')" aria-label="Jump to Superset '+escA(grp)+': '+escA(names.join(' and '))+'">'
+        +'<span class="exnav-n">SS '+esc(grp)+'</span>'+esc(names.join(' + '))+(done?' ✓':'')+'</button>';
+    }else{
+      const idx=pg.indices[0],en=sess.entries[idx];
+      const ex=EXBY[en.id]||{id:en.id,n:en.id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}},done=isEntryDone(en),act=idx===activeIdx;
+      h+='<button type="button" data-exnav="'+idx+'" data-exnav-group="'+idx+'" class="exnav-pill'+(act?' active':'')+(done?' done':'')+'"'+(act?' aria-current="step"':'')+' onclick="G.focusCard('+idx+')" aria-label="Jump to '+escA(ex.n)+'">'
+        +'<span class="exnav-n">'+pad(idx+1)+'</span>'+esc(shortExName(ex))+(done?' ✓':'')+'</button>';
+    }
   });
   h+='<button type="button" class="exnav-pill exnav-add" onclick="G.openPicker()" aria-label="Add exercise to workout">+ Add</button>'
     +'</div></div>';
@@ -5106,7 +5278,92 @@ function vSession(){
   const deckAnim=ui._deckDir==='r'?' deck-in-r':(ui._deckDir==='l'?' deck-in-l':'');
   ui._deckDir='';
   h+='<div class="sess-deck" data-page-idx="'+pageIdx+'" data-page-count="'+pages.length+'">';
-  sess.entries.forEach((en,i)=>{
+  pages.forEach(pg=>{
+    const isVisible=pg.indices.some(idx=>visibleSet.has(idx));
+    if(pg.indices.length>1){
+      const grp=pg.ss||'A',i0=pg.indices[0];
+      const allSsDone=pg.indices.every(idx=>isEntryDone(sess.entries[idx]));
+      const ssAct=pg.indices.some(idx=>idx===activeIdx);
+      const maxRounds=Math.max.apply(null,pg.indices.map(idx=>sess.entries[idx].sets.length));
+      const ssMeta=pg.indices.map((idx,pi)=>{
+        const en=sess.entries[idx],ex=EXBY[en.id]||{id:en.id,n:en.id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}};
+        const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
+        const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
+        const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,stId):nextLoad(en.id);
+        const pv=prevSum(en.id,sDate);
+        return {idx,pi,en,ex,dd,nl,pv,prevWork:pv?volSets(pv.e.sets):[]};
+      });
+      h+='<div class="xcard ss-card ss-combined ss-end'+(ssAct?' active':'')+(allSsDone?' xcard-done':'')+(isVisible?deckAnim:' deck-off')+'" id="xcard-'+i0+'"'+(isVisible?'':' hidden')+'>'
+        +'<div class="xcard-headbar">'
+          +'<div class="xhead" style="cursor:default">'
+            +'<span class="xnum" style="background:var(--ss);border-color:var(--ss);color:var(--on-ss)">'+esc(grp)+'</span>'
+            +'<span style="min-width:0;flex:1"><span class="xtitle">'+ssMeta.map(m=>esc(shortExName(m.ex))).join(' + ')+' <span class="ssbadge">SUPERSET '+esc(grp)+'</span></span></span>'
+          +'</div>'
+        +'</div>'
+        +'<div class="ss-pair-head">'
+        +ssMeta.map((m,mi)=>{
+          const code=grp+(mi+1),tgtW=m.en.adj?m.en.adj.w:m.nl.w;
+          const idAttr=mi>0?(' id="xcard-'+m.idx+'"'):'';
+          return '<button type="button" class="ss-prow"'+idAttr+' onclick="G.openExSheet(\''+m.en.id+'\')">'
+            +'<span class="ss-pcode">'+esc(code)+'</span>'
+            +'<span class="ss-pname">'+esc(m.ex.n)+(m.en._pr?' <span class="prtag">PR</span>':'')+'</span>'
+            +'<span class="ss-ptgt">'+m.dd.min+'–'+m.dd.max+' · '+(isBwEx(m.ex)?loadLbl(m.ex,tgtW):fw(tgtW)+' '+wl()+(exDb(m.en.id)?' ea':''))+'</span>'
+            +'</button>';
+        }).join('')
+        +'</div>';
+      ssMeta.forEach(m=>{
+        const nd=m.en._nudge;
+        if(!nd||isEntryDone(m.en))return;
+        const hasRem=m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
+        if(!hasRem)return;
+        const canApply=(typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR)));
+        h+='<div class="ptnudge '+esc(nd.tone||'neutral')+'">'
+          +'<div class="ptnudge-body"><div class="ptnudge-t">'+esc(shortExName(m.ex))+' · '+esc(nd.title)+'</div><div class="ptnudge-m">'+esc(nd.message)+'</div></div>'
+          +(canApply?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.applyNudge('+m.idx+')">Apply</button>':'')
+          +'<button type="button" class="btn btn-xs btn-ghost" style="flex:0 0 auto" onclick="G.dismissNudge('+m.idx+')" aria-label="Dismiss coaching nudge">×</button>'
+          +'</div>';
+      });
+      for(let r=0;r<maxRounds;r++){
+        const rDone=ssMeta.every(m=>!m.en.sets[r]||m.en.sets[r].done);
+        const effChips=ssMeta.map((m,mi)=>{
+          const st=m.en.sets[r];if(!st)return '';
+          const code=grp+(mi+1),rv=hasRir(st)?st.rir:null,em=rv!==null?effortMeta(rv):null,isWu=isWarm(st);
+          return '<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+'" data-rir-btn="'+m.idx+'-'+r+'" data-rir-prefix="'+escA(code)+' " onclick="G.rirMenu('+m.idx+','+r+')" aria-label="Effort for '+escA(m.ex.n)+' round '+(r+1)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'">'+esc(code)+' '+(em?em.short:'Effort')+'</button>';
+        }).join('');
+        h+='<div class="ss-round">'
+          +'<div class="ss-rhead"><span class="ss-rtag">SS'+(r+1)+(rDone?' ✓':'')+'</span><span class="ss-reffs">'+effChips+'</span></div>';
+        ssMeta.forEach((m,mi)=>{
+          const st=m.en.sets[r];if(!st)return;
+          const code=grp+(mi+1),isWu=isWarm(st),kd=kindOf(st);
+          h+='<div class="setrow ss-subrow'+(st.done?' done':'')+(isWu?' wu':'')+'" data-row="'+m.idx+'-'+r+'">'
+            +'<button type="button" class="ss-rowtag'+(kd?' kind-'+st.k:'')+'" onclick="G.setKindMenu('+m.idx+','+r+')" aria-label="Change '+escA(code)+' set '+(r+1)+' type or delete">'+(kd?kd.s:esc(code))+'</button>'
+            +'<div class="stepbox step-w"><button class="stepbtn" data-hold=\'G.bump('+m.idx+','+r+',\"w\",-1)\' aria-label="less weight">-</button>'
+            +'<span class="stepval" data-w data-wedit="'+m.idx+'-'+r+'" role="button" tabindex="0" aria-label="Weight for '+escA(m.ex.n)+' set '+(r+1)+'">'+wCell(m.ex,st.w)+'</span>'
+            +'<button class="stepbtn" data-hold=\'G.bump('+m.idx+','+r+',\"w\",1)\' aria-label="more weight">+</button></div>'
+            +'<div class="stepbox step-r"><button class="stepbtn" data-hold=\'G.bump('+m.idx+','+r+',\"r\",-1)\' aria-label="fewer reps">-</button><span class="stepval" data-r>'+st.r+'<small>'+repWord(m.ex)+'</small></span><button class="stepbtn" data-hold=\'G.bump('+m.idx+','+r+',\"r\",1)\' aria-label="more reps">+</button></div>'
+            +'<button class="chk'+(st.done?' on':'')+'" data-i="'+m.idx+'" data-k="'+r+'" aria-label="Complete '+escA(m.ex.n)+' round '+(r+1)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button></div>';
+        });
+        h+='</div>';
+      }
+      h+='<div class="xcard-foot">'
+        +'<div class="set-seg" role="group" aria-label="Adjust superset rounds">'
+          +'<button type="button" onclick="G.delSupersetRound(\''+escJsAttr(grp)+'\')"'+(maxRounds<=1?' disabled':'')+' aria-label="Remove round">-</button>'
+          +'<span>Round</span>'
+          +'<button type="button" onclick="G.addSupersetRound(\''+escJsAttr(grp)+'\')" aria-label="Add round">+</button>'
+        +'</div>'
+        +'<button type="button" class="btn btn-xs btn-ghost ss-btn-on" onclick="G.toggleSuperset('+i0+')" aria-label="Unlink superset '+escA(grp)+'">Unlink '+esc(grp)+'</button>'
+        +'<details class="xmore-pill">'
+          +'<summary class="btn btn-xs btn-ghost xmore-btn">More ▾</summary>'
+          +'<div class="xfoot2">'
+            +ssMeta.map((m,mi)=>'<button class="btn btn-xs btn-ghost" onclick="G.openSwap(null,'+m.idx+')">Swap '+esc(grp+(mi+1))+'</button>').join('')
+            +ssMeta.map((m,mi)=>'<button class="btn btn-xs btn-ghost" onclick="G.openNote('+m.idx+')">Note '+esc(grp+(mi+1))+'</button>').join('')
+            +ssMeta.map((m,mi)=>'<button class="btn btn-xs btn-ghost dangerbtn" onclick="G.removeMenu('+m.idx+')">Remove '+esc(grp+(mi+1))+'</button>').join('')
+          +'</div>'
+        +'</details>'
+      +'</div></div>';
+      return;
+    }
+    const i=pg.indices[0],en=sess.entries[i];
     const ex=EXBY[en.id]||{id:en.id,n:en.id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}},pv=prevSum(en.id,sDate);
     const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
     const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
@@ -5150,19 +5407,15 @@ function vSession(){
         ?prevWork.length+' × '+prevWork[0].r+' @ '+loadLbl(ex,prevWork[0].w)
         :curWork.map((_,wk)=>prevWork[wk]?'S'+(wk+1)+' '+compactW(ex,prevWork[wk].w)+'×'+prevWork[wk].r:'S'+(wk+1)+' new').join(' · ');
     }
-    const isVisible=visibleSet.has(i);
     const exDone=isEntryDone(en);
     const foldPref=ui.cardFold&&ui.cardFold[i];
-    const collapsed=isVisible?(activePage.indices.length>1&&foldPref==='closed'):((foldPref==='closed')?true:(foldPref==='open')?false:(exDone&&ui.lastCard!==i));
+    const collapsed=isVisible?false:((foldPref==='closed')?true:(foldPref==='open')?false:(exDone&&ui.lastCard!==i));
     const wkDone=volSets(en.sets.filter(s=>s.done)).length;
     const pn=lastNoteOf(en.id),fn=exNoteOf(en.id);
     const tgtW=adj?adj.w:nw;
     const bp=ex.cat==='Barbell'?barbellPlates(tgtW):null;
-    const prevSameSS=!!(en.ss&&i>0&&sess.entries[i-1].ss===en.ss);
-    const nextSameSS=!!(en.ss&&i+1<sess.entries.length&&sess.entries[i+1].ss===en.ss);
-    const ssCls=(en.ss?' ss-card':'')+(prevSameSS&&nextSameSS?' ss-mid':(prevSameSS&&!nextSameSS?' ss-end':''));
     const ssTag=en.ss?' <span class="ssbadge">SUPERSET '+esc(en.ss)+'</span>':'';
-    h+='<div class="xcard'+(i===activeIdx?' active':'')+(exDone?' xcard-done':'')+(collapsed?' folded':'')+ssCls+(isVisible?deckAnim:' deck-off')+'" id="xcard-'+i+'"'+(isVisible?'':' hidden')+'>';
+    h+='<div class="xcard'+(en.sets.length>=4?' xcard-dense':'')+(i===activeIdx?' active':'')+(exDone?' xcard-done':'')+(collapsed?' folded':'')+(isVisible?deckAnim:' deck-off')+'" id="xcard-'+i+'"'+(isVisible?'':' hidden')+'>';
     if(collapsed&&exDone){
       h+='<div class="xdone-row">'
         +'<span class="xdone-chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>'
@@ -5176,14 +5429,9 @@ function vSession(){
     h+='<div class="xcard-headbar">'
       +'<button class="xhead" onclick="G.openExSheet(\''+en.id+'\')">'
       +'<span class="xnum">'+pad(i+1)+'</span><span style="min-width:0;flex:1"><span class="xtitle">'+esc(ex.n)+ssTag+(exDone?' <span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 38%,transparent);margin-left:5px">DONE</span>':'')+'</span>'
-      +'<div class="xsub">'+(collapsed?(wkDone+'/'+workN+' sets · '+compW(doneV)+' · '):'')+'LAST · '+lastLine+'</div></span>'
+      +'<div class="xsub">LAST · '+lastLine+'</div></span>'
       +'<span class="xchev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>'
-      +(activePage.indices.length>1?'<button type="button" class="xfoldbtn" onclick="G.toggleCard('+i+')" aria-expanded="'+(!collapsed)+'" aria-label="'+(collapsed?'Expand ':'Collapse ')+escA(ex.n)+'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+(collapsed?'M6 9l6 6 6-6':'M18 15l-6-6-6 6')+'"/></svg></button>':'')
       +'</div>';
-    if(collapsed){
-      h+='</div>';
-      return;
-    }
     h+=(fn?'<div class="xnote xnote-form" title="Personal form note"><b>FORM CUE</b><span>'+esc(fn)+'</span></div>':'');
     h+=(pn?'<div class="xnote xnote-prev" title="Note from '+escA(dShort(pn.date))+'"><b>LAST NOTE'+(pv&&pn.date===pv.sd?'':' · '+dShort(pn.date))+'</b><span>'+esc(pn.note)+'</span></div>':'');
     h+='<div class="rxbar">'
@@ -5222,48 +5470,48 @@ function vSession(){
       const prevSet=isWu?null:(prevWork[wkIdx++]||null);
       const rowTgtW=(!isWu&&!adj&&Array.isArray(nl.perSet)&&nl.perSet[wIdx]!==undefined)?nl.perSet[wIdx]:nw;
       const chip=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,rowTgtW,pv?pv.sd:null);
-      const kd=kindOf(st);
+      const kd=kindOf(st),rv=hasRir(st)?st.rir:null,em=rv!==null?effortMeta(rv):null;
       h+='<div class="setrow'+(st.done?' done':'')+(isWu?' wu':'')+'" data-row="'+i+'-'+k+'">'
         +'<button class="chk'+(st.done?' on':'')+'" data-i="'+i+'" data-k="'+k+'" aria-label="Complete set '+(k+1)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>'
-        +'<button class="setidx'+(kd?' kind kind-'+st.k:'')+'" onclick="G.setKindMenu('+i+','+k+')" aria-label="Set '+(k+1)+(kd?' marked '+kd.n:' working set')+'. Change set type, effort or delete it">'+(kd?kd.s:'S'+(k+1))+'</button>'
+        +'<span class="sethead-l">'
+          +'<button class="setidx'+(kd?' kind kind-'+st.k:'')+'" onclick="G.setKindMenu('+i+','+k+')" aria-label="Set '+(k+1)+(kd?' marked '+kd.n:' working set')+'. Change set type, effort or delete it">'+(kd?kd.s:'S'+(k+1))+'</button>'
+          +'<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+'" data-rir-btn="'+i+'-'+k+'" onclick="G.rirMenu('+i+','+k+')" aria-label="Effort for set '+(k+1)+' of '+esc(ex.n)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'. Change">'+(em?em.short:'Effort')+'</button>'
+        +'</span>'
         +'<div class="stepbox step-w"><button class="stepbtn" data-hold=\'G.bump('+i+','+k+',\"w\",-1)\' aria-label="less weight">-</button>'
         +'<span class="stepval" data-w data-wedit="'+i+'-'+k+'" role="button" tabindex="0" aria-label="Weight for set '+(k+1)+'. Tap to type a weight">'+wCell(ex,st.w)+'</span>'
         +'<button class="stepbtn" data-hold=\'G.bump('+i+','+k+',\"w\",1)\' aria-label="more weight">+</button></div>'
         +'<div class="stepbox step-r"><button class="stepbtn" data-hold=\'G.bump('+i+','+k+',\"r\",-1)\' aria-label="fewer reps">-</button><span class="stepval" data-r>'+st.r+'<small>'+repWord(ex)+'</small></span><button class="stepbtn" data-hold=\'G.bump('+i+','+k+',\"r\",1)\' aria-label="more reps">+</button></div>'
         +'<span class="setdelta" data-delta="'+i+'-'+k+'">'+chip+'</span></div>';
     });
-    const rv=entryRir(en);
-    h+='<div class="rirstrip"><span class="rirlab">Effort</span>'
-      +'<button class="rirset rirall'+(en.sets.length&&en.sets.every(st=>hasRir(st)&&st.rir===rv)?' on':'')+'" onclick="G.rirAllMenu('+i+')"'
-        +' aria-label="Log the same effort for every set of '+esc(ex.n)+'">All</button>'
-      +en.sets.map((st,k)=>{
-        const v=hasRir(st)?st.rir:null,kd=kindOf(st);
-        return '<button class="rirset'+(v!==null?' on':'')+(isWarm(st)?' wu':'')+'" onclick="G.rirMenu('+i+','+k+')"'
-          +' aria-label="Effort for set '+(k+1)+' of '+esc(ex.n)+': '+(v===null?'not logged':v+' reps in reserve')+'. Change">'
-          +'<span class="rn">'+(kd?kd.s:'S'+(k+1))+'</span><span class="rv">'+(v===null?'–':v)+'</span></button>';
-      }).join('')
-      +'<span class="rirhint">'+rirHint(en)+'</span></div>'
-      +(en.note?'<button class="xnote xnote-cur" onclick="G.openNote('+i+')" aria-label="Edit note for '+escA(ex.n)+'"><b>NOTE</b><span>'+esc(en.note)+'</span></button>':'');
+    if(en.sets.length<=3&&!en._nudge&&!en._pr&&!en.note&&!fn&&!pn&&ex.cue){
+      h+='<div class="xcue"><b>FORM CUE</b><span>'+esc(ex.cue)+'</span></div>';
+    }
+    h+=(en.note?'<button class="xnote xnote-cur" onclick="G.openNote('+i+')" aria-label="Edit note for '+escA(ex.n)+'"><b>NOTE</b><span>'+esc(en.note)+'</span></button>':'');
     const wu=warmCount(en.sets);
-    h+='<div class="xfoot"><button class="btn btn-xs btn-ghost" onclick="G.addSet('+i+')">+ Set</button>'
-      +(en.sets.length>1?'<button class="btn btn-xs btn-ghost" onclick="G.delSet('+i+')">- Set</button>':'')
-      +(nw>0?'<button class="btn btn-xs btn-ghost" onclick="G.addWarmups('+i+')" aria-label="Warm-up ramp">'+(wu?'Re-ramp':'Warm-up')+'</button>':'')
-      +(wu?'<button class="btn btn-xs btn-ghost" onclick="G.clearWarmups('+i+')">Clear ramp</button>':'')
-      +'<button class="btn btn-xs btn-ghost" onclick="G.openNote('+i+')">'+(en.note?'Edit note':'+ Note')+'</button>'
+    h+='<div class="xcard-foot">'
+      +'<div class="set-seg" role="group" aria-label="Adjust set count">'
+        +'<button type="button" onclick="G.delSet('+i+')"'+(en.sets.length<=1?' disabled':'')+' aria-label="Remove last set">-</button>'
+        +'<span>Set</span>'
+        +'<button type="button" onclick="G.addSet('+i+')" aria-label="Add set">+</button>'
       +'</div>'
-      +'<details class="xmore">'
-        +'<summary class="xmore-sum"><span>Swap · '+(en.ss?'Unlink '+esc(en.ss):'Superset')+' · Reorder · Remove</span><span class="xmore-chev" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span></summary>'
+      +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.openNote('+i+')">'+(en.note?'Edit note':'+ Note')+'</button>'
+      +'<button type="button" class="btn btn-xs btn-ghost'+(en.ss?' ss-btn-on':'')+'" onclick="G.openSupersetMenu('+i+')" aria-label="'+(en.ss?'Superset '+escA(en.ss):'Pair '+escA(ex.n)+' in a superset')+'">'+(en.ss?'SS '+esc(en.ss):'Superset')+'</button>'
+      +'<details class="xmore-pill">'
+        +'<summary class="btn btn-xs btn-ghost xmore-btn">More ▾</summary>'
         +'<div class="xfoot2">'
-        +'<button class="btn btn-sm btn-ghost" onclick="G.openSwap(null,'+i+')" aria-label="Swap '+escA(ex.n)+' for another '+escA(ex.g)+' exercise">Swap</button>'
-        +(sess.entries.length>1
-          ?'<button class="btn btn-sm btn-ghost'+(en.ss?' ss-btn-on':'')+'" onclick="G.toggleSuperset('+i+')" aria-label="'+(en.ss?'Unlink superset '+escA(en.ss):'Pair '+escA(ex.n)+' in a superset')+'">'+(en.ss?'Unlink '+esc(en.ss):'Superset')+'</button>'
-          +'<button class="btn btn-sm btn-ghost xord" onclick="G.moveEntry('+i+',-1)"'+(i===0?' disabled':'')+' aria-label="Move '+escA(ex.n)+' up">↑</button>'
-          +'<button class="btn btn-sm btn-ghost xord" onclick="G.moveEntry('+i+',1)"'+(i===sess.entries.length-1?' disabled':'')+' aria-label="Move '+escA(ex.n)+' down">↓</button>'
-          :'')
-        +'<button class="linklike" style="font-size:11.5px;color:var(--dim)" onclick="G.openPain(\''+en.id+'\')">Something hurt?</button>'
-        +'<button class="btn btn-sm btn-ghost dangerbtn" style="margin-left:auto" onclick="G.removeMenu('+i+')" aria-label="Remove a set, the warm-up ramp, or the whole of '+escA(ex.n)+'">Remove…</button>'
+          +(nw>0?'<button type="button" class="btn btn-xs btn-ghost" onclick="G.addWarmups('+i+')" aria-label="Warm-up ramp">'+(wu?'Re-ramp':'Warm-up')+'</button>':'')
+          +(wu?'<button type="button" class="btn btn-xs btn-ghost" onclick="G.clearWarmups('+i+')">Clear ramp</button>':'')
+          +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.openSwap(null,'+i+')" aria-label="Swap '+escA(ex.n)+' for another '+escA(ex.g)+' exercise">Swap</button>'
+          +(sess.entries.length>1
+            ?'<button type="button" class="btn btn-xs btn-ghost xord" onclick="G.moveEntry('+i+',-1)"'+(i===0?' disabled':'')+' aria-label="Move '+escA(ex.n)+' up">↑</button>'
+            +'<button type="button" class="btn btn-xs btn-ghost xord" onclick="G.moveEntry('+i+',1)"'+(i===sess.entries.length-1?' disabled':'')+' aria-label="Move '+escA(ex.n)+' down">↓</button>'
+            :'')
+          +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.rirAllMenu('+i+')">All effort</button>'
+          +'<button type="button" class="linklike" style="font-size:11.5px;color:var(--dim)" onclick="G.openPain(\''+en.id+'\')">Something hurt?</button>'
+          +'<button type="button" class="btn btn-xs btn-ghost dangerbtn" style="margin-left:auto" onclick="G.removeMenu('+i+')" aria-label="Remove a set, the warm-up ramp, or the whole of '+escA(ex.n)+'">Remove…</button>'
         +'</div>'
-      +'</details></div>';
+      +'</details>'
+    +'</div></div>';
   });
   h+='</div>';
   return h;
@@ -6355,7 +6603,75 @@ function openSplitBuilder(editSid){
   openModal(splitBuilderHTML(),'splitBuilder');
 }
 
+function ssPickListHTML(i){
+  const q=(ui.ssQ||'').trim().toLowerCase(),g=ui.ssG||'All';
+  const cur=sess&&sess.entries[i];
+  const have=new Set((sess&&sess.entries||[]).map(e=>e.id));
+  let list=EXS.filter(e=>{
+    if(cur&&e.id===cur.id)return false;
+    if(g==='Forearms'){
+      const mx=exMuscles(e.id);
+      if(mx.p.indexOf('forearms')<0&&mx.s.indexOf('forearms')<0)return false;
+    }else if(g==='Calves'){
+      const mx=exMuscles(e.id);
+      if(mx.p.indexOf('calves')<0&&mx.s.indexOf('calves')<0)return false;
+    }else if(g!=='All'&&e.g!==g){
+      return false;
+    }
+    if(q){
+      const hit=e.n.toLowerCase().includes(q)||e.g.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)
+        ||(e.eq||'').toLowerCase().includes(q)||(e.m||[]).concat(e.m2||[]).some(m=>m.toLowerCase().includes(q));
+      if(!hit)return false;
+    }
+    return true;
+  });
+  if(g==='Forearms'||g==='Calves'){
+    const mKey=g.toLowerCase();
+    list=list.slice().sort((a,b)=>{
+      const ap=exMuscles(a.id).p.indexOf(mKey)>=0?1:0,bp=exMuscles(b.id).p.indexOf(mKey)>=0?1:0;
+      return bp-ap;
+    });
+  }
+  if(!list.length)return '<div class="empty">No matching exercises. Clear search or pick All?</div>';
+  return list.map(e=>'<button type="button" class="pickrow" onclick="G.addAndSuperset('+i+',\''+e.id+'\')">'
+    +'<span style="min-width:0"><span class="libname">'+esc(e.n)+(have.has(e.id)?' <span class="mtag">in session</span>':'')+'</span>'
+    +'<div class="libmeta">'+catChip(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+esc((e.m||[]).join(', '))+'</div></span>'
+    +'<span class="pk-add ss-pick-btn">+ SS</span></button>').join('');
+}
+function supersetMenuHTML(i){
+  const en=sess&&sess.entries[i];
+  if(!en)return '<div class="grab"></div><h2>No exercise</h2>';
+  const ex=EXBY[en.id]||{id:en.id,n:en.id};
+  const nextEn=(i+1<sess.entries.length)?sess.entries[i+1]:null;
+  const nextEx=nextEn?(EXBY[nextEn.id]||{n:nextEn.id}):null;
+  const others=sess.entries.map((e2,j)=>({e2,j})).filter(x=>x.j!==i&&x.j!==i+1);
+  const grps=['All','Forearms','Arms','Core','Calves','Shoulders','Chest','Back','Legs'];
+  let h='<div class="grab"></div><h2>Superset · '+esc(shortExName(ex))+'</h2>'
+    +'<div class="shsub">Pair two lifts into one combined card (SS1, SS2, SS3). Pick from this workout or add any lift like Forearms.</div>';
+  if(nextEn&&nextEx){
+    h+='<button type="button" class="btn btn-pri btn-block" style="margin-bottom:10px;background:var(--ss);color:var(--on-ss);border-color:var(--ss)" onclick="G.pairSuperset('+i+','+(i+1)+')">Pair with next · '+esc(nextEx.n)+'</button>';
+  }
+  if(others.length){
+    h+='<div class="sect-t" style="margin:6px 0">OR PAIR WITH ANOTHER LIFT IN THIS WORKOUT</div>'
+      +others.map(x=>{
+        const ex2=EXBY[x.e2.id]||{n:x.e2.id};
+        return '<button type="button" class="pickrow" onclick="G.pairSuperset('+i+','+x.j+')">'
+          +'<span style="min-width:0"><span class="libname">'+esc(ex2.n)+'</span>'
+          +'<div class="libmeta">Moves next to '+esc(shortExName(ex))+' · combined card</div></span>'
+          +'<span class="pk-add ss-pick-btn">Pair →</span></button>';
+      }).join('');
+  }
+  h+='<div class="sect-t" style="margin:12px 0 6px">ADD &amp; SUPERSET ANY LIFT</div>'
+    +'<input class="searchbox" id="ss-q" placeholder="Search any lift (e.g. forearm, wrist, calf…)" value="'+escA(ui.ssQ||'')+'" oninput="G.ssPickSearch('+i+',this.value)">'
+    +'<div class="chiprow" style="margin-bottom:8px" id="ss-gs">'
+      +grps.map(g=>'<button type="button" class="fchip'+((ui.ssG||'All')===g?' on':'')+'" onclick="G.ssPickGrp('+i+',\''+g+'\')">'+g+'</button>').join('')
+    +'</div>'
+    +'<div id="ss-list">'+ssPickListHTML(i)+'</div>'
+    +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Cancel</button>';
+  return h;
+}
 function finishFlow(){
+  hideRirPop();
   const dn=sess.entries.reduce((a,en)=>a+en.sets.filter(s=>s.done&&countsVol(s)).length,0);
   if(!dn){openModal('<div class="grab"></div><h2>Nothing logged</h2><div class="shsub">Zero sets completed. Call it?</div><div style="display:flex;gap:10px"><button class="btn btn-ghost" style="flex:1" onclick="G.closeModal()">Keep training</button><button class="btn btn-danger" style="flex:1" onclick="G.discard()">Discard</button></div>');return}
   const dur=Math.round((Date.now()-sess.t0)/1000);
@@ -9350,6 +9666,7 @@ const G={
   },
   focusCard(i,dir){
     if(!sess||!sess.entries||!sess.entries[i])return;
+    hideRirPop();
     const prev=activeSessIdx();
     ui.cardFold=ui.cardFold||{};
     ui.cardFold[i]='open';
@@ -9406,6 +9723,80 @@ const G={
     ui.cardFold={};ui.lastCard=(sess&&sess.entries.length)?Math.min(i,sess.entries.length-1):null;
     closeModal();rerender();
     if(sess)toast(nm+' removed · '+sess.entries.length+' exercise'+(sess.entries.length===1?'':'s')+' left');
+  },
+  openSupersetMenu(i){
+    if(!sess||!sess.entries||!sess.entries[i])return;
+    ui.ssQ='';ui.ssG='All';
+    openModal(supersetMenuHTML(i),'ssPick:'+i);
+  },
+  ssPickSearch(i,v){
+    ui.ssQ=String(v||'');
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('ss-list'):null;
+    if(el)el.innerHTML=ssPickListHTML(i);
+  },
+  ssPickGrp(i,g){
+    ui.ssG=g;
+    openModal(supersetMenuHTML(i),'ssPick:'+i);
+  },
+  pairSuperset(i,j){
+    if(!sess||!sess.entries||!sess.entries[i]||!sess.entries[j]||i===j)return;
+    const a=sess.entries[i],b=sess.entries[j];
+    const used=new Set(sess.entries.map(e=>e.ss).filter(Boolean));
+    let grp=a.ss||b.ss;
+    if(!grp){let code=65;while(used.has(String.fromCharCode(code))&&code<90)code++;grp=String.fromCharCode(code);}
+    if(Math.abs(j-i)!==1){
+      sess.entries.splice(j,1);
+      const newI=j<i?i-1:i;
+      sess.entries.splice(newI+1,0,b);
+      ui.lastCard=newI;
+    }else{
+      ui.lastCard=Math.min(i,j);
+    }
+    a.ss=grp;b.ss=grp;
+    closeModal();rerender();
+    toast('Superset '+grp+' · '+shortExName(EXBY[a.id])+' + '+shortExName(EXBY[b.id]));
+  },
+  addAndSuperset(i,exId){
+    if(!sess||!sess.entries||!sess.entries[i]||!EXBY[exId])return;
+    const a=sess.entries[i];
+    const used=new Set(sess.entries.map(e=>e.ss).filter(Boolean));
+    let grp=a.ss;
+    if(!grp){let code=65;while(used.has(String.fromCharCode(code))&&code<90)code++;grp=String.fromCharCode(code);}
+    const b=mkEntry(exId);
+    a.ss=grp;b.ss=grp;
+    sess.entries.splice(i+1,0,b);
+    ui.lastCard=i;
+    closeModal();rerender();
+    toast('Superset '+grp+' · '+shortExName(EXBY[a.id])+' + '+shortExName(EXBY[b.id]));
+  },
+  addSupersetRound(grp){
+    if(!sess||!sess.entries)return;
+    let firstIdx=-1;
+    sess.entries.forEach((en,idx)=>{
+      if(en.ss!==grp)return;
+      if(firstIdx<0)firstIdx=idx;
+      const ex=EXBY[en.id]||{def:{max:12}},dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
+      const lastS=en.sets[en.sets.length-1]||{w:nextLoad(en.id).w,r:dd.max};
+      en.sets.push({w:lastS.w,r:dd.max,done:false});
+    });
+    if(firstIdx>=0){ui.lastCard=firstIdx;rerender()}
+  },
+  delSupersetRound(grp){
+    if(!sess||!sess.entries)return;
+    const members=sess.entries.map((en,idx)=>({en,idx})).filter(x=>x.en.ss===grp);
+    if(!members.length)return;
+    const maxR=Math.max.apply(null,members.map(m=>m.en.sets.length));
+    if(maxR<=1)return;
+    const anyDone=members.some(m=>m.en.sets.length===maxR&&m.en.sets[m.en.sets.length-1]&&m.en.sets[m.en.sets.length-1].done);
+    if(anyDone&&!confirm('Drop the last superset round?'))return;
+    members.forEach(m=>{
+      if(m.en.sets.length===maxR&&m.en.sets.length>1){
+        m.en.sets.pop();
+        syncEntryPr(m.en);
+      }
+    });
+    ui.lastCard=members[0].idx;
+    rerender();
   },
   toggleSuperset(i){
     if(!sess||!sess.entries||sess.entries.length<2||!sess.entries[i])return;
@@ -9646,6 +10037,7 @@ const G={
       if(!adjusted&&!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
       else rerender();
     }
+    if(countsVol(st)&&!isWarm(st)&&!hasRir(st))showRirPop(i,k);
   },
   openPlateCalc(w,title){
     const kg=Math.max(0,Number(w)||0);
@@ -9829,35 +10221,75 @@ const G={
     const canAll=cur!==null&&!en.sets.every(x=>hasRir(x)&&x.rir===cur);
     openModal('<div class="grab"></div><h2>Set '+(k+1)+' effort</h2>'
       +'<div class="shsub">'+esc(ex.n)+' · '+(st.w>0?fw(st.w)+' '+wl()+' × ':'')+st.r+' '+repLower(ex)+(kd?' · '+kd.n:'')
-      +'<div style="margin-top:4px">How many reps were still in the tank when you stopped?</div></div>'
-      +'<div class="riropts">'+[0,1,2,3,4,5].map(v=>'<button class="riropt'+(cur===v?' on':'')+'" onclick="G.setSetRir('+i+','+k+','+v+')" aria-label="'+v+' reps in reserve for set '+(k+1)+'">'+v+'</button>').join('')+'</div>'
-      +'<div class="rirscale"><span>0 · nothing left</span><span>5 · five left</span></div>'
+      +'<div style="margin-top:4px">How hard did that set feel?</div></div>'
+      +'<div class="riropts">'+[0,1,2,3,4,5].map(v=>{const m=effortMeta(v);return '<button class="riropt ef-'+m.tone+(cur===v?' on':'')+'" onclick="G.setSetRir('+i+','+k+','+v+')" aria-label="'+m.name+' ('+m.cue+') for set '+(k+1)+'"><span class="riropt-l">'+m.short+'</span><span class="riropt-s">'+(v===5?'5+':v)+' left</span></button>'}).join('')+'</div>'
+      +'<div class="rirscale"><span>Max · 0 left</span><span>Easy · 5+ left</span></div>'
       +(cur!==null?'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.clearSetRir('+i+','+k+')">Clear set '+(k+1)+'</button>':'')
-      +(canAll&&en.sets.length>1?'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.setRir('+i+','+cur+')">Same ('+cur+') on all '+en.sets.length+' sets</button>':'')
-      +'<div style="margin-top:14px;font-size:11.5px;color:var(--dim);line-height:1.55">Your target is <b style="color:var(--mut)">'+prof().rir+' in reserve</b>. Effort is a soft input: it steers the next load only when the reading is decisive for your experience level, or when the same signal shows up two sessions running. It never overrides the weight and reps you actually logged.</div>'
+      +(canAll&&en.sets.length>1?'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.setRir('+i+','+cur+')">Same ('+effortMeta(cur).short+') on all '+en.sets.length+' sets</button>':'')
+      +'<div style="margin-top:14px;font-size:11.5px;color:var(--dim);line-height:1.55">Your target is <b style="color:var(--mut)">'+effortMeta(prof().rir).name+' ('+effortMeta(prof().rir).cue+')</b>. Effort steers your next load when a reading is decisive for your experience level or repeats two sessions running, without overriding the weight and reps you logged.</div>'
       +'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Done</button>');
   },
+  rirPopSlide(v){
+    if(__rirPopTimer){clearTimeout(__rirPopTimer);__rirPopTimer=null}
+    const n=Math.max(0,Math.min(5,Math.round(Number(v)||0)));
+    const m=effortMeta(n);
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('rirpop-val'):null;
+    if(el){
+      el.textContent=rirPopDesc(n);
+      el.className='rirpop-val ef-'+m.tone;
+    }
+    if(typeof document!=='undefined'&&document.querySelectorAll){
+      document.querySelectorAll('#rir-pop .rirpop-btn').forEach(b=>{
+        if(b&&b.classList)b.classList.toggle('on',Number(b.getAttribute('data-rir'))===n);
+      });
+    }
+  },
+  setSetRirQuick(i,k,v){
+    const en=sess&&sess.entries&&sess.entries[i];if(!en)return;
+    const st=en.sets&&en.sets[k];if(!st)return;
+    const n=Math.max(0,Math.min(5,Math.round(Number(v)||0)));
+    const m=effortMeta(n);
+    st.rir=n;
+    delete en.rir;
+    ui.lastCard=i;
+    hideRirPop();
+    const row=(typeof document!=='undefined'&&document.querySelector)?document.querySelector('[data-row="'+i+'-'+k+'"]'):null;
+    const btn=(typeof document!=='undefined'&&document.querySelector)
+      ?(document.querySelector('[data-rir-btn="'+i+'-'+k+'"]')||(row&&row.querySelector?row.querySelector('.rir-inrow'):null))
+      :null;
+    if(btn&&btn.isConnected){
+      const pref=(btn.getAttribute&&btn.getAttribute('data-rir-prefix'))||'';
+      btn.textContent=pref+m.short;
+      btn.className=btn.className.replace(/\bef-e\d\b/g,'').trim()+' on ef-'+m.tone;
+      saveSess();
+    }else{
+      rerender();
+    }
+    toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')');
+  },
+  hideRirPop,
   setSetRir(i,k,v){
     const en=sess&&sess.entries[i];if(!en)return;
     const st=en.sets[k];if(!st)return;
+    const m=effortMeta(v);
     st.rir=v;
     /* an exercise-level value would now be a second, contradictory record */
     delete en.rir;
     ui.lastCard=i;
     closeModal();rerender();
-    toast('Set '+(k+1)+' · '+v+' in reserve');
+    toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')');
   },
   /* one reading for every set — the fast path when they really were all the same */
   rirAllMenu(i){
     const en=sess&&sess.entries[i];if(!en)return;
     const ex=EXBY[en.id],all=en.sets.length&&en.sets.every(st=>hasRir(st)&&st.rir===en.sets[0].rir)?en.sets[0].rir:null;
     openModal('<div class="grab"></div><h2>Effort · every set</h2>'
-      +'<div class="shsub">'+esc(ex.n)+' · stamps one reading on all '+en.sets.length+' sets.'
-      +'<div style="margin-top:4px">Reps still in the tank on the last hard set of each.</div></div>'
-      +'<div class="riropts">'+[0,1,2,3,4,5].map(v=>'<button class="riropt'+(all===v?' on':'')+'" onclick="G.setRir('+i+','+v+')" aria-label="'+v+' reps in reserve on every set">'+v+'</button>').join('')+'</div>'
-      +'<div class="rirscale"><span>0 · nothing left</span><span>5 · five left</span></div>'
+      +'<div class="shsub">'+esc(ex.n)+' · stamps one effort level on all '+en.sets.length+' sets.'
+      +'<div style="margin-top:4px">How hard did these sets feel overall?</div></div>'
+      +'<div class="riropts">'+[0,1,2,3,4,5].map(v=>{const m=effortMeta(v);return '<button class="riropt ef-'+m.tone+(all===v?' on':'')+'" onclick="G.setRir('+i+','+v+')" aria-label="'+m.name+' ('+m.cue+') on every set"><span class="riropt-l">'+m.short+'</span><span class="riropt-s">'+(v===5?'5+':v)+' left</span></button>'}).join('')+'</div>'
+      +'<div class="rirscale"><span>Max · 0 left</span><span>Easy · 5+ left</span></div>'
       +(all!==null?'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.setRir('+i+','+all+')">Clear effort on every set</button>':'')
-      +'<div style="margin-top:14px;font-size:11.5px;color:var(--dim);line-height:1.55">Sets are not equal — if set 1 had five in reserve and set 3 had none, log them one at a time from the numbered buttons instead. The hardest set is the one the next load is read from.</div>'
+      +'<div style="margin-top:14px;font-size:11.5px;color:var(--dim);line-height:1.55">Sets are not equal — if Set 1 felt Easy and Set 3 felt Max, log each set individually instead. The hardest set guides your next load.</div>'
       +'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Done</button>');
   },
   clearSetRir(i,k){
@@ -9869,12 +10301,13 @@ const G={
      and tapping the same number again clears them */
   setRir(i,v){
     const en=sess&&sess.entries[i];if(!en)return;
+    const m=effortMeta(v);
     const on=en.sets.length&&en.sets.every(st=>hasRir(st)&&st.rir===v);
     en.sets.forEach(st=>{if(on)delete st.rir;else st.rir=v});
     delete en.rir;
     ui.lastCard=i;
     closeModal();rerender();
-    if(!on)toast('All sets · '+v+' in reserve');
+    if(!on)toast('All sets · '+m.name+' ('+m.cue+')');
   },
   /* ---- set kinds ----
      The S badge is the "this one set" surface: what kind of set it was, how hard
@@ -10018,12 +10451,12 @@ const G={
     S.hist.push(rec);S.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
     S.prog={lastDate:rec.date,lastRid:rec.routineId||null};
     saveLS();
-    sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);closeModal();
+    sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);hideRirPop();closeModal();
     if(rec.prCount>0){playSfx('pr');boom(true)}
     toast('Saved · next up: '+nextDayName());
     nav('train',true);
   },
-  discard(){sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);closeModal();nav('train',true);toast('Session discarded')},
+  discard(){sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);hideRirPop();closeModal();nav('train',true);toast('Session discarded')},
   openHist(id){ui.histOpen=ui.histOpen===id?null:id;rerender('.histcard[data-hist-id="'+String(id).replace(/"/g,'\\"')+'"]')},
   delSession(id){if(!confirm('Delete this session permanently?'))return;S.hist=S.hist.filter(s=>s.id!==id);saveLS();rerender();toast('Deleted')},
   /* ---- saved-session editor ---- */
@@ -10100,8 +10533,8 @@ const G={
     openModal('<div class="grab"></div><h2>Set '+(si+1)+' effort</h2>'
       +'<div class="shsub">'+esc(ex.n)+' · '+dShort(s.date)+' · '+(st.w>0?fw(st.w)+' '+wl()+' × ':'')+st.r+' '+repLower(ex)
       +'<div style="margin-top:4px">Reps still in the tank when the set ended.</div></div>'
-      +'<div class="riropts">'+[0,1,2,3,4,5].map(v=>'<button class="riropt'+(cur===v?' on':'')+'" onclick="G.editSetRir('+ei+','+si+','+v+')" aria-label="'+v+' reps in reserve">'+v+'</button>').join('')+'</div>'
-      +'<div class="rirscale"><span>0 · nothing left</span><span>5 · five left</span></div>'
+      +'<div class="riropts">'+[0,1,2,3,4,5].map(v=>{const m=effortMeta(v);return '<button class="riropt ef-'+m.tone+(cur===v?' on':'')+'" onclick="G.editSetRir('+ei+','+si+','+v+')" aria-label="'+m.name+' ('+m.cue+')"><span class="riropt-l">'+m.short+'</span><span class="riropt-s">'+(v===5?'5+':v)+' left</span></button>'}).join('')+'</div>'
+      +'<div class="rirscale"><span>Max · 0 left</span><span>Easy · 5+ left</span></div>'
       +'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.editSetRir('+ei+','+si+',null)">Clear effort on this set</button>'
       +'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.cancelRirEdit()">Cancel</button>');
   },
@@ -10811,7 +11244,7 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-14a';
+const APP_BUILD='2026-12-15a';
 try{
   const seen=localStorage.getItem('forge_build');
   if(seen && seen!==APP_BUILD){

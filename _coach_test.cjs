@@ -80,7 +80,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
   'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach',
-  'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone'];
+  'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
+  'supersetMenuHTML','showRirPop','hideRirPop'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3507,8 +3508,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-14a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-14a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -3683,19 +3684,58 @@ sect('FOCUSED SESSION DECK · sticky bar, swipe pager, superset grouping & Map/T
     ok(api.activeSessIdx() === 0 && !vsBack0.match(/<div[^>]*id="xcard-0"[^>]*>/)[0].includes('folded'),
       'tapping completed exercise 0 pill opens it expanded');
 
-    /* Superset grouping pairs partners onto a single deck page */
+    /* Superset grouping renders ONE combined card (SS1/SS2/SS3) & ONE combined top carousel pill */
     api.G.toggleSuperset(0);
     const pages = api.sessDeckPages(s.entries);
     ok(pages.length === 5 && pages[0].indices.join(',') === '0,1',
       'superset pairs entries 0 and 1 onto the same deck page');
     const vsSS = api.vSession();
-    ok(!vsSS.match(/<div[^>]*id="xcard-0"[^>]*>/)[0].includes('deck-off')
-      && !vsSS.match(/<div[^>]*id="xcard-1"[^>]*>/)[0].includes('deck-off')
-      && vsSS.match(/<div[^>]*id="xcard-2"[^>]*>/)[0].includes('deck-off'),
-      'superset page shows both xcard-0 and xcard-1 together while hiding xcard-2');
+    ok(vsSS.includes('ss-combined') && vsSS.includes('SS1') && vsSS.includes('SS2') && vsSS.includes('SS3')
+      && vsSS.includes('exnav-ss') && vsSS.includes('SS A') && vsSS.includes('Unlink A') && divBalance(vsSS) === 0,
+      'combined superset card renders SS1/SS2/SS3, exnav-ss pill, and balanced divs');
+    api.G.addSupersetRound('A');
+    ok(s.entries[0].sets.length === 4 && s.entries[1].sets.length === 4,
+      'G.addSupersetRound adds a round to both paired exercises');
+    api.G.delSupersetRound('A');
+    ok(s.entries[0].sets.length === 3 && s.entries[1].sets.length === 3,
+      'G.delSupersetRound drops a round cleanly across both paired exercises');
     api.G.stepDeck(1);
     ok(api.activeSessIdx() === 2, 'stepDeck(1) from superset page jumps past partner to index 2');
     api.G.toggleSuperset(0);
+
+    /* Inline per-set RIR pills, compact single-row footer, and post-set slider popup */
+    ok(vs0.includes('rir-inrow') && !vs0.includes('rirstrip') && vs0.includes('xcard-foot') && vs0.includes('set-seg') && vs0.includes('More ▾'),
+      'single-lift card renders inline RIR pills inside set rows and compact xcard-foot');
+    const rirPopEl = makeEl();
+    const origGetByIdSS = sandbox.document.getElementById;
+    sandbox.document.getElementById = id => (id === 'rir-pop' ? rirPopEl : origGetByIdSS(id));
+    s.entries[2].sets[0].w = 20; s.entries[2].sets[0].r = 10;
+    api.G.checkSet(2, 0);
+    ok(rirPopEl.innerHTML.includes('rirpop-slider') && rirPopEl.innerHTML.includes('SET 1 EFFORT'),
+      'checking a working set opens post-set interactive #rir-pop slider');
+    api.G.setSetRirQuick(2, 0, 2);
+    ok(s.entries[2].sets[0].rir === 2 && s.entries[2].rir === undefined && rirPopEl.innerHTML === '',
+      'G.setSetRirQuick logs per-set RIR, clears exercise-level rir, and dismisses #rir-pop');
+    sandbox.document.getElementById = origGetByIdSS;
+
+    /* Superset Partner Picker: next lift, other session lifts, or add any lift (e.g. Forearms) */
+    api.G.openSupersetMenu(0);
+    ok(api.modalOpen() && divBalance(ovlHtml) === 0
+      && ovlHtml.includes('Pair with next')
+      && ovlHtml.includes('Forearms')
+      && ovlHtml.includes('Dumbbell Wrist Curl'),
+      'openSupersetMenu renders balanced partner picker with Forearms filter and wrist-curl option');
+    api.G.ssPickGrp(0, 'Forearms');
+    ok(ovlHtml.includes('Dumbbell Wrist Curl') && ovlHtml.includes("Farmer's Walk"),
+      'Forearms filter surfaces primary forearm movements');
+    const prevLen = s.entries.length;
+    api.G.addAndSuperset(0, 'wrist-curl');
+    ok(!api.modalOpen() && s.entries.length === prevLen + 1 && s.entries[1].id === 'wrist-curl'
+      && s.entries[0].ss && s.entries[0].ss === s.entries[1].ss,
+      'G.addAndSuperset(0, "wrist-curl") inserts Forearms lift at index 1 and pairs into combined superset');
+    api.G.toggleSuperset(0);
+    s.entries.splice(1, 1); /* remove synthetic wrist-curl before roadmap check */
+    api.G.focusCard(0);
 
     /* Weighted muscle profile & evidence-safe tips for Arnold Chest & Back */
     const mp = api.sessionMuscleProfile(s.entries);
