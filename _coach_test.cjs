@@ -82,7 +82,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach',
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
   'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
-  'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases'];
+  'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
+  'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -674,7 +675,7 @@ ok(navBtns.every(t => typeof api.VIEWS()[t] === 'function'), 'every nav tab maps
 const divBalance = html => (html.match(/<div\b/g) || []).length - (html.match(/<\/div>/g) || []).length;
 ok(divBalance(api.vTrain()) === 0, 'the Train view emits balanced divs');
 ok(divBalance(api.vCoach()) === 0, 'the Coach view emits balanced divs');
-[['openProfile'], ['openSettings'], ['openPicker'], ['openImport'], ['openSplits'], ['openPain'], ['openWhatsNew']].forEach(([fn]) => {
+[['openProfile'], ['openSettings'], ['openPicker'], ['openImport'], ['openSplits'], ['openPain'], ['openWhatsNew'], ['openShare'], ['openLeaderboard']].forEach(([fn]) => {
   api.G[fn]();
   const html = els['#ovl'].innerHTML;
   ok(html.length > 200 && divBalance(html) === 0,
@@ -962,7 +963,10 @@ sect('CALIBRATION · every answer is read, and every answer the app references c
 sect('OFFLINE · no runtime network dependency in the engine');
 ok(!/<script[^>]+src=/.test(src), 'no external script tags');
 ok(!/@import/.test(src), 'no CSS @import');
-ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(js), 'the app script makes no network calls');
+const fetchCalls = js.match(/\bfetch\s*\(/g) || [];
+ok(!/XMLHttpRequest|navigator\.sendBeacon/.test(js), 'no XHR or sendBeacon in the app script');
+ok(fetchCalls.length === 1 && /async function lbFetch[\s\S]{0,400}fetch\(LB_API\+path/.test(js),
+  'network fetch() is strictly isolated to opt-in lbFetch(LB_API) (count=' + fetchCalls.length + ')');
 const bareFont = (src.match(/font-family:Oswald(?!,)/g) || []).length;
 ok(bareFont === 0, 'display font has a fallback stack (was ' + bareFont + ' bare declarations)');
 const fontLinks = [...src.matchAll(/<link[^>]+href="(https?:[^"]+)"/g)].map(x => x[1]);
@@ -2463,6 +2467,70 @@ sect('RELEASE NOTES · every update ships user-facing what-is-new notes');
   api.G.closeModal();
 }
 
+/* ---------- 36c. SHARE QR & OPT-IN LEADERBOARDS ---------- */
+sect('SHARE QR & LEADERBOARDS · offline QR SVG + derived summary stats');
+{
+  ok(api.BAK_KEEP.includes('lb'), 'BAK_KEEP preserves opt-in lb membership in backups');
+  const qrInstall = api.makeQrSvg(api.APP_SHARE_INSTALL);
+  const qrJoin = api.makeQrSvg(api.APP_SHARE_DIRECT + '?join=AB3K7P');
+  ok(qrInstall.startsWith('<svg') && qrInstall.includes('<path d="M') && qrInstall.includes('viewBox="0 0 '),
+    'makeQrSvg() generates inline SVG QR code offline for install URL');
+  ok(qrJoin.startsWith('<svg') && qrJoin.includes('join=AB3K7P'),
+    'makeQrSvg() encodes Friends invite link cleanly');
+
+  const shHtml = api.shareSheetHTML({ mode: 'install' });
+  ok(divBalance(shHtml) === 0 && shHtml.includes('<svg') && shHtml.includes(api.APP_SHARE_INSTALL) && shHtml.includes('Copy link'),
+    'shareSheetHTML() renders balanced sheet with QR SVG and copy/share controls');
+
+  const shGrpHtml = api.shareSheetHTML({ mode: 'group', groupCode: 'AB3K7P', groupName: 'Iron Crew' });
+  ok(divBalance(shGrpHtml) === 0 && shGrpHtml.includes('AB3K7P') && shGrpHtml.includes('Iron Crew'),
+    'shareSheetHTML(group) displays group invite code and QR');
+
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origBw = JSON.parse(JSON.stringify(live().bwLog || []));
+  const origProf = JSON.parse(JSON.stringify(live().profile || {}));
+  const origLb = live().lb;
+  try {
+    const today = api.todayISO();
+    live().profile = Object.assign(api.freshProfile(), { bw: 80, days: 3 });
+    live().bwLog = [{ date: today, kg: 80 }];
+    live().hist = [{
+      id: 'lb1', date: today, name: 'Test', dur: 2400,
+      entries: [
+        { id: 'bench', sets: [{ w: 40, r: 10, k: 'wu' }, { w: 100, r: 5 }] },
+        { id: 'squat', sets: [{ w: 140, r: 5 }] },
+        { id: 'deadlift', sets: [{ w: 180, r: 5 }] },
+        { id: 'ohp', sets: [{ w: 60, r: 5 }] },
+        { id: 'pullup', sets: [{ w: 10, r: 8 }] }
+      ]
+    }];
+    const st = api.buildLeaderboardStats();
+    ok(!('hist' in st) && !('entries' in st) && !('sets' in st),
+      'buildLeaderboardStats() exports derived summary metrics only (no raw hist/entries)');
+    ok(st.vol30d === (100 * 5 + 140 * 5 + 180 * 5 + 60 * 5 + 90 * 8),
+      'buildLeaderboardStats() excludes warm-ups and totals working volume (got ' + st.vol30d + ')');
+    ok(st.e1Bench > 110 && st.e1Squat > 155 && st.e1Deadlift > 200 && st.sbdTotal === Math.round((st.e1Squat + st.e1Bench + st.e1Deadlift) * 2) / 2,
+      'buildLeaderboardStats() computes SBD & lift estimated 1RMs cleanly');
+    ok(st.topMuscleId && st.topMuscleSets > 0 && st.muscles && st.muscles.chest > 0,
+      'buildLeaderboardStats() aggregates 28-day hard sets by muscle');
+
+    delete live().lb;
+    const optOutHtml = api.leaderboardHTML();
+    ok(divBalance(optOutHtml) === 0 && optOutHtml.includes('Join Leaderboards') && optOutHtml.includes('Recovery Key'),
+      'leaderboardHTML() renders balanced opt-in onboarding + recovery sheet');
+
+    live().lb = { enabled: true, handle: 'IronAlex', token: 'FORGE-TEST-1234-5678-90AB', optedGlobal: true, groups: [{ code: 'AB3K7P', name: 'Crew', memberCount: 2 }] };
+    const optInHtml = api.leaderboardHTML();
+    ok(divBalance(optInHtml) === 0 && optInHtml.includes('@IronAlex') && optInHtml.includes('Global') && optInHtml.includes('Friends'),
+      'leaderboardHTML() renders balanced Global/Friends leaderboard view when opted in');
+  } finally {
+    live().hist = origHist;
+    live().bwLog = origBw;
+    live().profile = origProf;
+    if (origLb === undefined) delete live().lb; else live().lb = origLb;
+  }
+}
+
 /* ---------- 37. UI OVERHAUL & BUG FIX REGRESSIONS ---------- */
 sect('REGRESSION 2026-12 · bug fixes and UI contract');
 {
@@ -3611,8 +3679,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15d' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15e' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15e (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

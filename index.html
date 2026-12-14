@@ -1013,6 +1013,30 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
 .wn-hist[open] summary::after{content:'Hide'}
 .wn-hist-body{margin-top:10px}
 
+/* ---------- share QR & leaderboards ---------- */
+.qr-box{background:#ffffff;border-radius:14px;padding:12px;width:212px;max-width:100%;margin:10px auto 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid var(--line)}
+.qr-svg{width:100%;height:auto;display:block}
+.share-url{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--mut);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;word-break:break-all;line-height:1.4;margin-bottom:10px}
+.share-code{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:28px;letter-spacing:.18em;text-align:center;color:var(--volt);background:var(--card2);border:1px dashed color-mix(in srgb,var(--volt) 45%,var(--line2));border-radius:12px;padding:8px 12px;margin:8px 0}
+[data-theme="paper"] .share-code{color:var(--ink)}
+.lb-me{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line));background:color-mix(in srgb,var(--volt) 9%,var(--card));margin-bottom:10px}
+.lb-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.lb-row.me{border-color:color-mix(in srgb,var(--volt) 60%,var(--line));background:color-mix(in srgb,var(--volt) 8%,var(--card))}
+.lb-rk{width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:14px;background:var(--card2);border:1px solid var(--line2);color:var(--mut);font-variant-numeric:tabular-nums}
+.lb-rk.r1{background:var(--gold);border-color:var(--gold);color:#151708}
+.lb-rk.r2{border-color:var(--ink);color:var(--ink)}
+.lb-rk.r3{border-color:var(--volt);color:var(--volt)}
+[data-theme="paper"] .lb-rk.r3{color:var(--ink)}
+.lb-mid{min-width:0;flex:1}
+.lb-name{font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lb-you{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:999px;background:var(--volt);color:var(--on-volt)}
+.lb-sub{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.35}
+.lb-val{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:17px;color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb-grp{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.lb-check{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mut);margin:10px 0;cursor:pointer}
+.lb-check input{width:17px;height:17px;accent-color:var(--volt);flex:0 0 auto}
+
 @media (min-width:820px){
   #frame{max-width:680px}
   #pill{width:min(648px,calc(100vw - 24px))}
@@ -1079,6 +1103,9 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
     <div class="hspacer"></div>
     <button class="livepill" id="hdr-live" style="display:none" onclick="G.nav('train')" aria-label="Return to active workout"><i class="livepill-dot"></i>LIVE</button>
     <div class="streak-chip" id="hdr-streak" title="Weeks meeting your session target"></div>
+    <button class="iconbtn" onclick="G.openShare()" aria-label="Share FORGE" title="Share FORGE">
+      <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    </button>
     <button class="iconbtn" onclick="G.openSettings()" aria-label="Settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
@@ -4975,6 +5002,559 @@ function showUpdateReady(opts){
    can preview what changed or apply the fresh build on their own tap — never
    auto-reload mid-workout (a reload could interrupt an in-progress session). */
 function __onUpdateReady(buildHint){ showUpdateReady({mode:'pending',build:buildHint||null}); }
+
+/* ================= SHARE FORGE (OFFLINE QR + LINK) ================= */
+const APP_SHARE_INSTALL='https://guardhonour.github.io/forge/install.html';
+const APP_SHARE_DIRECT='https://guardhonour.github.io/forge/';
+const QR_VERSIONS=[
+  {ver:1,size:21,dataBytes:16,blocks:1,blockData:16,ecPerBlock:10,align:[]},
+  {ver:2,size:25,dataBytes:28,blocks:1,blockData:28,ecPerBlock:16,align:[6,18]},
+  {ver:3,size:29,dataBytes:44,blocks:1,blockData:44,ecPerBlock:26,align:[6,22]},
+  {ver:4,size:33,dataBytes:64,blocks:2,blockData:32,ecPerBlock:18,align:[6,26]},
+  {ver:5,size:37,dataBytes:86,blocks:2,blockData:43,ecPerBlock:24,align:[6,30]},
+  {ver:6,size:41,dataBytes:108,blocks:4,blockData:27,ecPerBlock:16,align:[6,34]}
+];
+const QR_GF_EXP=new Uint8Array(512),QR_GF_LOG=new Uint8Array(256);
+(()=>{
+  let x=1;
+  for(let i=0;i<255;i++){QR_GF_EXP[i]=x;QR_GF_LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)QR_GF_EXP[i]=QR_GF_EXP[i-255];
+})();
+function qrGfMul(a,b){return (a&&b)?QR_GF_EXP[QR_GF_LOG[a]+QR_GF_LOG[b]]:0}
+function qrRsGen(deg){
+  let p=[1];
+  for(let i=0;i<deg;i++){
+    const q=[1,QR_GF_EXP[i]],nxt=new Array(p.length+1).fill(0);
+    for(let a=0;a<p.length;a++)for(let b=0;b<q.length;b++)nxt[a+b]^=qrGfMul(p[a],q[b]);
+    p=nxt;
+  }
+  return p;
+}
+function qrRsRem(data,deg){
+  const gen=qrRsGen(deg),buf=data.concat(new Array(deg).fill(0));
+  for(let i=0;i<data.length;i++){
+    const f=buf[i];
+    if(!f)continue;
+    for(let j=0;j<gen.length;j++)buf[i+j]^=qrGfMul(gen[j],f);
+  }
+  return buf.slice(data.length);
+}
+function utf8Bytes(str){
+  if(typeof TextEncoder!=='undefined')return Array.from(new TextEncoder().encode(String(str||'')));
+  const s=unescape(encodeURIComponent(String(str||'')));
+  const out=[];for(let i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;
+}
+function qrEncodeMatrix(text){
+  const bytes=utf8Bytes(text);
+  const spec=QR_VERSIONS.find(v=>bytes.length<=v.dataBytes-2);
+  if(!spec)return null;
+  const bits=[];
+  const pushBits=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+  pushBits(4,4);
+  pushBits(bytes.length,8);
+  bytes.forEach(b=>pushBits(b,8));
+  const capBits=spec.dataBytes*8;
+  for(let i=0;i<4&&bits.length<capBits;i++)bits.push(0);
+  while(bits.length%8!==0)bits.push(0);
+  const pads=[0xEC,0x11];let pi=0;
+  while(bits.length<capBits){pushBits(pads[pi&1],8);pi++}
+  const dataCW=[];
+  for(let i=0;i<bits.length;i+=8){
+    let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];
+    dataCW.push(b);
+  }
+  const blocks=[],ecs=[];
+  for(let b=0;b<spec.blocks;b++){
+    const blk=dataCW.slice(b*spec.blockData,(b+1)*spec.blockData);
+    blocks.push(blk);
+    ecs.push(qrRsRem(blk,spec.ecPerBlock));
+  }
+  const stream=[];
+  for(let i=0;i<spec.blockData;i++)for(let b=0;b<spec.blocks;b++)stream.push(blocks[b][i]);
+  for(let i=0;i<spec.ecPerBlock;i++)for(let b=0;b<spec.blocks;b++)stream.push(ecs[b][i]);
+  const bitStream=[];
+  stream.forEach(b=>{for(let i=7;i>=0;i--)bitStream.push((b>>i)&1)});
+
+  const n=spec.size;
+  const mat=Array.from({length:n},()=>new Int8Array(n));
+  const res=Array.from({length:n},()=>new Uint8Array(n));
+  const setRes=(r,c,v)=>{if(r>=0&&r<n&&c>=0&&c<n){mat[r][c]=v?1:0;res[r][c]=1}};
+  const finder=(r0,c0)=>{
+    for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){
+      const r=r0+dr,c=c0+dc;
+      if(r<0||r>=n||c<0||c>=n)continue;
+      const inB=(dr>=0&&dr<=6&&dc>=0&&dc<=6);
+      const dark=inB&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4));
+      setRes(r,c,dark?1:0);
+    }
+  };
+  finder(0,0);finder(0,n-7);finder(n-7,0);
+  for(let i=8;i<n-8;i++){setRes(6,i,i%2===0?1:0);setRes(i,6,i%2===0?1:0)}
+  if(spec.align.length){
+    for(const r0 of spec.align)for(const c0 of spec.align){
+      if((r0<=8&&c0<=8)||(r0<=8&&c0>=n-8)||(r0>=n-8&&c0<=8))continue;
+      for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){
+        const dark=Math.abs(dr)===2||Math.abs(dc)===2||(dr===0&&dc===0);
+        setRes(r0+dr,c0+dc,dark?1:0);
+      }
+    }
+  }
+  setRes(n-8,8,1);
+  for(let i=0;i<=8;i++){
+    if(i!==6){if(!res[8][i])res[8][i]=1;if(!res[i][8])res[i][8]=1}
+  }
+  for(let i=n-8;i<n;i++){if(!res[8][i])res[8][i]=1;if(i>=n-7&&!res[i][8])res[i][8]=1}
+
+  let bi=0,dir=-1,r=n-1,c=n-1;
+  while(c>0){
+    if(c===6)c--;
+    for(;r>=0&&r<n;r+=dir){
+      for(let dc=0;dc<2;dc++){
+        const cc=c-dc;
+        if(!res[r][cc]){
+          mat[r][cc]=bi<bitStream.length?bitStream[bi++]:0;
+        }
+      }
+    }
+    dir=-dir;r+=dir;c-=2;
+  }
+
+  const maskFn=(m,rr,cc)=>{
+    switch(m){
+      case 0:return (rr+cc)%2===0;
+      case 1:return rr%2===0;
+      case 2:return cc%3===0;
+      case 3:return (rr+cc)%3===0;
+      case 4:return (((rr>>1)+((cc/3)|0))%2)===0;
+      case 5:return ((rr*cc)%2+(rr*cc)%3)===0;
+      case 6:return (((rr*cc)%2+(rr*cc)%3)%2)===0;
+      default:return (((rr+cc)%2+(rr*cc)%3)%2)===0;
+    }
+  };
+  const applyFmt=(g,m)=>{
+    let d=(0<<3|m)<<10,rem=d;
+    for(let i=14;i>=10;i--)if((rem>>i)&1)rem^=(0x537<<(i-10));
+    const fmt=(d|rem)^0x5412;
+    for(let i=0;i<=5;i++)g[8][i]=(fmt>>(14-i))&1;
+    g[8][7]=(fmt>>8)&1;g[8][8]=(fmt>>7)&1;g[7][8]=(fmt>>6)&1;
+    for(let i=0;i<=5;i++)g[5-i][8]=(fmt>>(5-i))&1;
+    for(let i=0;i<7;i++)g[n-1-i][8]=(fmt>>(14-i))&1;
+    for(let i=0;i<8;i++)g[8][n-8+i]=(fmt>>(7-i))&1;
+  };
+  const score=g=>{
+    let pen=0,dark=0;
+    for(let rr=0;rr<n;rr++){
+      let run=1;
+      for(let cc=0;cc<n;cc++){
+        if(g[rr][cc])dark++;
+        if(cc>0){if(g[rr][cc]===g[rr][cc-1])run++;else{if(run>=5)pen+=3+(run-5);run=1}}
+        if(rr<n-1&&cc<n-1&&g[rr][cc]===g[rr+1][cc]&&g[rr][cc]===g[rr][cc+1]&&g[rr][cc]===g[rr+1][cc+1])pen+=3;
+      }
+      if(run>=5)pen+=3+(run-5);
+    }
+    for(let cc=0;cc<n;cc++){
+      let run=1;
+      for(let rr=1;rr<n;rr++){if(g[rr][cc]===g[rr-1][cc])run++;else{if(run>=5)pen+=3+(run-5);run=1}}
+      if(run>=5)pen+=3+(run-5);
+    }
+    const pct=Math.abs((dark*100)/(n*n)-50);
+    pen+=Math.floor(pct/5)*10;
+    return pen;
+  };
+
+  let best=null,bestPen=1e9;
+  for(let m=0;m<8;m++){
+    const g=mat.map((row,rr)=>row.map((v,cc)=>res[rr][cc]?v:(maskFn(m,rr,cc)?v^1:v)));
+    applyFmt(g,m);
+    const p=score(g);
+    if(p<bestPen){bestPen=p;best=g}
+  }
+  return best;
+}
+
+function makeQrSvg(text,opts){
+  const m=qrEncodeMatrix(text);
+  if(!m)return '';
+  const q=(opts&&typeof opts.quiet==='number')?opts.quiet:3;
+  const n=m.length,dim=n+q*2;
+  let d='';
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      if(m[r][c])d+='M'+(c+q)+','+(r+q)+'h1v1h-1z';
+    }
+  }
+  return '<svg class="qr-svg" viewBox="0 0 '+dim+' '+dim+'" role="img" aria-label="QR code for '+escA(text)+'">'
+    +'<rect width="'+dim+'" height="'+dim+'" fill="#ffffff"/>'
+    +'<path d="'+d+'" fill="#0a0b0d"/></svg>';
+}
+
+let __shareState={mode:'install',groupCode:'',groupName:''};
+function shareSheetHTML(opts){
+  const st=opts||__shareState||{mode:'install',groupCode:'',groupName:''};
+  const isGrp=st.mode==='group'&&!!st.groupCode;
+  const url=isGrp?(APP_SHARE_DIRECT+'?join='+encodeURIComponent(st.groupCode)):(st.mode==='direct'?APP_SHARE_DIRECT:APP_SHARE_INSTALL);
+  const qr=makeQrSvg(url);
+  const title=isGrp?('Invite to '+st.groupName):'Share FORGE';
+  const sub=isGrp?'Friends can scan this QR code or open the invite link to join your private leaderboard.':'Show this QR code to a gym buddy or send the install link. Everything stays private on their phone.';
+  return '<div class="grab"></div><h2>'+esc(title)+'</h2><div class="shsub">'+esc(sub)+'</div>'
+    +(!isGrp?('<div class="seg" style="width:100%;margin-bottom:8px">'
+      +'<button type="button" class="segb'+(st.mode!=='direct'?' on':'')+'" style="flex:1" onclick="G.openShare({mode:\'install\'})">Install guide</button>'
+      +'<button type="button" class="segb'+(st.mode==='direct'?' on':'')+'" style="flex:1" onclick="G.openShare({mode:\'direct\'})">Direct app</button>'
+      +'</div>'):('<div class="share-code">'+esc(st.groupCode)+'</div>'))
+    +'<div class="qr-box">'+qr+'</div>'
+    +'<div class="share-url" id="share-url-txt">'+esc(url)+'</div>'
+    +'<div style="display:flex;gap:8px;margin-bottom:10px">'
+    +'<button type="button" class="btn btn-ghost" style="flex:1" onclick="G.copyShareLink(\''+escJsAttr(url)+'\')">Copy link</button>'
+    +'<button type="button" class="btn btn-pri" style="flex:1" onclick="G.nativeShareLink(\''+escJsAttr(url)+'\',\''+escJsAttr(title)+'\',\''+escJsAttr(isGrp?('Join '+st.groupName+' on FORGE ('+st.groupCode+')'):'Track your training on FORGE — private, offline-first PWA.')+'\')">Share link</button>'
+    +'</div>'
+    +(isGrp?'<button type="button" class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.copyShareLink(\''+escJsAttr(st.groupCode)+'\',\'Group code copied\')">Copy code ('+esc(st.groupCode)+')</button>':'')
+    +'<button type="button" class="btn btn-ghost btn-block" onclick="G.closeModal()">Done</button>';
+}
+function openShare(opts){
+  if(opts&&opts.groupCode){
+    __shareState={mode:'group',groupCode:String(opts.groupCode).toUpperCase(),groupName:opts.groupName||'Friends Group'};
+  }else{
+    __shareState={mode:(opts&&opts.mode==='direct')?'direct':'install',groupCode:'',groupName:''};
+  }
+  openModal(shareSheetHTML(__shareState),'share');
+}
+function copyShareLink(text,msg){
+  const done=()=>toast(msg||'Link copied');
+  if(typeof navigator!=='undefined'&&navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+    navigator.clipboard.writeText(String(text||'')).then(done).catch(()=>{fallbackCopy(text);done()});
+    return;
+  }
+  fallbackCopy(text);done();
+}
+function fallbackCopy(text){
+  try{
+    if(typeof document==='undefined'||!document.createElement)return;
+    const ta=document.createElement('textarea');
+    ta.value=String(text||'');ta.style.position='fixed';ta.style.opacity='0';
+    if(document.body&&document.body.appendChild){
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand&&document.execCommand('copy')}catch(e){}
+      ta.remove&&ta.remove();
+    }
+  }catch(e){}
+}
+function nativeShareLink(url,title,text){
+  if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){
+    navigator.share({title:title||'FORGE',text:text||'',url:url}).catch(err=>{
+      if(!err||err.name!=='AbortError')copyShareLink(url);
+    });
+    return;
+  }
+  copyShareLink(url);
+}
+
+/* ================= OPT-IN LEADERBOARDS (CLOUDFLARE WORKER + D1) ================= */
+const LB_API='https://forge-api.shahryarmalik551.workers.dev';
+const LB_CATS=[
+  {id:'vol',label:'Volume',metrics:[{id:'vol30',label:'30-Day'},{id:'volAll',label:'All-Time'},{id:'volRel',label:'Per BW'}]},
+  {id:'cons',label:'Consistency',metrics:[{id:'streak',label:'Week Streak'},{id:'consistency',label:'30-Day Sessions'}]},
+  {id:'lifts',label:'Best Lifts',metrics:[{id:'sbd',label:'SBD Total'},{id:'sbdRel',label:'SBD xBW'},{id:'squat',label:'Squat'},{id:'bench',label:'Bench'},{id:'deadlift',label:'Deadlift'},{id:'ohp',label:'OHP'},{id:'pullup',label:'Pull-Up'}]},
+  {id:'muscles',label:'Muscles',metrics:[{id:'muscle',label:'28-Day Sets'}]}
+];
+const LB_MUSCLE_OPTS=[['','Strongest overall'],['chest','Chest'],['lats','Lats'],['midback','Upper back'],['frontdelts','Front delts'],['sidedelts','Side delts'],['quads','Quads'],['hams','Hamstrings'],['glutes','Glutes'],['biceps','Biceps'],['triceps','Triceps'],['calves','Calves'],['abs','Abs'],['forearms','Forearms / grip']];
+let __lb={scope:'global',cat:'vol',metric:'vol30',muscle:'',groupCode:'',loading:false,err:'',data:null,browsePreview:false,pendingJoin:''};
+
+function lbState(){
+  if(!S.lb||typeof S.lb!=='object')return{enabled:false,handle:'',token:'',optedGlobal:true,groups:[],lastSync:null};
+  return S.lb;
+}
+
+function buildLeaderboardStats(){
+  const to=todayISO(),d7=addDays(to,-6),d30=addDays(to,-29);
+  let vol7d=0,vol30d=0,volAll=0,sessions30d=0,setsAll=0;
+  (S.hist||[]).forEach(s=>{
+    const v=sessVol(s);
+    volAll+=v;
+    if(s.date>=d30){vol30d+=v;sessions30d++}
+    if(s.date>=d7)vol7d+=v;
+    (s.entries||[]).forEach(en=>{setsAll+=volSets(en.sets||[]).length});
+  });
+  const profBw=(prof().bw&&Number(prof().bw)>0)?Number(prof().bw):null;
+  const bwRaw=bwLatest()||profBw;
+  const bwKg=bwRaw?Math.round(bwRaw*10)/10:null;
+  const adh=adherence(4);
+  const adherencePct=adh.target>0?Math.min(100,Math.round((adh.avg/adh.target)*100)):0;
+  const e1Sq=Math.round((bestEver('squat').e1||0)*2)/2;
+  const e1Bp=Math.round((bestEver('bench').e1||0)*2)/2;
+  const e1Dl=Math.round((bestEver('deadlift').e1||0)*2)/2;
+  const e1Ohp=Math.round((bestEver('ohp').e1||0)*2)/2;
+  const e1Pu=Math.round((bestEver('pullup').e1||0)*2)/2;
+  const sbdTotal=Math.round((e1Sq+e1Bp+e1Dl)*2)/2;
+  const sbdRel=(bwKg&&bwKg>30&&sbdTotal>0)?Math.round((sbdTotal/bwKg)*100)/100:0;
+  const volRel30d=(bwKg&&bwKg>30)?Math.round((vol30d/bwKg)*10)/10:0;
+  const ms=muscleSets(28);
+  const muscles={};
+  ms.forEach(m=>{muscles[m.id]=Math.round(m.sets*10)/10});
+  const top=ms[0]||null;
+  return {
+    bwKg,
+    vol7d:Math.round(vol7d*10)/10,
+    vol30d:Math.round(vol30d*10)/10,
+    volAll:Math.round(volAll*10)/10,
+    volRel30d,
+    streakWeeks:weekStreak(),
+    sessions30d,
+    sessionsAll:(S.hist||[]).length,
+    adherencePct,
+    setsAll,
+    e1Squat:e1Sq,
+    e1Bench:e1Bp,
+    e1Deadlift:e1Dl,
+    e1Ohp:e1Ohp,
+    e1Pullup:e1Pu,
+    sbdTotal,
+    sbdRel,
+    topMuscleId:top?top.id:null,
+    topMuscleName:top?top.name:null,
+    topMuscleSets:top?(Math.round(top.sets*10)/10):0,
+    muscles
+  };
+}
+
+/* Strictly opt-in network call: ONLY runs when the user joins or interacts with Leaderboards */
+async function lbFetch(path,opts){
+  const o=opts||{};
+  if(typeof fetch!=='function')throw new Error('Network unavailable here');
+  const headers={'Content-Type':'application/json'};
+  const tok=o.token||(lbState().token||'');
+  if(tok)headers['Authorization']='Bearer '+tok;
+  const res=await fetch(LB_API+path,{method:o.method||'GET',headers,body:o.body?JSON.stringify(o.body):undefined});
+  let data=null;
+  try{data=await res.json()}catch(e){}
+  if(!res.ok||!data||data.ok===false){
+    throw new Error((data&&data.error)||('Request failed ('+res.status+')'));
+  }
+  return data;
+}
+
+function lbFormatVal(row,metric,muscle){
+  if(!row)return '-';
+  switch(metric){
+    case 'vol30': return comp(dw(row.vol30||0))+' '+wl();
+    case 'volAll': return comp(dw(row.volAll||0))+' '+wl();
+    case 'volRel': return (row.bwKg&&row.bwKg>30)?(Math.round((row.volRel30d||0)*10)/10)+'x BW':'-';
+    case 'streak': return (row.streakWeeks||0)+' wk';
+    case 'consistency': return (row.sessions30d||0)+' sess';
+    case 'sbd': return row.sbdTotal?compW(row.sbdTotal):'-';
+    case 'sbdRel': return (row.bwKg&&row.bwKg>30&&row.sbdRel)?(row.sbdRel.toFixed(2)+'x BW'):'-';
+    case 'squat': return row.e1Squat?compW(row.e1Squat):'-';
+    case 'bench': return row.e1Bench?compW(row.e1Bench):'-';
+    case 'deadlift': return row.e1Deadlift?compW(row.e1Deadlift):'-';
+    case 'ohp': return row.e1Ohp?compW(row.e1Ohp):'-';
+    case 'pullup': return row.e1Pullup?compW(row.e1Pullup):'-';
+    case 'muscle': {
+      const val=muscle?((row.muscles&&row.muscles[muscle])||0):(row.topMuscleSets||0);
+      return (Math.round(val*10)/10)+' sets';
+    }
+    default: return '-';
+  }
+}
+
+function lbRowSub(row,metric,muscle){
+  const parts=[];
+  if(metric!=='streak')parts.push((row.streakWeeks||0)+'w streak');
+  if(metric!=='consistency')parts.push((row.sessions30d||0)+' sess/30d');
+  if(metric==='consistency')parts.push((row.adherencePct||0)+'% target');
+  if(metric==='muscle'){
+    if(muscle){const mObj=MUSBY[muscle];parts.push((mObj?mObj.n:muscle)+' (28d)');}
+    else if(row.topMuscleName)parts.push('Top: '+row.topMuscleName);
+  }else if(row.topMuscleName){
+    parts.push('Top: '+row.topMuscleName);
+  }
+  return parts.join(' · ');
+}
+
+function leaderboardCard(){
+  const lb=lbState(),st=buildLeaderboardStats();
+  if(!lb.enabled||!lb.token){
+    return '<div class="sect"><div class="sect-h"><span class="sect-t">Leaderboards</span><span class="sect-s">Global &amp; Friends · opt-in</span></div>'
+      +'<div class="card">'
+      +'<div style="font-weight:700;font-size:14px;color:var(--ink)">Compete with friends or worldwide</div>'
+      +'<div style="font-size:12.5px;color:var(--mut);line-height:1.45;margin:5px 0 12px">Rankings track 30-day volume, streaks, estimated 1RMs, and strongest muscle groups. Only summary numbers sync if you opt in.</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button type="button" class="btn btn-pri btn-sm" style="flex:1" onclick="G.openLeaderboard()">Open Leaderboards</button>'
+      +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.openShare()">Share QR</button>'
+      +'</div></div></div>';
+  }
+  const grpCount=(lb.groups||[]).length;
+  return '<div class="sect"><div class="sect-h"><span class="sect-t">Leaderboards</span><span class="sect-s">@'+esc(lb.handle)+(grpCount?' · '+grpCount+' group'+(grpCount===1?'':'s'):'')+'</span></div>'
+    +'<div class="card">'
+    +'<div class="statrow" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">'
+    +'<div class="stat"><div class="sv">'+comp(dw(st.vol30d))+' '+wl()+'</div><div class="sl">30-Day Volume</div></div>'
+    +'<div class="stat"><div class="sv">'+(st.sbdTotal?compW(st.sbdTotal):'-')+'</div><div class="sl">SBD e1RM Total</div></div>'
+    +'</div>'
+    +'<div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">'+st.streakWeeks+' wk streak · '+(st.topMuscleName?('Top muscle: '+esc(st.topMuscleName)+' ('+st.topMuscleSets+' sets/28d)'):'Log sets to rank muscles')+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button type="button" class="btn btn-pri btn-sm" style="flex:1" onclick="G.openLeaderboard()">View Rankings</button>'
+    +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.lbSyncNow()">Sync</button>'
+    +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.openShare()">Share</button>'
+    +'</div></div></div>';
+}
+
+function leaderboardHTML(){
+  const lb=lbState(),joined=!!(lb.enabled&&lb.token);
+  if(!joined&&!__lb.browsePreview){
+    const jCode=__lb.pendingJoin||'';
+    return '<div class="grab"></div><h2>Leaderboards</h2>'
+      +'<div class="shsub">Opt-in Global &amp; Friends rankings. Only derived summary stats sync (volume, streaks, estimated 1RMs, muscle sets) — never raw workout logs.</div>'
+      +(jCode?'<div class="card" style="margin-bottom:10px;border-color:var(--volt)"><div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--volt)">INVITE LINK DETECTED</div><div style="font-size:13px;font-weight:700;margin-top:3px">Joining Friends group <b>'+esc(jCode)+'</b> after you pick a handle.</div></div>':'')
+      +'<div class="card">'
+      +'<label class="cx-lbl" for="lb-handle">Display handle</label>'
+      +'<input class="cx-inp" id="lb-handle" type="text" maxlength="20" placeholder="e.g. IronAlex" value="'+escA(lb.handle||'')+'">'
+      +'<label class="lb-check"><input type="checkbox" id="lb-global-opt"'+(lb.optedGlobal!==false?' checked':'')+'><span>Show me on the Global leaderboard</span></label>'
+      +(__lb.err?'<div style="font-size:12px;color:var(--hot);margin-bottom:8px">'+esc(__lb.err)+'</div>':'')
+      +'<button type="button" class="btn btn-pri btn-block" onclick="G.lbRegister()">'+(__lb.loading?'Joining...':'Join Leaderboards &amp; Sync')+'</button>'
+      +'<button type="button" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" onclick="G.lbBrowseGlobal()">Browse Global board first</button>'
+      +'</div>'
+      +'<details class="wn-hist"><summary>Already have a Recovery Key?</summary><div class="wn-hist-body">'
+      +'<label class="cx-lbl" for="lb-recover">Recovery key</label>'
+      +'<input class="cx-inp" id="lb-recover" type="text" placeholder="FORGE-XXXX-XXXX-XXXX-XXXX">'
+      +'<button type="button" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" onclick="G.lbRecover()">Restore handle</button>'
+      +'</div></details>'
+      +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Close</button>';
+  }
+
+  const catObj=LB_CATS.find(c=>c.id===__lb.cat)||LB_CATS[0];
+  const groups=lb.groups||[];
+  const activeGrp=groups.find(g=>g.code===__lb.groupCode)||groups[0]||null;
+  const rows=(__lb.data&&Array.isArray(__lb.data.rows))?__lb.data.rows:[];
+  const me=__lb.data&&__lb.data.me?__lb.data.me:null;
+
+  let grpBar='';
+  if(__lb.scope==='group'){
+    grpBar='<div class="card" style="margin-bottom:10px">'
+      +(groups.length
+        ?('<div class="lb-grp">'+groups.map(g=>'<button type="button" class="fchip-xs'+((activeGrp&&activeGrp.code===g.code)?' on':'')+'" onclick="G.lbSelectGroup(\''+escJsAttr(g.code)+'\')">'+esc(g.name)+' ('+g.code+')</button>').join('')+'</div>')
+        :'<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">No Friends groups yet. Create one or join with a friend\'s 6-character code.</div>')
+      +(activeGrp?('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+        +'<button type="button" class="btn btn-pri btn-sm" style="flex:1" onclick="G.openShare({groupCode:\''+escJsAttr(activeGrp.code)+'\',groupName:\''+escJsAttr(activeGrp.name)+'\'})">Invite QR &amp; Link</button>'
+        +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.lbLeaveGroup(\''+escJsAttr(activeGrp.code)+'\')">Leave</button>'
+        +'</div>'):'')
+      +'<div style="display:flex;gap:6px;margin-bottom:6px">'
+      +'<input class="cx-inp" id="lb-new-grp" type="text" maxlength="32" placeholder="New group name (e.g. Gym Crew)">'
+      +'<button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" onclick="G.lbCreateGroup()">Create</button>'
+      +'</div>'
+      +'<div style="display:flex;gap:6px">'
+      +'<input class="cx-inp" id="lb-join-code" type="text" maxlength="10" placeholder="Join code (e.g. AB3K7P)" value="'+escA(__lb.pendingJoin||'')+'">'
+      +'<button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap" onclick="G.lbJoinGroup()">Join</button>'
+      +'</div>'
+      +'</div>';
+  }
+
+  let subBar='';
+  if(catObj.id==='muscles'){
+    subBar='<select class="sel" style="width:100%;margin-bottom:10px" onchange="G.lbSetMuscle(this.value)">'
+      +LB_MUSCLE_OPTS.map(([id,lbl])=>'<option value="'+id+'"'+(__lb.muscle===id?' selected':'')+'>'+esc(lbl)+'</option>').join('')
+      +'</select>';
+  }else{
+    subBar='<div class="chiprow" style="margin-bottom:10px">'
+      +catObj.metrics.map(m=>'<button type="button" class="fchip-xs'+(__lb.metric===m.id?' on':'')+'" onclick="G.lbSetMetric(\''+m.id+'\')">'+esc(m.label)+'</button>').join('')
+      +'</div>';
+  }
+
+  let board='';
+  if(__lb.err){
+    board='<div class="empty" style="color:var(--hot)">'+esc(__lb.err)+'</div>';
+  }else if(__lb.loading){
+    board='<div class="empty">Loading rankings...</div>';
+  }else if(__lb.scope==='group'&&!activeGrp){
+    board='<div class="empty">Create or join a Friends group above to view rankings.</div>';
+  }else if(!rows.length){
+    board='<div class="empty">No ranked lifters here yet. Sync a session to claim #1.</div>';
+  }else{
+    board=(me&&me.rank?('<div class="lb-me"><div><div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">YOUR RANK</div><div style="font-size:14px;font-weight:800;color:var(--ink)">#'+me.rank+' of '+(__lb.data.total||rows.length)+' · @'+esc(me.row.handle)+'</div></div><div class="lb-val">'+esc(lbFormatVal(me.row,__lb.metric,__lb.muscle))+'</div></div>'):'')
+      +'<div class="lb-list">'+rows.map(r=>{
+        const rkCls=r.rank===1?'r1':(r.rank===2?'r2':(r.rank===3?'r3':''));
+        return '<div class="lb-row'+(r.isMe?' me':'')+'">'
+          +'<div class="lb-rk '+rkCls+'">'+r.rank+'</div>'
+          +'<div class="lb-mid"><div class="lb-name">'+esc(r.handle)+(r.isMe?'<span class="lb-you">YOU</span>':'')+'</div>'
+          +'<div class="lb-sub">'+esc(lbRowSub(r,__lb.metric,__lb.muscle))+'</div></div>'
+          +'<div class="lb-val">'+esc(lbFormatVal(r,__lb.metric,__lb.muscle))+'</div>'
+          +'</div>';
+      }).join('')+'</div>';
+  }
+
+  const acct=joined?('<details class="wn-hist"><summary>Account &amp; privacy (@'+esc(lb.handle)+')</summary><div class="wn-hist-body">'
+    +'<div style="font-size:11.5px;color:var(--dim);margin-bottom:8px">Recovery key (save if switching phones):<br><b style="color:var(--ink);font-family:monospace">'+esc(lb.token)+'</b></div>'
+    +'<label class="lb-check"><input type="checkbox" '+(lb.optedGlobal!==false?'checked ':'')+'onchange="G.lbToggleGlobal(this.checked)"><span>Appear on Global leaderboard</span></label>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+    +'<button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="G.lbSyncNow()">Sync now</button>'
+    +'<button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="G.copyShareLink(\''+escJsAttr(lb.token)+'\',\'Recovery key copied\')">Copy key</button>'
+    +'</div>'
+    +'<button type="button" class="btn btn-danger btn-block btn-sm" style="margin-top:8px" onclick="G.lbDeleteMe()">Leave &amp; delete cloud stats</button>'
+    +'</div></details>'):('<button type="button" class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.lbBackToJoin()">Join with your handle</button>');
+
+  return '<div class="grab"></div><h2>Leaderboards</h2>'
+    +'<div class="shsub">'+(joined?('Signed in as @'+esc(lb.handle)+' · summary stats only'):'Global preview · join to post your rank and create Friends groups')+'</div>'
+    +'<div class="seg" style="width:100%;margin-bottom:10px">'
+    +'<button type="button" class="segb'+(__lb.scope==='global'?' on':'')+'" style="flex:1" onclick="G.lbSetScope(\'global\')">Global</button>'
+    +'<button type="button" class="segb'+(__lb.scope==='group'?' on':'')+'" style="flex:1" onclick="G.lbSetScope(\'group\')">Friends</button>'
+    +'</div>'
+    +grpBar
+    +'<div class="chiprow" style="margin-bottom:8px">'
+    +LB_CATS.map(c=>'<button type="button" class="fchip'+(__lb.cat===c.id?' on':'')+'" onclick="G.lbSetCat(\''+c.id+'\')">'+esc(c.label)+'</button>').join('')
+    +'</div>'
+    +subBar
+    +board
+    +(catObj.id==='lifts'?'<div class="disc" style="margin-top:8px">Lifts use estimated 1RM from logged working sets, not a tested max.</div>':'')
+    +acct
+    +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Done</button>';
+}
+
+function paintLeaderboard(){
+  if(modalOpen()&&__modalKey==='leaderboard')openModal(leaderboardHTML(),'leaderboard');
+}
+
+async function lbLoadBoard(){
+  const lb=lbState();
+  if(!lb.enabled&&!__lb.browsePreview)return;
+  if(__lb.scope==='group'&&!__lb.groupCode&&lb.groups&&lb.groups[0])__lb.groupCode=lb.groups[0].code;
+  if(__lb.scope==='group'&&!__lb.groupCode){__lb.data=null;__lb.loading=false;__lb.err='';paintLeaderboard();return}
+  __lb.loading=true;__lb.err='';paintLeaderboard();
+  try{
+    const qs=new URLSearchParams({scope:__lb.scope,metric:__lb.metric,limit:'50'});
+    if(__lb.scope==='group')qs.set('code',__lb.groupCode);
+    if(__lb.metric==='muscle'&&__lb.muscle)qs.set('muscle',__lb.muscle);
+    __lb.data=await lbFetch('/api/leaderboard?'+qs.toString());
+    __lb.loading=false;
+  }catch(e){
+    __lb.loading=false;
+    __lb.err=e.message||'Could not load leaderboard';
+  }
+  paintLeaderboard();
+}
+
+function openLeaderboard(opts){
+  const o=opts||{};
+  if(o.scope)__lb.scope=o.scope;
+  if(o.joinCode)__lb.pendingJoin=String(o.joinCode).toUpperCase();
+  if(o.groupCode)__lb.groupCode=String(o.groupCode).toUpperCase();
+  __lb.err='';
+  const lb=lbState();
+  openModal(leaderboardHTML(),'leaderboard');
+  if((lb.enabled&&lb.token)||__lb.browsePreview)lbLoadBoard();
+}
+
+async function lbSync(opts){
+  const lb=lbState();
+  if(!lb.enabled||!lb.token)return null;
+  try{
+    const res=await lbFetch('/api/sync',{method:'POST',body:{optedGlobal:lb.optedGlobal!==false,stats:buildLeaderboardStats()}});
+    S.lb.lastSync=new Date().toISOString();
+    if(Array.isArray(res.groups))S.lb.groups=res.groups;
+    saveLS();
+    if(!opts||!opts.silent){toast('Leaderboard synced');rerender();if(modalOpen()&&__modalKey==='leaderboard')lbLoadBoard()}
+    return res;
+  }catch(e){
+    if(!opts||!opts.silent)toast(e.message||'Sync failed','hot');
+    return null;
+  }
+}
 function boom(multi){
   if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=$('#fx');if(!c||typeof c.getContext!=='function')return;
@@ -6599,6 +7179,7 @@ function vProg(){
   +'<div class="sect"><div class="sect-h"><span class="sect-t">Biggest lifts</span><span class="sect-s">all-time</span></div><div class="card">'+(board||'<div class="empty">Log weighted lifts to build your leaderboard</div>')+'</div></div>'
   +bwSection()
   +standardsSection()
+  +leaderboardCard()
   +backupCard();
 }
 
@@ -7350,6 +7931,8 @@ function openSettings(){
   +(hasPreImport()?'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.restorePreImport()">Undo the last restore</button>':'')
   +'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.regen()">Regenerate demo history</button>'
   +'<button class="btn btn-danger btn-block btn-sm" onclick="G.wipe()">Erase everything</button></div>'
+  +'<div class="card" style="margin-top:10px"><div class="setrow-opt" style="padding:0"><div><div class="setrow-t">Share FORGE</div><div class="setrow-s">QR code &amp; install link for friends</div></div>'
+  +'<button class="btn btn-sm btn-ghost" style="flex:0 0 auto;white-space:nowrap" onclick="G.openShare()">Share QR</button></div></div>'
   +'<div class="card" style="margin-top:10px"><div class="setrow-opt" style="padding:0"><div><div class="setrow-t">What\'s new in FORGE</div><div class="setrow-s">Build '+APP_BUILD+' · '+esc((typeof RELEASE_NOTES!=='undefined'&&RELEASE_NOTES[0]&&RELEASE_NOTES[0].title)||'Release notes')+'</div></div>'
   +'<button class="btn btn-sm btn-ghost" style="flex:0 0 auto;white-space:nowrap" onclick="G.openWhatsNew(\'history\')">What\'s new</button></div></div>'
   +'<div style="text-align:center;margin-top:14px;font-size:11px;color:var(--dim)">FORGE v1.2 · build '+APP_BUILD+' · '+EXS.length+' exercises · double progression · e1RM by Epley</div>','settings');
@@ -7367,7 +7950,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx','meso','progStyle','checkin'];
+const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx','meso','progStyle','checkin','lb'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -11061,6 +11644,7 @@ const G={
     S.hist.push(rec);S.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
     S.prog={lastDate:rec.date,lastRid:rec.routineId||null};
     saveLS();
+    if(S.lb&&S.lb.enabled&&S.lb.token)lbSync({silent:true});
     sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);hideRirPop();closeModal();
     if(rec.prCount>0){playSfx('pr');boom(true)}
     toast('Saved · next up: '+nextDayName());
@@ -11432,6 +12016,117 @@ const G={
   openWhatsNew(mode){openWhatsNew(mode)},
   applyUpdate(){applyUpdate()},
   dismissUpdateBar(){dismissUpdateBar()},
+  openShare,
+  copyShareLink,
+  nativeShareLink,
+  openLeaderboard,
+  lbBrowseGlobal(){__lb.browsePreview=true;__lb.scope='global';__lb.err='';paintLeaderboard();lbLoadBoard()},
+  lbBackToJoin(){__lb.browsePreview=false;__lb.err='';paintLeaderboard()},
+  lbSetScope(sc){
+    __lb.scope=sc==='group'?'group':'global';__lb.err='';
+    if(__lb.scope==='group'&&!S.lb?.token){__lb.browsePreview=false;paintLeaderboard();return}
+    lbLoadBoard();
+  },
+  lbSetCat(cat){
+    const c=LB_CATS.find(x=>x.id===cat)||LB_CATS[0];
+    __lb.cat=c.id;__lb.metric=c.metrics[0].id;
+    lbLoadBoard();
+  },
+  lbSetMetric(m){__lb.metric=m;lbLoadBoard()},
+  lbSetMuscle(mid){__lb.metric='muscle';__lb.muscle=mid||'';lbLoadBoard()},
+  lbSelectGroup(code){__lb.groupCode=String(code||'').toUpperCase();lbLoadBoard()},
+  lbSyncNow(){return lbSync({silent:false})},
+  async lbRegister(){
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('lb-handle'):null;
+    const gEl=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('lb-global-opt'):null;
+    const handle=(el?el.value:'').trim();
+    const optedGlobal=gEl?!!gEl.checked:true;
+    if(!handle){__lb.err='Enter a display handle (2-20 characters)';paintLeaderboard();return}
+    __lb.loading=true;__lb.err='';paintLeaderboard();
+    try{
+      const res=await lbFetch('/api/register',{method:'POST',body:{handle,optedGlobal,stats:buildLeaderboardStats()}});
+      S.lb={enabled:true,handle:res.handle,token:res.token,optedGlobal:!!res.optedGlobal,groups:res.groups||[],lastSync:new Date().toISOString()};
+      if(__lb.pendingJoin){
+        try{
+          const jr=await lbFetch('/api/groups/join',{method:'POST',token:res.token,body:{code:__lb.pendingJoin}});
+          if(Array.isArray(jr.groups))S.lb.groups=jr.groups;
+          if(jr.group){__lb.scope='group';__lb.groupCode=jr.group.code}
+          __lb.pendingJoin='';
+        }catch(je){}
+      }
+      saveLS();__lb.loading=false;__lb.browsePreview=false;
+      toast('Joined as @'+res.handle);
+      rerender();lbLoadBoard();
+    }catch(e){
+      __lb.loading=false;__lb.err=e.message||'Could not join';paintLeaderboard();
+    }
+  },
+  async lbRecover(){
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('lb-recover'):null;
+    const code=(el?el.value:'').trim().toUpperCase();
+    if(!code){toast('Paste your recovery key','hot');return}
+    __lb.loading=true;__lb.err='';paintLeaderboard();
+    try{
+      const res=await lbFetch('/api/recover',{method:'POST',body:{recoveryCode:code}});
+      S.lb={enabled:true,handle:res.handle,token:res.token,optedGlobal:!!res.optedGlobal,groups:res.groups||[],lastSync:new Date().toISOString()};
+      saveLS();__lb.loading=false;__lb.browsePreview=false;
+      toast('Restored @'+res.handle);
+      await lbSync({silent:true});
+      rerender();lbLoadBoard();
+    }catch(e){
+      __lb.loading=false;__lb.err=e.message||'Recovery failed';paintLeaderboard();
+    }
+  },
+  async lbCreateGroup(){
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('lb-new-grp'):null;
+    const name=(el?el.value:'').trim();
+    if(!name){toast('Enter a group name','hot');return}
+    try{
+      const res=await lbFetch('/api/groups',{method:'POST',body:{name}});
+      if(!S.lb)S.lb=lbState();
+      S.lb.groups=res.groups||[];saveLS();
+      __lb.scope='group';__lb.groupCode=res.group.code;
+      toast('Group created · code '+res.group.code);
+      rerender();lbLoadBoard();
+    }catch(e){toast(e.message||'Could not create group','hot')}
+  },
+  async lbJoinGroup(){
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('lb-join-code'):null;
+    const code=(el?el.value:'').trim().toUpperCase();
+    if(!code){toast('Enter a group code','hot');return}
+    try{
+      const res=await lbFetch('/api/groups/join',{method:'POST',body:{code}});
+      if(!S.lb)S.lb=lbState();
+      S.lb.groups=res.groups||[];saveLS();
+      __lb.scope='group';__lb.groupCode=res.group.code;__lb.pendingJoin='';
+      toast('Joined '+res.group.name);
+      rerender();lbLoadBoard();
+    }catch(e){toast(e.message||'Could not join group','hot')}
+  },
+  async lbLeaveGroup(code){
+    if(!confirm('Leave this Friends group?'))return;
+    try{
+      const res=await lbFetch('/api/groups/leave',{method:'POST',body:{code}});
+      if(S.lb){S.lb.groups=res.groups||[];saveLS()}
+      __lb.groupCode=(S.lb&&S.lb.groups&&S.lb.groups[0])?S.lb.groups[0].code:'';
+      toast('Left group');rerender();lbLoadBoard();
+    }catch(e){toast(e.message||'Failed to leave','hot')}
+  },
+  async lbToggleGlobal(on){
+    if(!S.lb||!S.lb.token)return;
+    S.lb.optedGlobal=!!on;saveLS();
+    await lbSync({silent:false});
+  },
+  async lbDeleteMe(){
+    if(!confirm('Delete your handle and synced stats from the Leaderboard server? Your local workout log stays untouched.'))return;
+    try{
+      await lbFetch('/api/me',{method:'DELETE'});
+      delete S.lb;saveLS();
+      __lb.data=null;__lb.groupCode='';__lb.scope='global';__lb.browsePreview=false;
+      toast('Cloud leaderboard stats deleted');
+      rerender();paintLeaderboard();
+    }catch(e){toast(e.message||'Could not delete','hot')}
+  },
   exportJSON(){
     const out={};Object.keys(S).forEach(k=>{out[k]=S[k]});
     /* provenance so a restored file can say what wrote it and when */
@@ -11864,9 +12559,32 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15d';
+const APP_BUILD='2026-12-15e';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-15e",
+    "date": "2026-12-15",
+    "title": "Share QR & Leaderboards",
+    "summary": "Share FORGE offline with a scannable QR code and compete on opt-in Global and private Friends leaderboards.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Offline Share QR & Invite Link",
+        "detail": "Tap the share icon in the header or Settings to show a scannable QR code or send the install link to gym mates."
+      },
+      {
+        "tag": "NEW",
+        "title": "Global & Friends Leaderboards",
+        "detail": "Opt in from Progress to rank 30-day volume, week streaks, estimated 1RMs, and strongest muscle groups."
+      },
+      {
+        "tag": "NEW",
+        "title": "Private Friends Groups",
+        "detail": "Create a crew with a 6-character code or QR invite link and compare progress cleanly without accounts or raw log sharing."
+      }
+    ]
+  },
   {
     "build": "2026-12-15d",
     "date": "2026-12-15",
@@ -12068,6 +12786,29 @@ try{
   }
 }catch(e){}
 rerender();
+try{
+  const jm=typeof location!=='undefined'&&location.search&&location.search.match(/[?&]join=([A-Za-z0-9]{4,10})/);
+  if(jm){
+    const jc=jm[1].toUpperCase();
+    __lb.pendingJoin=jc;
+    try{
+      if(typeof history!=='undefined'&&history.replaceState){
+        const cleaned=location.search.replace(/([?&])join=[^&]*&?/,'$1').replace(/[?&]$/,'');
+        history.replaceState(null,'',location.pathname+cleaned+location.hash);
+      }
+    }catch(e){}
+    if(S.lb&&S.lb.enabled&&S.lb.token){
+      openLeaderboard({scope:'group',joinCode:jc});
+      lbFetch('/api/groups/join',{method:'POST',body:{code:jc}}).then(res=>{
+        if(Array.isArray(res.groups))S.lb.groups=res.groups;
+        if(res.group){__lb.groupCode=res.group.code;__lb.pendingJoin=''}
+        saveLS();rerender();lbLoadBoard();
+      }).catch(()=>{});
+    }else{
+      openLeaderboard({scope:'group',joinCode:jc});
+    }
+  }
+}catch(e){}
 try{
   const updFrom=localStorage.getItem('forge_updated_from');
   const updSeen=localStorage.getItem('forge_upd_seen');
