@@ -79,7 +79,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
-  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach'];
+  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach',
+  'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3506,8 +3507,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-12f' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-12f (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-14a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-14a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -3603,6 +3604,128 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
     api.prof().injuries = origInjuries;
     if (origSfx === undefined) delete api.__S().sfx; else api.__S().sfx = origSfx;
     api.saveLS();
+  }
+}
+
+/* ---------- 43. FOCUSED SESSION DECK, SWIPE PAGER & WORKOUT BRIEF ---------- */
+sect('FOCUSED SESSION DECK · sticky bar, swipe pager, superset grouping & Map/Tips brief');
+{
+  const ovl = getEl('#ovl');
+  const origClassList = ovl.classList;
+  const origOvlQs = ovl.querySelector;
+  const origOvlHtml = ovl.innerHTML;
+  const classes = new Set();
+  let ovlHtml = '';
+  let sheetNode = null;
+  try {
+    Object.defineProperty(ovl, 'innerHTML', {
+      configurable: true,
+      get() { return ovlHtml; },
+      set(v) {
+        ovlHtml = String(v || '');
+        sheetNode = ovlHtml.includes('class="sheet"') ? Object.assign(makeEl(), { isConnected: true }) : null;
+      }
+    });
+    ovl.classList = {
+      add(c) { classes.add(c); },
+      remove(c) { classes.delete(c); },
+      toggle(c, f) { const on = f === undefined ? !classes.has(c) : !!f; if (on) this.add(c); else this.remove(c); },
+      contains(c) { return classes.has(c); }
+    };
+    ovl.querySelector = s => (s === '.sheet' && classes.has('on')) ? sheetNode : null;
+
+    advance(1000);
+    api.G.startRoutine('arn-cb1');
+    const s = api.sessRef();
+    ok(s && s.entries.length === 6, 'Arnold Chest & Back starts with 6 exercises');
+
+    const vs0 = api.vSession();
+    ok(vs0.includes('sess-sticky') && vs0.includes('exnav') && vs0.includes('sess-deck')
+      && !vs0.includes('sess-pager') && vs0.includes('endbtn') && vs0.includes('G.openSessionBrief()')
+      && vs0.includes('Session muscle map') && divBalance(vs0) === 0,
+      'vSession renders sticky bar, exercise strip, focused deck, Map & Tips trigger, and omits redundant pager');
+
+    const card0 = vs0.match(/<div[^>]*id="xcard-0"[^>]*>/);
+    const card1 = vs0.match(/<div[^>]*id="xcard-1"[^>]*>/);
+    const card5 = vs0.match(/<div[^>]*id="xcard-5"[^>]*>/);
+    ok(card0 && !card0[0].includes('deck-off') && !card0[0].includes(' hidden'),
+      'Focus mode shows xcard-0 actively');
+    ok(card1 && card1[0].includes('deck-off') && card1[0].includes(' hidden')
+      && card5 && card5[0].includes('deck-off') && card5[0].includes(' hidden'),
+      'Focus mode hides non-active cards with deck-off and hidden');
+
+    api.G.stepDeck(1);
+    ok(api.activeSessIdx() === 1, 'G.stepDeck(1) advances activeSessIdx to 1');
+    const vs1 = api.vSession();
+    const c0b = vs1.match(/<div[^>]*id="xcard-0"[^>]*>/);
+    const c1b = vs1.match(/<div[^>]*id="xcard-1"[^>]*>/);
+    ok(c0b && c0b[0].includes('deck-off') && c1b && !c1b[0].includes('deck-off'),
+      'Step forward reveals xcard-1 and hides xcard-0');
+    api.G.stepDeck(-1);
+    ok(api.activeSessIdx() === 0, 'G.stepDeck(-1) returns activeSessIdx to 0');
+
+    /* Completing every working set on exercise 0 keeps focus on exercise 0 so RIR can be logged */
+    s.entries[0].sets.forEach(st => { st.w = 70; st.r = 8; });
+    for (let k = 0; k < s.entries[0].sets.length; k++) api.G.checkSet(0, k);
+    ok(api.isEntryDone(s.entries[0]) && api.activeSessIdx() === 0,
+      'completing all sets on exercise 0 keeps activeSessIdx at 0 (does not yank away before RIR)');
+    const vsDone0 = api.vSession();
+    const pill0Tag = (vsDone0.match(/<button[^>]*data-exnav="0"[^>]*>/) || [''])[0];
+    ok(pill0Tag.includes('done'), 'completing active card marks its top strip pill done');
+    ok(!vsDone0.match(/<div[^>]*id="xcard-0"[^>]*>/)[0].includes('folded'),
+      're-opening or staying on a completed exercise keeps it expanded');
+
+    /* Jumping to another card then tapping back to completed exercise 0 keeps it expanded */
+    api.G.focusCard(2);
+    ok(api.activeSessIdx() === 2, 'focusCard(2) jumps to index 2');
+    api.G.focusCard(0);
+    const vsBack0 = api.vSession();
+    ok(api.activeSessIdx() === 0 && !vsBack0.match(/<div[^>]*id="xcard-0"[^>]*>/)[0].includes('folded'),
+      'tapping completed exercise 0 pill opens it expanded');
+
+    /* Superset grouping pairs partners onto a single deck page */
+    api.G.toggleSuperset(0);
+    const pages = api.sessDeckPages(s.entries);
+    ok(pages.length === 5 && pages[0].indices.join(',') === '0,1',
+      'superset pairs entries 0 and 1 onto the same deck page');
+    const vsSS = api.vSession();
+    ok(!vsSS.match(/<div[^>]*id="xcard-0"[^>]*>/)[0].includes('deck-off')
+      && !vsSS.match(/<div[^>]*id="xcard-1"[^>]*>/)[0].includes('deck-off')
+      && vsSS.match(/<div[^>]*id="xcard-2"[^>]*>/)[0].includes('deck-off'),
+      'superset page shows both xcard-0 and xcard-1 together while hiding xcard-2');
+    api.G.stepDeck(1);
+    ok(api.activeSessIdx() === 2, 'stepDeck(1) from superset page jumps past partner to index 2');
+    api.G.toggleSuperset(0);
+
+    /* Weighted muscle profile & evidence-safe tips for Arnold Chest & Back */
+    const mp = api.sessionMuscleProfile(s.entries);
+    ok(mp.scores.lats > mp.scores.chest && mp.ranked[0].id === 'lats',
+      'Arnold Chest & Back weights lats higher than chest (' + mp.scores.lats.toFixed(2) + ' vs ' + mp.scores.chest.toFixed(2) + ')');
+    const tips = api.sessionTips(s, mp, api.activeSessIdx());
+    const tipText = tips.map(t => t.k + ' ' + t.v).join(' ');
+    ok(tips.length >= 3 && !/\b(prevent|plateaued)\b/i.test(tipText),
+      'sessionTips produces >=3 evidence-safe workout tips');
+
+    /* Workout Brief modal: muscle map, ranked muscles, tips, roadmap, jump */
+    api.G.openSessionBrief();
+    ok(api.modalOpen() && divBalance(ovlHtml) === 0
+      && ovlHtml.includes('Session muscle map')
+      && ovlHtml.includes('Muscles hit most')
+      && ovlHtml.includes('Workout tips')
+      && ovlHtml.includes('Exercise roadmap')
+      && ovlHtml.includes('bm-svg'),
+      'openSessionBrief opens balanced sheet with muscle map, ranked muscles, tips, and roadmap');
+    api.G.jumpFromBrief(3);
+    ok(!api.modalOpen() && api.activeSessIdx() === 3,
+      'jumpFromBrief(3) closes brief modal and switches deck to index 3');
+
+    advance(1000);
+    api.G.discard();
+  } finally {
+    delete ovl.innerHTML;
+    ovl.classList = origClassList;
+    ovl.querySelector = origOvlQs;
+    ovl.innerHTML = origOvlHtml;
   }
 }
 
