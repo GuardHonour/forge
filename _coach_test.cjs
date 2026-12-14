@@ -81,7 +81,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
   'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach',
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
-  'supersetMenuHTML','showRirPop','hideRirPop'];
+  'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3508,8 +3508,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -3716,6 +3716,23 @@ sect('FOCUSED SESSION DECK · sticky bar, swipe pager, superset grouping & Map/T
     api.G.setSetRirQuick(2, 0, 2);
     ok(s.entries[2].sets[0].rir === 2 && s.entries[2].rir === undefined && rirPopEl.innerHTML === '',
       'G.setSetRirQuick logs per-set RIR, clears exercise-level rir, and dismisses #rir-pop');
+    /* Unchecking a completed set clears per-set effort so re-completing prompts again */
+    api.G.checkSet(2, 0);
+    ok(s.entries[2].sets[0].done === false && s.entries[2].sets[0].rir === undefined && s.entries[2].rir === undefined,
+      'unchecking a set clears st.rir so effort must be re-entered on re-completion');
+    /* Uneven Coach-Adjusted superset: A1 has 4 sets, A2 has 3 sets -> explicit A1 SET 4 + Match A2 button */
+    api.G.toggleSuperset(0);
+    api.G.addSet(0);
+    const vsUneven = api.vSession();
+    ok(vsUneven.includes('A1 · SET 4') && vsUneven.includes('+ Match A2') && divBalance(vsUneven) === 0,
+      'uneven Coach-adjusted superset labels solo 4th set explicitly and offers + Match A2');
+    api.G.addSet(1);
+    const vsMatched = api.vSession();
+    ok(vsMatched.includes('SS4') && !vsMatched.includes('+ Match A2') && divBalance(vsMatched) === 0,
+      'matching partner set upgrades solo round 4 to full SS4');
+    api.G.delSet(0);
+    api.G.delSet(1);
+    api.G.toggleSuperset(0);
     sandbox.document.getElementById = origGetByIdSS;
 
     /* Superset Partner Picker: next lift, other session lifts, or add any lift (e.g. Forearms) */
