@@ -31,7 +31,7 @@ Plus a **rest-timer "pill"** overlay (`#pill`, `pill-time`/`pill-label`, circula
 - **Storage key:** `const KEY='forge.v1'` → saved via `localStorage.setItem(KEY, …)` / `saveLS()` / `loadLS()`.
 - **Session in progress:** `KEY + '_sess'` (`saveSess()`/`loadSess()`), shape has `entries`.
 - **Pre-import snapshot:** `KEY + '_pre_import'` — written by `G.doImport`, read by `G.restorePreImport`. The undo for a wrong restore.
-- **Build/version marker:** `const APP_BUILD='2026-08-25r'` in `localStorage['forge_build']`. **Bump this on every shipped change** — a stale marker means installed copies keep running cached code. **`sw.js` has its own `BUILD` constant that MUST be bumped in the same edit**; `_coach_test.cjs` asserts the two match, because a drifted cache tag is exactly how a service worker serves last month's engine forever.
+- **Build/version marker:** `const APP_BUILD='2026-08-25r'` in `localStorage['forge_build']`. **Bump this on every shipped change** — a stale marker means installed copies keep running cached code. **`sw.js` has its own `BUILD` constant that MUST be bumped in the same edit**, and **`RELEASE_NOTES` in `index.html` MUST receive a matching top entry for that build**; `_coach_test.cjs` asserts all three match, because a drifted cache tag freezes old code and missing notes leave users blind inside the update alert.
 - Core object `S` holds the whole store (sessions, exercises, plans). Preserve `S.entries` / set-row shape (`{done, w, r, k?, t?, rir?}` per set, rows keyed `i-k`).
 - **Additive keys added on top of `v:2`** (all optional; absent on older records, never required):
   - `S.profile` — `{onboarded, goal, level, days, bw, sex, rir, injuries[], standardsOn}`. Backfilled per-key from `freshProfile()`; read only through `prof()`. **Every field here is read by the engine — that is the entry requirement for asking.** Three that failed it were deleted (`birth`, `equipment`, and a `bar` increment that duplicated each exercise's own `def.inc` and was mislabelled as the bar's weight rather than its smallest jump); a store written before them still carries them, and they are inert rather than migrated. `goal` used to be asked and ignored — it now grades weekly volume through `GOAL_TUNE`, and `sex` is asked (see CALIBRATION below).
@@ -242,8 +242,10 @@ EMPTY log, not the user's own.
 
 - **Two files deploy:** `index.html` and `sw.js`. Nothing else in the repo changes for a normal build
   (manifest, icons, `install.html`, `latest.html`, `fix-guide.html` are static), and the app's own
-  `sw.js` registration is relative, so the repo-root layout is what Pages serves. Both build markers
-  must be bumped together (`APP_BUILD` and `sw.js`'s `BUILD`) — `_coach_test.cjs` fails if they drift.
+  `sw.js` registration is relative, so the repo-root layout is what Pages serves. All three release
+  markers must move together on every shipped update: `APP_BUILD` in `index.html`, `BUILD` in
+  `sw.js`, and a new top entry in `RELEASE_NOTES` (`index.html`) describing what changed for users —
+  `_coach_test.cjs` fails if any of the three drifts.
   When the guide itself changes, upload it too — and remember the SW serves same-origin documents
   under their own key since `2026-09-30d` (before that, every navigation was answered with the
   cached app shell, so a corrected guide could never reach a phone with the worker installed).

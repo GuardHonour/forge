@@ -969,6 +969,50 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .ps-card{width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);margin-bottom:8px;transition:border-color .15s,background .15s}
 .ps-card.on{border-width:1.5px;border-color:var(--volt);background:color-mix(in srgb,var(--volt) 8%,var(--card))}
 
+/* ---------- update alert & what's new ---------- */
+.updbar{position:fixed;left:12px;right:12px;max-width:496px;margin:0 auto;bottom:calc(var(--sab) + 74px);z-index:55;background:var(--card);color:var(--ink);border:1.5px solid var(--volt);box-shadow:inset 4px 0 0 var(--volt),0 12px 32px rgba(0,0,0,.55);border-radius:14px;padding:11px 12px 11px 14px;display:flex;flex-direction:column;gap:8px}
+[data-theme="paper"] .updbar{box-shadow:inset 4px 0 0 var(--volt),0 10px 26px rgba(26,27,24,.18)}
+body.resting .updbar{bottom:calc(var(--sab) + 148px)}
+body.has-dock .updbar{bottom:calc(var(--sab) + 132px)}
+body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
+.updbar-top{display:flex;align-items:center;gap:6px}
+.updbar-kicker{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--volt)}
+[data-theme="paper"] .updbar-kicker{color:var(--ink)}
+.updbar-build{font-size:10.5px;font-weight:700;color:var(--mut);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.updbar-x{margin-left:auto;min-width:28px;min-height:28px;border-radius:8px;display:grid;place-items:center;color:var(--mut);font-size:16px;line-height:1}
+.updbar-x:hover{background:var(--card2);color:var(--ink)}
+.updbar-title{font-weight:800;font-size:13.5px;line-height:1.25;color:var(--ink)}
+.updbar-sub{font-size:12px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.updbar-acts{display:flex;align-items:center;gap:8px;margin-top:2px}
+.updbar-more{flex:1;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-weight:700;font-size:12.5px}
+.updbar-more:hover{border-color:var(--volt)}
+.updbar-apply{flex:1;min-height:36px;padding:0 12px;border-radius:10px;background:var(--volt);color:var(--on-volt);font-weight:800;font-size:12.5px}
+.wn-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.wn-card.latest{border-color:color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 3px 0 0 var(--volt)}
+.wn-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wn-title{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:17px;line-height:1.15;text-transform:uppercase;color:var(--ink)}
+.wn-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--dim);font-weight:700}
+.wn-build{flex:0 0 auto;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--mut);font-variant-numeric:tabular-nums}
+.wn-sum{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:8px}
+.wn-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.wn-item{display:flex;align-items:flex-start;gap:9px}
+.wn-tag{flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;border:1px solid var(--line2);background:var(--card2);color:var(--mut);margin-top:2px}
+.wn-tag.new{color:var(--volt);border-color:color-mix(in srgb,var(--volt) 45%,transparent);background:color-mix(in srgb,var(--volt) 12%,transparent)}
+[data-theme="paper"] .wn-tag.new{color:var(--ink)}
+.wn-tag.imp{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.wn-tag.fix{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 45%,transparent);background:color-mix(in srgb,var(--hot) 12%,transparent)}
+.wn-it-b{min-width:0;flex:1}
+.wn-it-t{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.wn-it-d{font-size:12px;color:var(--mut);line-height:1.45;margin-top:2px}
+.wn-acts{display:flex;gap:8px;margin:12px 0 14px}
+.wn-acts .btn{flex:1}
+.wn-hist{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.wn-hist summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mut);padding:4px 0;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.wn-hist summary::-webkit-details-marker{display:none}
+.wn-hist summary::after{content:'Show';font-size:11px;color:var(--dim)}
+.wn-hist[open] summary::after{content:'Hide'}
+.wn-hist-body{margin-top:10px}
+
 @media (min-width:820px){
   #frame{max-width:680px}
   #pill{width:min(648px,calc(100vw - 24px))}
@@ -4621,23 +4665,316 @@ function toast(html,cls){
   FX.toastIn(t);
   setTimeout(()=>{if(t.isConnected)FX.toastOut(t,()=>t.remove())},2200);
 }
-/* Update-ready banner. FORGE's service worker lands a new build in the background;
-   this puts a persistent, tappable notice on screen instead of making the user guess
-   whether they are current. Tap applies the update (a fresh ?fresh=1 hop) immediately;
-   otherwise it applies automatically on the next ordinary foreground launch. */
-function showUpdateReady(){
-  let b=$('#updbar');
-  if(b)return;
-  b=document.createElement('div');b.id='updbar';b.setAttribute('role','status');
-  b.style.cssText='position:fixed;left:12px;right:12px;max-width:496px;margin:0 auto;bottom:calc(var(--sab) + 14px);z-index:9999;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:var(--volt);color:var(--on-volt);font-weight:700;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer';
-  b.innerHTML='<span style="flex:1">Update ready · tap to apply</span><span style="font-size:16px;line-height:1">↻</span>';
-  b.addEventListener('click',()=>{try{location.href=location.pathname+'?fresh=1'+location.hash}catch(e){location.reload()}});
-  document.body.appendChild(b);
+/* Update-ready banner & release-notes preview.
+   FORGE's service worker lands a new build in the background; this puts a clear
+   notice on screen so the user can either inspect what changed ("What's new")
+   or apply immediately (?fresh=1). Once applied, an "Updated" notice lets them
+   review what landed without interrupting an active session. */
+let __pendingUpd=null,__pendingUpdPromise=null,__swReg=null,__lastSwCheck=0;
+
+function parseReleasesFromHTML(html){
+  try{
+    const s=String(html||'');
+    const mkA='/* === FORGE_RELEASES_'+'BEGIN === */';
+    const mkB='/* === FORGE_RELEASES_'+'END === */';
+    const a=s.indexOf(mkA);
+    const b=s.indexOf(mkB,a+mkA.length);
+    if(a<0||b<=a)return null;
+    const chunk=s.slice(a,b);
+    const lb=chunk.indexOf('['),rb=chunk.lastIndexOf(']');
+    if(lb<0||rb<=lb)return null;
+    const arr=JSON.parse(chunk.slice(lb,rb+1));
+    if(!Array.isArray(arr)||!arr.length)return null;
+    const clean=arr.filter(r=>r&&typeof r==='object'&&typeof r.build==='string'&&typeof r.title==='string'&&Array.isArray(r.highlights));
+    return clean.length?clean:null;
+  }catch(e){return null}
+}
+
+function pendingReleasesBetween(allReleases,fromBuild){
+  const list=Array.isArray(allReleases)?allReleases:[];
+  if(!list.length)return[];
+  if(!fromBuild)return[list[0]];
+  const idx=list.findIndex(r=>r&&r.build===fromBuild);
+  if(idx===0)return[];
+  if(idx>0)return list.slice(0,idx);
+  return[list[0]];
+}
+
+async function fetchPendingReleases(hintBuild){
+  if(__pendingUpd&&__pendingUpd.build&&__pendingUpd.build!==APP_BUILD&&(!hintBuild||__pendingUpd.build===hintBuild)){
+    return __pendingUpd;
+  }
+  if(__pendingUpdPromise)return __pendingUpdPromise;
+  __pendingUpdPromise=(async()=>{
+    try{
+      /* Tier 1: inspect Cache Storage directly so waiting/installed builds reveal their changelog immediately */
+      if(typeof caches!=='undefined'&&caches&&typeof caches.keys==='function'){
+        try{
+          const keys=(await caches.keys()).filter(k=>k.indexOf('forge-')===0);
+          keys.sort().reverse();
+          if(hintBuild){
+            const hk='forge-'+hintBuild;
+            const hi=keys.indexOf(hk);
+            if(hi>0){keys.splice(hi,1);keys.unshift(hk)}
+          }
+          for(const k of keys){
+            if(k==='forge-'+APP_BUILD)continue;
+            const c=await caches.open(k);
+            const hit=(await c.match('./index.html'))||(await c.match('./'));
+            if(!hit)continue;
+            const txt=await hit.text();
+            const parsed=parseReleasesFromHTML(txt);
+            if(parsed&&parsed[0]&&parsed[0].build!==APP_BUILD){
+              const res={build:parsed[0].build,entries:pendingReleasesBetween(parsed,APP_BUILD),all:parsed,source:'cache'};
+              __pendingUpd=res;
+              return res;
+            }
+          }
+        }catch(e){}
+      }
+      /* Tier 2: ask waiting/installing/active worker via MessageChannel */
+      if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof MessageChannel==='function'){
+        try{
+          const target=(__swReg&&(__swReg.waiting||__swReg.installing))||navigator.serviceWorker.controller;
+          if(target&&typeof target.postMessage==='function'){
+            const swRes=await new Promise(resolve=>{
+              let done=false;
+              const tm=setTimeout(()=>{if(!done){done=true;resolve(null)}},1500);
+              try{
+                const mc=new MessageChannel();
+                mc.port1.onmessage=ev=>{
+                  if(!done){done=true;clearTimeout(tm);resolve(ev&&ev.data?ev.data:null)}
+                };
+                target.postMessage({type:'GET_PENDING_RELEASE'},[mc.port2]);
+              }catch(err){if(!done){done=true;clearTimeout(tm);resolve(null)}}
+            });
+            if(swRes&&Array.isArray(swRes.releases)&&swRes.releases[0]&&swRes.releases[0].build!==APP_BUILD){
+              const res={build:swRes.releases[0].build,entries:pendingReleasesBetween(swRes.releases,APP_BUILD),all:swRes.releases,source:'sw'};
+              __pendingUpd=res;
+              return res;
+            }
+          }
+        }catch(e){}
+      }
+    }catch(e){}
+    const localList=typeof RELEASE_NOTES!=='undefined'&&Array.isArray(RELEASE_NOTES)?RELEASE_NOTES:[];
+    return{build:hintBuild||null,entries:[],all:localList,source:'fallback'};
+  })();
+  try{return await __pendingUpdPromise}finally{__pendingUpdPromise=null}
+}
+
+function relDateLabel(ds){
+  if(!ds)return '';
+  try{
+    const d=new Date(ds+'T00:00:00');
+    if(!isNaN(d.getTime()))return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  }catch(e){}
+  return String(ds);
+}
+
+function relTagCls(tag){
+  const t=String(tag||'NEW').toUpperCase();
+  if(t==='IMPROVED')return 'imp';
+  if(t==='FIXED')return 'fix';
+  return 'new';
+}
+
+function renderReleaseCardHTML(rel,isLatest){
+  if(!rel)return '';
+  const items=(rel.highlights||[]).map(it=>{
+    const tg=String((it&&it.tag)||'NEW').toUpperCase();
+    return '<div class="wn-item">'
+      +'<span class="wn-tag '+relTagCls(tg)+'">'+esc(tg)+'</span>'
+      +'<div class="wn-it-b">'
+      +'<div class="wn-it-t">'+esc((it&&it.title)||'')+'</div>'
+      +(it&&it.detail?'<div class="wn-it-d">'+esc(it.detail)+'</div>':'')
+      +'</div>'
+      +'</div>';
+  }).join('');
+  return '<div class="wn-card'+(isLatest?' latest':'')+'">'
+    +'<div class="wn-head"><div class="wn-title">'+esc(rel.title||'FORGE Update')+'</div><span class="wn-build">'+esc(rel.build||'')+'</span></div>'
+    +(rel.date?'<div class="wn-meta"><span>'+esc(relDateLabel(rel.date))+'</span>'+(isLatest?'<span>· Latest</span>':'')+'</div>':'')
+    +(rel.summary?'<div class="wn-sum">'+esc(rel.summary)+'</div>':'')
+    +(items?'<div class="wn-list">'+items+'</div>':'')
+    +'</div>';
+}
+
+function whatsNewHTML(opts){
+  const o=opts||{};
+  const mode=o.mode||'history';
+  const localList=(typeof RELEASE_NOTES!=='undefined'&&Array.isArray(RELEASE_NOTES))?RELEASE_NOTES:[];
+  const pending=o.pending||__pendingUpd;
+  const fromBuild=o.fromBuild||null;
+  let sub='',primary=[],archive=[];
+
+  if(mode==='pending'){
+    const entries=(pending&&Array.isArray(pending.entries)&&pending.entries.length)?pending.entries:[];
+    const targetBuild=(pending&&pending.build)||(entries[0]&&entries[0].build)||o.targetBuild||null;
+    sub=targetBuild?('Ready to apply · '+APP_BUILD+' -> '+targetBuild):'A new FORGE build is ready to apply.';
+    primary=entries;
+    const seenBuilds=new Set(primary.map(r=>r.build));
+    const sourceAll=(pending&&Array.isArray(pending.all)&&pending.all.length)?pending.all:localList;
+    archive=sourceAll.filter(r=>r&&!seenBuilds.has(r.build));
+  }else if(mode==='installed'){
+    const landed=fromBuild?pendingReleasesBetween(localList,fromBuild):(localList.length?[localList[0]]:[]);
+    primary=landed.length?landed:(localList.length?[localList[0]]:[]);
+    sub=fromBuild?('Updated from '+fromBuild+' to '+APP_BUILD):('Updated to build '+APP_BUILD);
+    const seenBuilds=new Set(primary.map(r=>r.build));
+    archive=localList.filter(r=>r&&!seenBuilds.has(r.build));
+  }else{
+    primary=localList.length?[localList[0]]:[];
+    sub='Current build '+APP_BUILD+' · Full release log';
+    archive=localList.slice(1);
+  }
+
+  let body='';
+  if(mode==='pending'&&!primary.length){
+    if(o.loading){
+      body='<div class="wn-card latest"><div class="wn-title">Loading update details...</div><div class="wn-sum">Reading release notes from the new build.</div></div>';
+    }else{
+      body='<div class="wn-card latest"><div class="wn-title">New FORGE update ready</div><div class="wn-sum">Tap Update now to reload into the latest build. Your saved training log stays on this device.</div></div>';
+    }
+  }else{
+    body=primary.map((r,idx)=>renderReleaseCardHTML(r,idx===0)).join('');
+  }
+
+  const actions=mode==='pending'
+    ?('<div class="wn-acts">'
+      +'<button type="button" class="btn btn-ghost" onclick="G.closeModal()">Not now</button>'
+      +'<button type="button" class="btn btn-pri" onclick="G.applyUpdate()">Update now</button>'
+      +'</div>')
+    :('<div class="wn-acts">'
+      +'<button type="button" class="btn btn-pri" onclick="G.closeModal()">Done</button>'
+      +'</div>');
+
+  const histHtml=archive.length
+    ?('<details class="wn-hist"><summary>Earlier updates ('+archive.length+')</summary><div class="wn-hist-body">'
+      +archive.map(r=>renderReleaseCardHTML(r,false)).join('')
+      +'</div></details>')
+    :'';
+
+  return '<div class="grab"></div><h2>What\'s new in FORGE</h2><div class="shsub">'+esc(sub)+'</div>'+body+actions+histHtml;
+}
+
+function openWhatsNew(mode){
+  const m=mode||'history';
+  if(m==='pending'){
+    try{
+      if(__pendingUpd&&__pendingUpd.build)localStorage.setItem('forge_upd_seen',__pendingUpd.build);
+    }catch(e){}
+    const hasCached=!!(__pendingUpd&&__pendingUpd.entries&&__pendingUpd.entries.length);
+    openModal(whatsNewHTML({mode:'pending',pending:__pendingUpd,loading:!hasCached}),'whatsnew');
+    fetchPendingReleases(__pendingUpd&&__pendingUpd.build).then(res=>{
+      try{if(res&&res.build)localStorage.setItem('forge_upd_seen',res.build)}catch(e){}
+      if(modalOpen()&&__modalKey==='whatsnew'){
+        openModal(whatsNewHTML({mode:'pending',pending:res,loading:false}),'whatsnew');
+      }
+    }).catch(()=>{});
+    return;
+  }
+  if(m==='installed'){
+    let fromBuild=null;
+    try{
+      fromBuild=localStorage.getItem('forge_updated_from');
+      localStorage.setItem('forge_upd_seen',APP_BUILD);
+      localStorage.removeItem('forge_updated_from');
+    }catch(e){}
+    dismissUpdateBar();
+    openModal(whatsNewHTML({mode:'installed',fromBuild}),'whatsnew');
+    return;
+  }
+  openModal(whatsNewHTML({mode:'history'}),'whatsnew');
+}
+
+function dismissUpdateBar(){
+  try{
+    localStorage.setItem('forge_upd_seen',APP_BUILD);
+    localStorage.removeItem('forge_updated_from');
+  }catch(e){}
+  const b=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('updbar'):null;
+  if(b&&b.remove)b.remove();
+}
+
+function applyUpdate(){
+  try{
+    if(__pendingUpd&&__pendingUpd.build)localStorage.setItem('forge_upd_seen',__pendingUpd.build);
+  }catch(e){}
+  try{location.href=location.pathname+'?fresh=1'+location.hash}catch(e){location.reload()}
+}
+
+function populateUpdateBar(b,mode,opts){
+  const o=opts||{};
+  const localList=(typeof RELEASE_NOTES!=='undefined'&&Array.isArray(RELEASE_NOTES))?RELEASE_NOTES:[];
+  let kicker='UPDATE READY',badge='',title='A new version of FORGE is ready',sub='Tap What\'s new to see what changed before applying.',moreMode='pending',primaryLbl='Update now',primaryFn='apply';
+  if(mode==='installed'){
+    const landed=o.fromBuild?pendingReleasesBetween(localList,o.fromBuild):(localList.length?[localList[0]]:[]);
+    const top=landed[0]||localList[0]||null;
+    const extra=landed.length>1?(' (+'+(landed.length-1)+' earlier)'):'';
+    kicker='UPDATED';
+    badge=APP_BUILD+extra;
+    title=(top&&top.title)?top.title:('FORGE updated to '+APP_BUILD);
+    sub=(top&&top.summary)?top.summary:'See what changed in this build.';
+    moreMode='installed';
+    primaryLbl='Got it';
+    primaryFn='dismiss';
+  }else if(o.pending&&o.pending.entries&&o.pending.entries.length){
+    const top=o.pending.entries[0];
+    const extra=o.pending.entries.length>1?(' (+'+(o.pending.entries.length-1)+' more)'):'';
+    badge=(o.pending.build||top.build||'')+extra;
+    title=top.title||title;
+    sub=top.summary||sub;
+  }else if(o.build){
+    badge=o.build;
+  }
+  b.dataset.mode=mode;
+  b.innerHTML='<div class="updbar-top">'
+    +'<span class="updbar-kicker">'+esc(kicker)+'</span>'
+    +(badge?'<span class="updbar-build">'+esc(badge)+'</span>':'')
+    +'<button type="button" class="updbar-x" data-upd-dismiss aria-label="Dismiss update alert">&times;</button>'
+    +'</div>'
+    +'<div class="updbar-title">'+esc(title)+'</div>'
+    +'<div class="updbar-sub">'+esc(sub)+'</div>'
+    +'<div class="updbar-acts">'
+    +'<button type="button" class="updbar-more" data-upd-more="'+moreMode+'">What\'s new</button>'
+    +'<button type="button" class="updbar-apply" data-upd-act="'+primaryFn+'">'+esc(primaryLbl)+'</button>'
+    +'</div>';
+  const dis=b.querySelector&&b.querySelector('[data-upd-dismiss]');
+  if(dis&&dis.addEventListener)dis.addEventListener('click',e=>{e.stopPropagation();dismissUpdateBar()});
+  const more=b.querySelector&&b.querySelector('[data-upd-more]');
+  if(more&&more.addEventListener)more.addEventListener('click',e=>{e.stopPropagation();openWhatsNew(moreMode)});
+  const act=b.querySelector&&b.querySelector('[data-upd-act]');
+  if(act&&act.addEventListener)act.addEventListener('click',e=>{e.stopPropagation();if(primaryFn==='apply')applyUpdate();else dismissUpdateBar()});
+}
+
+function showUpdateReady(opts){
+  const o=opts||{};
+  const mode=o.mode==='installed'?'installed':'pending';
+  let b=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('updbar'):null;
+  if(b){
+    if(b.dataset&&b.dataset.mode==='pending'&&mode==='installed')return;
+    populateUpdateBar(b,mode,o);
+    return;
+  }
+  if(typeof document==='undefined'||!document.createElement)return;
+  b=document.createElement('div');
+  b.id='updbar';
+  b.className='updbar';
+  b.setAttribute('role','status');
+  populateUpdateBar(b,mode,o);
+  if(document.body&&document.body.appendChild)document.body.appendChild(b);
+  if(mode==='pending'){
+    fetchPendingReleases(o.build||null).then(res=>{
+      const cur=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('updbar'):b;
+      if(cur&&res&&res.entries&&res.entries.length&&(!cur.dataset||cur.dataset.mode==='pending')){
+        populateUpdateBar(cur,'pending',{pending:res,build:res.build});
+      }
+    }).catch(()=>{});
+  }
 }
 /* A new service worker became active. Show the "Update ready" banner so the user
-   can apply the fresh build on their own tap — never auto-reload mid-workout (a
-   reload could interrupt an in-progress session). Tap applies via the ?fresh=1 hop */
-function __onUpdateReady(){ showUpdateReady(); }
+   can preview what changed or apply the fresh build on their own tap — never
+   auto-reload mid-workout (a reload could interrupt an in-progress session). */
+function __onUpdateReady(buildHint){ showUpdateReady({mode:'pending',build:buildHint||null}); }
 function boom(multi){
   if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=$('#fx');if(!c||typeof c.getContext!=='function')return;
@@ -7013,6 +7350,8 @@ function openSettings(){
   +(hasPreImport()?'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.restorePreImport()">Undo the last restore</button>':'')
   +'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.regen()">Regenerate demo history</button>'
   +'<button class="btn btn-danger btn-block btn-sm" onclick="G.wipe()">Erase everything</button></div>'
+  +'<div class="card" style="margin-top:10px"><div class="setrow-opt" style="padding:0"><div><div class="setrow-t">What\'s new in FORGE</div><div class="setrow-s">Build '+APP_BUILD+' · '+esc((typeof RELEASE_NOTES!=='undefined'&&RELEASE_NOTES[0]&&RELEASE_NOTES[0].title)||'Release notes')+'</div></div>'
+  +'<button class="btn btn-sm btn-ghost" style="flex:0 0 auto;white-space:nowrap" onclick="G.openWhatsNew(\'history\')">What\'s new</button></div></div>'
   +'<div style="text-align:center;margin-top:14px;font-size:11px;color:var(--dim)">FORGE v1.2 · build '+APP_BUILD+' · '+EXS.length+' exercises · double progression · e1RM by Epley</div>','settings');
 }
 function accHex(){
@@ -11090,6 +11429,9 @@ const G={
   setWakeLock(on){S.wakeLock=!!on;saveLS();syncWakeLock();openSettings();toast(on?'Screen wake-lock on':'Screen wake-lock off')},
   setTheme(id){S.theme=id;delete S.accent;saveLS();applyTheme();openSettings();toast(THEMES[id].name+' theme on')},
   setAccent(v){if(v){S.accent=v}else{delete S.accent}saveLS();applyTheme();openSettings()},
+  openWhatsNew(mode){openWhatsNew(mode)},
+  applyUpdate(){applyUpdate()},
+  dismissUpdateBar(){dismissUpdateBar()},
   exportJSON(){
     const out={};Object.keys(S).forEach(k=>{out[k]=S[k]});
     /* provenance so a restored file can say what wrote it and when */
@@ -11505,7 +11847,14 @@ resumeRest();
 try{
   if(typeof document!=='undefined'&&document.addEventListener){
     document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='visible'){syncWakeLock();if(T.end)tickT(false)}
+      if(document.visibilityState==='visible'){
+        syncWakeLock();
+        if(T.end)tickT(false);
+        if(__swReg&&typeof __swReg.update==='function'&&Date.now()-__lastSwCheck>60000){
+          __lastSwCheck=Date.now();
+          __swReg.update().catch(()=>{});
+        }
+      }
     });
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&modalOpen())G.closeModal();
@@ -11515,10 +11864,141 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15c';
+const APP_BUILD='2026-12-15d';
+/* === FORGE_RELEASES_BEGIN === */
+const RELEASE_NOTES=[
+  {
+    "build": "2026-12-15d",
+    "date": "2026-12-15",
+    "title": "Update Preview & Release Notes",
+    "summary": "Inspect every new feature, improvement, and fix inside an update before applying it.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "What's new inside update alerts",
+        "detail": "Tap What's new right on the update banner to review every change before tapping Update now."
+      },
+      {
+        "tag": "NEW",
+        "title": "Post-update summary banner",
+        "detail": "When FORGE refreshes automatically to a newer build on launch, a compact banner lets you read what landed."
+      },
+      {
+        "tag": "NEW",
+        "title": "Release history in Settings",
+        "detail": "Browse past builds anytime under Settings -> What's new in FORGE."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Faster foreground update checks",
+        "detail": "Returning to the app checks for a new build automatically so installed copies stay current."
+      }
+    ]
+  },
+  {
+    "build": "2026-12-15c",
+    "date": "2026-12-15",
+    "title": "Live Deck Swipe Peek",
+    "summary": "Swiping between exercises during a workout now previews the next card in real time.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Smooth crossfade deck swipe",
+        "detail": "Adjacent exercise cards track your finger as you swipe across the Train cockpit."
+      }
+    ]
+  },
+  {
+    "build": "2026-12-15b",
+    "date": "2026-12-15",
+    "title": "Effort Gauge & Card Polish",
+    "summary": "Upgraded set-effort logging, responsive transitions, and cleaner superset handling.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Machined Effort Gauge",
+        "detail": "Log reps in reserve cleanly right after completing a working set."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Uneven superset matching",
+        "detail": "Coach-adjusted supersets label solo rounds clearly and add a one-tap Match partner button."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Uncheck resets effort",
+        "detail": "Unchecking a set clears its effort rating so re-completing prompts fresh."
+      }
+    ]
+  },
+  {
+    "build": "2026-12-15a",
+    "date": "2026-12-15",
+    "title": "Single-Screen Superset Fit",
+    "summary": "Tighter card density and effort meter layout so active lifts fit cleanly on one screen.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Dual-density Train cards",
+        "detail": "Supersets and multi-set lifts scale smoothly to keep weight, reps, and checks visible without hunting."
+      }
+    ]
+  },
+  {
+    "build": "2026-12-14a",
+    "date": "2026-12-14",
+    "title": "Swipe Workout Cockpit",
+    "summary": "Focused one-card-at-a-time session flow with a Map & Tips workout brief.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Workout Brief sheet",
+        "detail": "View the session muscle map, top targeted muscles, coaching tips, and exercise roadmap in one place."
+      },
+      {
+        "tag": "NEW",
+        "title": "Swipe exercise deck",
+        "detail": "Move between exercises with horizontal swipes or quick pills in the sticky session header."
+      }
+    ]
+  },
+  {
+    "build": "2026-12-12f",
+    "date": "2026-12-12",
+    "title": "Mobile Scroll Stability",
+    "summary": "Preserves scroll position cleanly inside sheets and across tab switches on mobile.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Sheet & view scroll retention",
+        "detail": "Tapping controls inside Settings, Profile, or Coach sheets no longer jumps back to the top."
+      }
+    ]
+  },
+  {
+    "build": "2026-12-12e",
+    "date": "2026-12-12",
+    "title": "PT Coach Engine & Scorecards",
+    "summary": "Added readiness check-ins, mesocycle tracking, A-F session scorecards, and progression styles.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "PT Coach & Mesocycles",
+        "detail": "Track block weeks, run quick pre-session readiness check-ins, and review A-F workout grades."
+      },
+      {
+        "tag": "NEW",
+        "title": "Custom Split & Exercise Builder",
+        "detail": "85-lift catalog with smart swaps, custom exercises, and full split editing."
+      }
+    ]
+  }
+];
+/* === FORGE_RELEASES_END === */
 try{
   const seen=localStorage.getItem('forge_build');
   if(seen && seen!==APP_BUILD){
+    localStorage.setItem('forge_updated_from',seen);
     localStorage.setItem('forge_build',APP_BUILD);
     /* HARD self-heal for a stale install: a stuck phone serves last build's
        cached app until its service worker is forced out. Unregister every SW
@@ -11554,11 +12034,22 @@ try{
       var hadCtrl=(navigator.serviceWorker.controller)?true:false;
       try{
         navigator.serviceWorker.register('sw.js').catch(function(){}).then(function(reg){
-          if(!hadCtrl||!reg)return;                 /* first install or offline registration fail — never "update ready" */
+          if(!reg)return;
+          __swReg=reg;
+          if(!hadCtrl)return;                        /* first install or offline registration fail — never "update ready" */
           if(reg.waiting){__onUpdateReady();return}
           if(reg.installing){
             reg.installing.addEventListener('statechange',function(){
-              if(this.state==='installed')__onUpdateReady();
+              if(this.state==='installed'&&navigator.serviceWorker.controller)__onUpdateReady();
+            });
+          }
+          if(reg.addEventListener){
+            reg.addEventListener('updatefound',function(){
+              var w=reg.installing;
+              if(!w)return;
+              w.addEventListener('statechange',function(){
+                if(this.state==='installed'&&navigator.serviceWorker.controller)__onUpdateReady();
+              });
             });
           }
         });
@@ -11567,11 +12058,23 @@ try{
              is applied. Announce so the user can tap to finish running it. */
           if(hadCtrl)__onUpdateReady();
         });
+        navigator.serviceWorker.addEventListener('message',function(ev){
+          if(ev&&ev.data&&ev.data.type==='FORGE_SW_ACTIVATED'&&hadCtrl){
+            __onUpdateReady(ev.data.build);
+          }
+        });
       }catch(e){}
     });
   }
 }catch(e){}
 rerender();
+try{
+  const updFrom=localStorage.getItem('forge_updated_from');
+  const updSeen=localStorage.getItem('forge_upd_seen');
+  if(updFrom&&updFrom!==APP_BUILD&&updSeen!==APP_BUILD){
+    showUpdateReady({mode:'installed',fromBuild:updFrom});
+  }
+}catch(e){}
 /* ===== GSAP 3.13.0 BEGIN ===== */
 if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.documentElement&&typeof document.documentElement.getBoundingClientRect==='function'){
   (function(){

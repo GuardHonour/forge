@@ -175,6 +175,53 @@ let chrome;
     ok(sw.shellCached && sw.shellBuild === NEW_BUILD,
       'the cached shell is the new build (' + sw.shellBytes + ' bytes, APP_BUILD ' + sw.shellBuild + ')');
 
+    /* ---------- 3a. post-update What's new banner + SW release message ---------- */
+    const wnInstalled = await evaluate(`(async function(){
+      var bar = document.getElementById('updbar');
+      var barText = bar ? bar.textContent.trim() : '';
+      var more = bar ? bar.querySelector('[data-upd-more]') : null;
+      if (more) more.click();
+      var ovl = document.getElementById('ovl');
+      var sheetOpen = ovl && ovl.classList.contains('on');
+      var sheetTxt = ovl ? ovl.textContent : '';
+      G.closeModal();
+
+      var swMsg = await new Promise(function(resolve){
+        var r = navigator.serviceWorker && navigator.serviceWorker.controller;
+        if (!r) return resolve(null);
+        var tm = setTimeout(function(){ resolve(null); }, 1500);
+        var mc = new MessageChannel();
+        mc.port1.onmessage = function(ev){ clearTimeout(tm); resolve(ev.data || null); };
+        r.postMessage({ type: 'GET_PENDING_RELEASE' }, [mc.port2]);
+      });
+
+      __onUpdateReady();
+      await new Promise(function(res){ setTimeout(res, 150); });
+      var pBar = document.getElementById('updbar');
+      var pTxt = pBar ? pBar.textContent : '';
+      var pMore = pBar ? pBar.querySelector('[data-upd-more]') : null;
+      if (pMore) pMore.click();
+      var pSheet = ovl ? ovl.textContent : '';
+      G.closeModal();
+      G.dismissUpdateBar();
+      return {
+        hasInstalledBar: !!bar && /What's new/.test(barText),
+        sheetOpen: !!sheetOpen && /Update Preview/.test(sheetTxt),
+        clearedAfterOpen: localStorage.getItem('forge_updated_from') === null,
+        swBuild: swMsg ? swMsg.build : null,
+        swTopBuild: swMsg && swMsg.releases && swMsg.releases[0] ? swMsg.releases[0].build : null,
+        pendingBarOk: !!pBar && /What's new/.test(pTxt) && /Update now/.test(pTxt),
+        pendingSheetOk: /Update now/.test(pSheet) && /What's new in FORGE/.test(pSheet)
+      };
+    })()`);
+    ok(wnInstalled.hasInstalledBar, 'post-update #updbar renders What\'s new button after version upgrade');
+    ok(wnInstalled.sheetOpen, 'tapping What\'s new opens the release notes sheet with current build highlights');
+    ok(wnInstalled.clearedAfterOpen, 'viewing post-update notes clears forge_updated_from');
+    ok(wnInstalled.swBuild === NEW_BUILD && wnInstalled.swTopBuild === NEW_BUILD,
+      'sw.js replies to GET_PENDING_RELEASE with cached releases for ' + NEW_BUILD);
+    ok(wnInstalled.pendingBarOk && wnInstalled.pendingSheetOk,
+      'pending update alert exposes What\'s new preview with Update now CTA inside the sheet');
+
     /* ---------- 3b. a non-shell document is served (and cached) as ITSELF ---------- */
     if (fs.existsSync(SERVE + '/fix-guide.html')) {
       await go(ORIGIN + '/fix-guide.html');

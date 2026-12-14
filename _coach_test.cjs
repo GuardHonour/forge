@@ -81,7 +81,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
   'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach',
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
-  'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX'];
+  'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
+  'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -673,7 +674,7 @@ ok(navBtns.every(t => typeof api.VIEWS()[t] === 'function'), 'every nav tab maps
 const divBalance = html => (html.match(/<div\b/g) || []).length - (html.match(/<\/div>/g) || []).length;
 ok(divBalance(api.vTrain()) === 0, 'the Train view emits balanced divs');
 ok(divBalance(api.vCoach()) === 0, 'the Coach view emits balanced divs');
-[['openProfile'], ['openSettings'], ['openPicker'], ['openImport'], ['openSplits'], ['openPain']].forEach(([fn]) => {
+[['openProfile'], ['openSettings'], ['openPicker'], ['openImport'], ['openSplits'], ['openPain'], ['openWhatsNew']].forEach(([fn]) => {
   api.G[fn]();
   const html = els['#ovl'].innerHTML;
   ok(html.length > 200 && divBalance(html) === 0,
@@ -2350,14 +2351,116 @@ sect('UPDATE NOTICE · the update-ready banner is wired and applies without thro
 {
   ok(typeof api.showUpdateReady === 'function', 'showUpdateReady() is exposed to the SW wire-up');
   ok(typeof api.__onUpdateReady === 'function', '__onUpdateReady() is exposed to controllerchange');
-  /* In the harness, document.querySelector resolves every id to the same stub and
-     appendChild is a no-op, so showUpdateReady() must complete without throwing. */
+  /* Test both default sandbox and mocked document.getElementById/createElement/body */
   let threw = false;
   try { api.showUpdateReady(); } catch (e) { threw = true; }
   ok(!threw, 'showUpdateReady() runs without throwing in the harness sandbox');
   threw = false;
   try { api.__onUpdateReady(); } catch (e) { threw = true; }
   ok(!threw, '__onUpdateReady() runs without throwing in the harness sandbox');
+
+  const origCreate = sandbox.document.createElement;
+  const origGetById = sandbox.document.getElementById;
+  const origAppend = sandbox.document.body.appendChild;
+  let capturedBar = null;
+  try {
+    sandbox.document.createElement = () => { capturedBar = makeEl(); return capturedBar; };
+    sandbox.document.getElementById = id => (id === 'updbar' && capturedBar ? capturedBar : null);
+    sandbox.document.body.appendChild = el => { capturedBar = el; };
+    api.showUpdateReady({ mode: 'pending', build: '2026-12-99a' });
+    ok(!!capturedBar && capturedBar.innerHTML.includes("What's new") && capturedBar.innerHTML.includes('Update now'),
+      'pending update bar renders both What\'s new and Update now buttons');
+    api.dismissUpdateBar();
+  } finally {
+    sandbox.document.createElement = origCreate;
+    sandbox.document.getElementById = origGetById;
+    sandbox.document.body.appendChild = origAppend;
+  }
+}
+
+/* ---------- 36b. RELEASE NOTES · every build must declare what changed ---------- */
+sect('RELEASE NOTES · every update ships user-facing what-is-new notes');
+{
+  ok(Array.isArray(api.RELEASE_NOTES) && api.RELEASE_NOTES.length >= 1,
+    'RELEASE_NOTES is a non-empty array (' + (api.RELEASE_NOTES ? api.RELEASE_NOTES.length : 0) + ' entries)');
+  ok(api.RELEASE_NOTES[0] && api.RELEASE_NOTES[0].build === api.APP_BUILD,
+    'RELEASE_NOTES[0].build matches APP_BUILD (' + (api.RELEASE_NOTES[0] && api.RELEASE_NOTES[0].build) + ' vs ' + api.APP_BUILD + ')');
+
+  const seenBuilds = new Set();
+  let schemaOk = true;
+  for (const r of api.RELEASE_NOTES) {
+    if (!r || typeof r.build !== 'string' || !r.build.trim()
+      || typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)
+      || typeof r.title !== 'string' || !r.title.trim()
+      || typeof r.summary !== 'string' || !r.summary.trim()
+      || !Array.isArray(r.highlights) || r.highlights.length === 0
+      || seenBuilds.has(r.build)) {
+      schemaOk = false;
+      break;
+    }
+    seenBuilds.add(r.build);
+    for (const h of r.highlights) {
+      if (!h || !['NEW', 'IMPROVED', 'FIXED'].includes(String(h.tag || '').toUpperCase())
+        || typeof h.title !== 'string' || !h.title.trim()
+        || typeof h.detail !== 'string' || !h.detail.trim()) {
+        schemaOk = false;
+        break;
+      }
+    }
+    if (!schemaOk) break;
+  }
+  ok(schemaOk, 'every RELEASE_NOTES entry has valid build, YYYY-MM-DD date, title, summary, unique ID, and NEW/IMPROVED/FIXED highlights');
+
+  const parsedFromFile = api.parseReleasesFromHTML(src);
+  ok(Array.isArray(parsedFromFile) && parsedFromFile.length === api.RELEASE_NOTES.length
+    && parsedFromFile[0].build === api.APP_BUILD,
+    'parseReleasesFromHTML() strictly parses index.html release markers via JSON.parse');
+
+  const multi = api.pendingReleasesBetween([
+    { build: '2026-12-99b', title: 'Next B', highlights: [] },
+    { build: '2026-12-99a', title: 'Next A', highlights: [] },
+    { build: api.APP_BUILD, title: 'Current', highlights: [] }
+  ], api.APP_BUILD);
+  ok(multi.length === 2 && multi[0].build === '2026-12-99b' && multi[1].build === '2026-12-99a',
+    'pendingReleasesBetween() returns all newer releases newest-first across multi-build jumps');
+  ok(api.pendingReleasesBetween(api.RELEASE_NOTES, api.APP_BUILD).length === 0,
+    'pendingReleasesBetween() returns empty when already on the latest build');
+
+  const pendingHtml = api.whatsNewHTML({
+    mode: 'pending',
+    pending: {
+      build: '2026-12-99a',
+      entries: [{
+        build: '2026-12-99a',
+        date: '2026-12-99',
+        title: 'Next Release Preview',
+        summary: 'Preview of the incoming build.',
+        highlights: [{ tag: 'NEW', title: 'Feature X', detail: 'Details about Feature X.' }]
+      }],
+      all: api.RELEASE_NOTES
+    }
+  });
+  ok(divBalance(pendingHtml) === 0
+    && pendingHtml.includes('Next Release Preview')
+    && pendingHtml.includes('Feature X')
+    && pendingHtml.includes('Update now')
+    && pendingHtml.includes('Earlier updates'),
+    'whatsNewHTML(pending) renders balanced markup with incoming highlights, Update now CTA, and history');
+
+  api.G.openSettings();
+  const setHtml = els['#ovl'].innerHTML;
+  ok(setHtml.includes("What's new in FORGE") && setHtml.includes('G.openWhatsNew'),
+    'openSettings() exposes What\'s new in FORGE entry');
+  api.G.closeModal();
+
+  api.G.openWhatsNew('history');
+  const wnHtml = els['#ovl'].innerHTML;
+  ok(wnHtml.length > 200 && divBalance(wnHtml) === 0
+    && wnHtml.includes(api.APP_BUILD)
+    && wnHtml.includes(api.RELEASE_NOTES[0].summary)
+    && wnHtml.includes('Earlier updates'),
+    'G.openWhatsNew("history") opens balanced sheet showing current build notes and earlier updates');
+  api.G.closeModal();
 }
 
 /* ---------- 37. UI OVERHAUL & BUG FIX REGRESSIONS ---------- */
@@ -3508,8 +3611,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15c' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15d' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

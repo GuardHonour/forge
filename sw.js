@@ -32,10 +32,27 @@
  * BUILD must be bumped in step with APP_BUILD in index.html. Bumping it deletes every older cache
  * on activate, which is what makes an update actually land.
  */
-const BUILD = '2026-12-15c';
+const BUILD = '2026-12-15d';
 const CACHE = 'forge-' + BUILD;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './favicon-96.png'];
+
+function parseReleasesFromDoc(doc) {
+  try {
+    const s = String(doc || '');
+    const a = s.indexOf('/* === FORGE_RELEASES_BEGIN === */');
+    const b = s.indexOf('/* === FORGE_RELEASES_END === */');
+    if (a < 0 || b <= a) return null;
+    const chunk = s.slice(a, b);
+    const lb = chunk.indexOf('[');
+    const rb = chunk.lastIndexOf(']');
+    if (lb < 0 || rb <= lb) return null;
+    const arr = JSON.parse(chunk.slice(lb, rb + 1));
+    return Array.isArray(arr) && arr.length ? arr : null;
+  } catch (err) {
+    return null;
+  }
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -51,6 +68,41 @@ self.addEventListener('activate', (e) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      list.forEach((client) => {
+        try { client.postMessage({ type: 'FORGE_SW_ACTIVATED', build: BUILD }); } catch (err) {}
+      });
+    } catch (err) {}
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'GET_PENDING_RELEASE') return;
+  const reply = (payload) => {
+    try {
+      if (e.ports && e.ports[0]) { e.ports[0].postMessage(payload); return; }
+      if (e.source && e.source.postMessage) e.source.postMessage(payload);
+    } catch (err) {}
+  };
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(CACHE);
+      let hit = (await c.match('./index.html')) || (await c.match('./'));
+      if (!hit) {
+        try {
+          const fresh = await fetch('./index.html', { cache: 'no-store' });
+          if (fresh && fresh.ok) {
+            c.put('./index.html', fresh.clone()).catch(() => {});
+            hit = fresh;
+          }
+        } catch (err) {}
+      }
+      const doc = hit ? await hit.text() : '';
+      reply({ type: 'PENDING_RELEASE', build: BUILD, releases: parseReleasesFromDoc(doc) });
+    } catch (err) {
+      reply({ type: 'PENDING_RELEASE', build: BUILD, releases: null });
+    }
   })());
 });
 
