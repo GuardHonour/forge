@@ -419,7 +419,7 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 .deltachip.down{color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent)}
 .deltachip.eq{color:var(--dim);background:var(--card2)}
 .deltachip.new{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
-.deltachip.rec{color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,transparent);border:1px dashed color-mix(in srgb,var(--volt) 45%,transparent)}
+.deltachip.rec{color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,transparent);border:1px dashed color-mix(in srgb,var(--volt) 45%,transparent);cursor:pointer;font-family:inherit}
 .stepbox{background:var(--card2);border:1px solid var(--line2);border-radius:11px;height:44px;display:flex;align-items:center;min-width:0;overflow:hidden}
 [data-theme="paper"] .stepbox{background:var(--card)}
 .step-w{grid-area:w}
@@ -932,6 +932,14 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .ck-pill.on{background:var(--volt);color:var(--on-volt);border-color:var(--volt)}
 .rxstyle{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--volt) 45%,var(--line2));background:color-mix(in srgb,var(--volt) 10%,var(--card2));color:var(--ink);vertical-align:middle;white-space:nowrap}
 .rxstyle:hover{border-color:var(--volt)}
+@keyframes rxStyleGlow{
+  0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--volt) 50%,transparent),0 0 8px color-mix(in srgb,var(--volt) 28%,transparent)}
+  50%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--volt) 85%,transparent),0 0 16px color-mix(in srgb,var(--volt) 52%,transparent)}
+}
+.rxstyle.has-rec{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 16%,var(--card2));color:var(--ink);animation:rxStyleGlow 2.4s ease-in-out infinite}
+[data-theme="paper"] .rxstyle.has-rec{background:color-mix(in srgb,var(--volt) 14%,var(--card));color:var(--ink)}
+.rxstyle-dot{width:6px;height:6px;border-radius:50%;background:var(--volt);box-shadow:0 0 6px var(--volt);flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.rxstyle.has-rec{animation:none}}
 .ptdiff{background:var(--card);border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 4px 0 0 var(--volt),var(--shadow-card);border-radius:var(--r);padding:5px 11px;margin-bottom:6px}
 .ptdiff-head{display:flex;align-items:center;gap:8px;margin-bottom:0;cursor:pointer;list-style:none}
 .ptdiff-head::-webkit-details-marker{display:none}
@@ -2937,6 +2945,41 @@ function openCheckin(){
 function progStyleTag(stId){
   return {double:'DOUBLE',topback:'TOP+BACK',dynamic:'DYNAMIC',repgoal:'REP GOAL'}[stId]||'DOUBLE';
 }
+function topbackDropW(ex,topW){
+  if(!ex||!(topW>0))return 0;
+  const inc=gridOf(ex.def&&ex.def.inc);
+  if(isBwEx(ex)){
+    let d=snapW(Math.max(0,topW*0.88),ex.def.inc);
+    if(d>=topW)d=Math.max(0,stepLoad(topW,-1,ex));
+    return d;
+  }
+  let b=snapW(topW*0.88,ex.def.inc);
+  if(b>=topW&&topW>inc)b=stepLoad(topW,-1,ex);
+  return Math.max(inc,b);
+}
+function styledSetTarget(nl,wkIdx){
+  if(!nl)return 0;
+  if(nl.style==='topback'){
+    return wkIdx===0?(nl.topW!==undefined?nl.topW:nl.w):(nl.backW!==undefined?nl.backW:(Array.isArray(nl.perSet)&&nl.perSet.length>1?nl.perSet[nl.perSet.length-1]:nl.w));
+  }
+  if(Array.isArray(nl.perSet)&&nl.perSet.length){
+    return nl.perSet[wkIdx]!==undefined?nl.perSet[wkIdx]:nl.perSet[nl.perSet.length-1];
+  }
+  return nl.w||0;
+}
+function progStyleRec(exId,curStyle){
+  const ex=EXBY[exId];
+  const rec=(ex&&typeof PTCoach!=='undefined'&&PTCoach.recommendStyle)?PTCoach.recommendStyle(ex,prof()):null;
+  return {rec,hasRec:!!(rec&&rec.style&&rec.style!==curStyle)};
+}
+function progStyleBtnHTML(exId,stId,cls,extraStyle){
+  const ex=EXBY[exId]||{n:exId};
+  const psRec=progStyleRec(exId,stId);
+  const lbl=progStyleTag(stId);
+  const ttl=psRec.hasRec?('Coach recommends '+psRec.rec.name+' — tap to review'):'Change progression style';
+  const al='Progression style '+lbl+' for '+ex.n+(psRec.hasRec?' — Coach recommends '+psRec.rec.name:'');
+  return '<button type="button" class="'+cls+(psRec.hasRec?' has-rec':'')+'"'+(extraStyle?' style="'+extraStyle+'"':'')+' onclick="G.openProgStyle(\''+exId+'\')" title="'+escA(ttl)+'" aria-label="'+escA(al)+'">'+(psRec.hasRec?'<span class="rxstyle-dot" aria-hidden="true"></span>':'')+lbl+'</button>';
+}
 function openProgStyle(exId){
   const ex=EXBY[exId];if(!ex)return;
   const cur=(S.progStyle&&S.progStyle[exId])||'double';
@@ -2944,9 +2987,10 @@ function openProgStyle(exId){
   const order=['double','topback','dynamic','repgoal'];
   openModal('<div class="grab"></div><h2>'+esc(ex.n)+'</h2>'
     +'<div class="shsub">Choose how this lift progresses session to session.</div>'
-    +'<div class="card" style="margin-bottom:10px;border-color:color-mix(in srgb,var(--volt) 35%,var(--line))">'
-      +'<div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--volt)">Coach pick · '+esc(rec.name)+'</div>'
-      +'<div style="font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45">'+esc(rec.reason)+'</div>'
+    +'<div class="card" style="margin-bottom:10px;border-color:color-mix(in srgb,var(--volt) 35%,var(--line));display:flex;align-items:center;justify-content:space-between;gap:10px">'
+      +'<div style="min-width:0;flex:1"><div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--volt)">Coach pick · '+esc(rec.name)+'</div>'
+      +'<div style="font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45">'+esc(rec.reason)+'</div></div>'
+      +(rec.style!==cur?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.setProgStyle(\''+exId+'\',\''+rec.style+'\')">Apply</button>':'<span class="rxstyle" style="flex:0 0 auto">Active ✓</span>')
     +'</div>'
     +order.map(id=>{
       const meta=PTCoach.PROG_STYLES[id],on=cur===id,isRec=rec.style===id;
@@ -2985,7 +3029,7 @@ function rxRows(rid){
     const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(px.id):nextLoad(px.id);
     const stId=nl.style||'double';
     const held=!!nl.override;
-    const stBtn='<button type="button" class="rxstyle" style="margin-left:6px" onclick="G.openProgStyle(\''+px.id+'\')" aria-label="Progression style '+progStyleTag(stId)+' for '+escA(ex.n)+'">'+progStyleTag(stId)+'</button>';
+    const stBtn=progStyleBtnHTML(px.id,stId,'rxstyle','margin-left:6px');
     const backSub=(stId==='topback'&&nl.backW!==undefined&&Math.abs(nl.backW-nl.w)>1e-9)
       ?('<div style="font-size:10px;color:var(--dim);font-weight:700;text-align:right">back '+loadLbl(ex,nl.backW)+'</div>'):'';
     return '<div class="rxrow"><span class="rxn">'+esc(ex.n)+stBtn+'<div class="rxr">'+esc(nl.note)+'</div></span>'
@@ -6435,14 +6479,16 @@ function adjustAfterSet(en,ex,st,k){
   const dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
   let wk=0;for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;
   const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
-  const defW=(nl.perSet&&nl.perSet[wk]!==undefined)?nl.perSet[wk]:nl.w;
+  const defW=styledSetTarget(nl,wk);
   const adj=en.adj,fromR=adj?adj.r:dd.min,fromW=adj?adj.w:defW;
   if(st.r>=fromR)return false;                        /* met the target — nothing to fix */
   if(Math.abs(st.w-fromW)>stepKg(dd)+0.001)return false;   /* dialled their own load */
   const near=(fromR-st.r)<=1;
   const w2=near?fromW:(isBwEx(ex)?stepLoad(fromW,-1,ex):Math.max(stepLoad(fromW,-1,ex),stepKg(dd)));
+  const isTbTop=((en.style||(S.progStyle&&S.progStyle[en.id]))==='topback')&&wk===0;
+  const backW2=isTbTop?topbackDropW(ex,w2):w2;
   en.adj={w:w2,r:st.r,at:k,fromW:fromW,fromR:fromR,near:near};
-  en.sets.forEach((s2,j)=>{if(j>k&&!s2.done&&countsVol(s2)){s2.w=w2;s2.r=st.r;}});
+  en.sets.forEach((s2,j)=>{if(j>k&&!s2.done&&countsVol(s2)){s2.w=isTbTop?Math.min(s2.w,backW2):w2;s2.r=st.r;}});
   return true;
 }
 function syncEntryPr(en){
@@ -6466,7 +6512,7 @@ function setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,nw,pvDate){
     return '<span class="deltachip new">BEST</span>';
   }
   if(Math.abs(st.w-tgtW)>0.001){
-    return '<span class="deltachip rec" title="Recommended '+loadLbl(ex,tgtW)+' · tap + or - to take it">REC<br>'+compactW(ex,tgtW)+'</span>';
+    return '<button type="button" class="deltachip rec" onclick="G.takeRec('+i+','+k+')" title="Tap to set '+escA(loadLbl(ex,tgtW))+'">REC<br>'+compactW(ex,tgtW)+'</button>';
   }
   if(prevSet){
     return '<span class="deltachip eq" style="opacity:.55" title="Last session: '+loadLbl(ex,prevSet.w)+' × '+prevSet.r+'">'+compactW(ex,prevSet.w)+'×'+prevSet.r+'</span>';
@@ -6490,7 +6536,7 @@ function patchSetUI(i,k,opts){
     let prevSet=null,wk=0;
     if(!isWarm(st)){for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;prevSet=prevWork[wk]||null;}
     const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
-    const setTgtW=(!isWarm(st)&&nl.perSet&&nl.perSet[wk]!==undefined)?nl.perSet[wk]:nl.w;
+    const setTgtW=(!isWarm(st))?styledSetTarget(nl,wk):nl.w;
     dv.innerHTML=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,setTgtW,pv?pv.sd:null);
   }
   if(opts.fromCheck){
@@ -7035,7 +7081,7 @@ function vSession(){
     h+='<div class="rxbar">'
       +'<span class="rxpill rxtgt" title="'+(adj?'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor':'Prescribed rep range for '+esc(ex.n))+'">'
         +(adj?'<b>'+dd.s+'×'+adj.r+'</b>':'<b>'+dd.s+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
-      +'<button type="button" class="rxpill rxstyle" onclick="G.openProgStyle(\''+en.id+'\')" aria-label="Progression style '+progStyleTag(stId)+' for '+escA(ex.n)+'">'+progStyleTag(stId)+'</button>'
+      +progStyleBtnHTML(en.id,stId,'rxpill rxstyle','')
       +(bwf
         ?'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+loadLbl(ex,tgtW)+'</b></span>'
         :'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+fw(tgtW)+'</b> '+wl()+(db?' ea':'')+'</span>')
@@ -7066,7 +7112,7 @@ function vSession(){
       const isWu=isWarm(st);
       const wIdx=isWu?0:wkIdx;
       const prevSet=isWu?null:(prevWork[wkIdx++]||null);
-      const rowTgtW=(!isWu&&!adj&&Array.isArray(nl.perSet)&&nl.perSet[wIdx]!==undefined)?nl.perSet[wIdx]:nw;
+      const rowTgtW=(!isWu&&!adj)?styledSetTarget(nl,wIdx):nw;
       const chip=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,rowTgtW,pv?pv.sd:null);
       const kd=kindOf(st),rv=hasRir(st)?st.rir:null,em=rv!==null?effortMeta(rv):null;
       h+='<div class="setrow'+(st.done?' done':'')+(isWu?' wu':'')+'" data-row="'+i+'-'+k+'">'
@@ -10544,12 +10590,18 @@ const PTCoach = (function () {
     var sets = [];
     for (var i = 0; i < n; i++) {
       var sp = nl.setPlan && (nl.setPlan[i] || nl.setPlan[nl.setPlan.length - 1]);
-      var w = sp ? sp.w : nl.w;
+      var w = nl.style === 'topback'
+        ? (i === 0 ? (nl.topW !== undefined ? nl.topW : nl.w) : (nl.backW !== undefined ? nl.backW : nl.w))
+        : (sp ? sp.w : nl.w);
       var r = dd.max;
       if (sp && (nl.style === 'topback' || nl.style === 'dynamic')) {
         r = (cfg && (cfg.min || cfg.max)) ? clamp(sp.r, dd.min, dd.max) : sp.r;
       }
-      sets.push({ w: w, r: r, done: false });
+      var stRow = { w: w, r: r, done: false };
+      if (nl.style === 'topback' && i >= 1 && nl.topW !== undefined && Math.abs(w - nl.topW) > 1e-9) {
+        stRow.k = 'back';
+      }
+      sets.push(stRow);
     }
     var out = { id: exId, sets: sets, _pr: false, style: nl.style || 'double' };
     if (cfg && cfg.ss) out.ss = cfg.ss;
@@ -11177,6 +11229,16 @@ const PTCoach = (function () {
     var wantRir = ctx.prof().rir;
     var rir = ctx.setRirOf(st, en);
     var nextStepW = bwf ? ctx.stepLoad(st.w, 1, ex) : (ctx.snapW(st.w + inc, d.inc) <= st.w * 1.10 + 1e-9 ? ctx.snapW(st.w + inc, d.inc) : st.w);
+    var stStyle = en.style || (ctx.S && ctx.S.progStyle && ctx.S.progStyle[en.id]) || 'double';
+    var curWkIdx = 0;
+    for (var ci = 0; ci < k; ci++) if (!ctx.isWarm((en.sets || [])[ci])) curWkIdx++;
+    var isTbTop = stStyle === 'topback' && curWkIdx === 0 && st.w > 0;
+    var tbBackW = st.w;
+    if (isTbTop) {
+      tbBackW = bwf ? ctx.snapW(Math.max(0, st.w * 0.88), d.inc) : Math.max(inc, ctx.snapW(st.w * 0.88, d.inc));
+      if (tbBackW >= st.w && st.w > inc) tbBackW = bwf ? Math.max(0, ctx.stepLoad(st.w, -1, ex)) : Math.max(inc, ctx.stepLoad(st.w, -1, ex));
+    }
+    var tbBackR = Math.min(d.max + 2, Math.max(d.min + 1, d.max));
     var remWork = [];
     for (var j = k + 1; j < (en.sets || []).length; j++) {
       var s2 = en.sets[j];
@@ -11207,6 +11269,18 @@ const PTCoach = (function () {
 
     var crushedMax = (st.r > d.max) || (st.r >= d.max && rir !== null && rir >= wantRir + 2);
     if (crushedMax && hasMore) {
+      if (isTbTop) {
+        return {
+          kind: 'beat_max',
+          tone: 'push',
+          title: 'Crushed top set on Set ' + (k + 1),
+          message: 'Top set beat ' + d.max + ' ' + ctx.repWord(ex) + ' — drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for Set ' + nextNum + ' back-offs' + (nextStepW > st.w + 1e-9 ? ' (top set steps to ' + ctx.loadLbl(ex, nextStepW) + ' next time).' : '.'),
+          setIndex: k,
+          suggestedW: tbBackW,
+          suggestedR: tbBackR,
+          suggestedKind: 'back'
+        };
+      }
       var canBump = nextStepW > st.w + 1e-9;
       return {
         kind: 'beat_max',
@@ -11223,6 +11297,7 @@ const PTCoach = (function () {
 
     if ((rir === 0 || st.k === 'fail') && hasMore) {
       var dropOne = bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc));
+      if (isTbTop && tbBackW < dropOne) dropOne = tbBackW;
       var restSec = (en._cfg && en._cfg.rest) || d.rest;
       return {
         kind: 'early_failure',
@@ -11231,12 +11306,24 @@ const PTCoach = (function () {
         message: 'Set ' + (k + 1) + ' went to 0 RIR — rest full ' + restSec + 's or switch Set ' + nextNum + ' to a ' + ctx.loadLbl(ex, dropOne) + ' back-off set.',
         setIndex: k,
         suggestedW: dropOne,
-        suggestedR: d.min,
+        suggestedR: isTbTop ? tbBackR : d.min,
         suggestedKind: 'back'
       };
     }
 
     if (rir !== null && rir >= wantRir + 2 && hasMore) {
+      if (isTbTop) {
+        return {
+          kind: 'reserve_high',
+          tone: 'push',
+          title: 'Top set moved fast',
+          message: rir + ' RIR left room on Set ' + (k + 1) + ' — drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for crisp back-offs on Set ' + nextNum + '.',
+          setIndex: k,
+          suggestedW: tbBackW,
+          suggestedR: tbBackR,
+          suggestedKind: 'back'
+        };
+      }
       return {
         kind: 'reserve_high',
         tone: 'push',
@@ -11303,14 +11390,26 @@ const PTCoach = (function () {
         var curWorkScore = ctx.repLoad(en.id, st.w) * st.r;
         var prevWorkScore = ctx.repLoad(en.id, prevSt.w, prev.sd) * prevSt.r;
         if (curWorkScore > prevWorkScore + 0.01) {
+          if (isTbTop) {
+            return {
+              kind: 'beat_last',
+              tone: 'positive',
+              title: 'Ahead of last session',
+              message: 'Top set beat last time (' + ctx.loadLbl(ex, prevSt.w) + ' × ' + prevSt.r + ') — drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for crisp back-off sets on Set ' + nextNum + '.',
+              setIndex: k,
+              suggestedW: tbBackW,
+              suggestedR: tbBackR,
+              suggestedKind: 'back'
+            };
+          }
           return {
             kind: 'beat_last',
             tone: 'positive',
             title: 'Ahead of last session',
             message: 'Set ' + (k + 1) + ' beat last time (' + ctx.loadLbl(ex, prevSt.w) + ' × ' + prevSt.r + ') — carry that rhythm into Set ' + nextNum + '.',
             setIndex: k,
-            suggestedW: st.w,
-            suggestedR: d.max
+            suggestedW: null,
+            suggestedR: null
           };
         }
       }
@@ -11788,7 +11887,22 @@ const G={
     closeModal();rerender();
     toast(n+' set'+(n===1?'':'s')+' cleared · '+ex.n+' stays');
   },
-  addSet(i){const en=sess.entries[i],ex=EXBY[en.id]||{def:{max:12}},dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;const lastS=en.sets[en.sets.length-1]||{w:nextLoad(en.id).w,r:dd.max};en.sets.push({w:lastS.w,r:dd.max,done:false});ui.lastCard=i;rerender()},
+  addSet(i){
+    const en=sess.entries[i],ex=EXBY[en.id]||{def:{max:12,inc:2.5}},dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
+    const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
+    const work=volSets(en.sets);
+    if(stId==='topback'&&work.length>=1){
+      const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,'topback'):nextLoad(en.id);
+      const topRef=work[0].w||nl.topW||nl.w;
+      const bw=topRef>0&&Math.abs(topRef-(nl.topW||nl.w))>1e-9?topbackDropW(ex,topRef):styledSetTarget(nl,work.length);
+      const sp=nl.setPlan&&nl.setPlan[nl.setPlan.length-1];
+      en.sets.push({w:bw,r:(sp&&!en._cfg)?sp.r:dd.max,done:false,k:'back'});
+    }else{
+      const lastS=en.sets[en.sets.length-1]||{w:nextLoad(en.id).w,r:dd.max};
+      en.sets.push({w:lastS.w,r:dd.max,done:false});
+    }
+    ui.lastCard=i;rerender();
+  },
   delSet(i){const en=sess.entries[i];const st=en.sets[en.sets.length-1];if(!st)return;if(st.done&&!confirm('Drop the last set?'))return;en.sets.pop();ui.lastCard=i;syncEntryPr(en);rerender()},
   /* delete a specific set, from the set's own menu — the last set is protected so
      an exercise can never be left as an empty shell by accident */
@@ -11808,6 +11922,21 @@ const G={
     saveSess();
     playSfx('tick');
     if(!patchSetUI(i,k,{bump:f}))rerender();
+  },
+  takeRec(i,k){
+    const en=sess&&sess.entries[i],st=en&&en.sets&&en.sets[k],ex=en&&EXBY[en.id];
+    if(!st||!ex||st.done||isWarm(st))return;
+    let wk=0;for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;
+    const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
+    const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,stId):nextLoad(en.id);
+    const tgtW=en.adj?en.adj.w:styledSetTarget(nl,wk);
+    st.w=tgtW;
+    if(stId==='topback'&&wk>=1&&!st.k&&nl.topW!==undefined&&tgtW<nl.topW)st.k='back';
+    ui.lastCard=i;
+    saveSess();
+    playSfx('tick');
+    if(!patchSetUI(i,k,{bump:'w'}))rerender();
+    toast('Set '+(k+1)+' set to '+loadLbl(ex,st.w));
   },
   /* Type the weight you actually have. The steppers only walk this exercise's
        own grid (`def.inc`), and a real rack is not on it: dumbbells come in 2 kg
@@ -13068,18 +13197,24 @@ const G={
     PTCoach.setProgStyle(S,exId,valid);
     if(sess&&Array.isArray(sess.entries)){
       const nl=PTCoach.nextLoadStyled(exId,valid||'double');
+      const effStyle=nl.style||'double';
+      const ex=EXBY[exId];
       sess.entries.forEach(en=>{
         if(en.id!==exId)return;
-        en.style=nl.style||'double';
+        en.style=effStyle;
         if(!en.adj){
+          const firstWork=en.sets.find(countsVol);
+          const customTop=effStyle==='topback'&&firstWork&&firstWork.w>0&&(firstWork.done||Math.abs(firstWork.w-(nl.topW||nl.w))>1e-9)?firstWork.w:null;
           let wk=0;
           en.sets.forEach(st=>{
             if(!countsVol(st))return;
-            const w=(nl.perSet&&nl.perSet[wk]!==undefined)?nl.perSet[wk]:nl.w;
+            const w=(customTop!==null&&wk>=1)?topbackDropW(ex,customTop):styledSetTarget(nl,wk);
             const sp=nl.setPlan&&(nl.setPlan[wk]||nl.setPlan[nl.setPlan.length-1]);
             if(!st.done){
               st.w=w;
-              if(sp&&!en._cfg)st.r=(nl.style==='topback'||nl.style==='dynamic')?sp.r:(EXBY[exId].def.max);
+              if(sp&&!en._cfg)st.r=(effStyle==='topback'||effStyle==='dynamic')?sp.r:ex.def.max;
+              if(effStyle==='topback'&&wk>=1&&w<(customTop!==null?customTop:(nl.topW||nl.w)))st.k='back';
+              else if(effStyle!=='topback'&&st.k==='back')delete st.k;
             }
             wk++;
           });
@@ -13257,9 +13392,23 @@ clkInt=setInterval(()=>{
 function mkEntry(id,nOverride,cfg){
   /* Prefill comes from the same RIR-aware engine the card and the Coach show, so
      a fresh row and the NEXT pill can never disagree about the load. */
-  const ex=EXBY[id]||{id:id,n:id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}},sg=nextLoad(id),dd=effDef(ex,cfg),n=nOverride||dd.s;
-  const sets=[];for(let i=0;i<n;i++)sets.push({w:sg.w,r:dd.max,done:false});
-  const out={id,sets,_pr:false};
+  const ex=EXBY[id]||{id:id,n:id,g:'Custom',cat:'Barbell',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:20}};
+  const style=(S.progStyle&&S.progStyle[id])||'double';
+  const sg=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(id,style):nextLoad(id);
+  const dd=effDef(ex,cfg),n=nOverride||dd.s;
+  const sets=[];
+  for(let i=0;i<n;i++){
+    const w=styledSetTarget(sg,i);
+    const sp=sg.setPlan&&(sg.setPlan[i]||sg.setPlan[sg.setPlan.length-1]);
+    let r=dd.max;
+    if(sp&&(sg.style==='topback'||sg.style==='dynamic')){
+      r=(cfg&&(cfg.min||cfg.max))?clamp(sp.r,dd.min,dd.max):sp.r;
+    }
+    const row={w,r,done:false};
+    if(sg.style==='topback'&&i>=1&&sg.topW!==undefined&&Math.abs(w-sg.topW)>1e-9)row.k='back';
+    sets.push(row);
+  }
+  const out={id,sets,_pr:false,style:sg.style||'double'};
   if(cfg&&cfg.ss)out.ss=cfg.ss;
   if(cfg&&(cfg.s||cfg.min||cfg.max||cfg.rest))out._cfg={s:dd.s,min:dd.min,max:dd.max,rest:dd.rest};
   return out;
@@ -13340,9 +13489,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-16a';
+const APP_BUILD='2026-12-16b';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-16b",
+    "date": "2026-12-16",
+    "title": "Back-Off Set Logic & Coach Recommendation Glow",
+    "summary": "Fixes Set 2+ weights, nudges, and added sets on Top Set + Back-Off lifts, makes REC badges one-tap actionable, and adds a pulsing glow when Coach recommends a better progression style.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Top Set + Back-Off Set 2+ weights & nudges",
+        "detail": "Back-off sets now stay properly dropped (-12%) across new sets, repeat sessions, mid-workout style switches, and Set 1 coaching nudges."
+      },
+      {
+        "tag": "NEW",
+        "title": "Coach progression style glow & one-tap REC",
+        "detail": "Style pills glow gently whenever Coach recommends a better progression style for that lift, and tapping a REC chip snaps the set straight to the prescribed load."
+      }
+    ]
+  },
   {
     "build": "2026-12-16a",
     "date": "2026-12-16",

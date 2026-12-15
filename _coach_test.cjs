@@ -85,7 +85,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
   'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','lbFormatVal','lbRowSub','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT',
   'ui','splitPickerHTML','splitSessCount',
-  'vGlory','ACHIEVEMENTS','evalAchievements','syncAchievements','leaderboardPanelHTML'];
+  'vGlory','ACHIEVEMENTS','evalAchievements','syncAchievements','leaderboardPanelHTML',
+  'mkEntry','styledSetTarget','topbackDropW','progStyleRec'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3734,8 +3735,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-16a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-16a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-16b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-16b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4258,6 +4259,98 @@ sect('5-TAB NAV, GLORY (50 ACHIEVEMENTS), INNATE PTCOACH V2 TECHNIQUES & NON-SPA
     api.ui.gloryTab = 'rank';
     api.ui.trainTab = 'work';
     api.ui.progTab = 'over';
+    api.saveLS();
+  }
+}
+
+/* ---------- 49. TOP+BACK SET 2+ TARGETS, ONE-TAP REC & COACH STYLE GLOW ---------- */
+sect('TOP+BACK SET 2+ BACK-OFF LOADS, MID-SESSION NUDGES, REC CHIP & RECOMMENDATION GLOW');
+{
+  const live = api.__S;
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origProf = JSON.parse(JSON.stringify(live().profile || api.freshProfile()));
+  const origStyle = JSON.parse(JSON.stringify(live().progStyle || {}));
+  const origDayCfg = JSON.parse(JSON.stringify(live().dayCfg || {}));
+  const origCheckin = live().checkin ? JSON.parse(JSON.stringify(live().checkin)) : null;
+  try {
+    live().split = 'ul4';
+    api.syncRoutinesFromState();
+    live().hist = [{
+      date: api.addDays(api.todayISO(), -3),
+      routineId: 'upper-a',
+      name: 'Upper A',
+      entries: [{ id: 'bench', sets: [{ w: 92.5, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }] }]
+    }];
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, level: 'intermediate', goal: 'hypertrophy', days: 4, rir: 2 });
+    live().progStyle = {};
+    live().checkin = null;
+
+    // 1. Recommendation glow appears when active style differs from Coach pick
+    const recBench = api.PTCoach.recommendStyle(api.EXBY.bench, live().profile);
+    ok(recBench.style === 'topback', 'intermediate bench recommends topback');
+    ok(api.progStyleRec('bench', 'double').hasRec === true, 'progStyleRec flags unapplied Coach pick on double');
+    ok(api.rxRows('upper-a').includes('rxstyle has-rec'), 'rxRows renders .has-rec glow on unapplied progression pill');
+
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    let sess = api.sessRef();
+    const vsDouble = api.vSession();
+    ok(vsDouble.includes('rxpill rxstyle has-rec') && vsDouble.includes('rxstyle-dot'),
+      'live session Bench card glows DOUBLE pill when topback is recommended');
+
+    // 2. Completing Set 1 at 95kg on double, then switching mid-session to topback updates Set 2+ to -12% back-off + removes glow
+    const bIdx = sess.entries.findIndex(e => e.id === 'bench');
+    const bEn = sess.entries[bIdx];
+    bEn.sets[0].w = 95; bEn.sets[0].r = 8;
+    api.G.checkSet(bIdx, 0);
+    api.G.setProgStyle('bench', 'topback');
+    api.G.closeModal();
+    const backExpected = api.topbackDropW(api.EXBY.bench, 95);
+    ok(backExpected === 82.5 && bEn.sets[1].w === 82.5 && bEn.sets[2].w === 82.5 && bEn.sets[1].k === 'back',
+      'switching to topback after Set 1 (95kg) drops Set 2+ to 82.5kg (-12%) with back-off marker');
+    ok(!api.vSession().includes('rxstyle has-rec') || !api.progStyleRec('bench', 'topback').hasRec,
+      'adopting topback removes recommendation glow on Bench');
+
+    // 3. Adding an extra set on topback pre-fills back-off weight with k:"back"
+    api.G.addSet(bIdx);
+    const addedSet = bEn.sets[bEn.sets.length - 1];
+    ok(addedSet.w === 82.5 && addedSet.k === 'back',
+      'G.addSet on topback adds back-off set at 82.5kg with k:"back", not 95kg');
+
+    // 4. midSessionNudge on topback Set 1 recommends back-off weight, never top weight
+    const nBeat = api.PTCoach.midSessionNudge(bEn, bEn.sets[0], 0, api.EXBY.bench);
+    ok(nBeat && nBeat.suggestedW === 82.5 && nBeat.suggestedKind === 'back' && nBeat.message.includes('82.5'),
+      'midSessionNudge after top set recommends 82.5kg (-12%) back-off into Set 2');
+
+    // 5. G.takeRec snaps a mismatched Set 2 back to REC target (82.5kg)
+    bEn.sets[1].w = 95;
+    const vsMismatch = api.vSession();
+    ok(vsMismatch.includes('G.takeRec(' + bIdx + ',1)') && vsMismatch.includes('REC<br>82.5'),
+      'mismatched Set 2 renders tappable REC 82.5 button');
+    api.G.takeRec(bIdx, 1);
+    ok(bEn.sets[1].w === 82.5, 'G.takeRec snaps mismatched Set 2 directly to 82.5kg');
+
+    // 6. mkEntry + buildCoachSession on topback prefill 4 sets cleanly with back-off on Sets 2..4
+    advance(1000);
+    api.G.discard();
+    const mkTB = api.mkEntry('bench', 4);
+    ok(mkTB.style === 'topback' && mkTB.sets[0].w === 95 && mkTB.sets[1].w === 82.5 && mkTB.sets[2].w === 82.5 && mkTB.sets[3].w === 82.5 && mkTB.sets[3].k === 'back',
+      'mkEntry honors topback across 4 sets (95 / 82.5 / 82.5 / 82.5 with k:"back")');
+
+    api.G.editDayCfg('upper-a', 'bench', 's', 4);
+    const built4 = api.PTCoach.buildCoachSession('upper-a');
+    const builtBench = built4.entries.find(e => e.id === 'bench');
+    const builtWork = api.volSets(builtBench.sets);
+    ok(builtWork.length === 4 && builtWork[0].w === 95 && builtWork.slice(1).every(s => s.w === 82.5 && s.k === 'back'),
+      'buildCoachSession with 4 sets puts 82.5kg back-off + k:"back" on Sets 2, 3, and 4');
+  } finally {
+    try { api.G.discard(); } catch (e) {}
+    live().hist = origHist;
+    live().profile = origProf;
+    live().progStyle = origStyle;
+    live().dayCfg = origDayCfg;
+    live().checkin = origCheckin;
+    api.syncRoutinesFromState();
     api.saveLS();
   }
 }
