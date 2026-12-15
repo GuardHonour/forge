@@ -3680,8 +3680,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15g' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15g (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15h' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15h (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4077,6 +4077,18 @@ sect('WARM-UP REST TIMER · short rest between warm-up sets across all lifts');
       try { api.G.discard(); } catch (e) {}
     }
   }
+}
+
+/* ---------- 47. STEPPER CLIPPING & TOUCH HOVER GUARD ---------- */
+sect('STEPPER BUTTON CSS · border clipping and @media (hover:hover) scoping');
+{
+  const cssSrc = fs.readFileSync('index.html', 'utf8');
+  ok(/\.stepbox\{[^}]*overflow:hidden/.test(cssSrc),
+    '.stepbox enforces overflow:hidden so +/- fills clip cleanly to rounded corners');
+  ok(/\.stepbtn\{[^}]*min-height:0/.test(cssSrc) && !/\.stepbtn\{[^}]*min-height:\s*(?:25|30|34|36|38|44)px/.test(cssSrc),
+    '.stepbtn does not override inner frame height with outer box min-height');
+  ok(/@media\s*\(hover:hover\)\s*and\s*\(pointer:fine\)\{[^}]*\.stepbtn:hover/.test(cssSrc),
+    '.stepbtn:hover is scoped inside @media (hover:hover) and (pointer:fine) so mobile taps never stick');
 }
 
 console.log('\n==============================');

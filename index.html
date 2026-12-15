@@ -252,7 +252,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .sess-deck .setidx{padding:1px 6px;font-size:10px;line-height:1.25;border-radius:5px;white-space:nowrap;flex:0 0 auto}
 .sess-deck .deltachip{padding:1px 6px;font-size:9.5px;line-height:1.25}
 .sess-deck .stepbox{height:36px;border-radius:9px}
-.sess-deck .stepbtn{min-height:36px;width:27px;font-size:15px}
+.sess-deck .stepbtn{width:27px;font-size:15px}
 .sess-deck .stepval{font-size:14.5px}
 .sess-deck .chk{width:36px;height:36px;border-radius:9px}
 .sess-deck .chk svg{width:16px;height:16px}
@@ -261,7 +261,6 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .sess-deck .xcard.xcard-dense .setrow{padding:3px 6px;margin-top:3px;gap:2px 5px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 36px}
 .sess-deck .xcard.xcard-dense .setrow:last-of-type{margin-bottom:3px}
 .sess-deck .xcard.xcard-dense .stepbox{height:34px}
-.sess-deck .xcard.xcard-dense .stepbtn{min-height:34px}
 .sess-deck .xcard.xcard-dense .stepval{font-size:14px}
 .sess-deck .xcard.xcard-dense .chk{width:36px;height:34px}
 .sess-deck .xcard.xcard-dense .xcard-foot{margin-top:4px;padding-top:5px}
@@ -272,7 +271,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .xcard-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line)}
 .set-seg{display:inline-flex;align-items:center;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);overflow:hidden;flex:0 0 auto}
 .set-seg button{min-width:26px;height:100%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mut);padding:0 4px}
-.set-seg button:hover:not(:disabled){color:var(--volt);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.set-seg button:focus-visible{outline:2px solid var(--volt);outline-offset:-2px}
 .set-seg button:disabled{opacity:.3;pointer-events:none}
 .set-seg span{font-size:11px;font-weight:700;color:var(--dim);padding:0 5px;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:30px}
 .xmore-pill{margin-left:auto}
@@ -303,7 +302,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .ss-combined .rir-inrow{min-height:18px;padding:1px 5px;font-size:9px}
 .sess-deck .ss-subrow{margin-top:2px;padding:2px 4px;background:var(--card);border:1px solid var(--line);border-radius:8px;grid-template-columns:26px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
 .sess-deck .ss-subrow .stepbox{height:30px;border-radius:7px}
-.sess-deck .ss-subrow .stepbtn{min-height:30px;width:22px;font-size:13.5px}
+.sess-deck .ss-subrow .stepbtn{width:22px;font-size:13.5px}
 .sess-deck .ss-subrow .stepval{font-size:13px}
 .sess-deck .ss-subrow .chk{width:32px;height:30px;border-radius:7px}
 .sess-deck .ss-subrow .chk svg{width:14px;height:14px}
@@ -323,7 +322,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .ss-combined.ss-dense .ss-rhead{margin-bottom:1px}
 .ss-combined.ss-dense .rir-inrow{min-height:16px;padding:0 5px;font-size:9px}
 .ss-combined.ss-dense .ss-subrow{margin-top:2px;padding:2px 4px;grid-template-columns:24px minmax(0,1.22fr) minmax(0,1fr) 30px;gap:3px}
-.ss-combined.ss-dense .ss-subrow .stepbox,.ss-combined.ss-dense .ss-subrow .stepbtn,.ss-combined.ss-dense .ss-subrow .chk,.ss-combined.ss-dense .ss-rowtag{height:25px;min-height:25px}
+.ss-combined.ss-dense .ss-subrow .stepbox,.ss-combined.ss-dense .ss-subrow .chk,.ss-combined.ss-dense .ss-rowtag{height:25px;min-height:25px}
 .ss-combined.ss-dense .ss-subrow .chk{width:30px}
 .ss-combined.ss-dense .ss-rowtag{width:24px;font-size:10px}
 .ss-combined.ss-dense .ss-subrow .stepval{font-size:12.5px}
@@ -421,18 +420,22 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 .deltachip.eq{color:var(--dim);background:var(--card2)}
 .deltachip.new{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .deltachip.rec{color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,transparent);border:1px dashed color-mix(in srgb,var(--volt) 45%,transparent)}
-.stepbox{background:var(--card2);border:1px solid var(--line2);border-radius:11px;height:44px;display:flex;align-items:center;min-width:0}
+.stepbox{background:var(--card2);border:1px solid var(--line2);border-radius:11px;height:44px;display:flex;align-items:center;min-width:0;overflow:hidden}
 [data-theme="paper"] .stepbox{background:var(--card)}
 .step-w{grid-area:w}
 .step-r{grid-area:r}
 .stepbox.dirty{border-color:var(--volt)}
-.stepbtn{width:32px;height:100%;min-height:44px;display:grid;place-items:center;color:var(--mut);font-weight:800;font-size:17px;flex:0 0 auto;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer;background:none;border:0;transition:color .12s,background .12s}
-.stepbtn:hover{color:var(--volt);background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.stepbtn:active{color:var(--volt);background:color-mix(in srgb,var(--volt) 16%,transparent)}
+.stepbtn{width:32px;height:100%;min-height:0;align-self:stretch;display:grid;place-items:center;color:var(--mut);font-weight:800;font-size:17px;line-height:1;flex:0 0 auto;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer;background:none;border:0;border-radius:0;transition:color .12s,background .12s}
+.stepbtn:focus-visible{outline:2px solid var(--volt);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){
+  .stepbtn:hover{color:var(--volt);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .set-seg button:hover:not(:disabled){color:var(--volt);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .chk:hover{border-color:var(--volt);color:var(--volt)}
+}
+.stepbtn:active,.set-seg button:active:not(:disabled){color:var(--volt);background:color-mix(in srgb,var(--volt) 16%,transparent)}
 .stepval{flex:1;min-width:0;text-align:center;font-family:var(--font-display),system-ui,sans-serif;font-weight:600;font-size:16px;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer}
 .stepval small{font-size:9px;color:var(--dim);font-family:var(--font-body),system-ui,sans-serif;font-weight:700;margin-left:2px;letter-spacing:.02em}
 .chk{grid-area:chk;width:44px;height:44px;border-radius:11px;border:1.5px solid var(--line2);background:var(--card2);display:grid;place-items:center;color:transparent;transition:all .15s;flex:0 0 auto}
-.chk:hover{border-color:var(--volt);color:var(--volt)}
 .chk.on{background:var(--volt);border-color:var(--volt);color:var(--on-volt);box-shadow:0 2px 10px color-mix(in srgb,var(--volt) 30%,transparent)}
 .chk svg{width:18px;height:18px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
@@ -444,7 +447,7 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 .ecols{display:grid;grid-template-columns:18px minmax(0,1.15fr) minmax(0,1fr) 26px 26px 24px;gap:5px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-bottom:2px}
 .erow{display:grid;grid-template-columns:18px minmax(0,1.15fr) minmax(0,1fr) 26px 26px 24px;gap:5px;align-items:center;margin-top:6px}
 .erow .stepbox{height:38px}
-.erow .stepbtn{width:26px;min-height:38px;font-size:15px}
+.erow .stepbtn{width:26px;font-size:15px}
 .erow .stepval{font-size:14px}
 .eidx{font-size:11px;color:var(--dim);font-weight:700;text-align:center}
 .ekind{font-size:10.5px;font-weight:800;text-align:center;cursor:pointer;border-radius:6px;padding:5px 0;color:var(--dim);border:1px solid var(--line);background:var(--card2)}
@@ -12665,9 +12668,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15g';
+const APP_BUILD='2026-12-15h';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-15h",
+    "date": "2026-12-15",
+    "title": "Cleaner Stepper Buttons",
+    "summary": "Fixes + and - stepper hover backgrounds bleeding outside rounded borders or sticking after taps on mobile.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Crisp + / - stepper button clipping",
+        "detail": "Clipped stepper button fills inside the rounded stepper border, aligned button height to the inner frame, and prevented sticky hover states on touchscreens."
+      }
+    ]
+  },
   {
     "build": "2026-12-15g",
     "date": "2026-12-15",
