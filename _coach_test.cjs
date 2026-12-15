@@ -3735,8 +3735,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-16b' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-16b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-16c' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-16c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4343,6 +4343,31 @@ sect('TOP+BACK SET 2+ BACK-OFF LOADS, MID-SESSION NUDGES, REC CHIP & RECOMMENDAT
     const builtWork = api.volSets(builtBench.sets);
     ok(builtWork.length === 4 && builtWork[0].w === 95 && builtWork.slice(1).every(s => s.w === 82.5 && s.k === 'back'),
       'buildCoachSession with 4 sets puts 82.5kg back-off + k:"back" on Sets 2, 3, and 4');
+
+    // 7. Suppress redundant 0-RIR / topback nudges when Set 2+ are already back-offs
+    live().progStyle = { ohp: 'topback' };
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sessOhp = api.sessRef();
+    sessOhp.entries.unshift(api.mkEntry('ohp'));
+    const ohpEn = sessOhp.entries[0];
+    ohpEn.sets[0].w = 60; ohpEn.sets[0].r = 8;
+    ohpEn.sets[1].w = 52.5; ohpEn.sets[1].k = 'back';
+    ohpEn.sets[2].w = 52.5; ohpEn.sets[2].k = 'back';
+    api.G.checkSet(0, 0);
+    api.G.setSetRirQuick(0, 0, 0);
+    const nRedundant = api.PTCoach.midSessionNudge(ohpEn, ohpEn.sets[0], 0, api.EXBY.ohp);
+    ok(nRedundant && nRedundant.quiet === true && !ohpEn._nudge && !api.vSession().includes('switch Set 2 to a 52.5'),
+      '0-RIR on TOP+BACK suppresses redundant "switch Set 2 to 52.5kg back-off" banner when Set 2+ are already back-offs');
+
+    // Double progression at 0 RIR still surfaces actionable back-off prompt
+    ohpEn.style = 'double';
+    live().progStyle = { ohp: 'double' };
+    ohpEn.sets[1] = { w: 60, r: 8, done: false };
+    ohpEn.sets[2] = { w: 60, r: 8, done: false };
+    api.G.setSetRirQuick(0, 0, 0);
+    ok(ohpEn._nudge && ohpEn._nudge.kind === 'early_failure' && !ohpEn._nudge.quiet && api.vSession().includes('G.applyNudge(0)'),
+      '0-RIR on heavy flat sets still surfaces actionable back-off Apply button');
   } finally {
     try { api.G.discard(); } catch (e) {}
     live().hist = origHist;

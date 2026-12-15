@@ -11246,19 +11246,26 @@ const PTCoach = (function () {
     }
     var hasMore = remWork.length > 0;
     var nextNum = hasMore ? (remWork[0].idx + 1) : null;
+    var tbAlreadyBack = hasMore && remWork.every(function (x) { return x.set.w <= tbBackW + 1e-6 && x.set.k === 'back'; });
 
     if (st.r < d.min) {
       var near = (d.min - st.r) <= 1;
       var easeW = near ? st.w : (bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(ctx.stepLoad(st.w, -1, ex), inc));
       var boW = near ? easeW : (bwf ? easeW : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc)));
+      if (isTbTop && !near && tbBackW < boW) boW = tbBackW;
+      var floorTargetW = near ? easeW : boW;
+      var alreadyEased = hasMore && remWork.every(function (x) { return x.set.w <= floorTargetW + 1e-6 && (near || x.set.k === 'back'); });
       return {
         kind: 'missed_floor',
         tone: 'ease',
+        quiet: alreadyEased,
         title: near ? 'Just short of rep floor' : 'Below rep floor — switch to back-offs',
         message: hasMore
-          ? (near
-              ? 'Hold ' + ctx.loadLbl(ex, st.w) + ' and match ' + st.r + ' ' + ctx.repWord(ex) + ' on Set ' + nextNum + '.'
-              : 'Drop to ' + ctx.loadLbl(ex, boW) + ' back-off sets on Set ' + nextNum + ' aiming for ' + Math.max(d.min, st.r) + '+ ' + ctx.repWord(ex) + ' so quality stays high.')
+          ? (alreadyEased
+              ? ctx.loadLbl(ex, floorTargetW) + (near ? ' target is queued on Set ' + nextNum + '.' : ' back-off sets are already queued from Set ' + nextNum + '.')
+              : (near
+                  ? 'Hold ' + ctx.loadLbl(ex, st.w) + ' and match ' + st.r + ' ' + ctx.repWord(ex) + ' on Set ' + nextNum + '.'
+                  : 'Drop to ' + ctx.loadLbl(ex, boW) + ' back-off sets on Set ' + nextNum + ' aiming for ' + Math.max(d.min, st.r) + '+ ' + ctx.repWord(ex) + ' so quality stays high.'))
           : 'Short of the ' + d.min + '-' + ctx.repWord(ex) + ' floor today — hold or ease one step next session.',
         setIndex: k,
         suggestedW: near ? easeW : boW,
@@ -11273,8 +11280,9 @@ const PTCoach = (function () {
         return {
           kind: 'beat_max',
           tone: 'push',
+          quiet: tbAlreadyBack,
           title: 'Crushed top set on Set ' + (k + 1),
-          message: 'Top set beat ' + d.max + ' ' + ctx.repWord(ex) + ' — drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for Set ' + nextNum + ' back-offs' + (nextStepW > st.w + 1e-9 ? ' (top set steps to ' + ctx.loadLbl(ex, nextStepW) + ' next time).' : '.'),
+          message: 'Top set beat ' + d.max + ' ' + ctx.repWord(ex) + ' — ' + (tbAlreadyBack ? ctx.loadLbl(ex, tbBackW) + ' (-12%) back-offs are queued next' : 'drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for Set ' + nextNum + ' back-offs') + (nextStepW > st.w + 1e-9 ? ' (top set steps to ' + ctx.loadLbl(ex, nextStepW) + ' next time).' : '.'),
           setIndex: k,
           suggestedW: tbBackW,
           suggestedR: tbBackR,
@@ -11299,6 +11307,19 @@ const PTCoach = (function () {
       var dropOne = bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc));
       if (isTbTop && tbBackW < dropOne) dropOne = tbBackW;
       var restSec = (en._cfg && en._cfg.rest) || d.rest;
+      var alreadyBacked = remWork.every(function (x) { return x.set.w <= dropOne + 1e-6 && x.set.k === 'back'; });
+      if (alreadyBacked) {
+        return {
+          kind: 'early_failure',
+          tone: 'manage',
+          quiet: true,
+          title: 'Max-effort set logged',
+          message: 'Remaining sets are already set to ' + ctx.loadLbl(ex, dropOne) + ' back-offs — take your full ' + restSec + 's rest.',
+          setIndex: k,
+          suggestedW: null,
+          suggestedR: null
+        };
+      }
       return {
         kind: 'early_failure',
         tone: 'manage',
@@ -11316,8 +11337,9 @@ const PTCoach = (function () {
         return {
           kind: 'reserve_high',
           tone: 'push',
+          quiet: tbAlreadyBack,
           title: 'Top set moved fast',
-          message: rir + ' RIR left room on Set ' + (k + 1) + ' — drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for crisp back-offs on Set ' + nextNum + '.',
+          message: rir + ' RIR left room on Set ' + (k + 1) + ' — ' + (tbAlreadyBack ? ctx.loadLbl(ex, tbBackW) + ' (-12%) back-offs are queued on Set ' + nextNum + '.' : 'drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for crisp back-offs on Set ' + nextNum + '.'),
           setIndex: k,
           suggestedW: tbBackW,
           suggestedR: tbBackR,
@@ -11394,8 +11416,9 @@ const PTCoach = (function () {
             return {
               kind: 'beat_last',
               tone: 'positive',
+              quiet: tbAlreadyBack,
               title: 'Ahead of last session',
-              message: 'Top set beat last time (' + ctx.loadLbl(ex, prevSt.w) + ' × ' + prevSt.r + ') — drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for crisp back-off sets on Set ' + nextNum + '.',
+              message: 'Top set beat last time (' + ctx.loadLbl(ex, prevSt.w) + ' × ' + prevSt.r + ') — ' + (tbAlreadyBack ? ctx.loadLbl(ex, tbBackW) + ' (-12%) back-offs are queued on Set ' + nextNum + '.' : 'drop to ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) for crisp back-off sets on Set ' + nextNum + '.'),
               setIndex: k,
               suggestedW: tbBackW,
               suggestedR: tbBackR,
@@ -13489,9 +13512,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-16b';
+const APP_BUILD='2026-12-16c';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-16c",
+    "date": "2026-12-16",
+    "title": "Cleaner Back-Off Coaching Without Redundant Alerts",
+    "summary": "Suppresses mid-session back-off nudges whenever your upcoming sets are already set to back-off weights, keeping active workout cards clean.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "No redundant back-off prompts on Top+Back lifts",
+        "detail": "Logging 0 RIR or hitting a top set no longer tells you to switch Set 2 to a back-off weight when Set 2 is already a back-off set."
+      }
+    ]
+  },
   {
     "build": "2026-12-16b",
     "date": "2026-12-16",
