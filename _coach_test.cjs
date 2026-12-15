@@ -86,7 +86,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','lbFormatVal','lbRowSub','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT',
   'ui','splitPickerHTML','splitSessCount',
   'vGlory','ACHIEVEMENTS','evalAchievements','syncAchievements','leaderboardPanelHTML',
-  'mkEntry','styledSetTarget','topbackDropW','progStyleRec'];
+  'mkEntry','styledSetTarget','topbackDropW','progStyleRec',
+  'recomputeAdj','restAlertsOn'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3735,8 +3736,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-16c' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-16c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-16d' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-16d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4374,6 +4375,85 @@ sect('TOP+BACK SET 2+ BACK-OFF LOADS, MID-SESSION NUDGES, REC CHIP & RECOMMENDAT
     live().profile = origProf;
     live().progStyle = origStyle;
     live().dayCfg = origDayCfg;
+    live().checkin = origCheckin;
+    api.syncRoutinesFromState();
+    api.saveLS();
+  }
+}
+
+/* ---------- 50. UNTICK ADJ RECOMPUTATION & BACKGROUND REST PUSH ALERTS ---------- */
+sect('UNTICK EN.ADJ RECOMPUTATION, NEXT-SET COPY & OPTION B BACKGROUND REST PUSH ALERTS');
+{
+  const live = api.__S;
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origProf = JSON.parse(JSON.stringify(live().profile || api.freshProfile()));
+  const origStyle = JSON.parse(JSON.stringify(live().progStyle || {}));
+  const origCheckin = live().checkin ? JSON.parse(JSON.stringify(live().checkin)) : null;
+  try {
+    live().split = 'ul4';
+    api.syncRoutinesFromState();
+    live().hist = [{
+      date: api.addDays(api.todayISO(), -3),
+      routineId: 'upper-a',
+      name: 'Upper A',
+      entries: [{ id: 'bench', sets: [{ w: 92.5, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }] }]
+    }];
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, level: 'intermediate', goal: 'hypertrophy', days: 4, rir: 2 });
+    live().progStyle = { bench: 'topback' };
+    live().checkin = null;
+
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sess = api.sessRef();
+    const bIdx = sess.entries.findIndex(e => e.id === 'bench');
+    const bEn = sess.entries[bIdx];
+
+    // Complete Set 1 (95 x 3, missed 5-rep floor) -> adj at=0, S2/S3 = 82.5 x 3 (92.5 * 0.88 -> 82.5)
+    bEn.sets[0].w = 95; bEn.sets[0].r = 3;
+    api.G.checkSet(bIdx, 0);
+    ok(bEn.adj && bEn.adj.at === 0 && bEn.adj.w === 82.5 && bEn.sets[1].w === 82.5 && bEn.sets[2].w === 82.5 && bEn.sets[1].r === 3,
+      'Set 1 miss on TOP+BACK adjusts S2 & S3 to 82.5kg x 3 (at: 0)');
+
+    // Complete Set 2 (82.5 x 1, real miss of 3-rep floor) -> adj shifts to at=1, 80kg x 1
+    bEn.sets[1].r = 1;
+    api.G.checkSet(bIdx, 1);
+    ok(bEn.adj && bEn.adj.at === 1 && bEn.adj.w === 80, 'Set 2 miss shifts en.adj.at to 1 at 80kg');
+
+    // Untick Set 2 -> en.adj MUST revert to Set 1 (at: 0, 82.5kg x 3), focusing advice on next up Set 2
+    api.G.checkSet(bIdx, 1);
+    const vsAfterUntick2 = api.vSession();
+    ok(bEn.adj && bEn.adj.at === 0 && bEn.adj.w === 82.5 && !vsAfterUntick2.includes('Set 2 missed'),
+      'unticking Set 2 recomputes en.adj back to Set 1 and never claims Set 2 missed');
+    ok(vsAfterUntick2.includes('next up Set 2 at <b>3 reps @ 82.5 kg</b>'),
+      'unticking Set 2 directs coaching advice specifically to next up Set 2');
+
+    // Untick Set 1 -> en.adj clears completely and restores S2/S3 to 82.5kg x 8
+    api.G.checkSet(bIdx, 0);
+    ok(!bEn.adj && bEn.sets[1].w === 82.5 && bEn.sets[1].r === 8 && bEn.sets[2].w === 82.5,
+      'unticking Set 1 clears en.adj completely and restores S2/S3 back-off preset (82.5kg x 8)');
+
+    // Option B Background Rest Push Alerts checks
+    ok(api.restAlertsOn() === false, 'restAlertsOn() defaults to false (strictly opt-in)');
+    ok(api.BAK_KEEP.includes('restPush'), 'BAK_KEEP preserves restPush preference');
+
+    api.openSettings();
+    ok(els['#ovl'].innerHTML.includes('Background rest alerts') && els['#ovl'].innerHTML.includes('G.setRestAlerts(true)'),
+      'Settings modal exposes Background rest alerts opt-in toggle');
+    api.G.openRestHud();
+    ok(els['#ovl'].innerHTML.includes('Background push alert') && els['#ovl'].innerHTML.includes('G.setRestAlerts(true)'),
+      'Rest HUD modal exposes Background push alert opt-in toggle');
+    api.G.closeModal();
+
+    const swSrc = fs.readFileSync('sw.js', 'utf8');
+    ok(swSrc.includes("addEventListener('push'") && swSrc.includes("addEventListener('notificationclick'") && swSrc.includes('showNotification'),
+      'sw.js implements push & notificationclick handlers with OS notification display');
+    const htmlFetchCount = (fs.readFileSync('index.html', 'utf8').match(/\bfetch\s*\(/g) || []).length;
+    ok(htmlFetchCount === 1, 'index.html preserves strictly 1 fetch() call inside lbFetch (' + htmlFetchCount + ')');
+  } finally {
+    try { api.G.discard(); } catch (e) {}
+    live().hist = origHist;
+    live().profile = origProf;
+    live().progStyle = origStyle;
     live().checkin = origCheckin;
     api.syncRoutinesFromState();
     api.saveLS();

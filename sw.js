@@ -32,7 +32,7 @@
  * BUILD must be bumped in step with APP_BUILD in index.html. Bumping it deletes every older cache
  * on activate, which is what makes an update actually land.
  */
-const BUILD = '2026-12-16c';
+const BUILD = '2026-12-16d';
 const CACHE = 'forge-' + BUILD;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './favicon-96.png'];
@@ -183,5 +183,43 @@ self.addEventListener('fetch', (e) => {
     } catch (err) {
       return new Response('', { status: 504 });
     }
+  })());
+});
+
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let data = {};
+    try {
+      if (e.data) data = e.data.json();
+    } catch (err) {
+      try { data = { body: e.data ? e.data.text() : '' }; } catch (e2) {}
+    }
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (list.some((c) => c.focused && c.visibilityState === 'visible')) return;
+    } catch (err) {}
+    const title = String(data.title || 'Rest over · next set');
+    const body = String(data.body || 'Time to start your next set in FORGE');
+    await self.registration.showNotification(title, {
+      body,
+      icon: './icon-192.png',
+      badge: './favicon-96.png',
+      tag: 'forge-rest',
+      renotify: true,
+      vibrate: [120, 60, 120],
+      data: { url: './index.html' }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const appWin = list.find((c) => !String(c.url || '').includes('fix-guide')) || list[0];
+      if (appWin && 'focus' in appWin) return appWin.focus();
+    } catch (err) {}
+    if (self.clients && self.clients.openWindow) return self.clients.openWindow('./index.html');
   })());
 });

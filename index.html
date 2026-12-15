@@ -1526,6 +1526,7 @@ let clkInt=null;
    graceful no-op wherever Web Audio or navigator.wakeLock is unavailable. */
 const restChimeOn=()=>!(S&&S.restChime===false);
 const wakeLockOn=()=>!(S&&S.wakeLock===false);
+const restAlertsOn=()=>!!(S&&S.restPush===true);
 const sfxOn=()=>!(S&&S.sfx===false);
 let __actx=null,__wl=null,__wlReq=false,__lastTickSfx=0,__lastPip=null;
 function getAudioCtx(){
@@ -6040,10 +6041,67 @@ function boom(multi){
       if(p.a>0){al=true;x.globalAlpha=p.a;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.rot+t*.06);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);x.restore()}}
     if(al&&t<150)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
 }
+let __pushSub=null,__pushKey='';
+function b64UrlToU8(s){
+  const p=String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+  const pad=p+'='.repeat((4-(p.length%4))%4);
+  const raw=atob(pad),u=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+  return u;
+}
+async function ensurePushSub(){
+  if(!restAlertsOn())return null;
+  if(typeof Notification==='undefined'||Notification.permission!=='granted')return null;
+  let reg=__swReg;
+  if(!reg&&typeof navigator!=='undefined'&&navigator.serviceWorker&&navigator.serviceWorker.ready){
+    try{reg=await navigator.serviceWorker.ready}catch(e){}
+  }
+  if(!reg||!reg.pushManager)return null;
+  try{
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      if(!__pushKey){
+        const kr=await lbFetch('/api/push/key');
+        if(kr&&kr.publicKey)__pushKey=kr.publicKey;
+      }
+      if(!__pushKey)return null;
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64UrlToU8(__pushKey)});
+    }
+    __pushSub=sub?(sub.toJSON?sub.toJSON():JSON.parse(JSON.stringify(sub))):null;
+    return __pushSub;
+  }catch(e){return null}
+}
+async function scheduleRestPush(sec,label){
+  if(!restAlertsOn())return;
+  try{
+    const sub=await ensurePushSub();
+    if(!sub||!sub.endpoint)return;
+    await lbFetch('/api/push/schedule',{method:'POST',body:{subscription:sub,delaySec:Math.max(5,Math.min(900,Math.round(sec||60))),label:String(label||'REST').slice(0,48)}});
+  }catch(e){}
+}
+async function cancelRestPush(){
+  try{
+    let sub=__pushSub;
+    if(!sub&&__swReg&&__swReg.pushManager){
+      try{const s=await __swReg.pushManager.getSubscription();if(s)sub=s.toJSON?s.toJSON():JSON.parse(JSON.stringify(s));}catch(e){}
+    }
+    if(!sub||!sub.endpoint)return;
+    await lbFetch('/api/push/cancel',{method:'POST',body:{endpoint:sub.endpoint}});
+  }catch(e){}
+}
+function showLocalRestNotif(label){
+  if(!restAlertsOn()||typeof Notification==='undefined'||Notification.permission!=='granted')return;
+  const clean=String(label||'').trim();
+  const body=(clean&&clean!=='REST'&&clean!=='REST TIMER')?(clean+' · Time for your next set'):'Time to start your next set in FORGE';
+  if(__swReg&&typeof __swReg.showNotification==='function'){
+    __swReg.showNotification('Rest over · next set',{body,icon:'./icon-192.png',badge:'./favicon-96.png',tag:'forge-rest',renotify:true,vibrate:[120,60,120],data:{url:'./index.html'}}).catch(()=>{});
+  }
+}
 function restStart(sec,label){
   __lastPip=null;
   T.total=Math.max(5,sec);T.end=Date.now()+T.total*1000;T.label=label||'REST';
   if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}
+  scheduleRestPush(T.total,T.label);
   if(T.int)clearInterval(T.int);T.int=setInterval(tickT,250);tickT(true);
 }
 function resumeRest(){
@@ -6091,7 +6149,11 @@ function restStop(done){
   if(ht)ht.textContent='0:00';
   const hfg=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('hud-fg'):null;
   if(hfg&&hfg.style)hfg.style.strokeDashoffset='477.5';
-  if(done){safeVibrate([80,60,80]);playRestChime();toast('Rest over · next set')}
+  if(!done){cancelRestPush()}
+  if(done){
+    safeVibrate([80,60,80]);playRestChime();toast('Rest over · next set');
+    if(typeof document!=='undefined'&&document.visibilityState==='hidden')showLocalRestNotif(T.label);
+  }
 }
 
 /* ================= RENDER: SHELL ================= */
@@ -6474,22 +6536,41 @@ function rirNote(nl){
    choice, not a miss the app should override. Re-fires against the adjusted
    target, so a second miss eases further — and never rewrites the set the user
    already did. */
-function adjustAfterSet(en,ex,st,k){
-  if(!countsVol(st))return false;                     /* working sets only */
-  const dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
+function evalAdjustStep(en,ex,st,k,dd,nl,curAdj){
+  if(!countsVol(st))return null;                     /* working sets only */
   let wk=0;for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;
-  const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
   const defW=styledSetTarget(nl,wk);
-  const adj=en.adj,fromR=adj?adj.r:dd.min,fromW=adj?adj.w:defW;
-  if(st.r>=fromR)return false;                        /* met the target — nothing to fix */
-  if(Math.abs(st.w-fromW)>stepKg(dd)+0.001)return false;   /* dialled their own load */
+  const fromR=curAdj?curAdj.r:dd.min,fromW=curAdj?curAdj.w:defW;
+  if(st.r>=fromR)return null;                        /* met the target — nothing to fix */
+  if(Math.abs(st.w-fromW)>stepKg(dd)+0.001)return null;   /* dialled their own load */
   const near=(fromR-st.r)<=1;
   const w2=near?fromW:(isBwEx(ex)?stepLoad(fromW,-1,ex):Math.max(stepLoad(fromW,-1,ex),stepKg(dd)));
   const isTbTop=((en.style||(S.progStyle&&S.progStyle[en.id]))==='topback')&&wk===0;
   const backW2=isTbTop?topbackDropW(ex,w2):w2;
-  en.adj={w:w2,r:st.r,at:k,fromW:fromW,fromR:fromR,near:near};
-  en.sets.forEach((s2,j)=>{if(j>k&&!s2.done&&countsVol(s2)){s2.w=isTbTop?Math.min(s2.w,backW2):w2;s2.r=st.r;}});
+  const adjW=isTbTop?Math.min(styledSetTarget(nl,1),backW2):w2;
+  return {adj:{w:adjW,r:st.r,at:k,fromW:fromW,fromR:fromR,near:near},backW2:backW2,isTbTop:isTbTop};
+}
+function adjustAfterSet(en,ex,st,k){
+  const dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
+  const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
+  const step=evalAdjustStep(en,ex,st,k,dd,nl,en.adj);
+  if(!step)return false;
+  en.adj=step.adj;
+  en.sets.forEach((s2,j)=>{if(j>k&&!s2.done&&countsVol(s2)){s2.w=step.isTbTop?Math.min(s2.w,step.backW2):step.adj.w;s2.r=st.r;}});
   return true;
+}
+function recomputeAdj(en,ex){
+  if(!en||!ex)return;
+  const dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
+  const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
+  let cur=null;
+  (en.sets||[]).forEach((s,idx)=>{
+    if(!s.done||!countsVol(s))return;
+    const step=evalAdjustStep(en,ex,s,idx,dd,nl,cur);
+    if(step)cur=step.adj;
+  });
+  if(cur)en.adj=cur;
+  else delete en.adj;
 }
 function syncEntryPr(en){
   const pv=prevSum(en.id,(sess&&sess.date)||todayISO());
@@ -7037,9 +7118,21 @@ function vSession(){
       }
     }
     const adj=en.adj;
-    if(adj)progLine='Set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor at '+loadLbl(ex,adj.fromW)
-      +' — remaining sets aim at <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>'
-      +(adj.near?'. Same load, a target you just hit.':' — one step easier, so the volume still gets done.');
+    if(adj){
+      const remAdj=(en.sets||[]).map((s,idx)=>({s,idx})).filter(x=>x.idx>adj.at&&!x.s.done&&countsVol(x.s));
+      if(remAdj.length===1){
+        progLine='Set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor at '+loadLbl(ex,adj.fromW)
+          +' — aim for <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b> on Set '+(remAdj[0].idx+1)
+          +(adj.near?'. Same load, a target you just hit.':' — one step easier.');
+      }else if(remAdj.length>=2){
+        progLine='Set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor at '+loadLbl(ex,adj.fromW)
+          +' — next up Set '+(remAdj[0].idx+1)+' at <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>'
+          +(adj.near?' (same load, a target you just hit).':' (one step easier across remaining sets).');
+      }else{
+        progLine='Set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor at '+loadLbl(ex,adj.fromW)
+          +' — adjusted target to <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.';
+      }
+    }
     const doneV=volSets(en.sets.filter(s=>s.done)).reduce((a,s)=>a+repLoad(en.id,s.w,sDate)*s.r,0);
     /* Align working sets against previous working sets so a warm-up ramp never
        shifts LAST row-by-row comparisons out of sync. */
@@ -8478,6 +8571,8 @@ function openSettings(){
   +'<div class="seg"><button class="segb'+(restChimeOn()?' on':'')+'" onclick="G.setRestChime(true)">ON</button><button class="segb'+(!restChimeOn()?' on':'')+'" onclick="G.setRestChime(false)">OFF</button></div></div>'
   +'<div class="setrow-opt"><div><div class="setrow-t">Sound effects &amp; haptics</div><div class="setrow-s">Subtle tactile ticks, completion tone, countdown pips &amp; PR fanfare</div></div>'
   +'<div class="seg"><button class="segb'+(sfxOn()?' on':'')+'" onclick="G.setSfx(true)">ON</button><button class="segb'+(!sfxOn()?' on':'')+'" onclick="G.setSfx(false)">OFF</button></div></div>'
+  +'<div class="setrow-opt"><div><div class="setrow-t">Background rest alerts</div><div class="setrow-s">Push banner when rest ends while using other apps (iOS Home-Screen PWA &amp; Android)</div></div>'
+  +'<div class="seg"><button class="segb'+(restAlertsOn()?' on':'')+'" onclick="G.setRestAlerts(true)">ON</button><button class="segb'+(!restAlertsOn()?' on':'')+'" onclick="G.setRestAlerts(false)">OFF</button></div></div>'
   +'<div class="setrow-opt"><div><div class="setrow-t">Keep screen awake</div><div class="setrow-s">Prevents screen sleep during a live session where supported</div></div>'
   +'<div class="seg"><button class="segb'+(wakeLockOn()?' on':'')+'" onclick="G.setWakeLock(true)">ON</button><button class="segb'+(!wakeLockOn()?' on':'')+'" onclick="G.setWakeLock(false)">OFF</button></div></div></div>'
   +'<div class="card" style="margin-top:10px"><div class="sect-t" style="margin-bottom:10px">THEME</div>'
@@ -8521,7 +8616,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
+const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','restPush','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -12043,12 +12138,34 @@ const G={
     const wasDone=isExDone(en),wasPr=!!en._pr;
     if(st.done){
       const prevNudgeJson=en._nudge?JSON.stringify(en._nudge):'';
+      const prevAdjJson=en.adj?JSON.stringify(en.adj):'';
       if(en._nudge&&en._nudge.setIndex>=k)delete en._nudge;
+      st.done=false;delete st.ts;delete st.rir;delete en.rir;ui.lastCard=i;
+      if(en.adj&&en.adj.at>=k){
+        recomputeAdj(en,ex);
+        const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
+        const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
+        const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,stId):nextLoad(en.id);
+        let wk=0;
+        en.sets.forEach((s2,j)=>{
+          if(!countsVol(s2))return;
+          if(j>k&&!s2.done){
+            if(en.adj){s2.w=en.adj.w;s2.r=en.adj.r;}
+            else{
+              s2.w=styledSetTarget(nl,wk);
+              const sp=nl.setPlan&&(nl.setPlan[wk]||nl.setPlan[nl.setPlan.length-1]);
+              s2.r=(sp&&(stId==='topback'||stId==='dynamic')&&!en._cfg)?sp.r:dd.max;
+            }
+          }
+          wk++;
+        });
+      }
       const nudgeChanged=(en._nudge?JSON.stringify(en._nudge):'')!==prevNudgeJson;
-      st.done=false;delete st.ts;delete st.rir;delete en.rir;ui.lastCard=i;syncEntryPr(en);
+      const adjChanged=(en.adj?JSON.stringify(en.adj):'')!==prevAdjJson;
+      syncEntryPr(en);
       if(__rirPopCtx&&__rirPopCtx.i===i&&__rirPopCtx.k===k)hideRirPop(true);
       const nowDone=isExDone(en),nowPr=!!en._pr;
-      if(!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
+      if(!adjChanged&&!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
       else rerender();
       return;
     }
@@ -12170,7 +12287,11 @@ const G={
       +'<div class="hud-presets">'
         +[[60,'60s'],[90,'90s'],[120,'2:00'],[180,'3:00']].map(([sec,lbl])=>'<button type="button" class="fchip" style="text-align:center" onclick="G.restPreset('+sec+')">'+lbl+'</button>').join('')
       +'</div>'
-      +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:14px" onclick="G.closeModal()">Close</button></div>','restHud');
+      +'<div class="setrow-opt" style="width:100%;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">'
+        +'<div><div class="setrow-t">Background push alert</div><div class="setrow-s">Notify if you leave FORGE while resting</div></div>'
+        +'<div class="seg"><button type="button" class="segb'+(restAlertsOn()?' on':'')+'" onclick="G.setRestAlerts(true)">ON</button><button type="button" class="segb'+(!restAlertsOn()?' on':'')+'" onclick="G.setRestAlerts(false)">OFF</button></div>'
+      +'</div>'
+      +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Close</button></div>','restHud');
   },
   restPreset(sec){
     unlockAudio();
@@ -12280,7 +12401,7 @@ const G={
     toast('Poster generated');
     return false;
   },
-  restAdj(n){if(!T.end)return;unlockAudio();T.end=Math.max(Date.now()+1000,T.end+n*1000);T.total=Math.max(1,Math.round((T.end-Date.now())/1000));if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}tickT(false)},
+  restAdj(n){if(!T.end)return;unlockAudio();T.end=Math.max(Date.now()+1000,T.end+n*1000);T.total=Math.max(1,Math.round((T.end-Date.now())/1000));if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}if(restAlertsOn())scheduleRestPush(T.total,T.label);tickT(false)},
   restSkip(){restStop(false)},
   /* ---- effort (RIR) ----
      Effort is logged on the SET. "5 reps in reserve on set 1, 2 on set 2, none on
@@ -12913,6 +13034,30 @@ const G={
   setUnits(u){S.unit=u;saveLS();applyTheme();rerender();openSettings()},
   setBarKg(v){S.barKg=(v===15?15:20);saveLS();openSettings();toast('Barbell bar · '+(U()==='kg'?S.barKg+' kg':(S.barKg===15?'35 lb':'45 lb')))},
   setRestChime(on){S.restChime=!!on;saveLS();if(on)unlockAudio();openSettings();toast(on?'Rest chime on':'Rest chime muted')},
+  async setRestAlerts(on){
+    if(!on){
+      S.restPush=false;saveLS();cancelRestPush();
+      if(modalOpen()){if(__modalKey==='restHud')G.openRestHud();else if(__modalKey==='settings')openSettings();}
+      toast('Background rest alerts off');return;
+    }
+    if(typeof Notification==='undefined'){
+      toast('Install FORGE to your Home Screen to enable rest alerts','hot');return;
+    }
+    let perm=Notification.permission;
+    if(perm==='default'&&typeof Notification.requestPermission==='function'){
+      try{perm=await Notification.requestPermission();}catch(e){perm='denied';}
+    }
+    if(perm!=='granted'){
+      S.restPush=false;saveLS();
+      if(modalOpen()){if(__modalKey==='restHud')G.openRestHud();else if(__modalKey==='settings')openSettings();}
+      toast('Allow notifications in browser or iOS Settings to enable rest alerts','hot');return;
+    }
+    S.restPush=true;saveLS();
+    const sub=await ensurePushSub();
+    if(T.end&&sub)scheduleRestPush(Math.max(5,Math.round((T.end-Date.now())/1000)),T.label);
+    if(modalOpen()){if(__modalKey==='restHud')G.openRestHud();else if(__modalKey==='settings')openSettings();}
+    toast(sub?'Background rest alerts on (push active)':'Rest alerts on (local fallback)');
+  },
   setSfx(on){S.sfx=!!on;saveLS();if(on)unlockAudio();openSettings();toast(on?'Sound effects & haptics on':'Sound effects muted')},
   setWakeLock(on){S.wakeLock=!!on;saveLS();syncWakeLock();openSettings();toast(on?'Screen wake-lock on':'Screen wake-lock off')},
   setTheme(id){S.theme=id;delete S.accent;saveLS();applyTheme();openSettings();toast(THEMES[id].name+' theme on')},
@@ -13512,9 +13657,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-16c';
+const APP_BUILD='2026-12-16d';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-16d",
+    "date": "2026-12-16",
+    "title": "Background Rest Push Alerts & Accurate Untick Advice",
+    "summary": "Adds opt-in Web Push rest-timer alerts that notify your phone when scrolling other apps, and makes unticking a set recalculate remaining-set coaching cleanly.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Background rest-timer push notifications",
+        "detail": "Enable Rest Alerts inside the rest HUD or Settings to get a push banner on iOS Home-Screen PWA or Android when rest finishes, even outside the app."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Next-set advice updates cleanly when you untick a set",
+        "detail": "Unticking Set 2 recomputes your active missed-floor adjustment and focuses guidance on Set 2 next instead of claiming Set 2 was missed."
+      }
+    ]
+  },
   {
     "build": "2026-12-16c",
     "date": "2026-12-16",

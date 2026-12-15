@@ -1,6 +1,7 @@
-/* FORGE Leaderboards API — Cloudflare Worker + D1
- * Privacy-first opt-in backend: accepts ONLY derived summary metrics, never raw logs.
+/* FORGE Leaderboards & Rest Push API — Cloudflare Worker + D1 + Durable Objects
+ * Privacy-first opt-in backend: accepts ONLY derived summary metrics or timer push endpoints, never raw logs.
  */
+import { DurableObject } from 'cloudflare:workers';
 
 const MAX_BODY_BYTES = 16384;
 const VALID_MUSCLES = new Set([
@@ -295,6 +296,197 @@ function orderSqlForMetric(metric) {
   }
 }
 
+function b64uFromBytes(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function bytesFromB64u(s) {
+  const clean = String(s || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+  if (!clean) return new Uint8Array(0);
+  const pad = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+  const bin = atob(pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function concatBytes(...arrays) {
+  let total = 0;
+  for (const a of arrays) total += a.length;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrays) { out.set(a, off); off += a.length; }
+  return out;
+}
+
+async function encryptWebPush(payloadText, p256dhB64u, authB64u) {
+  const subtle = crypto.subtle;
+  const uaPubRaw = bytesFromB64u(p256dhB64u);
+  const authSecret = bytesFromB64u(authB64u);
+  if (uaPubRaw.length !== 65 || authSecret.length !== 16) throw new Error('Invalid push subscription keys');
+
+  const uaPubKey = await subtle.importKey('raw', uaPubRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const asPair = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPubRaw = new Uint8Array(await subtle.exportKey('raw', asPair.publicKey));
+  const sharedBits = new Uint8Array(await subtle.deriveBits({ name: 'ECDH', public: uaPubKey }, asPair.privateKey, 256));
+
+  const te = new TextEncoder();
+  const sharedKey = await subtle.importKey('raw', sharedBits, 'HKDF', false, ['deriveBits']);
+  const keyInfo = concatBytes(te.encode('WebPush: info\0'), uaPubRaw, asPubRaw);
+  const ikmBits = new Uint8Array(await subtle.deriveBits(
+    { name: 'HKDF', hash: 'SHA-256', salt: authSecret, info: keyInfo },
+    sharedKey,
+    256
+  ));
+
+  const ikmKey = await subtle.importKey('raw', ikmBits, 'HKDF', false, ['deriveBits', 'deriveKey']);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cekKey = await subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: te.encode('Content-Encoding: aes128gcm\0') },
+    ikmKey,
+    { name: 'AES-GCM', length: 128 },
+    false,
+    ['encrypt']
+  );
+  const nonce = new Uint8Array(await subtle.deriveBits(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: te.encode('Content-Encoding: nonce\0') },
+    ikmKey,
+    96
+  ));
+
+  const plaintext = concatBytes(te.encode(payloadText), new Uint8Array([2]));
+  const ciphertext = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv: nonce }, cekKey, plaintext));
+  const hdr = new Uint8Array(21);
+  hdr.set(salt, 0);
+  new DataView(hdr.buffer).setUint32(16, 4096, false);
+  hdr[20] = asPubRaw.length;
+  return concatBytes(hdr, asPubRaw, ciphertext);
+}
+
+async function signVapidJwt(endpoint, subject, privJwkStr) {
+  const subtle = crypto.subtle;
+  const te = new TextEncoder();
+  const header = b64uFromBytes(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64uFromBytes(te.encode(JSON.stringify({
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: subject
+  })));
+  const input = header + '.' + claims;
+  const jwk = JSON.parse(privJwkStr);
+  const key = await subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = new Uint8Array(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, te.encode(input)));
+  return input + '.' + b64uFromBytes(sig);
+}
+
+function validatePushSubscription(sub) {
+  if (!sub || typeof sub !== 'object') return null;
+  const endpoint = String(sub.endpoint || '').trim();
+  let url;
+  try { url = new URL(endpoint); } catch (e) { return null; }
+  if (url.protocol !== 'https:' || endpoint.length > 1024) return null;
+  const keys = sub.keys && typeof sub.keys === 'object' ? sub.keys : null;
+  const p256dh = keys ? String(keys.p256dh || '').trim() : '';
+  const auth = keys ? String(keys.auth || '').trim() : '';
+  try {
+    if (bytesFromB64u(p256dh).length !== 65 || bytesFromB64u(auth).length !== 16) return null;
+  } catch (e) { return null; }
+  return { endpoint, p256dh, auth };
+}
+
+export class RestAlarm extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS pending_alarm (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          endpoint TEXT NOT NULL,
+          p256dh TEXT NOT NULL,
+          auth TEXT NOT NULL,
+          label TEXT NOT NULL,
+          end_at INTEGER NOT NULL
+        )
+      `);
+    });
+  }
+
+  async schedule(data) {
+    this.ctx.storage.sql.exec(
+      'INSERT OR REPLACE INTO pending_alarm (id, endpoint, p256dh, auth, label, end_at) VALUES (1, ?, ?, ?, ?, ?)',
+      data.endpoint,
+      data.p256dh,
+      data.auth,
+      data.label,
+      data.endAt
+    );
+    await this.ctx.storage.setAlarm(data.endAt);
+    return { ok: true, endAt: data.endAt };
+  }
+
+  async cancel() {
+    this.ctx.storage.sql.exec('DELETE FROM pending_alarm WHERE id = 1');
+    await this.ctx.storage.deleteAlarm();
+    return { ok: true };
+  }
+
+  async alarm() {
+    const rows = this.ctx.storage.sql.exec(
+      'SELECT endpoint, p256dh, auth, label, end_at FROM pending_alarm WHERE id = 1'
+    ).toArray();
+    if (!rows.length) return;
+    const row = rows[0];
+    if (!this.env.VAPID_PUBLIC_KEY || !this.env.VAPID_PRIVATE_JWK) {
+      this.ctx.storage.sql.exec('DELETE FROM pending_alarm WHERE id = 1');
+      return;
+    }
+
+    try {
+      const cleanLabel = String(row.label || '').trim();
+      const bodyText = cleanLabel && cleanLabel !== 'REST' && cleanLabel !== 'REST TIMER'
+        ? (cleanLabel + ' · Time for your next set')
+        : 'Time to start your next set in FORGE';
+      const payload = JSON.stringify({
+        title: 'Rest over · next set',
+        body: bodyText,
+        label: cleanLabel || 'REST',
+        endAt: row.end_at
+      });
+      const encrypted = await encryptWebPush(payload, row.p256dh, row.auth);
+      const jwt = await signVapidJwt(
+        row.endpoint,
+        this.env.VAPID_SUBJECT || 'mailto:info@honourguard.com.au',
+        this.env.VAPID_PRIVATE_JWK
+      );
+      const resp = await fetch(row.endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'vapid t=' + jwt + ', k=' + this.env.VAPID_PUBLIC_KEY,
+          'Content-Type': 'application/octet-stream',
+          'Content-Encoding': 'aes128gcm',
+          'TTL': '120',
+          'Urgency': 'high',
+          'Topic': 'forge-rest'
+        },
+        body: encrypted
+      });
+      if (resp.ok || resp.status === 400 || resp.status === 404 || resp.status === 410) {
+        this.ctx.storage.sql.exec('DELETE FROM pending_alarm WHERE id = 1');
+        return;
+      }
+      if (resp.status >= 500 && Date.now() - Number(row.end_at || 0) < 60000) {
+        throw new Error('Push service error ' + resp.status);
+      }
+      this.ctx.storage.sql.exec('DELETE FROM pending_alarm WHERE id = 1');
+    } catch (err) {
+      if (Date.now() - Number(row.end_at || 0) < 60000) throw err;
+      this.ctx.storage.sql.exec('DELETE FROM pending_alarm WHERE id = 1');
+    }
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -306,7 +498,46 @@ export default {
 
     try {
       if (request.method === 'GET' && path === '/health') {
-        return jsonResp(request, { ok: true, service: 'forge-api', version: '1' });
+        return jsonResp(request, { ok: true, service: 'forge-api', version: '2', pushReady: !!(env.VAPID_PUBLIC_KEY && env.REST_ALARM) });
+      }
+
+      if (request.method === 'GET' && path === '/api/push/key') {
+        return jsonResp(request, { ok: true, publicKey: env.VAPID_PUBLIC_KEY || null });
+      }
+
+      if (request.method === 'POST' && path === '/api/push/schedule') {
+        if (!env.REST_ALARM || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) {
+          return errResp(request, 503, 'Push service not configured');
+        }
+        const parsed = await readJsonBody(request);
+        if (parsed.tooLarge) return errResp(request, 413, 'Payload too large');
+        if (parsed.invalid) return errResp(request, 400, 'Invalid JSON body');
+        const sub = validatePushSubscription(parsed.data.subscription);
+        if (!sub) return errResp(request, 400, 'Invalid push subscription');
+        const delaySec = Math.round(num(parsed.data.delaySec, 5, 900));
+        const label = String(parsed.data.label || 'REST').trim().slice(0, 48) || 'REST';
+        const endAt = Date.now() + delaySec * 1000;
+        const stub = env.REST_ALARM.getByName(await sha256Hex(sub.endpoint));
+        await stub.schedule({
+          endpoint: sub.endpoint,
+          p256dh: sub.p256dh,
+          auth: sub.auth,
+          label,
+          endAt
+        });
+        return jsonResp(request, { ok: true, scheduledAt: endAt });
+      }
+
+      if (request.method === 'POST' && path === '/api/push/cancel') {
+        if (!env.REST_ALARM) return jsonResp(request, { ok: true });
+        const parsed = await readJsonBody(request);
+        if (parsed.tooLarge) return errResp(request, 413, 'Payload too large');
+        if (parsed.invalid) return errResp(request, 400, 'Invalid JSON body');
+        const endpoint = String((parsed.data && parsed.data.endpoint) || '').trim();
+        if (!endpoint || endpoint.length > 1024) return errResp(request, 400, 'Endpoint required');
+        const stub = env.REST_ALARM.getByName(await sha256Hex(endpoint));
+        await stub.cancel();
+        return jsonResp(request, { ok: true });
       }
 
       if (request.method === 'POST' && path === '/api/register') {
