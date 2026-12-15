@@ -83,7 +83,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
   'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
   'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
-  'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT',
+  'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','lbFormatVal','lbRowSub','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT',
   'ui','splitPickerHTML','splitSessCount'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
@@ -2522,8 +2522,56 @@ sect('SHARE QR & LEADERBOARDS · offline QR SVG + derived summary stats');
 
     live().lb = { enabled: true, handle: 'IronAlex', token: 'FORGE-TEST-1234-5678-90AB', optedGlobal: true, groups: [{ code: 'AB3K7P', name: 'Crew', memberCount: 2 }] };
     const optInHtml = api.leaderboardHTML();
-    ok(divBalance(optInHtml) === 0 && optInHtml.includes('@IronAlex') && optInHtml.includes('Global') && optInHtml.includes('Friends'),
-      'leaderboardHTML() renders balanced Global/Friends leaderboard view when opted in');
+    ok(divBalance(optInHtml) === 0 && optInHtml.includes('@IronAlex') && optInHtml.includes('Global') && optInHtml.includes('Friends')
+      && optInHtml.includes('onclick="G.lbSyncNow()">Sync</button>'),
+      'leaderboardHTML() renders balanced Global/Friends leaderboard view with top Sync control when opted in');
+
+    /* Verify lbFormatVal matches worker/worker.js rowToProfile() keys for all 13 metrics */
+    const sampleRow = {
+      handle: 'Scheithy', bwKg: 81, vol7d: 21785.2, vol30d: 21785.2, volAll: 115192, volRel30d: 269,
+      streakWeeks: 3, sessions30d: 2, adherencePct: 75, e1Squat: 130, e1Bench: 123.5, e1Deadlift: 180,
+      e1Ohp: 72, e1Pullup: 20, sbdTotal: 253.5, sbdRel: 2.28, topMuscleName: 'Chest', topMuscleSets: 9,
+      muscles: { chest: 9 }
+    };
+    const origUnit = live().unit;
+    live().unit = 'kg';
+    try {
+      ok(api.lbFormatVal(sampleRow, 'vol30') === '21.8k kg',
+        'lbFormatVal reads row.vol30d for 30-Day Volume (' + api.lbFormatVal(sampleRow, 'vol30') + ')');
+      ok(api.lbFormatVal(sampleRow, 'volAll') === '115.2k kg',
+        'lbFormatVal formats All-Time Volume (' + api.lbFormatVal(sampleRow, 'volAll') + ')');
+      ok(api.lbFormatVal(sampleRow, 'volRel') === '269x BW',
+        'lbFormatVal formats Per-BW Volume (' + api.lbFormatVal(sampleRow, 'volRel') + ')');
+      ok(api.lbFormatVal(sampleRow, 'streak') === '3 wk' && api.lbFormatVal(sampleRow, 'consistency') === '2 sess',
+        'lbFormatVal formats streak and consistency');
+      ok(api.lbFormatVal(sampleRow, 'sbd') === '254 kg' && api.lbFormatVal(sampleRow, 'sbdRel') === '2.28x BW',
+        'lbFormatVal formats SBD Total and SBD xBW');
+      ok(api.lbFormatVal(sampleRow, 'squat') === '130 kg'
+        && api.lbFormatVal(sampleRow, 'bench') === '124 kg'
+        && api.lbFormatVal(sampleRow, 'deadlift') === '180 kg'
+        && api.lbFormatVal(sampleRow, 'ohp') === '72 kg'
+        && api.lbFormatVal(sampleRow, 'pullup') === '20 kg',
+        'lbFormatVal formats individual best-lift metrics cleanly');
+      ok(api.lbFormatVal(sampleRow, 'muscle', '') === '9 sets' && api.lbFormatVal(sampleRow, 'muscle', 'chest') === '9 sets',
+        'lbFormatVal formats top muscle and specific muscle sets cleanly');
+
+      /* Schema contract check: every canonical row.* property read by lbFormatVal exists in worker/worker.js rowToProfile */
+      const workerSrc = fs.readFileSync('worker/worker.js', 'utf8');
+      const rtpMatch = workerSrc.match(/function rowToProfile\(row\)\s*\{[\s\S]*?\n\}/);
+      ok(!!rtpMatch, 'worker/worker.js defines rowToProfile');
+      const fnProps = new Set();
+      const fnSrc = api.lbFormatVal.toString();
+      let pm;
+      const re = /row\.([a-zA-Z0-9_]+)/g;
+      while ((pm = re.exec(fnSrc)) !== null) {
+        if (pm[1] !== 'vol30') fnProps.add(pm[1]); /* vol30 is only legacy fallback after vol30d */
+      }
+      const missingProps = [...fnProps].filter(p => !(new RegExp('\\b' + p + '\\b')).test(rtpMatch[0]));
+      ok(missingProps.length === 0,
+        'every canonical row property read by lbFormatVal exists in worker rowToProfile (' + (missingProps.join(', ') || 'ok') + ')');
+    } finally {
+      live().unit = origUnit;
+    }
   } finally {
     live().hist = origHist;
     live().bwLog = origBw;
@@ -3680,8 +3728,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15h' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15h (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15i' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15i (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

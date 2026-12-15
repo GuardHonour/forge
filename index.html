@@ -5382,13 +5382,13 @@ async function lbFetch(path,opts){
 function lbFormatVal(row,metric,muscle){
   if(!row)return '-';
   switch(metric){
-    case 'vol30': return comp(dw(row.vol30||0))+' '+wl();
+    case 'vol30': return comp(dw(row.vol30d!=null?row.vol30d:(row.vol30||0)))+' '+wl();
     case 'volAll': return comp(dw(row.volAll||0))+' '+wl();
     case 'volRel': return (row.bwKg&&row.bwKg>30)?(Math.round((row.volRel30d||0)*10)/10)+'x BW':'-';
     case 'streak': return (row.streakWeeks||0)+' wk';
     case 'consistency': return (row.sessions30d||0)+' sess';
     case 'sbd': return row.sbdTotal?compW(row.sbdTotal):'-';
-    case 'sbdRel': return (row.bwKg&&row.bwKg>30&&row.sbdRel)?(row.sbdRel.toFixed(2)+'x BW'):'-';
+    case 'sbdRel': return (row.bwKg&&row.bwKg>30&&row.sbdRel)?(Number(row.sbdRel).toFixed(2)+'x BW'):'-';
     case 'squat': return row.e1Squat?compW(row.e1Squat):'-';
     case 'bench': return row.e1Bench?compW(row.e1Bench):'-';
     case 'deadlift': return row.e1Deadlift?compW(row.e1Deadlift):'-';
@@ -5537,7 +5537,12 @@ function leaderboardHTML(){
     +'</div></details>'):('<button type="button" class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.lbBackToJoin()">Join with your handle</button>');
 
   return '<div class="grab"></div><h2>Leaderboards</h2>'
-    +'<div class="shsub">'+(joined?('Signed in as @'+esc(lb.handle)+' · summary stats only'):'Global preview · join to post your rank and create Friends groups')+'</div>'
+    +(joined
+      ?('<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">'
+        +'<div class="shsub" style="margin:0">Signed in as @'+esc(lb.handle)+' · summary stats only</div>'
+        +'<button type="button" class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="G.lbSyncNow()">Sync</button>'
+        +'</div>')
+      :'<div class="shsub">Global preview · join to post your rank and create Friends groups</div>')
     +'<div class="seg" style="width:100%;margin-bottom:10px">'
     +'<button type="button" class="segb'+(__lb.scope==='global'?' on':'')+'" style="flex:1" onclick="G.lbSetScope(\'global\')">Global</button>'
     +'<button type="button" class="segb'+(__lb.scope==='group'?' on':'')+'" style="flex:1" onclick="G.lbSetScope(\'group\')">Friends</button>'
@@ -5583,8 +5588,14 @@ function openLeaderboard(opts){
   if(o.groupCode)__lb.groupCode=String(o.groupCode).toUpperCase();
   __lb.err='';
   const lb=lbState();
+  const signedIn=!!(lb.enabled&&lb.token);
+  if(signedIn)__lb.loading=true;
   openModal(leaderboardHTML(),'leaderboard');
-  if((lb.enabled&&lb.token)||__lb.browsePreview)lbLoadBoard();
+  if(signedIn){
+    lbSync({silent:true}).catch(()=>null).then(()=>lbLoadBoard());
+  }else if(__lb.browsePreview){
+    lbLoadBoard();
+  }
 }
 
 async function lbSync(opts){
@@ -11755,7 +11766,7 @@ const G={
   },
   discard(){sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);hideRirPop();closeModal();nav('train',true);toast('Session discarded')},
   openHist(id){ui.histOpen=ui.histOpen===id?null:id;rerender('.histcard[data-hist-id="'+String(id).replace(/"/g,'\\"')+'"]')},
-  delSession(id){if(!confirm('Delete this session permanently?'))return;S.hist=S.hist.filter(s=>s.id!==id);saveLS();rerender();toast('Deleted')},
+  delSession(id){if(!confirm('Delete this session permanently?'))return;S.hist=S.hist.filter(s=>s.id!==id);saveLS();if(S.lb&&S.lb.enabled&&S.lb.token)lbSync({silent:true});rerender();toast('Deleted')},
   /* ---- saved-session editor ---- */
   openSessionEdit,
   editBump(ei,si,f,d){
@@ -11880,7 +11891,7 @@ const G={
     if(i<0){__edit=null;closeModal();rerender();toast('That session is no longer here');return}
     recountSession(w);
     S.hist[i]=w;
-    saveLS();__edit=null;closeModal();rerender();
+    saveLS();if(S.lb&&S.lb.enabled&&S.lb.token)lbSync({silent:true});__edit=null;closeModal();rerender();
     toast('<b>Session updated</b> · '+w.entries.length+' exercises');
   },
   cancelSessionEdit(){
@@ -12668,9 +12679,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15h';
+const APP_BUILD='2026-12-15i';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-15i",
+    "date": "2026-12-15",
+    "title": "Live Leaderboard Scores Fixed",
+    "summary": "Fixes 30-day volume displaying as 0 kg on Global and Friends leaderboards and auto-syncs your latest workouts whenever you open rankings.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "30-day leaderboard volume display",
+        "detail": "Corrected the 30-day volume field lookup so live Global and Friends rankings show real logged tonnage instead of 0 kg."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Automatic sync when opening rankings",
+        "detail": "Opening Leaderboards now syncs your latest sessions and edits automatically, with a quick Sync button at the top of the sheet."
+      }
+    ]
+  },
   {
     "build": "2026-12-15h",
     "date": "2026-12-15",
