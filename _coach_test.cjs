@@ -69,7 +69,7 @@ sandbox.addEventListener = () => {}; sandbox.removeEventListener = () => {};
    fails for the wrong reason. */
 
 const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagToMuscles','setW','muscleVolume','muscleWeekly',
-  'prof','freshProfile','volumeCheck','volumeGaps','landmarks','VLM','volStatus','nextLoad','warmupRamp','rirTrust','e1','e1conf',
+  'prof','freshProfile','volumeCheck','volumeGaps','landmarks','VLM','volStatus','nextLoad','warmupRamp','warmupRestSec','rirTrust','e1','e1conf',
   'bestE1','bestEver','entryVol','impCount','repLoad','exHistory','liftTrend','stallInfo','typicalError','swc','repDrop','e1Range',
   'setRirOf','hasRir','entryRir','loggedRir','RIR_HARD','setHardW','setStats','setCount','repWord','rirHint','vSession',
   'sessionEditHTML','recountSession','modalOpen',
@@ -3680,8 +3680,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15f' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15f (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15g' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15g (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4030,6 +4030,52 @@ sect('SPLIT SELECTOR & RETURNING-USER BANNER · dropdown + split-aware copy');
     live().split = origSplit;
     api.ui.splitMenuOpen = origMenuOpen;
     api.saveLS();
+  }
+}
+
+/* ---------- 46. WARM-UP REST TIMER · short turnaround across all exercises ---------- */
+sect('WARM-UP REST TIMER · short rest between warm-up sets across all lifts');
+{
+  const fakeWu = { sets: [{ k: 'wu', done: false }, { k: 'wu', done: false }, { done: false }] };
+  ok(api.warmupRestSec(fakeWu, 0, 210) === 60 && api.warmupRestSec(fakeWu, 1, 210) === 90,
+    'heavy compound (210s work rest): 60s between warm-ups, 90s before working set 1');
+  ok(api.warmupRestSec(fakeWu, 0, 120) === 45 && api.warmupRestSec(fakeWu, 1, 120) === 75,
+    'secondary compound (120s work rest): 45s between warm-ups, 75s before working set 1');
+  ok(api.warmupRestSec(fakeWu, 0, 75) === 45 && api.warmupRestSec(fakeWu, 1, 75) === 60,
+    'isolation (75s work rest): 45s between warm-ups, 60s before working set 1');
+  ok(api.warmupRestSec(fakeWu, 0, 45) === 45 && api.warmupRestSec(fakeWu, 1, 45) === 45,
+    'short-rest lift (45s): warm-up rest never exceeds working rest');
+
+  try {
+    advance(1000);
+    api.G.startRoutine('ppl-legs');
+    const s = api.sessRef();
+    /* Ensure Back Squat has a heavy enough working load for a full ramp (e.g. 95 kg) */
+    s.entries[0].sets.forEach(st => { st.w = 95; st.r = 8; });
+    api.G.addWarmups(0);
+    const wuCount = api.warmCount(s.entries[0].sets);
+    ok(wuCount >= 3, 'Back Squat warm-up ramp generated (' + wuCount + ' sets)');
+
+    /* First warm-up set (followed by another warm-up) -> 60s WARM-UP · BACK SQUAT */
+    api.G.checkSet(0, 0);
+    ok(api.T.total === 60 && api.T.label === 'WARM-UP · BACK SQUAT',
+      'completing W1 on Back Squat starts 60s warm-up timer (' + api.T.total + 's · ' + api.T.label + ')');
+
+    /* Final warm-up set (followed by working set 1) -> 90s WARM-UP · BACK SQUAT */
+    api.G.checkSet(0, wuCount - 1);
+    ok(api.T.total === 90 && api.T.label === 'WARM-UP · BACK SQUAT',
+      'completing final warm-up before working set 1 starts 90s timer (' + api.T.total + 's · ' + api.T.label + ')');
+
+    /* Working set 1 -> full 210s BACK SQUAT rest */
+    api.G.checkSet(0, wuCount);
+    ok(api.T.total === 210 && api.T.label === 'BACK SQUAT',
+      'completing working set 1 restores full 210s working rest (' + api.T.total + 's · ' + api.T.label + ')');
+  } finally {
+    api.restStop(false);
+    if (api.sessRef()) {
+      advance(1000);
+      try { api.G.discard(); } catch (e) {}
+    }
   }
 }
 

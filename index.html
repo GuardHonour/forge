@@ -2528,6 +2528,16 @@ function warmupRamp(kg,inc){
   steps.forEach(([p,r])=>{const w=snapW(kg*p,inc);if(w>prev&&w<kg){out.push({w:w,r:r});prev=w}});
   return out;
 }
+/* Short, progressive rest between warm-up sets so ramping never triggers a
+   3+ minute working-set countdown. Final warm-up before working set 1 gets
+   slightly more time to load plates; early warm-ups stay quick. */
+function warmupRestSec(en,k,workRest){
+  const base=Number(workRest)||90;
+  const nextSet=en&&en.sets?en.sets.slice(k+1).find(s=>!s.done):null;
+  const toWork=!!(nextSet&&!isWarm(nextSet));
+  if(toWork)return Math.min(base,base>=150?90:(base>=105?75:60));
+  return Math.min(base,base>=150?60:45);
+}
 /* Session internal load (Foster-style): effort x duration. Reported as an
    index of your own trend, never as an absolute or a risk score. */
 function sessionLoad(s,rpe){
@@ -11300,7 +11310,11 @@ const G={
       }
     }else{
       const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
-      restStart(dd.rest,ex.n.toUpperCase());
+      if(isWarm(st)){
+        restStart(warmupRestSec(en,k,dd.rest),'WARM-UP · '+ex.n.toUpperCase());
+      }else{
+        restStart(dd.rest,ex.n.toUpperCase());
+      }
     }
     if(!ssSwitched){
       const nowDone=isExDone(en),nowPr=!!en._pr;
@@ -12651,9 +12665,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15f';
+const APP_BUILD='2026-12-15g';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-15g",
+    "date": "2026-12-15",
+    "title": "Shorter Warm-Up Rest Timers",
+    "summary": "Warm-up sets now run short turnaround timers across every exercise instead of full working-set rest.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Shorter rest between warm-up sets",
+        "detail": "Between warm-up sets the timer now runs 45-60s (60-90s right before working set 1) across all exercises instead of 3+ minutes, and labels the pill WARM-UP."
+      }
+    ]
+  },
   {
     "build": "2026-12-15f",
     "date": "2026-12-15",
