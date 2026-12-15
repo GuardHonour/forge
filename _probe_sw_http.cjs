@@ -147,7 +147,7 @@ let chrome;
     })()`);
     ok(/[?&]fresh=1/.test(after.search), 'an older marker redirects to ?fresh=1 (now at "' + after.search + '")');
     ok(after.marker === NEW_BUILD, 'and the marker is updated to ' + NEW_BUILD + ' (got ' + after.marker + ')');
-    ok(after.tabs === 6, 'the app renders all six tabs over HTTP (' + after.tabs + ')');
+    ok(after.tabs === 5, 'the app renders all five tabs over HTTP (' + after.tabs + ')');
     /* the loop risk: ?fresh=1 must not itself redirect, or the app never settles */
     await sleep(1200);
     const settled = await evaluate(`location.href`);
@@ -236,7 +236,7 @@ let chrome;
           guideCached: /isn.t loading/.test(guideDoc),
           shellIsApp: shellDoc.indexOf("APP_BUILD='${NEW_BUILD}") > -1};
       })()`);
-      ok(doc.isGuide, 'a navigation to fix-guide.html serves the FIX GUIDE (' + doc.tabs + ' nav buttons — the shell has 6)');
+      ok(doc.isGuide, 'a navigation to fix-guide.html serves the FIX GUIDE (' + doc.tabs + ' nav buttons — the shell has 5)');
       ok(doc.guideCached, 'and the guide is cached under its own key, not over the shell');
       ok(doc.shellIsApp, 'the shell cache entry is still the APP — a guide visit did not poison ./index.html');
       await go(ORIGIN + '/index.html'); /* back to the app for the sections below */
@@ -293,7 +293,7 @@ let chrome;
         title:(document.querySelector('h1,.logo,.hd')||{textContent:''}).textContent.trim().slice(0,24),
         bodyLen:document.body.innerHTML.length};
     })()`);
-    ok(offline.tabs === 6, 'OFFLINE: the app still boots from the service-worker cache (' + offline.tabs + ' tabs, ' + offline.bodyLen + ' bytes of DOM)');
+    ok(offline.tabs === 5, 'OFFLINE: the app still boots from the service-worker cache (' + offline.tabs + ' tabs, ' + offline.bodyLen + ' bytes of DOM)');
     ok(offline.marker === NEW_BUILD, 'and it is still the ' + NEW_BUILD + ' build while offline');
   } catch (e) {
     fail('probe threw: ' + e.message);

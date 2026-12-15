@@ -42,30 +42,49 @@
   };
 
   var ID_M4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  var COL_STEEL = [0.58, 0.63, 0.72];
+  var COL_FRAME = [0.24, 0.27, 0.33];
 
   var RIG_FOR_CLIP = {
     /* 4 measured clips (delegated or compatible) */
-    squat:        { bar: true },
-    press:        { bar: true },
-    legext:       { seat: true, back: true },
-    machinepress: { seat: true, back: true },
+    squat:          { bar: true },
+    press:          { bar: true },
+    legext:         { seat: true, back: true },
+    machinepress:   { seat: true, back: true },
     /* 16 Phase-2 Guide clips */
-    bench:        { flatBenchRack: true, bar: true },
-    'incline-db': { inclineBench: true, db: true },
-    deadlift:     { barHeavy: true },
-    rdl:          { barHeavy: true },
-    pullup:       { pullupRig: true },
-    chinup:       { pullupRig: true },
-    row:          { barHeavy: true },
-    pulldown:     { pulldownStation: true, latBar: true, cablePulldown: true },
-    cablerow:     { cablerowStation: true, vHandle: true, cableRow: true },
-    lateral:      { db: true },
-    curl:         { curlBar: true }, /* matches EXS.curl "Barbell Curl"; set {db:true} for dumbbell curl */
-    pushdown:     { cableColumn: true, rope: true, cablePushdown: true },
-    dip:          { dipStation: true },
-    pushup:       { floorMat: true },
-    hipthrust:    { thrustBench: true, barHeavy: true },
-    bulgarian:    { splitBench: true, db: true }
+    bench:          { flatBenchRack: true, bar: true },
+    'incline-db':   { inclineBench: true, db: true },
+    deadlift:       { barHeavy: true },
+    rdl:            { barHeavy: true },
+    pullup:         { pullupRig: true },
+    chinup:         { pullupRig: true },
+    row:            { barHeavy: true },
+    pulldown:       { pulldownStation: true, latBar: true, cablePulldown: true },
+    cablerow:       { cablerowStation: true, vHandle: true, cableRow: true },
+    lateral:        { db: true },
+    curl:           { curlBar: true },
+    pushdown:       { cableColumn: true, rope: true, cablePushdown: true },
+    dip:            { dipStation: true },
+    pushup:         { floorMat: true },
+    hipthrust:      { thrustBench: true, barHeavy: true },
+    bulgarian:      { splitBench: true, db: true },
+    /* 16 Phase-3 Guide clips (36 total 3D movements) */
+    'db-bench':     { flatBenchOnly: true, db: true },
+    'incline-bench':{ inclineBench: true, bar: true },
+    'cable-fly':    { cableDualTower: true, cableFlyL: true, cableFlyR: true },
+    'db-row':       { flatBenchOnly: true, dbRight: true },
+    'facepull':     { cableColumn: true, rope: true, cableFacepull: true },
+    'db-ohp':       { uprightBench: true, db: true },
+    'arnold-press': { uprightBench: true, db: true },
+    'hammer':       { db: true },
+    'skull':        { flatBenchOnly: true, curlBar: true },
+    'db-ext':       { dbMid: true },
+    'front-squat':  { barHeavy: true },
+    'sumo-deadlift':{ barHeavy: true },
+    'legpress':     { legpressMachine: true, legpressSled: true },
+    'legcurl':      { legcurlBench: true, legcurlRoller: true },
+    'calf':         { calfBlock: true, barHeavy: true },
+    'hlr':          { pullupRig: true }
   };
 
   function unitsPerMetre(ch) {
@@ -167,32 +186,121 @@
   /* ------------------------------------------------------------------ equipment meshes */
   function buildBarHeavy(sc) {
     var parts = [];
-    cylX(0, BAR_M.shaft_half_len * sc, BAR_M.shaft_radius * sc, 14, parts);
+    cylX(0, BAR_M.shaft_half_len * sc, BAR_M.shaft_radius * sc, 16, parts);
     [-1, 1].forEach(function (s) {
-      /* Inner 20kg/45lb bumper plate + outer 10kg plate + collar */
-      cylX(s * BAR_M.plate_centre * sc, 0.022 * sc, BAR_M.plate_radius * sc, 20, parts);
-      cylX(s * (BAR_M.plate_centre + 0.055) * sc, 0.016 * sc, 0.175 * sc, 18, parts);
-      cylX(s * (BAR_M.plate_centre + 0.095) * sc, 0.018 * sc, BAR_M.collar_radius * sc, 10, parts);
+      /* Inner sleeve flange + 20kg bumper plate (outer rim + core) + outer 10kg plate + collar */
+      cylX(s * (BAR_M.plate_centre - 0.032) * sc, 0.012 * sc, 0.036 * sc, 12, parts);
+      cylX(s * BAR_M.plate_centre * sc, 0.023 * sc, BAR_M.plate_radius * sc, 24, parts);
+      cylX(s * BAR_M.plate_centre * sc, 0.026 * sc, BAR_M.plate_radius * 0.72 * sc, 20, parts);
+      cylX(s * (BAR_M.plate_centre + 0.056) * sc, 0.017 * sc, 0.175 * sc, 20, parts);
+      cylX(s * (BAR_M.plate_centre + 0.096) * sc, 0.019 * sc, BAR_M.collar_radius * sc, 12, parts);
     });
     return merge(parts);
   }
 
   function buildCurlBar(sc) {
     var parts = [];
-    cylX(0, 0.72 * sc, 0.013 * sc, 14, parts);
+    cylX(0, 0.74 * sc, 0.0135 * sc, 14, parts);
     [-1, 1].forEach(function (s) {
-      cylX(s * 0.44 * sc, 0.018 * sc, 0.145 * sc, 18, parts);
-      cylX(s * 0.48 * sc, 0.014 * sc, 0.024 * sc, 10, parts);
+      cylX(s * 0.41 * sc, 0.010 * sc, 0.030 * sc, 12, parts);
+      cylX(s * 0.45 * sc, 0.020 * sc, 0.145 * sc, 20, parts);
+      cylX(s * 0.495 * sc, 0.015 * sc, 0.024 * sc, 10, parts);
     });
     return merge(parts);
   }
 
   function buildDumbbell(sc) {
     var parts = [];
-    cylX(0, 0.16 * sc, 0.015 * sc, 12, parts); /* handle along local X */
+    cylX(0, 0.175 * sc, 0.015 * sc, 12, parts); /* contoured shaft */
+    cylX(0, 0.068 * sc, 0.018 * sc, 12, parts); /* center knurl grip swell */
     [-1, 1].forEach(function (s) {
-      cylX(s * 0.115 * sc, 0.035 * sc, 0.088 * sc, 12, parts);
+      /* Beveled hex-style dumbbell head (6 sides for crisp studio facets) */
+      cylX(s * 0.120 * sc, 0.036 * sc, 0.092 * sc, 6, parts);
+      cylX(s * 0.120 * sc, 0.041 * sc, 0.072 * sc, 6, parts);
     });
+    return merge(parts);
+  }
+
+  function buildFlatBenchOnly(sc) {
+    var parts = [];
+    var padTop = 30.5, padH = 4.2, padW = 19.0;
+    box([0, padTop - padH / 2, -16.0], [padW / 2, padH / 2, 32.0], parts);
+    box([0, padTop - padH - 1.6, -16.0], [2.4, 1.6, 28.0], parts);
+    box([0, (padTop - padH) / 2, -41.0], [2.4, (padTop - padH) / 2, 2.4], parts);
+    box([0, (padTop - padH) / 2, 9.0], [2.4, (padTop - padH) / 2, 2.4], parts);
+    box([0, 1.3, -41.0], [16.0, 1.3, 2.5], parts);
+    box([0, 1.3, 9.0], [16.0, 1.3, 2.5], parts);
+    return merge(parts);
+  }
+
+  function buildUprightBench(sc) {
+    var parts = [];
+    /* Seat pad under pelvis (y=36 top) + 80° backrest */
+    box([0, 34.0, 2.0], [10.0, 2.0, 11.0], parts);
+    rotBoxX([0, 56.0, -13.0], [9.5, 2.2, 20.0], 80.0, parts);
+    box([0, 17.0, 4.0], [2.4, 17.0, 2.4], parts);
+    box([0, 19.0, -16.0], [2.4, 19.0, 2.4], parts);
+    box([0, 1.2, -6.0], [16.0, 1.2, 24.0], parts);
+    return merge(parts);
+  }
+
+  function buildCableDualTower(sc) {
+    var parts = [];
+    /* Wide twin-post cable crossover frame at z = -4, towers at x = +-62 */
+    [-62.0, 62.0].forEach(function (tx) {
+      box([tx, 82.0, -4.0], [4.5, 82.0, 4.5], parts);
+      box([tx, 1.6, -4.0], [8.5, 1.6, 16.0], parts);
+      cylSeg([tx - 3.0, 112.0, -4.0], [tx + 3.0, 112.0, -4.0], 4.2, 12, parts);
+    });
+    box([0, 164.0, -4.0], [66.5, 2.6, 3.2], parts);
+    return merge(parts);
+  }
+
+  function buildLegpressMachine(sc) {
+    var parts = [];
+    /* 45° angled seat + reclined backrest + Twin slide rails pointing up-forward (+Z, +Y) */
+    rotBoxX([0, 22.0, -12.0], [11.0, 2.4, 12.0], -18.0, parts);
+    rotBoxX([0, 36.0, -34.0], [10.5, 2.4, 19.0], 45.0, parts);
+    box([0, 1.5, 6.0], [22.0, 1.5, 58.0], parts);
+    box([0, 12.0, -24.0], [4.0, 12.0, 4.0], parts);
+    box([0, 32.0, 48.0], [19.0, 32.0, 3.0], parts);
+    [-14.0, 14.0].forEach(function (rx) {
+      cylSeg([rx, 24.0, 4.0], [rx, 78.0, 58.0], 1.7, 10, parts);
+    });
+    return merge(parts);
+  }
+
+  function buildLegpressSled(sc) {
+    var parts = [];
+    /* Slanted footplate centered on local origin (tracks ankle midpoint) + bumper weights */
+    rotBoxX([0, 4.0, 0.0], [18.0, 13.0, 2.2], 45.0, parts);
+    cylX(0, 24.0, 1.5, 10, parts);
+    [-21.0, 21.0].forEach(function (px) { cylX(px, 2.5, 11.5, 14, parts); });
+    return merge(parts);
+  }
+
+  function buildLegcurlBench(sc) {
+    var parts = [];
+    /* Prone bench under hips (z=0) & chest (z=+30), padded slightly sloped */
+    rotBoxX([0, 33.0, 12.0], [11.0, 2.4, 24.0], 6.0, parts);
+    box([0, 16.0, -8.0], [2.4, 16.0, 2.4], parts);
+    box([0, 17.5, 32.0], [2.4, 17.5, 2.4], parts);
+    box([0, 1.3, 12.0], [16.0, 1.3, 26.0], parts);
+    return merge(parts);
+  }
+
+  function buildLegcurlRoller(sc) {
+    var parts = [];
+    cylSeg([-16.0, 0.0, 0.0], [16.0, 0.0, 0.0], 3.8, 14, parts);
+    box([0, 0, -4.0], [1.6, 1.6, 5.0], parts);
+    return merge(parts);
+  }
+
+  function buildCalfBlock(sc) {
+    var parts = [];
+    /* Knurled steel calf raise platform at z = +6 */
+    box([0, 3.0, 6.0], [18.0, 3.0, 8.5], parts);
+    box([0, 0.8, 6.0], [21.0, 0.8, 12.0], parts);
     return merge(parts);
   }
 
@@ -458,7 +566,9 @@
       defineLazyProp(rig, 'curlBar', function () { return buildCurlBar(sc); });
       defineLazyProp(rig, 'db', function () { return buildDumbbell(sc); });
       defineLazyProp(rig, 'flatBenchRack', function () { return buildFlatBenchRack(sc); });
+      defineLazyProp(rig, 'flatBenchOnly', function () { return buildFlatBenchOnly(sc); });
       defineLazyProp(rig, 'inclineBench', function () { return buildInclineBench(sc); });
+      defineLazyProp(rig, 'uprightBench', function () { return buildUprightBench(sc); });
       defineLazyProp(rig, 'thrustBench', function () { return buildThrustBench(sc); });
       defineLazyProp(rig, 'pullupRig', function () { return buildPullupRig(sc); });
       defineLazyProp(rig, 'pulldownStation', function () { return buildPulldownStation(sc); });
@@ -466,10 +576,16 @@
       defineLazyProp(rig, 'cablerowStation', function () { return buildCablerowStation(sc); });
       defineLazyProp(rig, 'vHandle', function () { return buildVHandle(sc); });
       defineLazyProp(rig, 'cableColumn', function () { return buildCableColumn(sc); });
+      defineLazyProp(rig, 'cableDualTower', function () { return buildCableDualTower(sc); });
       defineLazyProp(rig, 'rope', function () { return buildRope(sc); });
       defineLazyProp(rig, 'dipStation', function () { return buildDipStation(sc); });
       defineLazyProp(rig, 'floorMat', function () { return buildFloorMat(sc); });
       defineLazyProp(rig, 'splitBench', function () { return buildSplitBench(sc); });
+      defineLazyProp(rig, 'legpressMachine', function () { return buildLegpressMachine(sc); });
+      defineLazyProp(rig, 'legpressSled', function () { return buildLegpressSled(sc); });
+      defineLazyProp(rig, 'legcurlBench', function () { return buildLegcurlBench(sc); });
+      defineLazyProp(rig, 'legcurlRoller', function () { return buildLegcurlRoller(sc); });
+      defineLazyProp(rig, 'calfBlock', function () { return buildCalfBlock(sc); });
       defineLazyProp(rig, 'cableBank', function () { return buildCableBank(); });
       return rig;
     },
@@ -499,60 +615,91 @@
       var p = ev.fk.p;
       var out = [];
 
-      if (rig.flatBenchRack) out.push({ geo: G.flatBenchRack, matrix: ID_M4.slice() });
-      if (rig.inclineBench) out.push({ geo: G.inclineBench, matrix: ID_M4.slice() });
-      if (rig.thrustBench) out.push({ geo: G.thrustBench, matrix: ID_M4.slice() });
-      if (rig.pullupRig) out.push({ geo: G.pullupRig, matrix: ID_M4.slice() });
-      if (rig.pulldownStation) out.push({ geo: G.pulldownStation, matrix: ID_M4.slice() });
-      if (rig.cablerowStation) out.push({ geo: G.cablerowStation, matrix: ID_M4.slice() });
-      if (rig.cableColumn) out.push({ geo: G.cableColumn, matrix: ID_M4.slice() });
-      if (rig.dipStation) out.push({ geo: G.dipStation, matrix: ID_M4.slice() });
-      if (rig.floorMat) out.push({ geo: G.floorMat, matrix: ID_M4.slice() });
-      if (rig.splitBench) out.push({ geo: G.splitBench, matrix: ID_M4.slice() });
+      if (rig.flatBenchRack) out.push({ geo: G.flatBenchRack, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.flatBenchOnly) out.push({ geo: G.flatBenchOnly, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.inclineBench) out.push({ geo: G.inclineBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.uprightBench) out.push({ geo: G.uprightBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.thrustBench) out.push({ geo: G.thrustBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.pullupRig) out.push({ geo: G.pullupRig, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.pulldownStation) out.push({ geo: G.pulldownStation, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.cablerowStation) out.push({ geo: G.cablerowStation, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.cableColumn) out.push({ geo: G.cableColumn, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.cableDualTower) out.push({ geo: G.cableDualTower, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.dipStation) out.push({ geo: G.dipStation, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.floorMat) out.push({ geo: G.floorMat, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.splitBench) out.push({ geo: G.splitBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.legpressMachine) out.push({ geo: G.legpressMachine, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.legcurlBench) out.push({ geo: G.legcurlBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.calfBlock) out.push({ geo: G.calfBlock, matrix: ID_M4.slice(), color: COL_FRAME });
 
       var wrMid = S.mul(S.add(p.wrL, p.wrR), 0.5);
+      var ankMid = S.mul(S.add(p.ankleL, p.ankleR), 0.5);
 
       if (rig.bar || rig.barHeavy || rig.curlBar) {
         var bm = barTransform(p.wrL, p.wrR);
         if (bm) {
           var bg = rig.barHeavy ? G.barHeavy : (rig.curlBar ? G.curlBar : G.bar);
-          out.push({ geo: bg, matrix: bm });
+          out.push({ geo: bg, matrix: bm, color: COL_STEEL });
         }
       }
       if (rig.db) {
-        if (clipName === 'incline-db') {
+        if (clipName === 'incline-db' || clipName === 'db-bench' || clipName === 'db-ohp' || clipName === 'arnold-press') {
           var lAxis = S.norm(S.sub(p.wrL, p.elbL));
           var rAxis = S.norm(S.sub(p.wrR, p.elbR));
           var bL = orthoBasis(S.cross(lAxis, [0, 0.35, -0.94]));
           var bR = orthoBasis(S.cross(rAxis, [0, -0.35, 0.94]));
-          out.push({ geo: G.db, matrix: basisMatrix(bL[0], bL[1], bL[2], p.wrL) });
-          out.push({ geo: G.db, matrix: basisMatrix(bR[0], bR[1], bR[2], p.wrR) });
+          out.push({ geo: G.db, matrix: basisMatrix(bL[0], bL[1], bL[2], p.wrL), color: COL_STEEL });
+          out.push({ geo: G.db, matrix: basisMatrix(bR[0], bR[1], bR[2], p.wrR), color: COL_STEEL });
         } else {
-          out.push({ geo: G.db, matrix: dbTransform(p.wrL, p.handL, [0, 1, 0]) });
-          out.push({ geo: G.db, matrix: dbTransform(p.wrR, p.handR, [0, 1, 0]) });
+          out.push({ geo: G.db, matrix: dbTransform(p.wrL, p.handL, [0, 1, 0]), color: COL_STEEL });
+          out.push({ geo: G.db, matrix: dbTransform(p.wrR, p.handR, [0, 1, 0]), color: COL_STEEL });
         }
+      }
+      if (rig.dbRight) {
+        out.push({ geo: G.db, matrix: dbTransform(p.wrR, p.handR, [0, 1, 0]), color: COL_STEEL });
+      }
+      if (rig.dbMid) {
+        out.push({ geo: G.db, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid), color: COL_STEEL });
       }
       if (rig.latBar) {
         var lm = barTransform(p.wrL, p.wrR);
-        if (lm) out.push({ geo: G.latBar, matrix: lm });
+        if (lm) out.push({ geo: G.latBar, matrix: lm, color: COL_STEEL });
       }
       if (rig.vHandle) {
-        out.push({ geo: G.vHandle, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid) });
+        out.push({ geo: G.vHandle, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid), color: COL_STEEL });
       }
       if (rig.rope) {
-        out.push({ geo: G.rope, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid) });
+        out.push({ geo: G.rope, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid), color: COL_STEEL });
+      }
+      if (rig.legpressSled) {
+        out.push({ geo: G.legpressSled, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], ankMid), color: COL_STEEL });
+      }
+      if (rig.legcurlRoller) {
+        out.push({ geo: G.legcurlRoller, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, ankMid[1], ankMid[2]]), color: COL_STEEL });
       }
       if (rig.cablePulldown) {
         var cp1 = cableProp(G, [wrMid[0], wrMid[1] + 2.0, wrMid[2]], [0, 148.0, 4.0]);
-        if (cp1) out.push(cp1);
+        if (cp1) { cp1.color = COL_STEEL; out.push(cp1); }
       }
       if (rig.cableRow) {
         var cp2 = cableProp(G, [wrMid[0], wrMid[1], wrMid[2] + 4.0], [0, 47.0, 72.0]);
-        if (cp2) out.push(cp2);
+        if (cp2) { cp2.color = COL_STEEL; out.push(cp2); }
       }
       if (rig.cablePushdown) {
         var cp3 = cableProp(G, [wrMid[0], wrMid[1] + 6.0, wrMid[2]], [0, 148.0, 34.0]);
-        if (cp3) out.push(cp3);
+        if (cp3) { cp3.color = COL_STEEL; out.push(cp3); }
+      }
+      if (rig.cableFacepull) {
+        var cp4 = cableProp(G, wrMid, [0, 134.0, 52.0]);
+        if (cp4) { cp4.color = COL_STEEL; out.push(cp4); }
+      }
+      if (rig.cableFlyL) {
+        var cfL = cableProp(G, p.wrL, [62.0, 112.0, -4.0]);
+        if (cfL) { cfL.color = COL_STEEL; out.push(cfL); }
+      }
+      if (rig.cableFlyR) {
+        var cfR = cableProp(G, p.wrR, [-62.0, 112.0, -4.0]);
+        if (cfR) { cfR.color = COL_STEEL; out.push(cfR); }
       }
 
       return out;

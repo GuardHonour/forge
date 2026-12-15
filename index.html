@@ -642,7 +642,7 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 
 /* ---------- nav ---------- */
 nav#nav{
-  position:sticky;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);
+  position:sticky;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
   background:color-mix(in srgb,var(--bg2) 92%,transparent);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-top:1px solid var(--line);padding:6px 6px calc(10px + var(--sab));
@@ -650,7 +650,7 @@ nav#nav{
 }
 #nav-ind{
   position:absolute;top:0;left:6px;
-  width:calc((100% - 12px) / 6);height:3px;
+  width:calc((100% - 12px) / 5);height:3px;
   pointer-events:none;
   transform:translateX(calc(var(--tab-idx,0) * 100%));
   transition:transform .24s var(--spring);
@@ -660,7 +660,7 @@ nav#nav{
   border-radius:0 0 99px 99px;background:var(--volt);
   box-shadow:0 2px 10px color-mix(in srgb,var(--volt) 45%,transparent);
 }
-.navb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.05em;border-radius:10px;position:relative;transition:color .15s,background .15s}
+.navb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;color:var(--dim);font-size:10.5px;font-weight:700;letter-spacing:.04em;border-radius:10px;position:relative;transition:color .15s,background .15s}
 .navb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .navb.on{color:var(--volt);background:color-mix(in srgb,var(--volt) 8%,transparent)}
 .navb:not(.on):hover{color:var(--mut)}
@@ -840,14 +840,25 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .rirscale{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);font-weight:600;margin-top:6px}
 .confchip{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--mut)}
 
-.lib-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-.lib-acts{width:46px;flex:0 0 auto;border-left:1px dashed var(--line);display:flex;flex-direction:column}
-.lib-act{flex:1;display:grid;place-items:center;color:var(--dim);min-height:36px;font-size:15px;line-height:1;transition:color .15s,background .15s}
-.lib-act:hover{background:color-mix(in srgb,var(--card2) 60%,transparent);color:var(--ink)}
-.lib-act + .lib-act{border-top:1px dashed var(--line)}
-.lib-act.fav.on{color:var(--gold)}
-.lib-act.play{color:var(--volt)}
-.lib-mchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+ .lib-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+ .lib-rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin-bottom:4px;align-items:center}
+ .lib-rail::-webkit-scrollbar{display:none}
+ .lib-rail .fchip{flex:0 0 auto;white-space:nowrap}
+ .lib-sep{width:1px;height:18px;background:var(--line2);flex:0 0 auto;margin:0 2px}
+ .lib-card-wrap{padding:0!important;margin-bottom:9px;display:flex;align-items:stretch;overflow:hidden;position:relative}
+ .lib-catbar{width:4px;flex:0 0 4px;background:var(--line2)}
+ .lib-catbar.cc-barbell{background:#ffb14a}
+ .lib-catbar.cc-dumbbell{background:#5ec8ff}
+ .lib-catbar.cc-machine{background:#c9a7ff}
+ .lib-catbar.cc-cable{background:#ff8fb0}
+ .lib-catbar.cc-calisthenic{background:#7ee08a}
+ .lib-acts{width:42px;flex:0 0 auto;border-left:1px dashed var(--line);display:flex;flex-direction:column}
+ .lib-act{flex:1;display:grid;place-items:center;color:var(--dim);min-height:36px;font-size:15px;line-height:1;transition:color .15s,background .15s}
+ .lib-act:hover{background:color-mix(in srgb,var(--card2) 60%,transparent);color:var(--ink)}
+ .lib-act + .lib-act{border-top:1px dashed var(--line)}
+ .lib-act.fav.on{color:var(--gold)}
+ .lib-act.play{color:var(--volt)}
+ .lib-mchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;padding:9px;border-radius:11px;background:var(--card2);border:1px solid var(--line)}
 .fchip-xs{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:var(--card2);transition:border-color .15s,background .15s,color .15s}
 .fchip-xs:hover{border-color:var(--dim);color:var(--ink)}
 .fchip-xs.on{background:var(--volt);color:var(--on-volt);border-color:var(--volt)}
@@ -1040,6 +1051,38 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
 .lb-check{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mut);margin:10px 0;cursor:pointer}
 .lb-check input{width:17px;height:17px;accent-color:var(--volt);flex:0 0 auto}
 
+/* ---------- glory & 50 achievements ---------- */
+.ach-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ach-rank{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.ach-xpbar{height:8px;border-radius:99px;background:var(--card3);overflow:hidden;margin-top:9px}
+.ach-xpfill{display:block;height:100%;border-radius:99px;background:var(--volt);transition:width .35s var(--ease)}
+.ach-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media(min-width:680px){.ach-grid{grid-template-columns:1fr 1fr}}
+.ach-card{display:flex;flex-direction:column;gap:6px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.ach-card.done{border-color:color-mix(in srgb,var(--volt) 45%,var(--line));background:color-mix(in srgb,var(--volt) 6%,var(--card))}
+.ach-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ach-title{font-weight:700;font-size:13.5px;color:var(--ink);line-height:1.25}
+.ach-tier{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);flex:0 0 auto;background:var(--card2);color:var(--mut)}
+.ach-tier.iron{color:var(--mut);border-color:var(--line2)}
+.ach-tier.steel{color:#5ec8ff;border-color:color-mix(in srgb,#5ec8ff 42%,transparent);background:color-mix(in srgb,#5ec8ff 10%,transparent)}
+.ach-tier.tempered{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.ach-tier.forged{color:var(--volt);border-color:color-mix(in srgb,var(--volt) 48%,transparent);background:color-mix(in srgb,var(--volt) 12%,transparent)}
+[data-theme="paper"] .ach-tier.steel{color:#0b5b8a;border-color:color-mix(in srgb,#0b5b8a 40%,transparent)}
+[data-theme="paper"] .ach-tier.tempered{color:#8a5a00;border-color:color-mix(in srgb,#8a5a00 40%,transparent)}
+[data-theme="paper"] .ach-tier.forged{color:var(--ink);border-color:var(--ink)}
+.ach-desc{font-size:12px;color:var(--mut);line-height:1.4}
+.ach-prog{display:flex;align-items:center;gap:8px;margin-top:2px}
+.ach-track{flex:1;height:5px;border-radius:99px;background:var(--card3);overflow:hidden}
+.ach-fill{display:block;height:100%;border-radius:99px;background:var(--volt)}
+.ach-card:not(.done) .ach-fill{opacity:.55}
+.ach-stat{font-size:10.5px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ach-card.done .ach-stat{color:var(--ink)}
+.pt-cap{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--volt) 45%,transparent);background:color-mix(in srgb,var(--volt) 10%,transparent);color:var(--volt)}
+[data-theme="paper"] .pt-cap{color:var(--ink);border-color:var(--ink)}
+.pt-cap.manage,.pt-cap.recover{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+[data-theme="paper"] .pt-cap.manage,[data-theme="paper"] .pt-cap.recover{color:#8a5a00}
+.ss-rec{border-color:color-mix(in srgb,var(--ss) 45%,var(--line2));background:color-mix(in srgb,var(--ss) 7%,var(--card));margin-bottom:10px}
+
 /* ---------- interactive split dropdown selector ---------- */
 .split-dd{position:relative;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-card);overflow:hidden;transition:border-color .18s}
 .split-dd.open{border-color:color-mix(in srgb,var(--volt) 46%,var(--line2))}
@@ -1160,17 +1203,14 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
     <button class="navb" data-nav="coach" onclick="G.nav('coach')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Coach
     </button>
-    <button class="navb" data-nav="hist" onclick="G.nav('hist')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History
-    </button>
     <button class="navb" data-nav="prog" onclick="G.nav('prog')">
       <svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-6"/><path d="M2 20h20"/></svg>Progress
     </button>
+    <button class="navb" data-nav="glory" onclick="G.nav('glory')">
+      <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Glory
+    </button>
     <button class="navb" data-nav="lib" onclick="G.nav('lib')">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Library
-    </button>
-    <button class="navb" data-nav="plan" onclick="G.nav('plan')">
-      <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H15a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8" transform="translate(0,-3)"/></svg>Plan
     </button>
   </nav>
 </div>
@@ -1284,6 +1324,22 @@ const EXS=[
  {id:'ab-wheel',n:'Ab Wheel Rollout',g:'Core',cat:'Calisthenic',m:['Abs','Core'],m2:['Lats','Shoulders'],eq:'Ab wheel',db:0,bw:1,pattern:'core-anti',cue:'Tuck pelvis and lock ribs down before rolling forward. Extend only as far as your lower back stays flat, then pull back through lats and abs.',def:{s:3,min:8,max:15,rest:90,inc:2.5,start:0}},
  {id:'pallof-press',n:'Cable Pallof Press',g:'Core',cat:'Cable',m:['Abs','Core'],m2:['Shoulders'],eq:'Cable',db:0,pattern:'core-anti',cue:'Stand sideways to a chest-high pulley, press handle straight ahead without letting the cable rotate your torso, hold one beat and return.',def:{s:3,min:10,max:15,rest:60,inc:2.5,start:15}},
  {id:'woodchop',n:'Cable Woodchop',g:'Core',cat:'Cable',m:['Abs','Core'],m2:['Shoulders'],eq:'Cable',db:0,pattern:'core-rot',cue:'High pulley to one side, arms nearly straight, pivot the back foot slightly and rotate your ribcage diagonally across to the opposite hip.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:17.5}},
+ /* ---------- PHASE 4 EXPANSION (15 -> 100 TOTAL) ---------- */
+ {id:'incline-fly',n:'Incline Dumbbell Fly',g:'Chest',cat:'Dumbbell',m:['Upper chest'],m2:['Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'fly',cue:'Bench at 30 degrees, soft 15-degree elbow lock, open wide into a controlled upper-chest stretch and hug bells back above mid-chest.',def:{s:3,min:10,max:15,rest:75,inc:2,start:14}},
+ {id:'low-cable-fly',n:'Low-to-High Cable Fly',g:'Chest',cat:'Cable',m:['Upper chest'],m2:['Front delts'],eq:'Cable',db:0,pattern:'fly',cue:'Pulleys anchored low beside hips, brace tall in split stance, and sweep hands upward in an arc to meet at upper-chest height.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:10}},
+ {id:'db-pullover',n:'Dumbbell Pullover',g:'Back',cat:'Dumbbell',m:['Lats'],m2:['Chest','Triceps'],eq:'Dumbbell + bench',db:0,pattern:'vert-pull',cue:'Shoulder blades resting across a flat bench, soft fixed elbows, stretch one bell smoothly overhead and sweep back over the sternum using the lats.',def:{s:3,min:10,max:15,rest:90,inc:2,start:24}},
+ {id:'meadows-row',n:'Single-Arm Landmine Row',g:'Back',cat:'Barbell',m:['Lats','Mid-back'],m2:['Biceps','Rear delts'],eq:'Barbell + landmine',db:0,pattern:'horiz-pull',cue:'Stand perpendicular to the loaded sleeve end in a braced staggered hinge, grab the sleeve overhand, and drive your elbow back toward the hip.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:35}},
+ {id:'neutral-pulldown',n:'Close-Grip Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Biceps','Mid-back'],eq:'Cable + V-bar',db:0,pattern:'vert-pull',cue:'Neutral V-handle gripped tightly, tall chest with slight lean back, and drive elbows cleanly down toward your front pockets.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'landmine-press',n:'Landmine Press',g:'Shoulders',cat:'Barbell',m:['Front + side delts'],m2:['Upper chest','Triceps','Core'],eq:'Barbell + landmine',db:0,pattern:'vert-push',cue:'Half-kneeling or staggered tall stance, wedge ribs down, and press the bar end forward-upward along its natural shoulder-friendly arc.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:30}},
+ {id:'rear-delt-fly',n:'Bent-Over Rear Delt Fly',g:'Shoulders',cat:'Dumbbell',m:['Rear delts'],m2:['Mid-back'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'rear-delt',cue:'Hinge torso flat near parallel, hang dumbbells beneath shoulders with soft elbows, and sweep arms wide laterally without shrugging traps.',def:{s:3,min:12,max:20,rest:75,inc:2,start:8}},
+ {id:'upright-row',n:'Cable Upright Row',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:['Traps','Front delts'],eq:'Cable + bar',db:0,pattern:'lat-raise',cue:'Wide shoulder-width grip on a low cable bar, keep the bar skating close to your torso, and lead with elbows just to upper-chest height.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
+ {id:'bayesian-curl',n:'Bayesian Cable Curl',g:'Arms',cat:'Cable',m:['Biceps'],m2:['Forearms'],eq:'Cable',db:0,pattern:'bicep-curl',cue:'Step forward facing away from a low pulley so your arm trails behind the torso at rest, then curl purely at the elbow to keep max stretch tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:12.5}},
+ {id:'spider-curl',n:'Spider Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbells (ea) + incline',db:1,imp:2,pattern:'bicep-curl',cue:'Chest anchored over the top of a 45-degree incline bench, let arms hang straight down, and curl smoothly without upper arms drifting back.',def:{s:3,min:10,max:15,rest:75,inc:2,start:10}},
+ {id:'dip-machine',n:'Machine Triceps Dip',g:'Arms',cat:'Machine',m:['Triceps'],m2:['Lower chest','Front delts'],eq:'Machine',db:0,pattern:'dip',cue:'Brace torso upright against backrest with elbows tight beside ribs, press handles down to clean triceps lockout without shrugging shoulders.',def:{s:3,min:10,max:15,rest:90,inc:5,start:55}},
+ {id:'sissy-squat',n:'Sissy Squat',g:'Legs',cat:'Calisthenic',m:['Quads'],m2:['Core'],eq:'Bodyweight',db:0,bw:1,pattern:'squat',cue:'Tall plank from knees to chest, pivot strictly forward over the toes while leaning torso back until knees drive deep forward, then squeeze quads to stand.',def:{s:3,min:10,max:15,rest:90,inc:2,start:0}},
+ {id:'nordic-curl',n:'Nordic Hamstring Curl',g:'Legs',cat:'Calisthenic',m:['Hamstrings'],m2:['Glutes','Core'],eq:'Ankle anchor',db:0,bw:1,pattern:'leg-curl',cue:'Ankles locked solidly, squeeze glutes so hips stay completely extended, and resist falling forward with hamstrings under full control.',def:{s:3,min:5,max:10,rest:120,inc:2,start:0}},
+ {id:'cable-kickback',n:'Cable Glute Kickback',g:'Legs',cat:'Cable',m:['Glutes'],m2:['Hamstrings'],eq:'Cable + ankle cuff',db:0,pattern:'hip-thrust',cue:'Lightly brace torso forward holding the cable frame, keep working leg nearly straight, and sweep heel back squeezing peak glute without lumbar twist.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:15}},
+ {id:'dead-bug',n:'Dead Bug',g:'Core',cat:'Calisthenic',m:['Abs','Core'],m2:['Hip flexors'],eq:'Floor · alternating',db:0,bw:1,pattern:'core-anti',cue:'Flatten low back firmly into the floor with knees over hips and arms tall, then slowly extend opposite arm and heel without ribs lifting.',def:{s:3,min:12,max:20,rest:60,inc:2,start:0}},
 ];
 const BASE_EXS=EXS.slice();
 const EXBY={};
@@ -1440,7 +1496,7 @@ function saveSess(){
   syncWakeLock();
 }
 function loadSess(){try{const v=localStorage.getItem(KEY+'_sess');if(v){const o=JSON.parse(v);if(o&&o.entries){if(!o.date)o.date=isoOf(new Date(o.t0||Date.now()));return o}}}catch(e){}return null}
-const ui={view:'train',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,splitMenuOpen:false,pickQ:'',pickG:'',pickCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
+const ui={view:'train',trainTab:'workout',progTab:'overview',gloryTab:'rank',achFilter:'all',achCat:'All',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,libFiltersOpen:false,splitMenuOpen:false,pickQ:'',pickG:'',pickCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
 const isFav=id=>!!(S&&Array.isArray(S.favs)&&S.favs.indexOf(id)>=0);
 const exNoteOf=id=>(S&&S.exNotes&&typeof S.exNotes[id]==='string')?S.exNotes[id]:'';
 const dayCfgOf=(rid,exId)=>(rid&&exId&&S&&S.dayCfg&&S.dayCfg[rid]&&S.dayCfg[rid][exId])?S.dayCfg[rid][exId]:null;
@@ -3056,6 +3112,18 @@ function vCoach(){
      +'<div><h4>'+esc(a.title)+'</h4><p>'+esc(a.detail)+'</p><div class="why">'+esc(a.why)+'</div></div></div>').join('')+'</div></div>';
   }
   /* balance */
+  h+='<div class="sect"><div class="sect-h"><span class="sect-t">Intensity &amp; techniques</span><span class="sect-s">'+esc((GOALS.filter(g=>g.v===pf.goal)[0]||GOALS[0]).n)+' focus</span></div><div class="card">';
+  const capNow=PTCoach.evaluateCapacity();
+  const ssNext=(ROUTINES[next.next.rid]&&PTCoach.suggestSuperset)?PTCoach.suggestSuperset(ROUTINES[next.next.rid].ex.map(px=>({id:px.id,sets:[{w:0,r:8,done:false}]}))):null;
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'
+    +'<span style="font-weight:700;font-size:13.5px;color:var(--ink)">Coach intensity readiness</span>'
+    +'<span class="pt-cap '+esc(capNow.state)+'">'+esc(capNow.label)+'</span>'
+    +'</div>'
+    +'<div style="font-size:12.5px;color:var(--mut);line-height:1.5">'+esc(capNow.note)+' '
+    +(pf.goal==='strength'?'Strength blocks prioritize progressive warm-ups and heavy top + back-off sets.':(capNow.state==='push'?'When readiness stays high, Coach pairs warm-ups with selective drop or failure finishers on safe accessories.':'Warm-ups prime heavy openers while holding intensity back from unnecessary exhaustion.'))
+    +'</div>'
+    +(ssNext?'<div class="pt-brief-act" style="margin-top:9px"><b>Superset idea ('+esc(next.next.label)+'):</b> Pair <b>'+esc(ssNext.nameA)+'</b> + <b>'+esc(ssNext.nameB)+'</b> — '+esc(ssNext.reason)+'.</div>':'')
+    +'</div></div>';
   h+='<div class="sect"><div class="sect-h"><span class="sect-t">Balance</span><span class="sect-s">last 4 weeks</span></div><div class="card">'
    +d.balance.map(b=>'<div class="kv"><span class="k">'+b.label+'</span><span class="v">'+(b.ratio===null?'—':b.ratio.toFixed(2)+' : 1')+' <span style="color:var(--dim);font-weight:600">· '+b.note+'</span></span></div>').join('')
    +'<div style="font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:9px">This is how your volume happens to be distributed — nothing more. No target ratio for trained lifters is scientifically established, so treat a wide gap as an observation worth a look, not a diagnosis.</div></div></div>';
@@ -4392,7 +4460,68 @@ const DEMO_NEW={
   'woodchop':{setup:'High pulley to one side, arms long, rotate diagonally across to opposite hip.',label:'Cable Woodchop',view:'front',scene:'cableHigh',load:'handle',
     ph:['RETURN','CHOP'],pole:{elb:90,knee:0},poleF:{elb:90,knee:0},toe:-14,
     home:{hip:[100,121],torso:-90,head:-90,wrN:[76,118],wrF:[78,118],anN:[108,181],anF:[92,181]},
-    away:{hip:[100,121],torso:-90,head:-90,wrN:[132,62],wrF:[126,68],anN:[108,181],anF:[92,181]}}
+    away:{hip:[100,121],torso:-90,head:-90,wrN:[132,62],wrF:[126,68],anN:[108,181],anF:[92,181]}},
+  /* ---------- PHASE 4 DEMOS (15 -> 100 TOTAL) ---------- */
+  'incline-fly':{setup:'30-degree incline bench, soft locked elbows, open arms wide into chest stretch.',label:'Incline Dumbbell Fly',view:'side',scene:'benchIncline',load:'db',
+    ph:['OPEN','SQUEEZE'],pole:{elb:140,knee:0},toe:0,
+    home:{hip:[112,148],torso:-135,head:-135,wr:[108,92],an:[138,182]},
+    away:{hip:[112,148],torso:-135,head:-135,wr:[82,136],an:[138,182]}},
+  'low-cable-fly':{setup:'Pulleys anchored low at thighs, split stance, sweep handles upward to sternum.',label:'Low-to-High Cable Fly',view:'front',scene:'cableDual',load:'handle',
+    ph:['OPEN','SWEEP UP'],pole:{elb:90,knee:0},toe:-14,
+    home:{hip:[100,121],torso:-90,head:-90,wrN:[105,82],wrF:[95,82],anN:[108,181],anF:[92,181]},
+    away:{hip:[100,121],torso:-90,head:-90,wrN:[134,110],wrF:[66,110],anN:[108,181],anF:[92,181]}},
+  'db-pullover':{setup:'Upper back across flat bench, elbows soft, stretch bell far overhead then pull.',label:'Dumbbell Pullover',view:'side',scene:'benchFlat',load:'db1',
+    ph:['STRETCH','PULL OVER'],pole:{elb:150,knee:0},toe:0,
+    home:{hip:[106,135],torso:180,head:178,wr:[78,98],an:[138,182]},
+    away:{hip:[106,135],torso:180,head:178,wr:[34,132],an:[138,182]}},
+  'meadows-row':{setup:'Stand perpendicular to landmine sleeve, staggered hinge, drive elbow past hip.',label:'Single-Arm Landmine Row',view:'side',scene:'floor',load:'bar',
+    ph:['LOWER','PULL'],pole:{elb:90,knee:20},toe:0,
+    home:{hip:[84,124],torso:-38,head:-44,wr:[118,124],an:[102,182]},
+    away:{hip:[84,124],torso:-38,head:-44,wr:[124,138],an:[102,182]}},
+  'neutral-pulldown':{setup:'Close V-bar grip overhead, tall chest, drive elbows down beside lower ribs.',label:'Close-Grip Lat Pulldown',view:'side',scene:'benchRow',load:'handle',
+    ph:['EXTEND','PULL'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[90,140],torso:-98,head:-100,wr:[94,100],an:[120,182]},
+    away:{hip:[90,140],torso:-98,head:-100,wr:[88,66],an:[120,182]}},
+  'landmine-press':{setup:'Staggered stance tall, hold bar end at shoulder, press forward along fixed arc.',label:'Landmine Press',view:'side',scene:'floor',load:'bar',
+    ph:['LOWER','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[92,122],torso:-82,head:-86,wr:[124,58],an:[100,182]},
+    away:{hip:[92,122],torso:-82,head:-86,wr:[110,86],an:[100,182]}},
+  'rear-delt-fly':{setup:'Flat torso hinge, hang bells under chest, raise wide with elbows slightly bent.',label:'Bent-Over Rear Delt Fly',view:'side',scene:'floor',load:'db',
+    ph:['LOWER','FLY'],pole:{elb:120,knee:20},toe:0,
+    home:{hip:[80,126],torso:-18,head:-24,wr:[122,112],an:[100,182]},
+    away:{hip:[80,126],torso:-18,head:-24,wr:[116,150],an:[100,182]}},
+  'upright-row':{setup:'Shoulder-width grip on low bar, lead with high elbows straight up front torso.',label:'Cable Upright Row',view:'front',scene:'cableLow',load:'handle',
+    ph:['LOWER','ROW'],pole:{elb:90,knee:0},toe:-14,
+    home:{hip:[100,121],torso:-90,head:-90,wrN:[114,92],wrF:[86,92],anN:[108,181],anF:[92,181]},
+    away:{hip:[100,121],torso:-90,head:-90,wrN:[108,122],wrF:[92,122],anN:[108,181],anF:[92,181]}},
+  'bayesian-curl':{setup:'Step ahead of low pulley so arm sits behind hip, keep elbow locked and curl.',label:'Bayesian Cable Curl',view:'side',scene:'cableLow',load:'handle',
+    ph:['STRETCH','CURL'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[108,122],torso:-84,head:-88,wr:[120,102],anN:[120,182],anF:[96,182]},
+    away:{hip:[108,122],torso:-84,head:-88,wr:[90,118],anN:[120,182],anF:[96,182]}},
+  'spider-curl':{setup:'Chest on 45-degree incline pad, arms vertical below shoulders, curl strict.',label:'Spider Curl',view:'side',scene:'benchIncline',load:'db',
+    ph:['LOWER','CURL'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[96,138],torso:-34,head:-40,wr:[132,132],an:[112,182]},
+    away:{hip:[96,138],torso:-34,head:-40,wr:[126,156],an:[112,182]}},
+  'dip-machine':{setup:'Seat tall against back pad, pin elbows to sides, press handles down smooth.',label:'Machine Triceps Dip',view:'side',scene:'benchRow',load:'handle',
+    ph:['RISE','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[90,140],torso:-86,head:-90,wr:[98,140],an:[114,182]},
+    away:{hip:[90,140],torso:-86,head:-90,wr:[98,114],an:[114,182]}},
+  'sissy-squat':{setup:'Hips locked tall, pivot forward over toes while leaning torso smoothly back.',label:'Sissy Squat',view:'side',scene:'floor',load:null,
+    ph:['LEAN','EXTEND'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[100,122],torso:-88,head:-90,wr:[106,120],an:[102,180]},
+    away:{hip:[76,148],torso:-132,head:-134,wr:[68,132],an:[102,180]}},
+  'nordic-curl':{setup:'Ankles anchored behind, glutes locked straight, resist lowering toward floor.',label:'Nordic Hamstring Curl',view:'side',scene:'floor',load:null,
+    ph:['LOWER','PULL'],pole:{elb:90,knee:90},toe:160,
+    home:{hip:[76,146],torso:-90,head:-92,wr:[88,142],an:[46,178]},
+    away:{hip:[98,158],torso:-18,head:-20,wr:[136,172],an:[46,178]}},
+  'cable-kickback':{setup:'Brace lightly on cable column, working leg straight, sweep heel back via glutes.',label:'Cable Glute Kickback',view:'side',scene:'cableLow',load:null,
+    ph:['RETURN','KICK BACK'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[94,124],torso:-56,head:-62,wr:[126,126],anN:[54,148],anF:[94,182]},
+    away:{hip:[94,124],torso:-56,head:-62,wr:[126,126],anN:[100,176],anF:[94,182]}},
+  'dead-bug':{setup:'Low back glued flat to floor, knees stacked over hips, reach opposite limbs out.',label:'Dead Bug',view:'side',scene:'floor',load:null,
+    ph:['RETURN','EXTEND'],pole:{elb:90,knee:180},toe:0,
+    home:{hip:[100,173],torso:180,head:178,wr:[64,134],an:[122,144]},
+    away:{hip:[100,173],torso:180,head:178,wrN:[28,166],wrF:[64,134],anN:[154,166],anF:[122,144]}}
 };
 
 Object.assign(DEMOS,DEMO_CHEST,DEMO_BACK,DEMO_SHOULDERS,DEMO_ARMS,DEMO_LEGS,DEMO_CORE,DEMO_NEW);
@@ -4483,7 +4612,22 @@ const FORM_GUIDE={
   "farmers-walk":{"breath":"Breathe steadily into a braced midsection using short rhythmic breaths while marching tall.","mistakes":[["Slumping shoulders forward or wobbling side to side","Pack shoulder blades down and back and march smoothly along a line"],["Taking long overstriding steps that shake the weights","Use crisp, fast, short steps with upright posture"]]},
   "ab-wheel":{"breath":"Inhale and brace tightly before rolling forward, exhale steadily while pulling hips back in.","mistakes":[["Letting lower back arch and sag toward the floor on extension","Keep tailbone tucked under (hollow body) and cut range before back sags"],["Sitting hips straight back to the heels without engaging abs","Initiate the return by squeezing abs and pulling arms down through lats"]]},
   "pallof-press":{"breath":"Inhale with hands at sternum, exhale slowly while pressing straight ahead and holding against rotation.","mistakes":[["Allowing shoulders or hips to twist toward the cable stack","Lock ribs over pelvis and keep hands centered down the midline"],["Shrugging shoulders up around neck during the press","Keep traps relaxed and press from shoulder blades packed down"]]},
-  "woodchop":{"breath":"Inhale at the high reach toward the pulley, exhale forcefully rotating ribs diagonally down across hip.","mistakes":[["Bending elbows and pulling with arms instead of rotating torso","Keep arms long and turn the entire ribcage smoothly"],["Keeping back foot nailed down so knees twist awkwardly","Pivot the trailing heel naturally so hips and torso move safely"]]}
+  "woodchop":{"breath":"Inhale at the high reach toward the pulley, exhale forcefully rotating ribs diagonally down across hip.","mistakes":[["Bending elbows and pulling with arms instead of rotating torso","Keep arms long and turn the entire ribcage smoothly"],["Keeping back foot nailed down so knees twist awkwardly","Pivot the trailing heel naturally so hips and torso move safely"]]},
+  "incline-fly":{"breath":"Inhale opening bells wide into an upper-chest stretch, exhale squeezing hands up together.","mistakes":[["Dropping elbows deeply so it becomes a heavy press","Keep a locked soft 15-degree bend through the entire arc"],["Lowered bells pulling shoulders forward off the pad","Pin shoulder blades flat against the bench pad"]]},
+  "low-cable-fly":{"breath":"Inhale as arms open beside thighs, exhale squeezing cables upward to collarbone midline.","mistakes":[["Shrugging traps upward toward the ears at peak squeeze","Keep shoulders depressed down while sweeping arms upward"],["Bending forward at the waist to heave heavier stacks","Stay tall in a steady split stance using moderate load"]]},
+  "db-pullover":{"breath":"Inhale smoothly extending the bell behind head, exhale engaging lats to pull it over chest.","mistakes":[["Dropping hips low and over-arching the lumbar spine","Keep ribs tucked and glutes squeezed just off the bench edge"],["Flaring elbows wide outward into a loose tricep stretch","Keep elbows softly bent and pull through the armpits"]]},
+  "meadows-row":{"breath":"Inhale in the full bottom lat stretch, exhale driving your elbow cleanly back past the hip.","mistakes":[["Standing upright as fatigue sets in instead of hinging","Keep a steady athletic hinge braced by your front forearm on thigh"],["Twisting torso open to heave the bar off the floor","Pull strictly through the working shoulder blade and lat"]]},
+  "neutral-pulldown":{"breath":"Inhale in a tall overhead hang, exhale pulling elbows cleanly down toward front pockets.","mistakes":[["Leaning far backward into a horizontal row","Maintain a slight 10-degree torso lean and pull vertically"],["Flaring elbows outward away from the ribs","Track elbows snugly downward in front of your torso"]]},
+  "landmine-press":{"breath":"Brace core with a deep breath at shoulder, exhale punching the sleeve forward-upward cleanly.","mistakes":[["Flaring ribs and leaning backward to fake shoulder range","Keep ribs locked down over pelvis with tight glutes"],["Shrugging neck into top lockout position","Reach smoothly forward and upward through the scapular plane"]]},
+  "rear-delt-fly":{"breath":"Inhale with bells hanging beneath chest, exhale sweeping knuckles wide toward the walls.","mistakes":[["Standing upright with torso momentum to swing the dumbbells","Hold torso near horizontal and sweep lightly through rear delts"],["Squeezing traps upward and pinching mid-back early","Reach slightly outward wide to bias rear delts over rhomboids"]]},
+  "upright-row":{"breath":"Inhale at the bottom arm hang, exhale leading elbows upward to shoulder-height pull.","mistakes":[["Pulling too high above chest with jammed internal shoulder rotation","Use a shoulder-width grip and stop once elbows hit shoulder level"],["Swinging lower back backward to start each rep","Keep torso upright and glide the bar close along the front"]]},
+  "bayesian-curl":{"breath":"Inhale stretching the arm behind the hip, exhale curling strictly at the elbow without moving shoulder.","mistakes":[["Dragging the elbow forward as you curl so tension leaves the bicep","Lock upper arm slightly behind torso throughout the entire set"],["Rotating torso away from the pulley to generate momentum","Anchor pelvis square forward and isolate the elbow hinge"]]},
+  "spider-curl":{"breath":"Inhale letting arms extend cleanly downward, exhale curling bells toward chest squeeze.","mistakes":[["Peeling chest off the top pad to heave weights with your back","Keep sternum glued to the incline pad at every rep"],["Pulling elbows back toward hips as weights rise","Let upper arms hang vertically beneath shoulders"]]},
+  "dip-machine":{"breath":"Inhale lifting handles smoothly toward mid-chest, exhale driving down to crisp triceps lockout.","mistakes":[["Shrugging shoulders upward toward your ears between reps","Push shoulders down away from ears through peak stretch and lockout"],["Leaning forward off the pad so chest takes over","Sit upright against backrest to isolate the triceps"]]},
+  "sissy-squat":{"breath":"Inhale sitting hips tucked while driving knees far forward, exhale squeezing quads to stand.","mistakes":[["Bending backward at the waist and folding hips instead of staying straight","Hold a crisp straight plank from knees to shoulders"],["Bouncing abruptly at the bottom of knee flexion","Control the deep stretch with a light balance hold and press smoothly"]]},
+  "nordic-curl":{"breath":"Take a full abdominal brace tall, hold glutes locked as you lower, exhale pulling smoothly back.","mistakes":[["Folding at the hips so torso drops without extending hamstrings","Squeeze glutes hard so hips stay in one line knees-to-shoulders"],["Letting torso free-fall without resisting on the way down","Brace tightly and lower under steady tension all the way to hands"]]},
+  "cable-kickback":{"breath":"Inhale resetting leg softly forward, exhale sweeping heel backward into full glute squeeze.","mistakes":[["Arched lower back swinging heel higher at the expense of spine","Stop kickback the moment the glute reaches peak squeeze cleanly"],["Rotating hips open sideways away from the frame","Keep pelvis square to the cable column throughout the set"]]},
+  "dead-bug":{"breath":"Exhale slowly as opposite arm and leg reach long, inhale returning cleanly with back flat.","mistakes":[["Letting lower back arch off the mat when lowering the heel","Only lower limbs as far as ribs and lumbar spine stay flat"],["Moving both limbs fast on one side without alternating control","Pause a beat at long reach with braced core before switching"]]}
 };
 
 /* ================= CHARTS ================= */
@@ -5417,38 +5561,23 @@ function lbRowSub(row,metric,muscle){
 }
 
 function leaderboardCard(){
-  const lb=lbState(),st=buildLeaderboardStats();
-  if(!lb.enabled||!lb.token){
-    return '<div class="sect"><div class="sect-h"><span class="sect-t">Leaderboards</span><span class="sect-s">Global &amp; Friends · opt-in</span></div>'
-      +'<div class="card">'
-      +'<div style="font-weight:700;font-size:14px;color:var(--ink)">Compete with friends or worldwide</div>'
-      +'<div style="font-size:12.5px;color:var(--mut);line-height:1.45;margin:5px 0 12px">Rankings track 30-day volume, streaks, estimated 1RMs, and strongest muscle groups. Only summary numbers sync if you opt in.</div>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      +'<button type="button" class="btn btn-pri btn-sm" style="flex:1" onclick="G.openLeaderboard()">Open Leaderboards</button>'
-      +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.openShare()">Share QR</button>'
-      +'</div></div></div>';
-  }
-  const grpCount=(lb.groups||[]).length;
-  return '<div class="sect"><div class="sect-h"><span class="sect-t">Leaderboards</span><span class="sect-s">@'+esc(lb.handle)+(grpCount?' · '+grpCount+' group'+(grpCount===1?'':'s'):'')+'</span></div>'
-    +'<div class="card">'
-    +'<div class="statrow" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">'
-    +'<div class="stat"><div class="sv">'+comp(dw(st.vol30d))+' '+wl()+'</div><div class="sl">30-Day Volume</div></div>'
-    +'<div class="stat"><div class="sv">'+(st.sbdTotal?compW(st.sbdTotal):'-')+'</div><div class="sl">SBD e1RM Total</div></div>'
-    +'</div>'
-    +'<div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">'+st.streakWeeks+' wk streak · '+(st.topMuscleName?('Top muscle: '+esc(st.topMuscleName)+' ('+st.topMuscleSets+' sets/28d)'):'Log sets to rank muscles')+'</div>'
+  const lb=lbState(),ach=evalAchievements();
+  const sub=lb.enabled&&lb.token?('@'+esc(lb.handle)+((lb.groups&&lb.groups.length)?(' · '+lb.groups.length+' squad'+(lb.groups.length===1?'':'s')):'')+' · '+ach.unlockedCount+'/50 honors'):('Global &amp; Friends rankings · '+ach.unlockedCount+'/50 achievements');
+  return '<div class="sect"><div class="sect-h"><span class="sect-t">Glory</span><span class="sect-s">'+esc(ach.rankTitle)+'</span></div>'
+    +'<div class="card"><div style="font-weight:700;font-size:14px;color:var(--ink)">Rankings &amp; 50 Forge Honors</div>'
+    +'<div style="font-size:12px;color:var(--mut);margin:4px 0 11px">'+sub+'</div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
-    +'<button type="button" class="btn btn-pri btn-sm" style="flex:1" onclick="G.openLeaderboard()">View Rankings</button>'
-    +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.lbSyncNow()">Sync</button>'
-    +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.openShare()">Share</button>'
+    +'<button type="button" class="btn btn-pri btn-sm" style="flex:1" onclick="G.nav(\'glory\',true)">Open Glory</button>'
+    +'<button type="button" class="btn btn-ghost btn-sm" onclick="G.openShare()">Share QR</button>'
     +'</div></div></div>';
 }
 
-function leaderboardHTML(){
+function leaderboardPanelHTML(opts){
+  const inline=!!(opts&&opts.inline);
   const lb=lbState(),joined=!!(lb.enabled&&lb.token);
   if(!joined&&!__lb.browsePreview){
     const jCode=__lb.pendingJoin||'';
-    return '<div class="grab"></div><h2>Leaderboards</h2>'
-      +'<div class="shsub">Opt-in Global &amp; Friends rankings. Only derived summary stats sync (volume, streaks, estimated 1RMs, muscle sets) — never raw workout logs.</div>'
+    return (inline?'':'<div class="grab"></div><h2>Leaderboards</h2><div class="shsub">Opt-in Global &amp; Friends rankings. Only derived summary stats sync (volume, streaks, estimated 1RMs, muscle sets) — never raw workout logs.</div>')
       +(jCode?'<div class="card" style="margin-bottom:10px;border-color:var(--volt)"><div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--volt)">INVITE LINK DETECTED</div><div style="font-size:13px;font-weight:700;margin-top:3px">Joining Friends group <b>'+esc(jCode)+'</b> after you pick a handle.</div></div>':'')
       +'<div class="card">'
       +'<label class="cx-lbl" for="lb-handle">Display handle</label>'
@@ -5463,7 +5592,7 @@ function leaderboardHTML(){
       +'<input class="cx-inp" id="lb-recover" type="text" placeholder="FORGE-XXXX-XXXX-XXXX-XXXX">'
       +'<button type="button" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" onclick="G.lbRecover()">Restore handle</button>'
       +'</div></details>'
-      +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Close</button>';
+      +(inline?'':'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Close</button>');
   }
 
   const catObj=LB_CATS.find(c=>c.id===__lb.cat)||LB_CATS[0];
@@ -5536,13 +5665,13 @@ function leaderboardHTML(){
     +'<button type="button" class="btn btn-danger btn-block btn-sm" style="margin-top:8px" onclick="G.lbDeleteMe()">Leave &amp; delete cloud stats</button>'
     +'</div></details>'):('<button type="button" class="btn btn-pri btn-block" style="margin-top:12px" onclick="G.lbBackToJoin()">Join with your handle</button>');
 
-  return '<div class="grab"></div><h2>Leaderboards</h2>'
+  return (inline?'':'<div class="grab"></div><h2>Leaderboards</h2>')
     +(joined
       ?('<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">'
         +'<div class="shsub" style="margin:0">Signed in as @'+esc(lb.handle)+' · summary stats only</div>'
         +'<button type="button" class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="G.lbSyncNow()">Sync</button>'
         +'</div>')
-      :'<div class="shsub">Global preview · join to post your rank and create Friends groups</div>')
+      :(inline?'':'<div class="shsub">Global preview · join to post your rank and create Friends groups</div>'))
     +'<div class="seg" style="width:100%;margin-bottom:10px">'
     +'<button type="button" class="segb'+(__lb.scope==='global'?' on':'')+'" style="flex:1" onclick="G.lbSetScope(\'global\')">Global</button>'
     +'<button type="button" class="segb'+(__lb.scope==='group'?' on':'')+'" style="flex:1" onclick="G.lbSetScope(\'group\')">Friends</button>'
@@ -5555,11 +5684,17 @@ function leaderboardHTML(){
     +board
     +(catObj.id==='lifts'?'<div class="disc" style="margin-top:8px">Lifts use estimated 1RM from logged working sets, not a tested max.</div>':'')
     +acct
-    +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Done</button>';
+    +(inline?'':'<button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Done</button>');
 }
+
+function leaderboardHTML(){return leaderboardPanelHTML({inline:false})}
 
 function paintLeaderboard(){
   if(modalOpen()&&__modalKey==='leaderboard')openModal(leaderboardHTML(),'leaderboard');
+  if(ui.view==='glory'&&ui.gloryTab!=='ach'){
+    const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('glory-lb'):null;
+    if(el)el.innerHTML=leaderboardPanelHTML({inline:true});
+  }
 }
 
 async function lbLoadBoard(){
@@ -5606,13 +5741,245 @@ async function lbSync(opts){
     S.lb.lastSync=new Date().toISOString();
     if(Array.isArray(res.groups))S.lb.groups=res.groups;
     saveLS();
-    if(!opts||!opts.silent){toast('Leaderboard synced');rerender();if(modalOpen()&&__modalKey==='leaderboard')lbLoadBoard()}
+    if(!opts||!opts.silent){toast('Leaderboard synced');rerender();if((modalOpen()&&__modalKey==='leaderboard')||(ui.view==='glory'&&ui.gloryTab!=='ach'))lbLoadBoard()}
     return res;
   }catch(e){
     if(!opts||!opts.silent)toast(e.message||'Sync failed','hot');
     return null;
   }
 }
+/* ================= 50 FORGE ACHIEVEMENTS ================= */
+const ACH_TIERS={
+  iron:{label:'Iron',pts:10},
+  steel:{label:'Steel',pts:25},
+  tempered:{label:'Tempered',pts:50},
+  forged:{label:'Forged',pts:100}
+};
+const ACH_CATS=['All','Consistency','Volume','Strength','Craft','Mastery','Foundry'];
+const ACHIEVEMENTS=[
+  {id:'first_spark',cat:'Consistency',tier:'iron',title:'First Spark',desc:'Complete your first FORGE workout session.',target:1,unit:'sess',val:m=>m.sessCount},
+  {id:'five_alive',cat:'Consistency',tier:'iron',title:'Five Alive',desc:'Log 5 completed workout sessions.',target:5,unit:'sess',val:m=>m.sessCount},
+  {id:'double_digits',cat:'Consistency',tier:'steel',title:'Double Digits',desc:'Log 10 completed workout sessions.',target:10,unit:'sess',val:m=>m.sessCount},
+  {id:'quarter_century',cat:'Consistency',tier:'steel',title:'Quarter Century',desc:'Log 25 workout sessions across your history.',target:25,unit:'sess',val:m=>m.sessCount},
+  {id:'fifty_strong',cat:'Consistency',tier:'tempered',title:'Fifty Strong',desc:'Reach 50 total workout sessions logged.',target:50,unit:'sess',val:m=>m.sessCount},
+  {id:'centurion',cat:'Consistency',tier:'forged',title:'Centurion',desc:'Log 100 completed sessions in FORGE.',target:100,unit:'sess',val:m=>m.sessCount},
+  {id:'streak_2',cat:'Consistency',tier:'iron',title:'Two-Week Pulse',desc:'Hit your weekly session target 2 weeks running.',target:2,unit:'wk',val:m=>m.streak},
+  {id:'streak_4',cat:'Consistency',tier:'steel',title:'Monthly Machine',desc:'Hit your weekly session target 4 weeks straight.',target:4,unit:'wk',val:m=>m.streak},
+  {id:'streak_8',cat:'Consistency',tier:'tempered',title:'Iron Habit',desc:'Hold an unbroken 8-week training streak.',target:8,unit:'wk',val:m=>m.streak},
+  {id:'streak_12',cat:'Consistency',tier:'forged',title:'Unbroken Quarter',desc:'Maintain your weekly target for 12 straight weeks.',target:12,unit:'wk',val:m=>m.streak},
+
+  {id:'vol_10k',cat:'Volume',tier:'iron',title:'Heavy Metal I',desc:'Move 10,000 kg cumulative working volume.',target:10000,unit:'kg',val:m=>m.volAll},
+  {id:'vol_50k',cat:'Volume',tier:'iron',title:'Heavy Metal II',desc:'Move 50,000 kg cumulative working volume.',target:50000,unit:'kg',val:m=>m.volAll},
+  {id:'vol_100k',cat:'Volume',tier:'steel',title:'Tonnage Titan I',desc:'Cross 100,000 kg total lifted tonnage.',target:100000,unit:'kg',val:m=>m.volAll},
+  {id:'vol_250k',cat:'Volume',tier:'tempered',title:'Tonnage Titan II',desc:'Reach 250,000 kg cumulative working volume.',target:250000,unit:'kg',val:m=>m.volAll},
+  {id:'vol_500k',cat:'Volume',tier:'tempered',title:'Half-Million Hammer',desc:'Move 500,000 kg across your logged training.',target:500000,unit:'kg',val:m=>m.volAll},
+  {id:'vol_1m',cat:'Volume',tier:'forged',title:'One Million Kilograms',desc:'Join the 1,000,000 kg lifetime volume club.',target:1000000,unit:'kg',val:m=>m.volAll},
+  {id:'big_day_10k',cat:'Volume',tier:'steel',title:'10-Tonne Day',desc:'Log at least 10,000 kg in a single session.',target:10000,unit:'kg',val:m=>m.maxSessVol},
+  {id:'big_day_20k',cat:'Volume',tier:'tempered',title:'20-Tonne Monster',desc:'Log 20,000 kg or more in a single session.',target:20000,unit:'kg',val:m=>m.maxSessVol},
+  {id:'sets_100',cat:'Volume',tier:'iron',title:'Working Sets I',desc:'Complete 100 working sets (excluding warm-ups).',target:100,unit:'sets',val:m=>m.workSets},
+  {id:'sets_1000',cat:'Volume',tier:'forged',title:'Anvil Club',desc:'Complete 1,000 hard working sets in total.',target:1000,unit:'sets',val:m=>m.workSets},
+
+  {id:'first_pr',cat:'Strength',tier:'iron',title:'Needle Mover',desc:'Earn your first Volume PR in a session.',target:1,unit:'PR',val:m=>m.totalPrs},
+  {id:'pr_hunter_10',cat:'Strength',tier:'steel',title:'PR Hunter',desc:'Accumulate 10 exercise Volume PRs.',target:10,unit:'PR',val:m=>m.totalPrs},
+  {id:'pr_machine_25',cat:'Strength',tier:'tempered',title:'Record Breaker',desc:'Accumulate 25 exercise Volume PRs.',target:25,unit:'PR',val:m=>m.totalPrs},
+  {id:'bench_1pl',cat:'Strength',tier:'iron',title:'Bench Plate I',desc:'Reach 60 kg estimated 1RM on Barbell Bench Press.',target:60,unit:'kg',val:m=>m.e1Bench},
+  {id:'bench_2pl',cat:'Strength',tier:'tempered',title:'Two-Plate Press',desc:'Reach 100 kg estimated 1RM on Barbell Bench Press.',target:100,unit:'kg',val:m=>m.e1Bench},
+  {id:'squat_2pl',cat:'Strength',tier:'steel',title:'Two-Plate Squat',desc:'Reach 100 kg estimated 1RM on Back Squat.',target:100,unit:'kg',val:m=>m.e1Squat},
+  {id:'squat_3pl',cat:'Strength',tier:'tempered',title:'Three-Plate Squat',desc:'Reach 140 kg estimated 1RM on Back Squat.',target:140,unit:'kg',val:m=>m.e1Squat},
+  {id:'dead_3pl',cat:'Strength',tier:'steel',title:'Three-Plate Pull',desc:'Reach 140 kg estimated 1RM on Conventional Deadlift.',target:140,unit:'kg',val:m=>m.e1Deadlift},
+  {id:'dead_4pl',cat:'Strength',tier:'tempered',title:'Four-Plate Pull',desc:'Reach 180 kg estimated 1RM on Conventional Deadlift.',target:180,unit:'kg',val:m=>m.e1Deadlift},
+  {id:'sbd_1000lb',cat:'Strength',tier:'forged',title:'1,000-Pound Club',desc:'Reach a 454 kg combined SBD estimated 1RM total.',target:454,unit:'kg',val:m=>m.sbdTotal},
+
+  {id:'warm_pro',cat:'Craft',tier:'iron',title:'Primed to Lift',desc:'Log 10 marked warm-up sets before working sets.',target:10,unit:'sets',val:m=>m.wuSets},
+  {id:'drop_artist',cat:'Craft',tier:'steel',title:'Drop Set Artisan',desc:'Log 5 marked drop sets to push past fatigue.',target:5,unit:'sets',val:m=>m.dropSets},
+  {id:'backoff_boss',cat:'Craft',tier:'steel',title:'Smart Back-Offs',desc:'Complete 5 marked back-off volume sets.',target:5,unit:'sets',val:m=>m.backSets},
+  {id:'true_grit',cat:'Craft',tier:'tempered',title:'True Grit',desc:'Complete 5 working sets marked to failure.',target:5,unit:'sets',val:m=>m.failSets},
+  {id:'rir_tracker',cat:'Craft',tier:'steel',title:'Effort Calibrated',desc:'Rate 25 working sets with RIR effort readings.',target:25,unit:'sets',val:m=>m.rirSets},
+  {id:'superset_flow',cat:'Craft',tier:'steel',title:'Superset Tempo',desc:'Complete 3 sessions containing paired supersets.',target:3,unit:'sess',val:m=>m.ssSessions},
+  {id:'deload_wise',cat:'Craft',tier:'steel',title:'Planned Recovery',desc:'Complete a scheduled or Coach deload session.',target:1,unit:'sess',val:m=>m.deloadSessions},
+  {id:'checkin_ready',cat:'Craft',tier:'iron',title:'Dialed Readiness',desc:'Log a pre-session check-in alongside an active history.',target:1,unit:'done',val:m=>m.hasCheckin?1:0},
+
+  {id:'explorer_15',cat:'Mastery',tier:'iron',title:'Movement Explorer',desc:'Train 15 distinct exercises across your log.',target:15,unit:'ex',val:m=>m.uniqueEx},
+  {id:'versatile_30',cat:'Mastery',tier:'steel',title:'Well Rounded',desc:'Log at least 30 different movements.',target:30,unit:'ex',val:m=>m.uniqueEx},
+  {id:'master_50',cat:'Mastery',tier:'forged',title:'Library Master',desc:'Log at least 50 different movements from the catalog.',target:50,unit:'ex',val:m=>m.uniqueEx},
+  {id:'full_body_week',cat:'Mastery',tier:'tempered',title:'Full-Spectrum Week',desc:'Train 8 or more muscle groups within a 7-day window.',target:8,unit:'musc',val:m=>m.muscles7d},
+  {id:'calisthenics_club',cat:'Mastery',tier:'steel',title:'Gravity Master',desc:'Log 25 calisthenic working sets.',target:25,unit:'sets',val:m=>m.caliSets},
+  {id:'leg_day_loyal',cat:'Mastery',tier:'steel',title:'Leg Day Loyalist',desc:'Log 50 working sets for lower-body exercises.',target:50,unit:'sets',val:m=>m.legSets},
+  {id:'arm_day_finisher',cat:'Mastery',tier:'steel',title:'Sleeve Stretcher',desc:'Log 50 working sets for biceps, triceps, and forearms.',target:50,unit:'sets',val:m=>m.armSets},
+
+  {id:'calibrated',cat:'Foundry',tier:'iron',title:'Blueprint Set',desc:'Complete your FORGE profile and bodyweight setup.',target:1,unit:'done',val:m=>m.calibrated?1:0},
+  {id:'bw_tracker',cat:'Foundry',tier:'steel',title:'Steady Scale',desc:'Log 5 bodyweight measurements over time.',target:5,unit:'logs',val:m=>m.bwLogs},
+  {id:'split_switcher',cat:'Foundry',tier:'steel',title:'Program Architect',desc:'Train across 2+ splits or create a custom split.',target:1,unit:'done',val:m=>m.multiSplit?1:0},
+  {id:'entered_arena',cat:'Foundry',tier:'iron',title:'Entered the Arena',desc:'Opt into Global or Friends Leaderboards.',target:1,unit:'done',val:m=>m.inArena?1:0},
+  {id:'squad_up',cat:'Foundry',tier:'steel',title:'Crew Captain',desc:'Create or join a private Friends leaderboard squad.',target:1,unit:'done',val:m=>m.hasSquad?1:0}
+];
+
+function computeAchMetrics(){
+  const hist=S.hist||[];
+  let volAll=0,maxSessVol=0,workSets=0,wuSets=0,dropSets=0,backSets=0,failSets=0,rirSets=0;
+  let totalPrs=0,ssSessions=0,deloadSessions=0,caliSets=0,legSets=0,armSets=0;
+  const uniqEx=new Set(),splitsSeen=new Set(),to=todayISO(),d7=addDays(to,-6),m7=new Set();
+  hist.forEach(s=>{
+    const sv=sessVol(s);
+    volAll+=sv;
+    if(sv>maxSessVol)maxSessVol=sv;
+    totalPrs+=(typeof s.prCount==='number'?s.prCount:sessPrs(s).length);
+    if(s.deload)deloadSessions++;
+    if(s.routineId){
+      const sp=Object.values(SPLITS).find(x=>x&&x.days&&x.days.some(d=>d.rid===s.routineId));
+      if(sp)splitsSeen.add(sp.id);
+    }
+    let hasSs=false;
+    (s.entries||[]).forEach(en=>{
+      uniqEx.add(en.id);
+      if(en.ss)hasSs=true;
+      const ex=EXBY[en.id];
+      const sets=en.sets||[];
+      sets.forEach(st=>{
+        const kd=setKind(st);
+        if(kd==='wu'){wuSets++;return;}
+        workSets++;
+        if(kd==='drop')dropSets++;
+        else if(kd==='back')backSets++;
+        else if(kd==='fail')failSets++;
+        if(hasRir(st))rirSets++;
+        if(ex){
+          if(ex.cat==='Calisthenic')caliSets++;
+          if(ex.g==='Legs')legSets++;
+          if(ex.g==='Arms')armSets++;
+        }
+      });
+      if(s.date>=d7){
+        const mx=exMuscles(en.id);
+        mx.p.forEach(mid=>m7.add(mid));
+      }
+    });
+    if(hasSs)ssSessions++;
+  });
+  const sq=bestEver('squat').e1||0,bp=bestEver('bench').e1||0,dl=bestEver('deadlift').e1||0;
+  const pf=prof();
+  const lb=lbState();
+  return {
+    sessCount:hist.length,
+    streak:weekStreak(),
+    volAll:Math.round(volAll),
+    maxSessVol:Math.round(maxSessVol),
+    workSets,wuSets,dropSets,backSets,failSets,rirSets,totalPrs,ssSessions,deloadSessions,
+    caliSets,legSets,armSets,
+    e1Squat:sq,e1Bench:bp,e1Deadlift:dl,sbdTotal:sq+bp+dl,
+    uniqueEx:uniqEx.size,
+    muscles7d:m7.size,
+    hasCheckin:!!(S.checkin&&hist.length),
+    calibrated:!!(pf.onboarded&&(bwLatest()||pf.bw>0)),
+    bwLogs:(S.bwLog||[]).length,
+    multiSplit:(splitsSeen.size>=2)||(Array.isArray(S.customSplits)&&S.customSplits.length>0),
+    inArena:!!(lb.enabled&&lb.token),
+    hasSquad:!!(lb.enabled&&lb.groups&&lb.groups.length>0)
+  };
+}
+
+function achRankFor(pts){
+  if(pts>=1200)return 'Forge Titan';
+  if(pts>=800)return 'Master Forger';
+  if(pts>=450)return 'Blacksmith';
+  if(pts>=180)return 'Ironhand';
+  return 'Apprentice';
+}
+
+function evalAchievements(){
+  const m=computeAchMetrics();
+  const saved=(S&&S.ach&&typeof S.ach==='object')?S.ach:{};
+  let unlockedCount=0,points=0,maxPoints=0;
+  const items=ACHIEVEMENTS.map(a=>{
+    const tier=ACH_TIERS[a.tier]||ACH_TIERS.iron;
+    maxPoints+=tier.pts;
+    const raw=Math.max(0,Number(a.val(m))||0);
+    const done=raw>=a.target||!!saved[a.id];
+    if(done){unlockedCount++;points+=tier.pts;}
+    const pct=done?100:Math.min(99,Math.round((raw/a.target)*100));
+    return Object.assign({},a,{tierInfo:tier,cur:raw,done,pct,date:saved[a.id]||null});
+  });
+  return {items,unlockedCount,total:ACHIEVEMENTS.length,points,maxPoints,rankTitle:achRankFor(points)};
+}
+
+function syncAchievements(announce){
+  if(!S)return [];
+  if(!S.ach||typeof S.ach!=='object')S.ach={};
+  const ev=evalAchievements(),today=todayISO(),newly=[];
+  ev.items.forEach(it=>{
+    if(it.done&&!S.ach[it.id]){
+      S.ach[it.id]=today;
+      newly.push(it);
+    }
+  });
+  if(newly.length){
+    saveLS();
+    if(announce){
+      if(newly.length===1)toast('<b>Achievement unlocked</b> · '+esc(newly[0].title)+' ('+newly[0].tierInfo.label+')');
+      else toast('<b>+'+newly.length+' Achievements unlocked</b> · view in Glory');
+    }
+  }
+  return newly;
+}
+
+function achFmtProg(it){
+  const cur=Math.min(it.target,it.cur);
+  if(it.unit==='kg')return comp(dw(cur))+' / '+comp(dw(it.target))+' '+wl();
+  if(it.unit==='done')return it.done?'Done':'0 / 1';
+  return cur+' / '+it.target+' '+it.unit;
+}
+
+function gloryAchHTML(){
+  syncAchievements(false);
+  const ev=evalAchievements();
+  const filt=ui.achFilter||'all',cat=ui.achCat||'All';
+  const xpPct=ev.maxPoints?Math.min(100,Math.round((ev.points/ev.maxPoints)*100)):0;
+  const rows=ev.items.filter(it=>{
+    if(filt==='done'&&!it.done)return false;
+    if(filt==='todo'&&it.done)return false;
+    if(cat!=='All'&&it.cat!==cat)return false;
+    return true;
+  });
+  return '<div class="card card-hero" style="margin-bottom:12px">'
+    +'<div class="ach-hero">'
+      +'<div><div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--volt)">FORGE RANK</div>'
+      +'<div class="ach-rank">'+esc(ev.rankTitle)+'</div></div>'
+      +'<div style="text-align:right"><div style="font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:24px;color:var(--ink)">'+ev.unlockedCount+'<span style="color:var(--dim);font-size:16px">/'+ev.total+'</span></div>'
+      +'<div style="font-size:11px;color:var(--dim);font-weight:700">'+ev.points+' / '+ev.maxPoints+' XP</div></div>'
+    +'</div>'
+    +'<div class="ach-xpbar"><span class="ach-xpfill" style="width:'+Math.max(2,xpPct)+'%"></span></div>'
+  +'</div>'
+  +'<div class="chiprow" style="margin-bottom:7px">'
+    +[['all','All ('+ev.total+')'],['done','Unlocked ('+ev.unlockedCount+')'],['todo','In Progress ('+(ev.total-ev.unlockedCount)+')']].map(([k,lbl])=>'<button type="button" class="fchip'+(filt===k?' on':'')+'" onclick="G.setAchFilter(\''+k+'\')">'+lbl+'</button>').join('')
+  +'</div>'
+  +'<div class="lib-rail" style="margin-bottom:8px">'
+    +ACH_CATS.map(c=>'<button type="button" class="fchip'+(cat===c?' on':'')+'" onclick="G.setAchCat(\''+c+'\')">'+c+'</button>').join('')
+  +'</div>'
+  +(rows.length?'<div class="ach-grid">'+rows.map(it=>'<div class="ach-card'+(it.done?' done':'')+'">'
+    +'<div class="ach-top"><div><div class="ach-title">'+esc(it.title)+'</div><div style="font-size:10.5px;color:var(--dim);font-weight:700;margin-top:1px">'+esc(it.cat)+' · +'+it.tierInfo.pts+' XP</div></div>'
+    +'<span class="ach-tier '+it.tier+'">'+(it.done?'✓ ':'')+esc(it.tierInfo.label)+'</span></div>'
+    +'<div class="ach-desc">'+esc(it.desc)+'</div>'
+    +'<div class="ach-prog"><div class="ach-track"><span class="ach-fill" style="width:'+it.pct+'%"></span></div>'
+    +'<span class="ach-stat">'+(it.date?('Unlocked '+dShort(it.date)):esc(achFmtProg(it)))+'</span></div>'
+  +'</div>').join('')+'</div>':'<div class="empty">No achievements match this filter yet.</div>');
+}
+
+function vGlory(){
+  const tab=ui.gloryTab==='ach'?'ach':'rank';
+  const ev=evalAchievements();
+  return '<div class="hero" style="padding-top:2px">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'
+      +'<div class="hero-kicker" style="margin-bottom:0">GLORY</div>'
+      +'<button type="button" class="btn btn-ghost btn-xs" onclick="G.openShare()">Share QR</button>'
+    +'</div>'
+    +'<h1 class="hero-big" style="font-size:32px">Rankings &amp; Honors.</h1></div>'
+    +'<div class="seg" style="width:100%;margin-bottom:14px">'
+      +'<button type="button" class="segb'+(tab==='rank'?' on':'')+'" style="flex:1" onclick="G.setGloryTab(\'rank\')">Rankings</button>'
+      +'<button type="button" class="segb'+(tab==='ach'?' on':'')+'" style="flex:1" onclick="G.setGloryTab(\'ach\')">Achievements ('+ev.unlockedCount+'/'+ev.total+')</button>'
+    +'</div>'
+    +(tab==='ach'?gloryAchHTML():('<div id="glory-lb">'+leaderboardPanelHTML({inline:true})+'</div>'));
+}
+
 function boom(multi){
   if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=$('#fx');if(!c||typeof c.getContext!=='function')return;
@@ -5684,7 +6051,7 @@ function restStop(done){
 }
 
 /* ================= RENDER: SHELL ================= */
-const NAV_TABS=['train','coach','hist','prog','lib','plan'];
+const NAV_TABS=['train','coach','prog','glory','lib'];
 let __renderedView=null,__prevTabIdx=0;
 function syncLiveDock(){
   const dock=(typeof document!=='undefined'&&document.getElementById)?(document.getElementById('livedock')||$('#livedock')):$('#livedock');
@@ -5748,7 +6115,7 @@ function rerender(opts){
   const forceTop=!!(opts&&typeof opts==='object'&&opts.top);
   const resetTop=changed||forceTop;
   const rawAnchor=(typeof opts==='string')?opts:(opts&&opts.anchor?opts.anchor:null);
-  const anchorSel=resetTop?null:(rawAnchor||(ui.view==='train'&&sess&&typeof ui.lastCard==='number'?('#xcard-'+ui.lastCard):(ui.view==='hist'&&ui.histOpen?('.histcard[data-hist-id="'+String(ui.histOpen).replace(/"/g,'\\"')+'"]'):null)));
+  const anchorSel=resetTop?null:(rawAnchor||(ui.view==='train'&&sess&&typeof ui.lastCard==='number'?('#xcard-'+ui.lastCard):((ui.view==='hist'||(ui.view==='prog'&&ui.progTab==='hist'))&&ui.histOpen?('.histcard[data-hist-id="'+String(ui.histOpen).replace(/"/g,'\\"')+'"]'):null)));
   const mainEl=$('main');
   const sc=resetTop?0:(mainEl.scrollTop||0);
   const winY=resetTop?0:getPageScrollY();
@@ -5805,7 +6172,18 @@ function rerender(opts){
   syncLiveDock();
   wireHolds();
 }
-function nav(v,toTop){hideRirPop();ui.splitMenuOpen=false;ui.view=v;rerender(toTop?{top:true}:undefined)}
+function nav(v,toTop){
+  hideRirPop();ui.splitMenuOpen=false;
+  if(v==='hist'){ui.progTab='hist';v='prog';}
+  else if(v==='plan'){ui.trainTab='plan';v='train';}
+  ui.view=v;
+  rerender(toTop?{top:true}:undefined);
+  if(v==='glory'&&ui.gloryTab!=='ach'){
+    const lb=lbState();
+    if(lb.enabled&&lb.token){lbSync({silent:true}).catch(()=>null).then(()=>lbLoadBoard());}
+    else if(__lb.browsePreview){lbLoadBoard();}
+  }
+}
 
 /* ================= RENDER: TRAIN ================= */
 function greet(){const h=new Date().getHours();return h<5?'Night shift mode':h<12?'Morning':h<17?'Arvo':h<22?'Evening':'Late night'}
@@ -5830,6 +6208,11 @@ function nextDayBanner(){
 }
 function vTrain(){
   if(sess)return vSession();
+  const trainTabBar='<div class="seg" style="width:100%;margin-bottom:14px">'
+    +'<button type="button" class="segb'+(ui.trainTab!=='plan'?' on':'')+'" style="flex:1" onclick="G.setTrainTab(\'workout\')">Workout</button>'
+    +'<button type="button" class="segb'+(ui.trainTab==='plan'?' on':'')+'" style="flex:1" onclick="G.setTrainTab(\'plan\')">Plan &amp; Rules</button>'
+    +'</div>';
+  if(ui.trainTab==='plan')return trainTabBar+vPlan();
   const tw=thisWeekStats(),lw=(()=>{const m=mondayOf(todayISO()),pm=addDays(m,-7),ss=S.hist.filter(s=>s.date>=pm&&s.date<m);return ss.reduce((a,s)=>a+sessVol(s),0)})();
   const last=S.hist.length?S.hist[S.hist.length-1]:null;
   const sp=curSplit();
@@ -5876,7 +6259,7 @@ function vTrain(){
       +'<button class="rt-cust" onclick="G.openDayEdit(\''+rid+'\')">Customize this day</button>'
       +'</div></div>';
   });
-  return '<div class="hero"><div class="hero-kicker">'+greet()+' · '+dFull(todayISO())+'</div>'
+  return trainTabBar+'<div class="hero"><div class="hero-kicker">'+greet()+' · '+dFull(todayISO())+'</div>'
     +'<h1 class="hero-big">'+(tw.n?'Week is live.<br>'+tw.n+' session'+(tw.n>1?'s':'')+' down.':(tw.v?'Mid-week.<br>Keep it rolling.':'Ready when you are.'))+'</h1>'
     +'<div class="hero-sub">'+(lw?'Last week you moved <b>'+locW(lw)+'</b>. Beat it.':(tw.v?'<b>'+locW(tw.v)+'</b> moved so far this week.':(last?'Last session: <b>'+esc(last.name)+'</b> ('+ago(last.date)+') · '+S.hist.length+' logged.':'No sessions logged yet. Start one to set your baseline.')))+'</div></div>'
     +nextDayBanner()
@@ -6346,6 +6729,22 @@ function sessionBriefHTML(){
     h+='<div class="ptdiff-rev"><span>Coach adjustments reverted</span>'
       +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.reapplyCoachDiff()">Re-apply</button></div>';
   }
+  if(sess.ssSuggestion&&!sess.ssDismissed&&!sess.entries.some(e=>e.ss)){
+    const sg=sess.ssSuggestion;
+    if(sess.entries[sg.i]&&sess.entries[sg.j]&&sess.entries[sg.i].id===sg.idA&&sess.entries[sg.j].id===sg.idB){
+      h+='<div class="card ss-rec">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+          +'<div style="min-width:0;flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ss)">COACH SUPERSET IDEA</div>'
+          +'<div style="font-size:13px;font-weight:700;color:var(--ink);margin-top:2px">Pair '+esc(shortExName(EXBY[sg.idA]))+' + '+esc(shortExName(EXBY[sg.idB]))+'</div>'
+          +'<div style="font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.4">'+esc(sg.reason)+'</div></div>'
+          +'<div style="display:flex;gap:6px;flex:0 0 auto">'
+            +'<button type="button" class="btn btn-xs btn-pri" onclick="G.applyCoachSuperset()">Pair</button>'
+            +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.dismissCoachSuperset()" aria-label="Dismiss superset suggestion">×</button>'
+          +'</div>'
+        +'</div>'
+      +'</div>';
+    }
+  }
 
   h+='<div class="card" style="margin-bottom:12px">'
     +'<div class="sect-h" style="margin-bottom:8px"><span class="sect-t">Exercise roadmap</span><span class="sect-s">tap to jump</span></div>'
@@ -6453,6 +6852,22 @@ function vSession(){
     h+='<div class="ptdiff-rev"><span>Coach adjustments reverted</span>'
       +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.reapplyCoachDiff()">Re-apply</button></div>';
   }
+  if(sess.ssSuggestion&&!sess.ssDismissed&&!sess.entries.some(e=>e.ss)){
+    const sg=sess.ssSuggestion;
+    if(sess.entries[sg.i]&&sess.entries[sg.j]&&sess.entries[sg.i].id===sg.idA&&sess.entries[sg.j].id===sg.idB){
+      h+='<div class="card ss-rec">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+          +'<div style="min-width:0;flex:1"><div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ss)">COACH SUPERSET IDEA</div>'
+          +'<div style="font-size:13px;font-weight:700;color:var(--ink);margin-top:2px">Pair '+esc(shortExName(EXBY[sg.idA]))+' + '+esc(shortExName(EXBY[sg.idB]))+'</div>'
+          +'<div style="font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.4">'+esc(sg.reason)+'</div></div>'
+          +'<div style="display:flex;gap:6px;flex:0 0 auto">'
+            +'<button type="button" class="btn btn-xs btn-pri" onclick="G.applyCoachSuperset()">Pair</button>'
+            +'<button type="button" class="btn btn-xs btn-ghost" onclick="G.dismissCoachSuperset()" aria-label="Dismiss superset suggestion">×</button>'
+          +'</div>'
+        +'</div>'
+      +'</div>';
+    }
+  }
   h+='<div class="sess-deck" data-page-idx="'+pageIdx+'" data-page-count="'+pages.length+'">';
   pages.forEach((pg,pIdx)=>{
     const isVisible=pg.indices.some(idx=>visibleSet.has(idx));
@@ -6491,8 +6906,8 @@ function vSession(){
         const nd=m.en._nudge;
         if(!nd||isEntryDone(m.en))return;
         const hasRem=m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
-        if(!hasRem)return;
-        const canApply=(typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR)));
+        if(!hasRem&&nd.action!=='add_drop')return;
+        const canApply=nd.action==='add_drop'||((typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR))));
         h+='<div class="ptnudge '+esc(nd.tone||'neutral')+'">'
           +'<div class="ptnudge-body"><div class="ptnudge-t">'+esc(shortExName(m.ex))+' · '+esc(nd.title)+'</div><div class="ptnudge-m">'+esc(nd.message)+'</div></div>'
           +(canApply?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.applyNudge('+m.idx+')">Apply</button>':'')
@@ -6636,8 +7051,8 @@ function vSession(){
     if(en._nudge&&!exDone){
       const nd=en._nudge;
       const hasRem=en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
-      if(hasRem){
-        const canApply=(typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR)));
+      if(hasRem||nd.action==='add_drop'){
+        const canApply=nd.action==='add_drop'||((typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR))));
         h+='<div class="ptnudge '+esc(nd.tone||'neutral')+'">'
           +'<div class="ptnudge-body"><div class="ptnudge-t">'+esc(nd.title)+'</div><div class="ptnudge-m">'+esc(nd.message)+'</div></div>'
           +(canApply?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.applyNudge('+i+')">Apply</button>':'')
@@ -7241,6 +7656,13 @@ function heatCard(){
 
 /* ================= RENDER: PROGRESS ================= */
 function vProg(){
+  const pTab=ui.progTab==='hist'?'hist':'overview';
+  const hdr='<div class="hero" style="padding-top:2px"><div class="hero-kicker">PROGRESS &amp; LOGS</div><h1 class="hero-big" style="font-size:32px">The receipts.</h1></div>'
+    +'<div class="seg" style="width:100%;margin-bottom:16px">'
+      +'<button type="button" class="segb'+(pTab==='overview'?' on':'')+'" style="flex:1" onclick="G.setProgTab(\'overview\')">Overview</button>'
+      +'<button type="button" class="segb'+(pTab==='hist'?' on':'')+'" style="flex:1" onclick="G.setProgTab(\'hist\')">History ('+(S.hist||[]).length+')</button>'
+    +'</div>';
+  if(pTab==='hist')return hdr+vHist();
   const tw=thisWeekStats();
   const lwk=(()=>{const m=mondayOf(todayISO());const ss=S.hist.filter(s=>s.date>=addDays(m,-7)&&s.date<m);return ss.reduce((a,s)=>a+sessVol(s),0)})();
   const dv=lwk?Math.round((tw.v/lwk-1)*100):null;
@@ -7256,7 +7678,7 @@ function vProg(){
   const ranked=exIds.map(id=>({id,b:bestEver(id)})).filter(x=>x.b.set).sort((a,b)=>b.b.e1-a.b.e1).slice(0,6);
   ranked.forEach(r=>{const ex=EXBY[r.id]||{id:r.id,n:r.id};board+='<div class="kv"><span class="k">'+esc(ex.n)+'</span><span class="v">'+(isBwEx(ex)?loadLbl(ex,r.b.set.w):fw(r.b.set.w))+(exDb(r.id)?' ea × ':' × ')+r.b.set.r+' <span style="color:var(--dim);font-weight:600">· e1RM '+compW(r.b.e1)+'</span></span></div>'});
 
-  return '<div class="hero" style="padding-top:2px"><div class="hero-kicker">PROGRESS</div><h1 class="hero-big" style="font-size:32px">The receipts.</h1></div>'
+  return hdr
   +'<div class="statrow" style="grid-template-columns:repeat(2,1fr);margin-bottom:22px">'
   +'<div class="stat"><div class="sv">'+comp(dw(tw.v))+'</div><div class="sl">This week · '+wl()+'</div><div class="sd '+(dv==null?'flat':dv>=0?'up':'down')+'">'+(dv==null?'first week':(dv>=0?'▲ +':'▼ ')+dv+'% vs last')+'</div></div>'
   +'<div class="stat"><div class="sv">'+(S.hist.length?((S.hist.length/Math.max(1,Math.ceil((new Date(todayISO())-new Date(S.hist[0].date))/6048e5))).toFixed(1)):'0.0')+'</div><div class="sl">Sessions / week avg</div></div>'
@@ -7330,15 +7752,15 @@ function libListHTML(){
     const act2=hasDemo
       ?'<button type="button" class="lib-act play" onclick="G.openExAnim(\''+e.id+'\')" aria-label="Watch technique for '+escA(e.n)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>'
       :'<button type="button" class="lib-act" onclick="G.openCustomEx(\''+e.id+'\')" aria-label="Edit custom exercise '+escA(e.n)+'">✎</button>';
-    return '<div class="card" style="padding:0;margin-bottom:10px;display:flex;align-items:stretch">'
+    const is3d=!!(s3d&&s3d.has3D&&s3d.has3D(e.id));
+    const primTxt=esc((e.m||[e.g]).slice(0,2).join(' · '));
+    return '<div class="card lib-card-wrap">'
+      +'<span class="lib-catbar cc-'+e.cat.toLowerCase()+'" aria-hidden="true"></span>'
       +'<button class="libcard" style="flex:1" onclick="G.openExSheet(\''+e.id+'\')">'
-      +'<span class="libicon">'+esc(e.g.toUpperCase().slice(0,3))+'</span>'
-      +'<span class="libmid"><span class="libname">'+esc(e.n)+'</span>'
-      +'<div class="libmeta">'+catChip(e)+' <span class="gchip">'+esc(e.g)+'</span>'
-        +(s3d&&s3d.has3D&&s3d.has3D(e.id)?' <span class="b3d">3D</span>':'')
-        +(e.custom?' <span class="bcustom">Custom</span>':'')+'</div>'
-      +'<div class="libmeta">'+e.def.s+'×'+e.def.min+'-'+e.def.max+' · rest '+e.def.rest+'s · '+(L?'last '+ago(L.sd):'never trained')+'</div></span>'
-      +'<span class="libright">'+svgSpark(series)+'<span class="pbchip">'+(be.set?'PB '+(isBwEx(e)?loadLbl(e,be.set.w):fw(be.set.w))+'×'+be.set.r:'')+'</span></span></button>'
+      +'<span class="libmid"><span class="libname">'+esc(e.n)+(is3d?' <span class="b3d">3D</span>':'')+(e.custom?' <span class="bcustom">Custom</span>':'')+'</span>'
+      +'<div class="libmeta" style="margin-top:4px">'+catChip(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+primTxt+'</div>'
+      +'<div class="libmeta">'+e.def.s+'×'+e.def.min+'-'+e.def.max+' · '+(L?'last '+ago(L.sd):'not logged yet')+'</div></span>'
+      +'<span class="libright">'+svgSpark(series)+(be.set?'<span class="pbchip">PB '+(isBwEx(e)?loadLbl(e,be.set.w):fw(be.set.w))+'×'+be.set.r+'</span>':'')+'</span></button>'
       +'<div class="lib-acts">'
         +'<button type="button" class="lib-act fav'+(fav?' on':'')+'" onclick="G.toggleFav(\''+e.id+'\')" aria-label="'+(fav?'Remove '+escA(e.n)+' from favorites':'Favorite '+escA(e.n))+'" aria-pressed="'+fav+'">'+(fav?'★':'☆')+'</button>'
         +act2
@@ -7361,6 +7783,7 @@ function vLib(){
       +svgBodyMap(bmSc,{mode:'target',details:bmDet,onTap:'G.libMuscle',noLegend:true,readout:mus?('Filtering: '+mName+' · tap again to clear'):'Tap any muscle region to filter movements'})
       +'</div>';
   }
+  const hasSubFilter=!!(ui.libFiltersOpen||mus);
   return '<div class="hero" style="padding-top:2px">'
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'
       +'<div class="hero-kicker" style="margin-bottom:0">LIBRARY</div>'
@@ -7368,21 +7791,22 @@ function vLib(){
     +'</div>'
     +'<h1 class="hero-big" style="font-size:32px">'+EXS.length+' movements.<br>Every one demonstrated.</h1></div>'
   +'<div class="lib-top">'
-    +'<input class="searchbox" id="lib-q" style="flex:1;margin-bottom:0;min-width:0" type="search" autocomplete="off" placeholder="Search '+EXS.length+' exercises, muscles, equipment..." value="'+escA(ui.libQ||'')+'" oninput="G.libSearch(this.value)">'
-    +'<button type="button" class="btn btn-sm btn-ghost'+(ui.libMapOpen?' ss-btn-on':'')+'" onclick="G.toggleLibMap()" aria-expanded="'+(!!ui.libMapOpen)+'">Body Map</button>'
+    +'<input class="searchbox" id="lib-q" style="flex:1;margin-bottom:0;min-width:0" type="search" autocomplete="off" placeholder="Search '+EXS.length+' exercises, muscles, gear..." value="'+escA(ui.libQ||'')+'" oninput="G.libSearch(this.value)">'
+    +'<button type="button" class="btn btn-sm btn-ghost'+(hasSubFilter?' ss-btn-on':'')+'" onclick="G.toggleLibFilters()" aria-expanded="'+hasSubFilter+'">Muscles'+(mus?' (1)':'')+'</button>'
+    +'<button type="button" class="btn btn-sm btn-ghost'+(ui.libMapOpen?' ss-btn-on':'')+'" onclick="G.toggleLibMap()" aria-expanded="'+(!!ui.libMapOpen)+'">Map</button>'
   +'</div>'
-  +'<div class="chiprow" style="margin-bottom:7px">'
-    +[['all','All'],['fav','Favorites'],['recent','Recent'],['3d','3D'],['custom','Custom']].map(([k,lbl])=>'<button type="button" class="fchip'+(mode===k?' on':'')+'" onclick="G.libMode(\''+k+'\')">'+lbl+'</button>').join('')
+  +'<div class="lib-rail">'
+    +[['all','All'],['3d','3D'],['fav','Favorites'],['recent','Recent'],['custom','Custom']].map(([k,lbl])=>'<button type="button" class="fchip'+(mode===k?' on':'')+'" onclick="G.libMode(\''+k+'\')">'+lbl+'</button>').join('')
+    +'<span class="lib-sep" aria-hidden="true"></span>'
+    +gs.slice(1).map(g=>'<button type="button" class="fchip'+(ui.libFilter===g?' on':'')+'" onclick="G.libFilter(\''+(ui.libFilter===g?'':g)+'\')">'+g+'</button>').join('')
   +'</div>'
   +mapBox
-  +'<div class="chiprow" style="margin-bottom:7px">'
+  +'<div class="lib-rail" style="margin-bottom:8px">'
     +['All'].concat(CATS).map(c=>'<button class="fchip'+(c!=='All'?' catchip cc-'+c.toLowerCase():'')+(ui.libCat===c?' on':'')+'" onclick="G.libCat(\''+c+'\')">'+c+'</button>').join('')+'</div>'
-  +'<div class="chiprow" style="margin-bottom:8px">'
-    +gs.map(g=>'<button class="fchip'+((g===''?ui.libFilter==='':ui.libFilter===g)?' on':'')+'" onclick="G.libFilter(\''+g+'\')">'+(g||'All groups')+'</button>').join('')+'</div>'
-  +'<div class="lib-mchips">'
+  +(hasSubFilter?'<div class="lib-mchips">'
     +LIB_MUSCLES.map(([mid,lbl])=>'<button type="button" class="fchip-xs'+(mus===mid?' on':'')+'" onclick="G.libMuscle(\''+mid+'\')">'+lbl+'</button>').join('')
     +(mus?'<button type="button" class="fchip-xs" style="border-color:var(--hot);color:var(--hot)" onclick="G.libMuscle(\'\')">Clear ×</button>':'')
-  +'</div>'
+  +'</div>':'')
   +'<div id="lib-list" class="lib-grid">'+libListHTML()+'</div>';
 }
 
@@ -7424,7 +7848,7 @@ function vPlan(){
   +'<div style="font-size:13.5px;color:var(--mut)">Follow the protocol and the projection engine extrapolates your estimated 1RM twelve weeks out on the <button class="linklike" onclick="G.nav(\'prog\')">Progress tab</button>. Trend data updates every session.</div></div>';
 }
 
-const VIEWS={train:vTrain,coach:vCoach,hist:vHist,prog:vProg,lib:vLib,plan:vPlan};
+const VIEWS={train:vTrain,coach:vCoach,hist:vHist,prog:vProg,glory:vGlory,lib:vLib,plan:vPlan};
 
 /* ================= MODALS ================= */
 let __modalKey=null,__ovlScrollY=null,__sheetGen=0;
@@ -8051,7 +8475,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx','meso','progStyle','checkin','lb'];
+const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -10390,6 +10814,92 @@ const PTCoach = (function () {
       }
     }
 
+    /* 3b. Coach v2 innate techniques: warm-up ramp, strength back-offs, capacity-gated finishers */
+    var cap = evaluateCapacity(ctx);
+    var backoffExId = null;
+    if (!meso.isDeload && entries.length > 0) {
+      var opEn = entries[0];
+      var opEx = opEn && !opEn._cfg ? ctx.EXBY[opEn.id] : null;
+      var opFirst = opEn && opEn.sets && opEn.sets[0];
+      if (opEx && opFirst && pf.onboarded && _S.hist.length >= 2 && !ctx.isBwEx(opEx) && opFirst.w >= 40 && !opEn.sets.some(function (s) { return s.k === 'wu'; }) && cap.state !== 'recover') {
+        var wu1W = Math.max(opEx.def.inc || 2.5, ctx.snapW(opFirst.w * 0.55, opEx.def.inc));
+        var wu2W = Math.max(wu1W, ctx.snapW(opFirst.w * 0.80, opEx.def.inc));
+        var wus = [{ w: wu1W, r: 6, done: false, k: 'wu' }];
+        if (wu2W > wu1W && wu2W < opFirst.w) wus.push({ w: wu2W, r: 3, done: false, k: 'wu' });
+        opEn.sets = wus.concat(opEn.sets);
+        coachDiff.push({
+          kind: 'warmup_ramp',
+          exId: opEx.id,
+          reason: 'Heavy opener at ' + ctx.loadLbl(opEx, opFirst.w),
+          detail: 'Added ' + wus.length + ' warm-up ramp set' + (wus.length === 1 ? '' : 's') + ' to ' + opEx.n
+        });
+      }
+      if (pf.goal === 'strength') {
+        for (var bi = 0; bi < entries.length; bi++) {
+          var bEn = entries[bi];
+          if (bEn._cfg) continue;
+          var bEx = ctx.EXBY[bEn.id];
+          if (!bEx || ctx.isBwEx(bEx) || !HEAVY_AXIAL_IDS[bEx.id]) continue;
+          var bWork = bEn.sets.filter(function (s) { return !ctx.isWarm(s); });
+          if (bWork.length < 3 || bWork[0].w < 40 || bWork.some(function (s) { return s.k === 'back' || s.k === 'drop'; })) continue;
+          var bW = Math.max(bEx.def.inc || 2.5, ctx.snapW(bWork[0].w * 0.88, bEx.def.inc));
+          if (bW < bWork[0].w) {
+            for (var bwIdx = 1; bwIdx < bWork.length; bwIdx++) {
+              bWork[bwIdx].w = bW;
+              bWork[bwIdx].r = Math.min(12, (bWork[bwIdx].r || bEx.def.max) + 2);
+              bWork[bwIdx].k = 'back';
+            }
+            backoffExId = bEx.id;
+            coachDiff.push({
+              kind: 'backoff_scheme',
+              exId: bEx.id,
+              reason: 'Strength goal — heavy top set plus lighter volume',
+              detail: bEx.n + ' back-off sets at ' + ctx.loadLbl(bEx, bW)
+            });
+            break;
+          }
+        }
+      }
+      if (cap.state === 'push' && pf.goal === 'hypertrophy' && _S.hist.length >= 2) {
+        for (var fi = entries.length - 1; fi >= 1; fi--) {
+          var fEn = entries[fi];
+          if (fEn._cfg || fEn.ss || fEn.id === backoffExId) continue;
+          if (coachDiff.some(function (d) { return d.exId === fEn.id && d.kind === 'bonus_set'; })) continue;
+          var fEx = ctx.EXBY[fEn.id];
+          if (!isSafeIntensityEx(fEx) || ctx.avoided(fEn.id) || hasRecentTier2Pain(_S, fEn.id, today, ctx.addDays)) continue;
+          var fWork = fEn.sets.filter(function (s) { return !ctx.isWarm(s); });
+          if (!fWork.length || fWork.length > 4) continue;
+          var fBaseW = fWork[fWork.length - 1].w;
+          var fInc = ctx.gridOf(fEx.def && fEx.def.inc);
+          var fSt = ctx.stallInfo(fEn.id);
+          var fLast = ctx.latest(fEn.id);
+          var fLastRir = fLast ? ctx.entryRir(fLast.e) : null;
+          if ((fSt && fSt.flat) || (fLastRir !== null && fLastRir >= 3)) {
+            fWork[fWork.length - 1].k = 'fail';
+            coachDiff.push({
+              kind: 'failure_finisher',
+              exId: fEx.id,
+              reason: 'High capacity with headroom in reserve',
+              detail: 'Marked final ' + fEx.n + ' set to failure (0 RIR)'
+            });
+            break;
+          } else if (!ctx.isBwEx(fEx) && fBaseW >= fInc * 2) {
+            var dW = Math.max(fInc, ctx.snapW(fBaseW * 0.72, fEx.def.inc));
+            if (dW < fBaseW) {
+              fEn.sets.push({ w: dW, r: fEx.def.max, done: false, k: 'drop' });
+              coachDiff.push({
+                kind: 'drop_finisher',
+                exId: fEx.id,
+                reason: 'Push-ready hypertrophy finisher on safe isolation',
+                detail: 'Added drop set finisher to ' + fEx.n + ' (' + ctx.loadLbl(fEx, dW) + ')'
+              });
+              break;
+            }
+          }
+        }
+      }
+    }
+
     /* 4. Mesocycle final-week deload trim (~25% working set reduction preserving bar weight & frequency) */
     var deloadApplied = false;
     if (meso.isDeload) {
@@ -10467,6 +10977,8 @@ const PTCoach = (function () {
       }
     }
 
+    var ssSug = suggestSuperset(entries, ctx);
+
     return {
       t0: Date.now(),
       date: today,
@@ -10481,6 +10993,7 @@ const PTCoach = (function () {
       baseEntries: deepClone(baseEntries),
       coachDiff: coachDiff,
       suggestions: suggestions,
+      ssSuggestion: ssSug,
       reverted: false
     };
   }
@@ -10569,6 +11082,76 @@ const PTCoach = (function () {
     };
   }
 
+  /* ================= 6. CAPACITY ENGINE, SUPERSETS & MID-SESSION NUDGES ================= */
+  var HEAVY_AXIAL_IDS = {
+    'squat': 1, 'front-squat': 1, 'deadlift': 1, 'sumo-deadlift': 1, 'trap-deadlift': 1,
+    'rdl': 1, 'good-morning': 1, 'ohp': 1, 'row': 1, 'pendlay-row': 1, 'tbar-row': 1,
+    'bench': 1, 'incline-bench': 1, 'decline-bench': 1
+  };
+
+  function isSafeIntensityEx(ex) {
+    if (!ex || HEAVY_AXIAL_IDS[ex.id]) return false;
+    return ex.cat === 'Machine' || ex.cat === 'Cable' || ex.cat === 'Dumbbell' || ex.cat === 'Calisthenic';
+  }
+
+  function evaluateCapacity(rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = ctx.S, pf = ctx.prof();
+    var meso = computeMesoState(_S, _S.hist, ctx);
+    var rd = ctx.readiness ? ctx.readiness() : { level: 'green' };
+    var ac = (typeof ctx.acwr === 'function') ? ctx.acwr() : ((typeof acwr === 'function') ? acwr() : { ratio: null });
+    var ckIn = ctx.checkin || (_S.checkin && _S.checkin.date === ctx.todayISO() ? _S.checkin : null);
+    var ck = ckIn ? scoreCheckin(ckIn) : null;
+    if (meso.isDeload || (ck && ck.state === 'FATIGUED') || rd.level === 'red' || (ac && ac.ratio !== null && ac.ratio > 1.45)) {
+      return { state: 'recover', label: 'Recover', note: 'Recovery load comes first — keep sets crisp and skip failure finishers.' };
+    }
+    if ((ck && ck.state === 'MANAGE') || rd.level === 'amber' || (ac && ac.ratio !== null && ac.ratio > 1.30)) {
+      return { state: 'manage', label: 'Manage Fatigue', note: 'Hold working weight honest and leave a couple reps in reserve.' };
+    }
+    var expOk = pf.level !== 'beginner' && pf.level !== 'novice';
+    var readyOk = (ck && (ck.state === 'PEAK' || ck.state === 'SOLID')) || rd.level === 'green';
+    if (expOk && readyOk && (ac.ratio === null || ac.ratio <= 1.30)) {
+      return { state: 'push', label: 'Push Ready', note: 'Recovery and workload look steady — safe isolation drop and failure sets are unlocked.' };
+    }
+    return { state: 'steady', label: 'Steady', note: 'Solid baseline pace — chase clean working reps and progressive weight jumps.' };
+  }
+
+  function suggestSuperset(entries, rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    if (!Array.isArray(entries) || entries.length < 4) return null;
+    if (entries.some(function (e) { return !!e.ss; })) return null;
+    var meso = computeMesoState(ctx.S, ctx.S.hist, ctx);
+    var cap = evaluateCapacity(ctx);
+    if (meso.isDeload || cap.state === 'recover') return null;
+    var best = null, bestScore = 0;
+    for (var i = 1; i < entries.length - 1; i++) {
+      var a = entries[i], exA = ctx.EXBY[a.id];
+      if (!exA || HEAVY_AXIAL_IDS[exA.id]) continue;
+      for (var j = i + 1; j < entries.length; j++) {
+        var b = entries[j], exB = ctx.EXBY[b.id];
+        if (!exB || HEAVY_AXIAL_IDS[exB.id]) continue;
+        var mxA = ctx.exMuscles(a.id), mxB = ctx.exMuscles(b.id);
+        var overlap = mxA.p.some(function (m) { return mxB.p.indexOf(m) >= 0; });
+        if (overlap) continue;
+        var sc = 0;
+        if ((exA.g === 'Chest' && exB.g === 'Back') || (exA.g === 'Back' && exB.g === 'Chest')) sc = 90;
+        else if (exA.g === 'Arms' && exB.g === 'Arms') sc = 85;
+        else if ((mxA.p.indexOf('quads') >= 0 && mxB.p.indexOf('hams') >= 0) || (mxA.p.indexOf('hams') >= 0 && mxB.p.indexOf('quads') >= 0)) sc = 82;
+        else if ((exA.g === 'Core' || exB.g === 'Core') && exA.g !== exB.g) sc = 70;
+        else if (exA.g !== exB.g) sc = 65;
+        if (j === i + 1) sc += 5;
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = {
+            i: i, j: j, idA: a.id, idB: b.id, nameA: exA.n, nameB: exB.n,
+            reason: exA.g + ' + ' + exB.g + ' pairing trims rest time without hurting strength'
+          };
+        }
+      }
+    }
+    return best;
+  }
+
   function midSessionNudge(en, st, k, exArg, rawCtx) {
     var ctx = resolveCtx(rawCtx);
     if (!en || !st) return null;
@@ -10580,6 +11163,7 @@ const PTCoach = (function () {
       return {
         kind: 'warmup',
         tone: 'info',
+        quiet: true,
         title: 'Warm-up logged',
         message: 'Groove is primed — working sets start next.',
         setIndex: k,
@@ -10604,18 +11188,20 @@ const PTCoach = (function () {
     if (st.r < d.min) {
       var near = (d.min - st.r) <= 1;
       var easeW = near ? st.w : (bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(ctx.stepLoad(st.w, -1, ex), inc));
+      var boW = near ? easeW : (bwf ? easeW : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc)));
       return {
         kind: 'missed_floor',
         tone: 'ease',
-        title: near ? 'Just short of rep floor' : 'Below rep floor — adjust load',
+        title: near ? 'Just short of rep floor' : 'Below rep floor — switch to back-offs',
         message: hasMore
           ? (near
               ? 'Hold ' + ctx.loadLbl(ex, st.w) + ' and match ' + st.r + ' ' + ctx.repWord(ex) + ' on Set ' + nextNum + '.'
-              : 'Drop to ' + ctx.loadLbl(ex, easeW) + ' on Set ' + nextNum + ' aiming for ' + st.r + '+ ' + ctx.repWord(ex) + ' so quality stays high.')
+              : 'Drop to ' + ctx.loadLbl(ex, boW) + ' back-off sets on Set ' + nextNum + ' aiming for ' + Math.max(d.min, st.r) + '+ ' + ctx.repWord(ex) + ' so quality stays high.')
           : 'Short of the ' + d.min + '-' + ctx.repWord(ex) + ' floor today — hold or ease one step next session.',
         setIndex: k,
-        suggestedW: easeW,
-        suggestedR: st.r
+        suggestedW: near ? easeW : boW,
+        suggestedR: st.r,
+        suggestedKind: near ? null : 'back'
       };
     }
 
@@ -10636,16 +11222,17 @@ const PTCoach = (function () {
     }
 
     if ((rir === 0 || st.k === 'fail') && hasMore) {
-      var dropOne = bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(inc, ctx.stepLoad(st.w, -1, ex));
+      var dropOne = bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc));
       var restSec = (en._cfg && en._cfg.rest) || d.rest;
       return {
         kind: 'early_failure',
         tone: 'manage',
         title: 'Zero in reserve early',
-        message: 'Set ' + (k + 1) + ' went to 0 RIR — rest full ' + restSec + 's and leave 1–2 in reserve on Set ' + nextNum + ' (or trim to ' + ctx.loadLbl(ex, dropOne) + ' if speed drops).',
+        message: 'Set ' + (k + 1) + ' went to 0 RIR — rest full ' + restSec + 's or switch Set ' + nextNum + ' to a ' + ctx.loadLbl(ex, dropOne) + ' back-off set.',
         setIndex: k,
-        suggestedW: st.w,
-        suggestedR: d.min
+        suggestedW: dropOne,
+        suggestedR: d.min,
+        suggestedKind: 'back'
       };
     }
 
@@ -10659,6 +11246,26 @@ const PTCoach = (function () {
         suggestedW: nextStepW,
         suggestedR: d.max
       };
+    }
+
+    var pfCap = ctx.prof();
+    if (!hasMore && pfCap.goal === 'hypertrophy' && isSafeIntensityEx(ex) && rir !== null && rir >= 2 && !(en.sets || []).some(function (x) { return x.k === 'drop'; })) {
+      var capNow = evaluateCapacity(ctx);
+      if (capNow.state === 'push' && !bwf && st.w >= inc * 2) {
+        var dropFinW = Math.max(inc, ctx.snapW(st.w * 0.72, d.inc));
+        if (dropFinW < st.w) {
+          return {
+            kind: 'drop_finisher',
+            tone: 'push',
+            action: 'add_drop',
+            title: 'Optional drop set finisher',
+            message: rir + ' RIR with steady recovery — tap Apply to add a quick ' + ctx.loadLbl(ex, dropFinW) + ' × ' + d.max + ' drop set.',
+            setIndex: k,
+            suggestedW: dropFinW,
+            suggestedR: d.max
+          };
+        }
+      }
     }
 
     if (!hasMore) {
@@ -10712,6 +11319,7 @@ const PTCoach = (function () {
     return {
       kind: 'on_track',
       tone: 'neutral',
+      quiet: true,
       title: 'Right on script',
       message: 'Locked in at ' + ctx.loadLbl(ex, st.w) + ' × ' + st.r + ' — aim for ' + Math.min(d.max, st.r) + '–' + d.max + ' ' + ctx.repWord(ex) + ' at ~' + wantRir + ' RIR on Set ' + nextNum + '.',
       setIndex: k,
@@ -10723,6 +11331,9 @@ const PTCoach = (function () {
   return {
     PROG_STYLES: PROG_STYLES,
     resolveCtx: resolveCtx,
+    evaluateCapacity: evaluateCapacity,
+    isSafeIntensityEx: isSafeIntensityEx,
+    suggestSuperset: suggestSuperset,
     scoreToLetter: scoreToLetter,
     gradeSession: gradeSession,
     gradeWeekly: gradeWeekly,
@@ -10747,6 +11358,18 @@ if (typeof globalThis !== 'undefined' && globalThis.PTCoach !== PTCoach) globalT
 /* ================= ACTIONS ================= */
 const G={
   nav,
+  setTrainTab(t){ui.trainTab=t==='plan'?'plan':'workout';rerender({top:true})},
+  setProgTab(t){ui.progTab=t==='hist'?'hist':'overview';rerender({top:true})},
+  setGloryTab(t){
+    ui.gloryTab=t==='ach'?'ach':'rank';rerender({top:true});
+    if(ui.gloryTab==='rank'){
+      const lb=lbState();
+      if(lb.enabled&&lb.token)lbSync({silent:true}).catch(()=>null).then(()=>lbLoadBoard());
+      else if(__lb.browsePreview)lbLoadBoard();
+    }
+  },
+  setAchFilter(f){ui.achFilter=f||'all';rerender()},
+  setAchCat(c){ui.achCat=c||'All';rerender()},
   startRoutine(rid){
     const r=ROUTINES[rid];if(!r)return;
     const built=(typeof PTCoach!=='undefined'&&PTCoach.buildCoachSession)?PTCoach.buildCoachSession(rid):null;
@@ -11291,9 +11914,9 @@ const G={
       toast('<b>Eased off</b> · remaining sets aim at '+en.adj.r+' reps @ '+loadLbl(ex,en.adj.w)+(en.adj.near?' — same load, a target you just hit.':' — one step easier, finish the volume.'),'hot');
     const prevNudgeJson=en._nudge?JSON.stringify(en._nudge):'';
     const hasLaterWork=countsVol(st)&&en.sets.some((s2,j)=>j>k&&!s2.done&&countsVol(s2));
-    if(hasLaterWork&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
+    if(countsVol(st)&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
       const nd=PTCoach.midSessionNudge(en,st,k,ex);
-      if(nd)en._nudge=nd;else delete en._nudge;
+      if(nd&&!nd.quiet&&(hasLaterWork||nd.action==='add_drop'))en._nudge=nd;else delete en._nudge;
     }else if(!hasLaterWork){
       delete en._nudge;
     }
@@ -11560,11 +12183,19 @@ const G={
     delete en.rir;
     ui.lastCard=i;
     hideRirPop(true);
+    let rirNudgeChanged=false;
+    if(countsVol(st)&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
+      const prevN=en._nudge?JSON.stringify(en._nudge):'';
+      const hasMore=en.sets.some((s2,j)=>j>k&&!s2.done&&countsVol(s2));
+      const nd=PTCoach.midSessionNudge(en,st,k,EXBY[en.id]);
+      if(nd&&!nd.quiet&&(hasMore||nd.action==='add_drop'))en._nudge=nd;else delete en._nudge;
+      rirNudgeChanged=(en._nudge?JSON.stringify(en._nudge):'')!==prevN;
+    }
     const row=(typeof document!=='undefined'&&document.querySelector)?document.querySelector('[data-row="'+i+'-'+k+'"]'):null;
     const btn=(typeof document!=='undefined'&&document.querySelector)
       ?(document.querySelector('[data-rir-btn="'+i+'-'+k+'"]')||(row&&row.querySelector?row.querySelector('.rir-inrow'):null))
       :null;
-    if(btn&&btn.isConnected){
+    if(!rirNudgeChanged&&btn&&btn.isConnected){
       const pref=(btn.getAttribute&&btn.getAttribute('data-rir-prefix'))||'';
       btn.textContent=pref+m.short;
       btn.className=String(btn.className||'').replace(/\bef-e\d\b/g,'').trim()+' on ef-'+m.tone;
@@ -11582,6 +12213,11 @@ const G={
     st.rir=v;
     /* an exercise-level value would now be a second, contradictory record */
     delete en.rir;
+    if(countsVol(st)&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
+      const hasMore=en.sets.some((s2,j)=>j>k&&!s2.done&&countsVol(s2));
+      const nd=PTCoach.midSessionNudge(en,st,k,EXBY[en.id]);
+      if(nd&&!nd.quiet&&(hasMore||nd.action==='add_drop'))en._nudge=nd;else delete en._nudge;
+    }
     ui.lastCard=i;
     closeModal();rerender();
     toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')');
@@ -11758,6 +12394,7 @@ const G={
     S.hist.push(rec);S.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
     S.prog={lastDate:rec.date,lastRid:rec.routineId||null};
     saveLS();
+    syncAchievements(true);
     if(S.lb&&S.lb.enabled&&S.lb.token)lbSync({silent:true});
     sess=null;ui.cardFold={};ui.lastCard=null;restStop(false);hideRirPop();closeModal();
     if(rec.prCount>0){playSfx('pr');boom(true)}
@@ -11911,6 +12548,7 @@ const G={
   libMode(m){ui.libMode=m||'all';rerender()},
   libMuscle(mid){ui.libMuscle=(ui.libMuscle===mid)?'':(mid||'');rerender()},
   toggleLibMap(){ui.libMapOpen=!ui.libMapOpen;rerender()},
+  toggleLibFilters(){ui.libFiltersOpen=!ui.libFiltersOpen;rerender()},
   toggleFav(id){
     if(!S||!id)return;
     if(!Array.isArray(S.favs))S.favs=[];
@@ -12495,10 +13133,20 @@ const G={
     const en=sess&&sess.entries[i];if(!en||!en._nudge)return;
     const nd=en._nudge,ex=EXBY[en.id];
     let changed=0;
+    if(nd.action==='add_drop'){
+      en.sets.push({w:nd.suggestedW||0,r:nd.suggestedR||8,done:false,k:'drop'});
+      changed=1;
+      delete en._nudge;
+      ui.lastCard=i;
+      rerender();
+      toast('Added drop set finisher'+(ex&&typeof nd.suggestedW==='number'?' · '+loadLbl(ex,nd.suggestedW):''));
+      return;
+    }
     en.sets.forEach((s2,j)=>{
       if(j>nd.setIndex&&!s2.done&&countsVol(s2)){
         if(typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW))s2.w=nd.suggestedW;
         if(typeof nd.suggestedR==='number'&&isFinite(nd.suggestedR)&&nd.suggestedR>0)s2.r=nd.suggestedR;
+        if(nd.suggestedKind)s2.k=nd.suggestedKind;
         changed++;
       }
     });
@@ -12506,6 +13154,19 @@ const G={
     ui.lastCard=i;
     rerender();
     toast(changed?('Applied to '+changed+' remaining set'+(changed===1?'':'s')+(ex&&typeof nd.suggestedW==='number'?' · '+loadLbl(ex,nd.suggestedW):'')):'No remaining sets to update');
+  },
+  applyCoachSuperset(){
+    if(!sess||!sess.ssSuggestion)return;
+    const sg=sess.ssSuggestion;
+    if(sess.entries[sg.i]&&sess.entries[sg.j]&&sess.entries[sg.i].id===sg.idA&&sess.entries[sg.j].id===sg.idB){
+      sess.ssDismissed=true;
+      G.pairSuperset(sg.i,sg.j);
+    }
+  },
+  dismissCoachSuperset(){
+    if(!sess)return;
+    sess.ssDismissed=true;
+    rerender();
   },
   dismissNudge(i){
     const en=sess&&sess.entries[i];if(!en||!en._nudge)return;
@@ -12679,9 +13340,32 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15i';
+const APP_BUILD='2026-12-16a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-16a",
+    "date": "2026-12-16",
+    "title": "Glory Tab, 50 Achievements, Smarter Coach & 36 3D Lifts",
+    "summary": "Streamlines the nav bar to 5 tabs with a new Glory tab (Live Leaderboards + 50 Achievements), upgrades Coach set programming and superset ideas, expands the Library to 100 movements, and upgrades 3D studio animations.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "5-tab layout & Glory tab with 50 Achievements",
+        "detail": "Moved History into Progress and Plan into Train to give Leaderboards and 50 new FORGE Achievements their own dedicated Glory tab."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Upgraded Coach set techniques & superset prompts",
+        "detail": "Coach now incorporates warm-up ramps, strength back-offs, capacity-gated drop or failure finishers, and non-spammy superset suggestions based on your data."
+      },
+      {
+        "tag": "NEW",
+        "title": "100 Library exercises & 36 upgraded 3D movements",
+        "detail": "Expanded the Library to 100 exercises with cleaner filter rails and added 16 new 3D clips with upgraded studio steel and pad shading."
+      }
+    ]
+  },
   {
     "build": "2026-12-15i",
     "date": "2026-12-15",
@@ -13017,7 +13701,7 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.document
 }
 /* ===== GSAP 3.13.0 END ===== */
 /* ===== FORGE-3D BEGIN (generated by _build_app3d.cjs — do not edit this region by hand) ===== */
-/* Generated 2026-12-12 19:50:45Z from _s3d_core.js, _s3d_sculpt.js, _s3d_render_v2.js, _s3d_clip_squat.js, _s3d_clip_press.js, _s3d_clip_legext.js, _s3d_clip_machinepress.js, _s3d_clips_measured.js, _s3d_clip_guide.js, _s3d_props.js, _s3d_props_v2.js, _s3d_app.js — 292453 bytes of module source. */
+/* Generated 2026-12-15 13:20:45Z from _s3d_core.js, _s3d_sculpt.js, _s3d_render_v2.js, _s3d_clip_squat.js, _s3d_clip_press.js, _s3d_clip_legext.js, _s3d_clip_machinepress.js, _s3d_clips_measured.js, _s3d_clip_guide.js, _s3d_props.js, _s3d_props_v2.js, _s3d_app.js — 324303 bytes of module source. */
 
 /* ===== _s3d_core.js  sha256:2f18a0a8a251 ===== */
 /* _s3d_core.js — S3D: a dependency-free 3D character + animation core.
@@ -15055,7 +15739,7 @@ return {
   };
 });
 
-/* ===== _s3d_render_v2.js  sha256:311afccb8917 ===== */
+/* ===== _s3d_render_v2.js  sha256:2c22d47f3d11 ===== */
 /* _s3d_render_v2.js — Studio WebGL2 renderer for FORGE's sculpted 3D mannequin.
    Drop-in upgrade for _s3d_render.js following the exact makeCtx, camera, draw, drawCell contract.
    Safe to require() in Node with zero DOM calls at module load.
@@ -15166,39 +15850,46 @@ void main(){
   float fres = pow(1.0 - ndotv, 2.8);
 
   if(uIsProp > 0.5){
-    vec3 amb = mix(vec3(0.08,0.09,0.11), vec3(0.18,0.20,0.24), hemi);
-    vec3 lit = uPropColor * (amb + 0.78 * d1 * vec3(1.00,0.99,0.97) + 0.36 * d2 * vec3(0.75,0.82,0.94));
-    float spec = pow(max(dot(N, H1), 0.0), 42.0) * 0.42 + pow(max(dot(N, H3), 0.0), 28.0) * 0.24;
-    vec3 rimCol = vec3(0.72, 0.78, 0.88) * fres * 0.26;
+    float lum = dot(uPropColor, vec3(0.3333));
+    float metal = smoothstep(0.30, 0.56, lum);
+    vec3 amb = mix(vec3(0.08,0.09,0.12), vec3(0.20,0.22,0.28), hemi);
+    vec3 lit = uPropColor * (amb + mix(0.68, 0.88, metal) * d1 * vec3(1.00,0.99,0.96)
+                           + mix(0.28, 0.42, metal) * d2 * vec3(0.75,0.83,0.96)
+                           + 0.24 * d3 * vec3(0.84,0.90,1.00));
+    float specExp = mix(18.0, 56.0, metal);
+    float spec = pow(max(dot(N, H1), 0.0), specExp) * mix(0.14, 0.58, metal)
+               + pow(max(dot(N, H3), 0.0), 32.0) * mix(0.08, 0.30, metal);
+    vec3 rimCol = mix(vec3(0.55, 0.62, 0.72), vec3(0.80, 0.88, 0.98), metal) * fres * mix(0.14, 0.34, metal);
     vec3 pcol = lit + vec3(spec) + rimCol;
     o = vec4(clamp(pcol, 0.0, 1.0), 1.0);
     return;
   }
 
-  /* Dark-graphite matte athletic skin (#23262e sculptural shading) */
-  vec3 amb = mix(vec3(0.12,0.13,0.16), vec3(0.30,0.33,0.40), hemi);
-  vec3 keyLight = 0.96 * d1 * vec3(1.00, 0.99, 0.96);
-  vec3 fillLight = 0.44 * d2 * vec3(0.70, 0.80, 0.94);
-  vec3 backLight = 0.38 * d3 * vec3(0.80, 0.88, 1.00);
-  float satin = pow(max(dot(N, H1), 0.0), 22.0) * 0.18 + pow(max(dot(N, H3), 0.0), 18.0) * 0.12;
-  vec3 baseCol = uBase * (amb + keyLight + fillLight + backLight) + vec3(satin) + vec3(0.50, 0.58, 0.72) * fres * 0.32;
+  /* Dark-graphite matte athletic skin (#23262e sculptural shading + subtle crevice definition) */
+  float cavity = mix(0.78, 1.06, 0.5 * N.y + 0.5 * d1);
+  vec3 amb = mix(vec3(0.11,0.12,0.15), vec3(0.30,0.34,0.42), hemi);
+  vec3 keyLight = 0.98 * d1 * vec3(1.00, 0.99, 0.96);
+  vec3 fillLight = 0.44 * d2 * vec3(0.72, 0.82, 0.96);
+  vec3 backLight = 0.42 * d3 * vec3(0.82, 0.90, 1.00);
+  float satin = pow(max(dot(N, H1), 0.0), 26.0) * 0.20 + pow(max(dot(N, H3), 0.0), 20.0) * 0.14;
+  vec3 baseCol = uBase * cavity * (amb + keyLight + fillLight + backLight) + vec3(satin) + vec3(0.52, 0.60, 0.74) * fres * 0.34;
 
   /* Real-time glowing primary & secondary muscle activation preserving 3D form */
   float act = clamp(uActivation, 0.0, 1.25);
-  float prim = smoothstep(0.06, 0.90, clamp(vPrim, 0.0, 1.0));
-  float sec  = smoothstep(0.06, 0.90, clamp(vSec,  0.0, 1.0)) * (1.0 - prim * 0.75);
+  float prim = smoothstep(0.06, 0.88, clamp(vPrim, 0.0, 1.0));
+  float sec  = smoothstep(0.06, 0.88, clamp(vSec,  0.0, 1.0)) * (1.0 - prim * 0.78);
 
-  float muscDiff = 0.22 + 0.62 * d1 + 0.24 * d2 + 0.14 * d3 + 0.10 * hemi;
-  vec3 primLit = uAccent * (muscDiff * (0.68 + 0.24 * act))
-               + vec3(satin * 1.25)
-               + uAccent * (0.09 + 0.16 * act) * (0.35 + 0.65 * fres);
+  float muscDiff = 0.24 + 0.64 * d1 + 0.24 * d2 + 0.16 * d3 + 0.10 * hemi;
+  vec3 primLit = uAccent * (muscDiff * (0.72 + 0.26 * act))
+               + vec3(satin * 1.35)
+               + uAccent * (0.11 + 0.18 * act) * (0.35 + 0.65 * fres);
 
   vec3 secTint = mix(uAccent, vec3(0.52, 0.68, 0.78), 0.26);
-  vec3 secLit = mix(baseCol, secTint * (muscDiff * 0.60), 0.56)
-              + secTint * (0.03 + 0.06 * act) * (0.30 + 0.70 * fres);
+  vec3 secLit = mix(baseCol, secTint * (muscDiff * 0.62), 0.58)
+              + secTint * (0.04 + 0.07 * act) * (0.30 + 0.70 * fres);
 
-  vec3 col = mix(baseCol, secLit, sec * (0.65 + 0.30 * act));
-  col = mix(col, primLit, prim * (0.72 + 0.24 * act));
+  vec3 col = mix(baseCol, secLit, sec * (0.68 + 0.30 * act));
+  col = mix(col, primLit, prim * (0.76 + 0.22 * act));
 
   o = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
@@ -15222,11 +15913,13 @@ uniform float uFadeRad;
 out vec4 o;
 void main(){
   float a = uAlpha;
+  vec3 c = uColor;
   if(uFadeRad > 0.0){
     float d = length(vWPos.xz);
-    a *= (1.0 - smoothstep(uFadeRad * 0.48, uFadeRad, d));
+    a *= (1.0 - smoothstep(uFadeRad * 0.45, uFadeRad, d));
+    c *= (1.0 + 0.35 * (1.0 - smoothstep(0.0, uFadeRad * 0.55, d)));
   }
-  o = vec4(uColor, a);
+  o = vec4(c, a);
 }`;
 
   var SVERT = `#version 300 es
@@ -17110,7 +17803,7 @@ void main(){
   };
 });
 
-/* ===== _s3d_clip_guide.js  sha256:8ddaad06313f ===== */
+/* ===== _s3d_clip_guide.js  sha256:316785ed2f07 ===== */
 /* _s3d_clip_guide.js — 16 biomechanically authored 3D Guide clips for FORGE Phase 2.
    Registers 16 core compound & isolation lifts onto S3D.CLIPS and stores
    separate "3D GUIDE" metadata onto S3D.GUIDE (never touching S3D.MEASURED,
@@ -17618,6 +18311,225 @@ void main(){
   };
 
   /* ============================================================================
+     17. DB-BENCH — Flat Dumbbell Bench Press (hands converge at top, widen at stretch)
+     ============================================================================ */
+  var DBB_HOME = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([11.5, 79.0, -30.0], BENCH_POLE)) };
+  var DBB_AWAY = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([21.0, 56.5, -24.0], BENCH_POLE)) };
+
+  /* ============================================================================
+     18. INCLINE-BENCH — 30° Incline Barbell Press
+     ============================================================================ */
+  var INCB_HOME = { p: INC_TORSO, root: INC_ROOT, ik: mergeIK(INC_LEGS, armsSym([16.0, 90.0, -18.5], INC_POLE)) };
+  var INCB_AWAY = { p: INC_TORSO, root: INC_ROOT, ik: mergeIK(INC_LEGS, armsSym([16.0, 68.5, -12.5], INC_POLE)) };
+
+  /* ============================================================================
+     19. CABLE-FLY — Standing Dual-Pulley Cable Chest Fly
+     ============================================================================ */
+  var CFLY_LEGS = {
+    legL: { t: [9.0, ANKLE_Y, 10.0], pole: [9.0, 42.0, 66.0], level: 'toeL' },
+    legR: { t: [-9.0, ANKLE_Y, -10.0], pole: [-9.0, 42.0, 46.0], level: 'toeR' }
+  };
+  var CFLY_TORSO = both({ spine: qA([1, 0, 0], 8), chest: qA([1, 0, 0], 6), head: qA([1, 0, 0], -6) });
+  var CFLY_ROOT = [0, -3.5, 1.0];
+  var CFLY_POLE = [28.0, 96.0, 14.0];
+  var CFLY_HOME = { p: CFLY_TORSO, root: CFLY_ROOT, ik: mergeIK(CFLY_LEGS, armsSym([6.0, 94.0, 38.0], CFLY_POLE)) };
+  var CFLY_AWAY = { p: CFLY_TORSO, root: CFLY_ROOT, ik: mergeIK(CFLY_LEGS, armsSym([38.0, 100.0, 8.0], CFLY_POLE)) };
+
+  /* ============================================================================
+     20. DB-ROW — One-Arm Bench-Supported Dumbbell Row (left hand braced on bench)
+     ============================================================================ */
+  var DBR_LEGS = {
+    legL: { t: [8.0, 31.0, -16.0], pole: [8.0, 22.0, 14.0] },
+    legR: { t: [-11.5, ANKLE_Y, -10.0], pole: [-11.5, 42.0, 56.0], level: 'toeR' }
+  };
+  var DBR_TORSO = Object.assign(both({
+    hips: qA([1, 0, 0], 66), spine: qA([1, 0, 0], 2), chest: qA([1, 0, 0], -2),
+    neck: qA([1, 0, 0], -20), head: qA([1, 0, 0], -22)
+  }), { wrL: qA([1, 0, 0], -45) });
+  var DBR_ROOT = [0, 52.0 - HIPS_Y, -10.0];
+  var DBR_HOME = {
+    p: DBR_TORSO, root: DBR_ROOT,
+    ik: mergeIK(DBR_LEGS, {
+      armL: { t: [8.5, 31.5, 6.0], pole: [14.0, 58.0, -6.0] },
+      armR: { t: [-11.0, 56.0, -6.0], pole: [-22.0, 74.0, -28.0] }
+    })
+  };
+  var DBR_AWAY = {
+    p: DBR_TORSO, root: DBR_ROOT,
+    ik: mergeIK(DBR_LEGS, {
+      armL: { t: [8.5, 31.5, 6.0], pole: [14.0, 58.0, -6.0] },
+      armR: { t: [-11.0, 32.0, 6.0], pole: [-18.0, 52.0, 2.0] }
+    })
+  };
+
+  /* ============================================================================
+     21. FACEPULL — Rope Face Pull (elbows flare high & back beside ears)
+     ============================================================================ */
+  var FP_LEGS = {
+    legL: { t: [9.0, ANKLE_Y, 8.0], pole: [9.0, 42.0, 62.0], level: 'toeL' },
+    legR: { t: [-9.0, ANKLE_Y, -9.0], pole: [-9.0, 42.0, 44.0], level: 'toeR' }
+  };
+  var FP_TORSO = both({ spine: qA([1, 0, 0], -4), chest: qA([1, 0, 0], -4), neck: qA([1, 0, 0], 4), head: qA([1, 0, 0], 4) });
+  var FP_POLE = [34.0, 106.0, 8.0];
+  var FP_HOME = { p: FP_TORSO, root: [0, -3.5, -1.5], ik: mergeIK(FP_LEGS, armsSym([14.0, 115.0, 6.0], FP_POLE)) };
+  var FP_AWAY = { p: FP_TORSO, root: [0, -3.5, -1.5], ik: mergeIK(FP_LEGS, armsSym([9.0, 112.0, 32.0], FP_POLE)) };
+
+  /* ============================================================================
+     22. DB-OHP — Seated Dumbbell Shoulder Press
+     ============================================================================ */
+  var DBSP_LEGS = legsSym(12.5, ANKLE_Y, 34.0, 12.5, 42.0, 68.0);
+  var DBSP_TORSO = both({ spine: qA([1, 0, 0], -6), chest: qA([1, 0, 0], -4), neck: qA([1, 0, 0], 4), head: qA([1, 0, 0], 6) });
+  var DBSP_ROOT = [0, 36.0 - HIPS_Y, 0.0];
+  var DBSP_POLE = [28.0, 66.0, 10.0];
+  var DBSP_HOME = { p: DBSP_TORSO, root: DBSP_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([11.0, 107.0, -2.0], DBSP_POLE)) };
+  var DBSP_AWAY = { p: DBSP_TORSO, root: DBSP_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([18.5, 81.5, 1.0], DBSP_POLE)) };
+
+  /* ============================================================================
+     23. ARNOLD-PRESS — Seated Arnold Dumbbell Press (converges in front at bottom)
+     ============================================================================ */
+  var ARN_AWAY = { p: DBSP_TORSO, root: DBSP_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([8.5, 80.5, 12.0], [18.0, 58.0, 16.0])) };
+
+  /* ============================================================================
+     24. HAMMER — Standing Dumbbell Hammer Curl (neutral grip along forearm)
+     ============================================================================ */
+  var HAM_LEGS = legsSym(10.0, ANKLE_Y, 0.0, 10.0, 42.0, 65.0);
+  var HAM_SH = qMul(qA([0, 0, 1], -24), qA([1, 0, 0], -6));
+  var HAM_AX = qRot(qConj(HAM_SH), [1, 0, 0]);
+  var HAM_HOME = { p: both({ spine: qA([1, 0, 0], -1), shL: HAM_SH, elbL: qA(HAM_AX, -126) }), root: [0, -0.8, 0], ik: HAM_LEGS };
+  var HAM_AWAY = { p: both({ spine: qA([1, 0, 0], 1),  shL: HAM_SH, elbL: qA(HAM_AX, -10)  }), root: [0, -0.8, 0], ik: HAM_LEGS };
+
+  /* ============================================================================
+     25. SKULL — Lying EZ-Bar Skullcrusher (upper arms angled slightly behind vertical)
+     ============================================================================ */
+  var SK_POLE = [18.0, 82.0, -36.0];
+  var SK_HOME = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([10.5, 79.0, -34.0], SK_POLE)) };
+  var SK_AWAY = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([10.5, 50.0, -49.0], SK_POLE)) };
+
+  /* ============================================================================
+     26. DB-EXT — Seated Overhead Dumbbell Triceps Extension
+     ============================================================================ */
+  var DBE_ROOT = [0, 36.0 - HIPS_Y, 0.0];
+  var DBE_TORSO = both({ spine: qA([1, 0, 0], -2), chest: qA([1, 0, 0], -2), head: qA([1, 0, 0], 4) });
+  var DBE_POLE = [15.0, 106.0, 8.0];
+  var DBE_HOME = { p: DBE_TORSO, root: DBE_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([3.5, 108.0, -2.0], DBE_POLE)) };
+  var DBE_AWAY = { p: DBE_TORSO, root: DBE_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([4.0, 82.0, -14.0], DBE_POLE)) };
+
+  /* ============================================================================
+     27. FRONT-SQUAT — Barbell Front Squat (upright torso, elbows high on front rack)
+     ============================================================================ */
+  var FS_LEGS = legsSym(11.5, ANKLE_Y, 0.0, 14.0, 44.0, 68.0);
+  var FS_POLE = [15.0, 88.0, 26.0];
+  var FS_HOME = {
+    p: both({ spine: qA([1, 0, 0], 3), chest: qA([1, 0, 0], 2), head: qA([1, 0, 0], -3) }),
+    root: [0, -1.0, 0],
+    ik: mergeIK(FS_LEGS, armsSym([12.5, 103.5, 4.5], FS_POLE))
+  };
+  var FS_AWAY = {
+    p: both({ hips: qA([1, 0, 0], 18), spine: qA([1, 0, 0], 4), chest: qA([1, 0, 0], -4), neck: qA([1, 0, 0], -8), head: qA([1, 0, 0], -10) }),
+    root: [0, 39.5 - HIPS_Y, -10.5],
+    ik: mergeIK(FS_LEGS, armsSym([12.5, 73.5, 3.5], [15.0, 60.0, 22.0]))
+  };
+
+  /* ============================================================================
+     28. SUMO-DEADLIFT — Wide-Stance Sumo Deadlift (narrow grip inside knees)
+     ============================================================================ */
+  var SUM_LEGS = legsSym(23.5, ANKLE_Y, 4.0, 29.0, 42.0, 58.0);
+  var SUM_SH_HOME = qMul(qA([1, 0, 0], 2), qA([0, 0, 1], -36));
+  var SUM_SH_AWAY = qMul(qA([1, 0, 0], -36), qA([0, 0, 1], -36));
+  var SUM_HOME = {
+    p: both({ hips: qA([1, 0, 0], 2), spine: qA([1, 0, 0], 2), chest: qA([1, 0, 0], -2), shL: SUM_SH_HOME, elbL: DL_ELB }),
+    root: [0, -2.5, 0],
+    ik: SUM_LEGS
+  };
+  var SUM_AWAY = {
+    p: both({ hips: qA([1, 0, 0], 40), spine: qA([1, 0, 0], 2), chest: qA([1, 0, 0], -2), neck: qA([1, 0, 0], -14), head: qA([1, 0, 0], -14), shL: SUM_SH_AWAY, elbL: DL_ELB }),
+    root: [0, 40.5 - HIPS_Y, -12.0],
+    ik: SUM_LEGS
+  };
+
+  /* ============================================================================
+     29. LEGPRESS — 45° Seated Leg Press (feet track sled up-forward; home=locked out)
+     ============================================================================ */
+  var LP_ROOT = [0, 29.0 - HIPS_Y, -15.0];
+  var LP_TORSO = both({
+    hips: qA([1, 0, 0], -45), spine: qA([1, 0, 0], 4), chest: qA([1, 0, 0], 4),
+    neck: qA([1, 0, 0], 14), head: qA([1, 0, 0], 16), ankleL: qA([1, 0, 0], -14)
+  });
+  var LP_HANDS = armsSym([15.0, 26.0, -15.0], [20.0, 42.0, -28.0]);
+  var LP_HOME = {
+    p: LP_TORSO, root: LP_ROOT,
+    ik: mergeIK(legsSym(10.5, 65.0, 29.0, 10.5, 80.0, 0.0, true), LP_HANDS)
+  };
+  var LP_AWAY = {
+    p: LP_TORSO, root: LP_ROOT,
+    ik: mergeIK(legsSym(10.5, 42.0, 8.0, 10.5, 68.0, -14.0, true), LP_HANDS)
+  };
+
+  /* ============================================================================
+     30. LEGCURL — Prone Lying Leg Curl (home = heels curled to glutes, away = straight)
+     ============================================================================ */
+  var LC_TORSO = both({
+    hips: qA([1, 0, 0], 82), spine: qA([1, 0, 0], -4), chest: qA([1, 0, 0], -6),
+    neck: qA([1, 0, 0], -20), head: qA([1, 0, 0], -24)
+  });
+  var LC_ROOT = [0, 37.5 - HIPS_Y, 0.0];
+  var LC_HANDS = armsSym([15.0, 24.0, 42.0], [22.0, 42.0, 26.0]);
+  var LC_HOME = {
+    p: LC_TORSO, root: LC_ROOT,
+    ik: mergeIK({
+      legL: { t: [8.5, 62.0, -30.0], pole: [8.5, 32.0, -36.0] },
+      legR: { t: [-8.5, 62.0, -30.0], pole: [-8.5, 32.0, -36.0] }
+    }, LC_HANDS)
+  };
+  var LC_AWAY = {
+    p: LC_TORSO, root: LC_ROOT,
+    ik: mergeIK({
+      legL: { t: [8.5, 38.0, -56.0], pole: [8.5, 30.0, -34.0] },
+      legR: { t: [-8.5, 38.0, -56.0], pole: [-8.5, 30.0, -34.0] }
+    }, LC_HANDS)
+  };
+
+  /* ============================================================================
+     31. CALF — Standing Calf Raise (heels rise on block, barbell across shoulders)
+     ============================================================================ */
+  var CALF_LEGS_HOME = {
+    legL: { t: [8.5, 16.5, 4.0], pole: [8.5, 48.0, 62.0] },
+    legR: { t: [-8.5, 16.5, 4.0], pole: [-8.5, 48.0, 62.0] }
+  };
+  var CALF_LEGS_AWAY = {
+    legL: { t: [8.5, 10.5, 4.0], pole: [8.5, 42.0, 62.0] },
+    legR: { t: [-8.5, 10.5, 4.0], pole: [-8.5, 42.0, 62.0] }
+  };
+  var CALF_POLE = [30.0, 96.0, -20.0];
+  var CALF_HOME = {
+    p: both({ ankleL: qA([1, 0, 0], 26) }),
+    root: [0, 5.5, 0],
+    ik: mergeIK(CALF_LEGS_HOME, armsSym([19.0, 114.0, -3.5], CALF_POLE))
+  };
+  var CALF_AWAY = {
+    p: both({ ankleL: qA([1, 0, 0], -14) }),
+    root: [0, -0.5, 0],
+    ik: mergeIK(CALF_LEGS_AWAY, armsSym([19.0, 108.0, -3.5], CALF_POLE))
+  };
+
+  /* ============================================================================
+     32. HLR — Hanging Leg Raise (hands fixed on pullup bar, legs curl past 90°)
+     ============================================================================ */
+  var HLR_HAND = [13.5, BAR_Y, BAR_Z];
+  var HLR_ROOT = [0, 93.0 - HIPS_Y, 0.0];
+  var HLR_ARMS = armsSym(HLR_HAND, [24.0, 128.0, 12.0]);
+  var HLR_HOME = {
+    p: both({ hips: qA([1, 0, 0], -12), spine: qA([1, 0, 0], 10), chest: qA([1, 0, 0], 8), hipL: qA([1, 0, 0], -104), kneeL: qA([1, 0, 0], 14) }),
+    root: HLR_ROOT,
+    ik: HLR_ARMS
+  };
+  var HLR_AWAY = {
+    p: both({ hips: qA([1, 0, 0], 0), spine: qA([1, 0, 0], 0), chest: qA([1, 0, 0], 0), hipL: qA([1, 0, 0], -6), kneeL: qA([1, 0, 0], 6) }),
+    root: HLR_ROOT,
+    ik: HLR_ARMS
+  };
+
+  /* ============================================================================
      CLIP TABLE & GUIDE METADATA
      ============================================================================ */
   var SPECS = [
@@ -17843,6 +18755,230 @@ void main(){
         'Front heel stays planted, rear knee hovers above floor',
         'Drive up through whole front foot to standing',
         'Pause tall without locking front knee harshly'
+      ]
+    },
+    {
+      name: 'db-bench', label: 'Dumbbell Bench Press', pattern: 'horiz-push',
+      desc: 'Flat dumbbell press: deeper bottom stretch, pressing bells slightly together over mid-chest',
+      keys: make5Keys(DBB_HOME, DBB_AWAY),
+      primaryMuscles: ['chest'], secondaryMuscles: ['frontdelts', 'triceps'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Converging dumbbell arc' },
+      camera: { yaw: 50, pitch: 20, dist: 420 },
+      cues: [
+        'Lower dumbbells beside mid-chest with ~45° elbow tuck',
+        'Feel deep pec stretch while keeping shoulder blades pinned',
+        'Press up smoothly in a slight arc over lower chest',
+        'Hold steady at top without banging weights together'
+      ]
+    },
+    {
+      name: 'incline-bench', label: 'Incline Barbell Press', pattern: 'incline-push',
+      desc: '30° incline barbell press: clavicular upper-chest focus with tight upper-back brace',
+      keys: make5Keys(INCB_HOME, INCB_AWAY),
+      primaryMuscles: ['chest'], secondaryMuscles: ['frontdelts', 'triceps'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Upper-chest press line' },
+      camera: { yaw: 50, pitch: 18, dist: 420 },
+      cues: [
+        'Lower barbell cleanly toward the upper chest line',
+        'Touch lightly below collarbone with forearms vertical',
+        'Drive feet down and press straight back over shoulders',
+        'Lock out cleanly while keeping ribs tight'
+      ]
+    },
+    {
+      name: 'cable-fly', label: 'Cable Chest Fly', pattern: 'fly',
+      desc: 'Dual-pulley standing cable fly: wide scapular stretch to midline pec squeeze',
+      keys: make5Keys(CFLY_HOME, CFLY_AWAY),
+      primaryMuscles: ['chest'], secondaryMuscles: ['frontdelts'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Wide hugging fly arc' },
+      camera: { yaw: 24, pitch: 16, dist: 440 },
+      cues: [
+        'Open arms wide into a deep chest stretch with soft elbows',
+        'Keep ribcage proud and shoulders depressed at full stretch',
+        'Sweep handles inward to meet cleanly in front of sternum',
+        'Squeeze pecs for one beat before opening slowly'
+      ]
+    },
+    {
+      name: 'db-row', label: 'Dumbbell Row', pattern: 'horiz-pull',
+      desc: 'One-arm bench-supported dumbbell row: square hips and pull elbow back toward the hip',
+      keys: make5Keys(DBR_HOME, DBR_AWAY),
+      primaryMuscles: ['lats'], secondaryMuscles: ['midback', 'biceps'],
+      anchor: { type: 'mid-wrists', joints: ['wrR', 'wrR'], label: 'Hip-pocket J-pull path' },
+      camera: { yaw: -62, pitch: 16, dist: 420 },
+      cues: [
+        'Lower bell to full arm reach without twisting torso',
+        'Let lat lengthen at the bottom while keeping spine flat',
+        'Pull elbow back in an arc toward your hip pocket',
+        'Squeeze back tight at top with shoulders level'
+      ]
+    },
+    {
+      name: 'facepull', label: 'Face Pull', pattern: 'rear-delt',
+      desc: 'High-pulley rope face pull: thumbs back, elbows high into a double-biceps finish',
+      keys: make5Keys(FP_HOME, FP_AWAY),
+      primaryMuscles: ['reardelts'], secondaryMuscles: ['midback'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Forehead external rotation pull' },
+      camera: { yaw: 52, pitch: 14, dist: 430 },
+      cues: [
+        'Extend arms straight ahead while staying balanced',
+        'Keep torso upright with ribs braced down',
+        'Pull rope toward forehead and rotate thumbs backward',
+        'Pause with elbows wide and rear delts contracted'
+      ]
+    },
+    {
+      name: 'db-ohp', label: 'Dumbbell Shoulder Press', pattern: 'vert-push',
+      desc: 'Seated upright dumbbell shoulder press: scapular-plane elbow path to clean overhead lockout',
+      keys: make5Keys(DBSP_HOME, DBSP_AWAY),
+      primaryMuscles: ['frontdelts', 'sidedelts'], secondaryMuscles: ['triceps'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Vertical press arc' },
+      camera: { yaw: 34, pitch: 12, dist: 430 },
+      cues: [
+        'Lower dumbbells cleanly to ear height with wrists stacked',
+        'Brief stretch pause without bouncing off shoulders',
+        'Press straight overhead keeping ribs anchored down',
+        'Finish with arms inline beside ears'
+      ]
+    },
+    {
+      name: 'arnold-press', label: 'Dumbbell Arnold Press', pattern: 'vert-push',
+      desc: 'Seated Arnold press: starts curled at chin height, rotates wide into full overhead press',
+      keys: make5Keys(DBSP_HOME, ARN_AWAY),
+      primaryMuscles: ['frontdelts', 'sidedelts'], secondaryMuscles: ['triceps'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Rotational shoulder arc' },
+      camera: { yaw: 36, pitch: 12, dist: 430 },
+      cues: [
+        'Rotate bells inward down in front of the upper chest',
+        'Control bottom position with elbows tucked in front',
+        'Sweep elbows wide as you press vertically overhead',
+        'Lock out cleanly above shoulders without leaning back'
+      ]
+    },
+    {
+      name: 'hammer', label: 'Hammer Curl', pattern: 'bicep-curl',
+      desc: 'Standing neutral-grip hammer curl: elbows pinned beside ribs targeting brachialis and biceps',
+      keys: make5Keys(HAM_HOME, HAM_AWAY),
+      primaryMuscles: ['biceps'], secondaryMuscles: [],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Neutral-grip curl arc' },
+      camera: { yaw: 52, pitch: 10, dist: 420 },
+      cues: [
+        'Lower dumbbells slowly keeping upper arms still',
+        'Pause just shy of full snap at the bottom hang',
+        'Curl thumbs toward front delts without swinging torso',
+        'Squeeze brachialis and forearm hard at top'
+      ]
+    },
+    {
+      name: 'skull', label: 'Skullcrusher', pattern: 'tricep-ext',
+      desc: 'Flat-bench EZ-bar skullcrusher: fixed slightly angled upper arms for deep triceps long-head stretch',
+      keys: make5Keys(SK_HOME, SK_AWAY),
+      primaryMuscles: ['triceps'], secondaryMuscles: [],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Forehead extension arc' },
+      camera: { yaw: 54, pitch: 18, dist: 420 },
+      cues: [
+        'Hinge elbows only to lower bar behind forehead',
+        'Keep upper arms angled slightly back to maintain tension',
+        'Extend forearms smoothly back overhead',
+        'Lock triceps hard without flaring elbows wide'
+      ]
+    },
+    {
+      name: 'db-ext', label: 'Overhead Triceps Extension', pattern: 'tricep-ext',
+      desc: 'Seated overhead dumbbell extension: elbows narrow beside head for full triceps stretch',
+      keys: make5Keys(DBE_HOME, DBE_AWAY),
+      primaryMuscles: ['triceps'], secondaryMuscles: [],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Overhead extension path' },
+      camera: { yaw: 58, pitch: 14, dist: 430 },
+      cues: [
+        'Lower dumbbell cleanly behind the neck under control',
+        'Hold deep triceps stretch with elbows pointed high',
+        'Extend forearms smoothly overhead keeping ribs braced',
+        'Finish overhead without arching the lower back'
+      ]
+    },
+    {
+      name: 'front-squat', label: 'Front Squat', pattern: 'squat',
+      desc: 'Barbell front squat: high elbows on front rack, upright torso, deep quad-focused squat',
+      keys: make5Keys(FS_HOME, FS_AWAY),
+      primaryMuscles: ['quads'], secondaryMuscles: ['glutes', 'abs', 'midback'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Vertical front-rack path' },
+      camera: { yaw: 48, pitch: 12, dist: 420 },
+      cues: [
+        'Sit straight between hips while keeping elbows driven high',
+        'Hold crisp depth with torso upright and heels planted',
+        'Drive through midfoot while punching elbows up',
+        'Stand tall to full hip and knee lockout'
+      ]
+    },
+    {
+      name: 'sumo-deadlift', label: 'Sumo Deadlift', pattern: 'hinge',
+      desc: 'Wide-stance sumo deadlift: knees pushed out over toes, chest tall, narrow grip inside thighs',
+      keys: make5Keys(SUM_HOME, SUM_AWAY),
+      primaryMuscles: ['glutes', 'hams'], secondaryMuscles: ['quads', 'midback'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Close vertical pull path' },
+      camera: { yaw: 24, pitch: 12, dist: 420 },
+      cues: [
+        'Hinge and wedge hips toward bar keeping knees spread wide',
+        'Touch plates gently with chest tall and arms long',
+        'Push floor apart through legs and drag bar close',
+        'Squeeze glutes through upright lockout'
+      ]
+    },
+    {
+      name: 'legpress', label: 'Leg Press', pattern: 'squat',
+      desc: '45° angled leg press: hips anchored into seat, full controlled knee bend to clean press',
+      keys: make5Keys(LP_HOME, LP_AWAY),
+      primaryMuscles: ['quads'], secondaryMuscles: ['glutes'],
+      anchor: { type: 'hips', joints: ['ankleL', 'ankleR'], label: 'Sled press travel line' },
+      camera: { yaw: 64, pitch: 14, dist: 430 },
+      cues: [
+        'Lower sled smoothly until knees tuck deep without tailbone lift',
+        'Pause cleanly with lower back pinned against the seat pad',
+        'Drive evenly through whole feet without locking knees harsh',
+        'Control top stop while maintaining quad tension'
+      ]
+    },
+    {
+      name: 'legcurl', label: 'Lying Leg Curl', pattern: 'leg-curl',
+      desc: 'Prone lying leg curl: hips anchored flat on pad while curling heels smoothly to glutes',
+      keys: make5Keys(LC_HOME, LC_AWAY),
+      primaryMuscles: ['hams'], secondaryMuscles: ['calves'],
+      anchor: { type: 'hips', joints: ['ankleL', 'ankleR'], label: 'Hamstring curl arc' },
+      camera: { yaw: 64, pitch: 18, dist: 420 },
+      cues: [
+        'Lower roller smoothly toward straight legs without slamming stack',
+        'Keep hips pressed firmly into the bench pad',
+        'Curl heels explosively toward glutes through full range',
+        'Squeeze hamstrings hard at top contraction'
+      ]
+    },
+    {
+      name: 'calf', label: 'Standing Calf Raise', pattern: 'calf',
+      desc: 'Standing barbell calf raise on block: full deep heel drop and slow pause up on big toes',
+      keys: make5Keys(CALF_HOME, CALF_AWAY),
+      primaryMuscles: ['calves'], secondaryMuscles: [],
+      anchor: { type: 'hips', joints: ['hips'], label: 'Vertical ankle plantarflexion' },
+      camera: { yaw: 62, pitch: 10, dist: 420 },
+      cues: [
+        'Sink heels deep below block level under strict control',
+        'Pause cleanly in bottom stretch without bouncing Achilles',
+        'Drive smoothly high onto balls of feet and big toes',
+        'Hold peak contraction tall for one beat'
+      ]
+    },
+    {
+      name: 'hlr', label: 'Hanging Leg Raise', pattern: 'core-flex',
+      desc: 'Hanging leg raise: quiet hang with zero swing, curling pelvis up to bring legs past horizontal',
+      keys: make5Keys(HLR_HOME, HLR_AWAY),
+      primaryMuscles: ['abs'], secondaryMuscles: [],
+      anchor: { type: 'hips', joints: ['hips'], label: 'Pelvic curl ascent' },
+      camera: { yaw: 52, pitch: 10, dist: 450 },
+      cues: [
+        'Lower legs slowly under control to a dead quiet hang',
+        'Stop all body swing before initiating the next rep',
+        'Tuck pelvis upward and raise legs smoothly above hip height',
+        'Squeeze lower abs hard at top position'
       ]
     }
   ];
@@ -18203,7 +19339,7 @@ void main(){
   };
 });
 
-/* ===== _s3d_props_v2.js  sha256:c8101ffea55a ===== */
+/* ===== _s3d_props_v2.js  sha256:2f37586d70e3 ===== */
 /* _s3d_props_v2.js — 3D Gym Equipment Prop Generators for FORGE Phase 2.
    Extends _s3d_props.js with { geo, matrix } equipment rigs for all 16
    3D Guide movements while keeping full compatibility with the 4 measured clips
@@ -18248,30 +19384,49 @@ void main(){
   };
 
   var ID_M4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  var COL_STEEL = [0.58, 0.63, 0.72];
+  var COL_FRAME = [0.24, 0.27, 0.33];
 
   var RIG_FOR_CLIP = {
     /* 4 measured clips (delegated or compatible) */
-    squat:        { bar: true },
-    press:        { bar: true },
-    legext:       { seat: true, back: true },
-    machinepress: { seat: true, back: true },
+    squat:          { bar: true },
+    press:          { bar: true },
+    legext:         { seat: true, back: true },
+    machinepress:   { seat: true, back: true },
     /* 16 Phase-2 Guide clips */
-    bench:        { flatBenchRack: true, bar: true },
-    'incline-db': { inclineBench: true, db: true },
-    deadlift:     { barHeavy: true },
-    rdl:          { barHeavy: true },
-    pullup:       { pullupRig: true },
-    chinup:       { pullupRig: true },
-    row:          { barHeavy: true },
-    pulldown:     { pulldownStation: true, latBar: true, cablePulldown: true },
-    cablerow:     { cablerowStation: true, vHandle: true, cableRow: true },
-    lateral:      { db: true },
-    curl:         { curlBar: true }, /* matches EXS.curl "Barbell Curl"; set {db:true} for dumbbell curl */
-    pushdown:     { cableColumn: true, rope: true, cablePushdown: true },
-    dip:          { dipStation: true },
-    pushup:       { floorMat: true },
-    hipthrust:    { thrustBench: true, barHeavy: true },
-    bulgarian:    { splitBench: true, db: true }
+    bench:          { flatBenchRack: true, bar: true },
+    'incline-db':   { inclineBench: true, db: true },
+    deadlift:       { barHeavy: true },
+    rdl:            { barHeavy: true },
+    pullup:         { pullupRig: true },
+    chinup:         { pullupRig: true },
+    row:            { barHeavy: true },
+    pulldown:       { pulldownStation: true, latBar: true, cablePulldown: true },
+    cablerow:       { cablerowStation: true, vHandle: true, cableRow: true },
+    lateral:        { db: true },
+    curl:           { curlBar: true },
+    pushdown:       { cableColumn: true, rope: true, cablePushdown: true },
+    dip:            { dipStation: true },
+    pushup:         { floorMat: true },
+    hipthrust:      { thrustBench: true, barHeavy: true },
+    bulgarian:      { splitBench: true, db: true },
+    /* 16 Phase-3 Guide clips (36 total 3D movements) */
+    'db-bench':     { flatBenchOnly: true, db: true },
+    'incline-bench':{ inclineBench: true, bar: true },
+    'cable-fly':    { cableDualTower: true, cableFlyL: true, cableFlyR: true },
+    'db-row':       { flatBenchOnly: true, dbRight: true },
+    'facepull':     { cableColumn: true, rope: true, cableFacepull: true },
+    'db-ohp':       { uprightBench: true, db: true },
+    'arnold-press': { uprightBench: true, db: true },
+    'hammer':       { db: true },
+    'skull':        { flatBenchOnly: true, curlBar: true },
+    'db-ext':       { dbMid: true },
+    'front-squat':  { barHeavy: true },
+    'sumo-deadlift':{ barHeavy: true },
+    'legpress':     { legpressMachine: true, legpressSled: true },
+    'legcurl':      { legcurlBench: true, legcurlRoller: true },
+    'calf':         { calfBlock: true, barHeavy: true },
+    'hlr':          { pullupRig: true }
   };
 
   function unitsPerMetre(ch) {
@@ -18373,32 +19528,121 @@ void main(){
   /* ------------------------------------------------------------------ equipment meshes */
   function buildBarHeavy(sc) {
     var parts = [];
-    cylX(0, BAR_M.shaft_half_len * sc, BAR_M.shaft_radius * sc, 14, parts);
+    cylX(0, BAR_M.shaft_half_len * sc, BAR_M.shaft_radius * sc, 16, parts);
     [-1, 1].forEach(function (s) {
-      /* Inner 20kg/45lb bumper plate + outer 10kg plate + collar */
-      cylX(s * BAR_M.plate_centre * sc, 0.022 * sc, BAR_M.plate_radius * sc, 20, parts);
-      cylX(s * (BAR_M.plate_centre + 0.055) * sc, 0.016 * sc, 0.175 * sc, 18, parts);
-      cylX(s * (BAR_M.plate_centre + 0.095) * sc, 0.018 * sc, BAR_M.collar_radius * sc, 10, parts);
+      /* Inner sleeve flange + 20kg bumper plate (outer rim + core) + outer 10kg plate + collar */
+      cylX(s * (BAR_M.plate_centre - 0.032) * sc, 0.012 * sc, 0.036 * sc, 12, parts);
+      cylX(s * BAR_M.plate_centre * sc, 0.023 * sc, BAR_M.plate_radius * sc, 24, parts);
+      cylX(s * BAR_M.plate_centre * sc, 0.026 * sc, BAR_M.plate_radius * 0.72 * sc, 20, parts);
+      cylX(s * (BAR_M.plate_centre + 0.056) * sc, 0.017 * sc, 0.175 * sc, 20, parts);
+      cylX(s * (BAR_M.plate_centre + 0.096) * sc, 0.019 * sc, BAR_M.collar_radius * sc, 12, parts);
     });
     return merge(parts);
   }
 
   function buildCurlBar(sc) {
     var parts = [];
-    cylX(0, 0.72 * sc, 0.013 * sc, 14, parts);
+    cylX(0, 0.74 * sc, 0.0135 * sc, 14, parts);
     [-1, 1].forEach(function (s) {
-      cylX(s * 0.44 * sc, 0.018 * sc, 0.145 * sc, 18, parts);
-      cylX(s * 0.48 * sc, 0.014 * sc, 0.024 * sc, 10, parts);
+      cylX(s * 0.41 * sc, 0.010 * sc, 0.030 * sc, 12, parts);
+      cylX(s * 0.45 * sc, 0.020 * sc, 0.145 * sc, 20, parts);
+      cylX(s * 0.495 * sc, 0.015 * sc, 0.024 * sc, 10, parts);
     });
     return merge(parts);
   }
 
   function buildDumbbell(sc) {
     var parts = [];
-    cylX(0, 0.16 * sc, 0.015 * sc, 12, parts); /* handle along local X */
+    cylX(0, 0.175 * sc, 0.015 * sc, 12, parts); /* contoured shaft */
+    cylX(0, 0.068 * sc, 0.018 * sc, 12, parts); /* center knurl grip swell */
     [-1, 1].forEach(function (s) {
-      cylX(s * 0.115 * sc, 0.035 * sc, 0.088 * sc, 12, parts);
+      /* Beveled hex-style dumbbell head (6 sides for crisp studio facets) */
+      cylX(s * 0.120 * sc, 0.036 * sc, 0.092 * sc, 6, parts);
+      cylX(s * 0.120 * sc, 0.041 * sc, 0.072 * sc, 6, parts);
     });
+    return merge(parts);
+  }
+
+  function buildFlatBenchOnly(sc) {
+    var parts = [];
+    var padTop = 30.5, padH = 4.2, padW = 19.0;
+    box([0, padTop - padH / 2, -16.0], [padW / 2, padH / 2, 32.0], parts);
+    box([0, padTop - padH - 1.6, -16.0], [2.4, 1.6, 28.0], parts);
+    box([0, (padTop - padH) / 2, -41.0], [2.4, (padTop - padH) / 2, 2.4], parts);
+    box([0, (padTop - padH) / 2, 9.0], [2.4, (padTop - padH) / 2, 2.4], parts);
+    box([0, 1.3, -41.0], [16.0, 1.3, 2.5], parts);
+    box([0, 1.3, 9.0], [16.0, 1.3, 2.5], parts);
+    return merge(parts);
+  }
+
+  function buildUprightBench(sc) {
+    var parts = [];
+    /* Seat pad under pelvis (y=36 top) + 80° backrest */
+    box([0, 34.0, 2.0], [10.0, 2.0, 11.0], parts);
+    rotBoxX([0, 56.0, -13.0], [9.5, 2.2, 20.0], 80.0, parts);
+    box([0, 17.0, 4.0], [2.4, 17.0, 2.4], parts);
+    box([0, 19.0, -16.0], [2.4, 19.0, 2.4], parts);
+    box([0, 1.2, -6.0], [16.0, 1.2, 24.0], parts);
+    return merge(parts);
+  }
+
+  function buildCableDualTower(sc) {
+    var parts = [];
+    /* Wide twin-post cable crossover frame at z = -4, towers at x = +-62 */
+    [-62.0, 62.0].forEach(function (tx) {
+      box([tx, 82.0, -4.0], [4.5, 82.0, 4.5], parts);
+      box([tx, 1.6, -4.0], [8.5, 1.6, 16.0], parts);
+      cylSeg([tx - 3.0, 112.0, -4.0], [tx + 3.0, 112.0, -4.0], 4.2, 12, parts);
+    });
+    box([0, 164.0, -4.0], [66.5, 2.6, 3.2], parts);
+    return merge(parts);
+  }
+
+  function buildLegpressMachine(sc) {
+    var parts = [];
+    /* 45° angled seat + reclined backrest + Twin slide rails pointing up-forward (+Z, +Y) */
+    rotBoxX([0, 22.0, -12.0], [11.0, 2.4, 12.0], -18.0, parts);
+    rotBoxX([0, 36.0, -34.0], [10.5, 2.4, 19.0], 45.0, parts);
+    box([0, 1.5, 6.0], [22.0, 1.5, 58.0], parts);
+    box([0, 12.0, -24.0], [4.0, 12.0, 4.0], parts);
+    box([0, 32.0, 48.0], [19.0, 32.0, 3.0], parts);
+    [-14.0, 14.0].forEach(function (rx) {
+      cylSeg([rx, 24.0, 4.0], [rx, 78.0, 58.0], 1.7, 10, parts);
+    });
+    return merge(parts);
+  }
+
+  function buildLegpressSled(sc) {
+    var parts = [];
+    /* Slanted footplate centered on local origin (tracks ankle midpoint) + bumper weights */
+    rotBoxX([0, 4.0, 0.0], [18.0, 13.0, 2.2], 45.0, parts);
+    cylX(0, 24.0, 1.5, 10, parts);
+    [-21.0, 21.0].forEach(function (px) { cylX(px, 2.5, 11.5, 14, parts); });
+    return merge(parts);
+  }
+
+  function buildLegcurlBench(sc) {
+    var parts = [];
+    /* Prone bench under hips (z=0) & chest (z=+30), padded slightly sloped */
+    rotBoxX([0, 33.0, 12.0], [11.0, 2.4, 24.0], 6.0, parts);
+    box([0, 16.0, -8.0], [2.4, 16.0, 2.4], parts);
+    box([0, 17.5, 32.0], [2.4, 17.5, 2.4], parts);
+    box([0, 1.3, 12.0], [16.0, 1.3, 26.0], parts);
+    return merge(parts);
+  }
+
+  function buildLegcurlRoller(sc) {
+    var parts = [];
+    cylSeg([-16.0, 0.0, 0.0], [16.0, 0.0, 0.0], 3.8, 14, parts);
+    box([0, 0, -4.0], [1.6, 1.6, 5.0], parts);
+    return merge(parts);
+  }
+
+  function buildCalfBlock(sc) {
+    var parts = [];
+    /* Knurled steel calf raise platform at z = +6 */
+    box([0, 3.0, 6.0], [18.0, 3.0, 8.5], parts);
+    box([0, 0.8, 6.0], [21.0, 0.8, 12.0], parts);
     return merge(parts);
   }
 
@@ -18664,7 +19908,9 @@ void main(){
       defineLazyProp(rig, 'curlBar', function () { return buildCurlBar(sc); });
       defineLazyProp(rig, 'db', function () { return buildDumbbell(sc); });
       defineLazyProp(rig, 'flatBenchRack', function () { return buildFlatBenchRack(sc); });
+      defineLazyProp(rig, 'flatBenchOnly', function () { return buildFlatBenchOnly(sc); });
       defineLazyProp(rig, 'inclineBench', function () { return buildInclineBench(sc); });
+      defineLazyProp(rig, 'uprightBench', function () { return buildUprightBench(sc); });
       defineLazyProp(rig, 'thrustBench', function () { return buildThrustBench(sc); });
       defineLazyProp(rig, 'pullupRig', function () { return buildPullupRig(sc); });
       defineLazyProp(rig, 'pulldownStation', function () { return buildPulldownStation(sc); });
@@ -18672,10 +19918,16 @@ void main(){
       defineLazyProp(rig, 'cablerowStation', function () { return buildCablerowStation(sc); });
       defineLazyProp(rig, 'vHandle', function () { return buildVHandle(sc); });
       defineLazyProp(rig, 'cableColumn', function () { return buildCableColumn(sc); });
+      defineLazyProp(rig, 'cableDualTower', function () { return buildCableDualTower(sc); });
       defineLazyProp(rig, 'rope', function () { return buildRope(sc); });
       defineLazyProp(rig, 'dipStation', function () { return buildDipStation(sc); });
       defineLazyProp(rig, 'floorMat', function () { return buildFloorMat(sc); });
       defineLazyProp(rig, 'splitBench', function () { return buildSplitBench(sc); });
+      defineLazyProp(rig, 'legpressMachine', function () { return buildLegpressMachine(sc); });
+      defineLazyProp(rig, 'legpressSled', function () { return buildLegpressSled(sc); });
+      defineLazyProp(rig, 'legcurlBench', function () { return buildLegcurlBench(sc); });
+      defineLazyProp(rig, 'legcurlRoller', function () { return buildLegcurlRoller(sc); });
+      defineLazyProp(rig, 'calfBlock', function () { return buildCalfBlock(sc); });
       defineLazyProp(rig, 'cableBank', function () { return buildCableBank(); });
       return rig;
     },
@@ -18705,60 +19957,91 @@ void main(){
       var p = ev.fk.p;
       var out = [];
 
-      if (rig.flatBenchRack) out.push({ geo: G.flatBenchRack, matrix: ID_M4.slice() });
-      if (rig.inclineBench) out.push({ geo: G.inclineBench, matrix: ID_M4.slice() });
-      if (rig.thrustBench) out.push({ geo: G.thrustBench, matrix: ID_M4.slice() });
-      if (rig.pullupRig) out.push({ geo: G.pullupRig, matrix: ID_M4.slice() });
-      if (rig.pulldownStation) out.push({ geo: G.pulldownStation, matrix: ID_M4.slice() });
-      if (rig.cablerowStation) out.push({ geo: G.cablerowStation, matrix: ID_M4.slice() });
-      if (rig.cableColumn) out.push({ geo: G.cableColumn, matrix: ID_M4.slice() });
-      if (rig.dipStation) out.push({ geo: G.dipStation, matrix: ID_M4.slice() });
-      if (rig.floorMat) out.push({ geo: G.floorMat, matrix: ID_M4.slice() });
-      if (rig.splitBench) out.push({ geo: G.splitBench, matrix: ID_M4.slice() });
+      if (rig.flatBenchRack) out.push({ geo: G.flatBenchRack, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.flatBenchOnly) out.push({ geo: G.flatBenchOnly, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.inclineBench) out.push({ geo: G.inclineBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.uprightBench) out.push({ geo: G.uprightBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.thrustBench) out.push({ geo: G.thrustBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.pullupRig) out.push({ geo: G.pullupRig, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.pulldownStation) out.push({ geo: G.pulldownStation, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.cablerowStation) out.push({ geo: G.cablerowStation, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.cableColumn) out.push({ geo: G.cableColumn, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.cableDualTower) out.push({ geo: G.cableDualTower, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.dipStation) out.push({ geo: G.dipStation, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.floorMat) out.push({ geo: G.floorMat, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.splitBench) out.push({ geo: G.splitBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.legpressMachine) out.push({ geo: G.legpressMachine, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.legcurlBench) out.push({ geo: G.legcurlBench, matrix: ID_M4.slice(), color: COL_FRAME });
+      if (rig.calfBlock) out.push({ geo: G.calfBlock, matrix: ID_M4.slice(), color: COL_FRAME });
 
       var wrMid = S.mul(S.add(p.wrL, p.wrR), 0.5);
+      var ankMid = S.mul(S.add(p.ankleL, p.ankleR), 0.5);
 
       if (rig.bar || rig.barHeavy || rig.curlBar) {
         var bm = barTransform(p.wrL, p.wrR);
         if (bm) {
           var bg = rig.barHeavy ? G.barHeavy : (rig.curlBar ? G.curlBar : G.bar);
-          out.push({ geo: bg, matrix: bm });
+          out.push({ geo: bg, matrix: bm, color: COL_STEEL });
         }
       }
       if (rig.db) {
-        if (clipName === 'incline-db') {
+        if (clipName === 'incline-db' || clipName === 'db-bench' || clipName === 'db-ohp' || clipName === 'arnold-press') {
           var lAxis = S.norm(S.sub(p.wrL, p.elbL));
           var rAxis = S.norm(S.sub(p.wrR, p.elbR));
           var bL = orthoBasis(S.cross(lAxis, [0, 0.35, -0.94]));
           var bR = orthoBasis(S.cross(rAxis, [0, -0.35, 0.94]));
-          out.push({ geo: G.db, matrix: basisMatrix(bL[0], bL[1], bL[2], p.wrL) });
-          out.push({ geo: G.db, matrix: basisMatrix(bR[0], bR[1], bR[2], p.wrR) });
+          out.push({ geo: G.db, matrix: basisMatrix(bL[0], bL[1], bL[2], p.wrL), color: COL_STEEL });
+          out.push({ geo: G.db, matrix: basisMatrix(bR[0], bR[1], bR[2], p.wrR), color: COL_STEEL });
         } else {
-          out.push({ geo: G.db, matrix: dbTransform(p.wrL, p.handL, [0, 1, 0]) });
-          out.push({ geo: G.db, matrix: dbTransform(p.wrR, p.handR, [0, 1, 0]) });
+          out.push({ geo: G.db, matrix: dbTransform(p.wrL, p.handL, [0, 1, 0]), color: COL_STEEL });
+          out.push({ geo: G.db, matrix: dbTransform(p.wrR, p.handR, [0, 1, 0]), color: COL_STEEL });
         }
+      }
+      if (rig.dbRight) {
+        out.push({ geo: G.db, matrix: dbTransform(p.wrR, p.handR, [0, 1, 0]), color: COL_STEEL });
+      }
+      if (rig.dbMid) {
+        out.push({ geo: G.db, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid), color: COL_STEEL });
       }
       if (rig.latBar) {
         var lm = barTransform(p.wrL, p.wrR);
-        if (lm) out.push({ geo: G.latBar, matrix: lm });
+        if (lm) out.push({ geo: G.latBar, matrix: lm, color: COL_STEEL });
       }
       if (rig.vHandle) {
-        out.push({ geo: G.vHandle, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid) });
+        out.push({ geo: G.vHandle, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid), color: COL_STEEL });
       }
       if (rig.rope) {
-        out.push({ geo: G.rope, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid) });
+        out.push({ geo: G.rope, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], wrMid), color: COL_STEEL });
+      }
+      if (rig.legpressSled) {
+        out.push({ geo: G.legpressSled, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], ankMid), color: COL_STEEL });
+      }
+      if (rig.legcurlRoller) {
+        out.push({ geo: G.legcurlRoller, matrix: basisMatrix([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, ankMid[1], ankMid[2]]), color: COL_STEEL });
       }
       if (rig.cablePulldown) {
         var cp1 = cableProp(G, [wrMid[0], wrMid[1] + 2.0, wrMid[2]], [0, 148.0, 4.0]);
-        if (cp1) out.push(cp1);
+        if (cp1) { cp1.color = COL_STEEL; out.push(cp1); }
       }
       if (rig.cableRow) {
         var cp2 = cableProp(G, [wrMid[0], wrMid[1], wrMid[2] + 4.0], [0, 47.0, 72.0]);
-        if (cp2) out.push(cp2);
+        if (cp2) { cp2.color = COL_STEEL; out.push(cp2); }
       }
       if (rig.cablePushdown) {
         var cp3 = cableProp(G, [wrMid[0], wrMid[1] + 6.0, wrMid[2]], [0, 148.0, 34.0]);
-        if (cp3) out.push(cp3);
+        if (cp3) { cp3.color = COL_STEEL; out.push(cp3); }
+      }
+      if (rig.cableFacepull) {
+        var cp4 = cableProp(G, wrMid, [0, 134.0, 52.0]);
+        if (cp4) { cp4.color = COL_STEEL; out.push(cp4); }
+      }
+      if (rig.cableFlyL) {
+        var cfL = cableProp(G, p.wrL, [62.0, 112.0, -4.0]);
+        if (cfL) { cfL.color = COL_STEEL; out.push(cfL); }
+      }
+      if (rig.cableFlyR) {
+        var cfR = cableProp(G, p.wrR, [-62.0, 112.0, -4.0]);
+        if (cfR) { cfR.color = COL_STEEL; out.push(cfR); }
       }
 
       return out;
@@ -18766,21 +20049,21 @@ void main(){
   };
 });
 
-/* ===== _s3d_app.js  sha256:aea950786eee ===== */
-/* _s3d_app.js — FORGE's in-app 3D technique view (Phase 2: sculpted mannequin + 20 movements).
+/* ===== _s3d_app.js  sha256:de701dae618d ===== */
+/* _s3d_app.js — FORGE's in-app 3D technique view (Phase 3: sculpted mannequin + 36 movements).
    Inlined into index.html by _build_app3d.cjs. Consumes:
      window.S3D           — _s3d_core.js, the rigged-character engine
      window.S3D_SCULPT    — _s3d_sculpt.js, sculpted athletic mesh + 13-zone VLM muscles
      window.S3D_RENDER_V2 — _s3d_render_v2.js, studio WebGL2 renderer (falls back to S3D_RENDER)
      window.S3D_MEASURED  — _s3d_clips_measured.js, 4 video-measured clips
-     window.S3D_GUIDE     — _s3d_clip_guide.js, 16 biomechanically authored 3D guide clips
+     window.S3D_GUIDE     — _s3d_clip_guide.js, 32 biomechanically authored 3D guide clips
      window.S3D_PROPS_V2  — _s3d_props_v2.js, equipment props (falls back to S3D_PROPS)
 
    Honest provenance contract:
    - Only the 4 clips whose joint angles were measured from licensed reference video
      (`squat`, `ohp`, `legext`, `machine-press`, gated on M.TARGETS[clip]) carry `'3D MEASURED'`
      and `Measured from <source> · <licence>`.
-   - The 16 authored biomechanical lifts (gated on S3D_GUIDE.GUIDE[clip] + S3D.CLIPS[clip])
+   - The 32 authored biomechanical lifts (gated on S3D_GUIDE.GUIDE[clip] + S3D.CLIPS[clip])
      carry `'3D GUIDE'` and `'Biomechanical 3D guide · 3.14s tempo · drag to orbit, pinch to zoom'`.
    - Runs cleanly in both browser (window.S3D_APP) and Node (module.exports) with zero DOM
      calls at module load time.
@@ -18824,17 +20107,33 @@ void main(){
 
   var GUIDE_FOR_EX = {
     'bench': 'bench',
+    'db-bench': 'db-bench',
+    'incline-bench': 'incline-bench',
     'incline-db': 'incline-db',
+    'cable-fly': 'cable-fly',
     'deadlift': 'deadlift',
     'rdl': 'rdl',
     'pullup': 'pullup',
     'chinup': 'chinup',
     'row': 'row',
+    'db-row': 'db-row',
     'pulldown': 'pulldown',
     'cablerow': 'cablerow',
+    'facepull': 'facepull',
+    'db-ohp': 'db-ohp',
+    'arnold-press': 'arnold-press',
     'lateral': 'lateral',
     'curl': 'curl',
+    'hammer': 'hammer',
     'pushdown': 'pushdown',
+    'skull': 'skull',
+    'db-ext': 'db-ext',
+    'front-squat': 'front-squat',
+    'sumo-deadlift': 'sumo-deadlift',
+    'legpress': 'legpress',
+    'legcurl': 'legcurl',
+    'calf': 'calf',
+    'hlr': 'hlr',
     'dip': 'dip',
     'pushup': 'pushup',
     'hipthrust': 'hipthrust',

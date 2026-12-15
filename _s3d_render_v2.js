@@ -108,39 +108,46 @@ void main(){
   float fres = pow(1.0 - ndotv, 2.8);
 
   if(uIsProp > 0.5){
-    vec3 amb = mix(vec3(0.08,0.09,0.11), vec3(0.18,0.20,0.24), hemi);
-    vec3 lit = uPropColor * (amb + 0.78 * d1 * vec3(1.00,0.99,0.97) + 0.36 * d2 * vec3(0.75,0.82,0.94));
-    float spec = pow(max(dot(N, H1), 0.0), 42.0) * 0.42 + pow(max(dot(N, H3), 0.0), 28.0) * 0.24;
-    vec3 rimCol = vec3(0.72, 0.78, 0.88) * fres * 0.26;
+    float lum = dot(uPropColor, vec3(0.3333));
+    float metal = smoothstep(0.30, 0.56, lum);
+    vec3 amb = mix(vec3(0.08,0.09,0.12), vec3(0.20,0.22,0.28), hemi);
+    vec3 lit = uPropColor * (amb + mix(0.68, 0.88, metal) * d1 * vec3(1.00,0.99,0.96)
+                           + mix(0.28, 0.42, metal) * d2 * vec3(0.75,0.83,0.96)
+                           + 0.24 * d3 * vec3(0.84,0.90,1.00));
+    float specExp = mix(18.0, 56.0, metal);
+    float spec = pow(max(dot(N, H1), 0.0), specExp) * mix(0.14, 0.58, metal)
+               + pow(max(dot(N, H3), 0.0), 32.0) * mix(0.08, 0.30, metal);
+    vec3 rimCol = mix(vec3(0.55, 0.62, 0.72), vec3(0.80, 0.88, 0.98), metal) * fres * mix(0.14, 0.34, metal);
     vec3 pcol = lit + vec3(spec) + rimCol;
     o = vec4(clamp(pcol, 0.0, 1.0), 1.0);
     return;
   }
 
-  /* Dark-graphite matte athletic skin (#23262e sculptural shading) */
-  vec3 amb = mix(vec3(0.12,0.13,0.16), vec3(0.30,0.33,0.40), hemi);
-  vec3 keyLight = 0.96 * d1 * vec3(1.00, 0.99, 0.96);
-  vec3 fillLight = 0.44 * d2 * vec3(0.70, 0.80, 0.94);
-  vec3 backLight = 0.38 * d3 * vec3(0.80, 0.88, 1.00);
-  float satin = pow(max(dot(N, H1), 0.0), 22.0) * 0.18 + pow(max(dot(N, H3), 0.0), 18.0) * 0.12;
-  vec3 baseCol = uBase * (amb + keyLight + fillLight + backLight) + vec3(satin) + vec3(0.50, 0.58, 0.72) * fres * 0.32;
+  /* Dark-graphite matte athletic skin (#23262e sculptural shading + subtle crevice definition) */
+  float cavity = mix(0.78, 1.06, 0.5 * N.y + 0.5 * d1);
+  vec3 amb = mix(vec3(0.11,0.12,0.15), vec3(0.30,0.34,0.42), hemi);
+  vec3 keyLight = 0.98 * d1 * vec3(1.00, 0.99, 0.96);
+  vec3 fillLight = 0.44 * d2 * vec3(0.72, 0.82, 0.96);
+  vec3 backLight = 0.42 * d3 * vec3(0.82, 0.90, 1.00);
+  float satin = pow(max(dot(N, H1), 0.0), 26.0) * 0.20 + pow(max(dot(N, H3), 0.0), 20.0) * 0.14;
+  vec3 baseCol = uBase * cavity * (amb + keyLight + fillLight + backLight) + vec3(satin) + vec3(0.52, 0.60, 0.74) * fres * 0.34;
 
   /* Real-time glowing primary & secondary muscle activation preserving 3D form */
   float act = clamp(uActivation, 0.0, 1.25);
-  float prim = smoothstep(0.06, 0.90, clamp(vPrim, 0.0, 1.0));
-  float sec  = smoothstep(0.06, 0.90, clamp(vSec,  0.0, 1.0)) * (1.0 - prim * 0.75);
+  float prim = smoothstep(0.06, 0.88, clamp(vPrim, 0.0, 1.0));
+  float sec  = smoothstep(0.06, 0.88, clamp(vSec,  0.0, 1.0)) * (1.0 - prim * 0.78);
 
-  float muscDiff = 0.22 + 0.62 * d1 + 0.24 * d2 + 0.14 * d3 + 0.10 * hemi;
-  vec3 primLit = uAccent * (muscDiff * (0.68 + 0.24 * act))
-               + vec3(satin * 1.25)
-               + uAccent * (0.09 + 0.16 * act) * (0.35 + 0.65 * fres);
+  float muscDiff = 0.24 + 0.64 * d1 + 0.24 * d2 + 0.16 * d3 + 0.10 * hemi;
+  vec3 primLit = uAccent * (muscDiff * (0.72 + 0.26 * act))
+               + vec3(satin * 1.35)
+               + uAccent * (0.11 + 0.18 * act) * (0.35 + 0.65 * fres);
 
   vec3 secTint = mix(uAccent, vec3(0.52, 0.68, 0.78), 0.26);
-  vec3 secLit = mix(baseCol, secTint * (muscDiff * 0.60), 0.56)
-              + secTint * (0.03 + 0.06 * act) * (0.30 + 0.70 * fres);
+  vec3 secLit = mix(baseCol, secTint * (muscDiff * 0.62), 0.58)
+              + secTint * (0.04 + 0.07 * act) * (0.30 + 0.70 * fres);
 
-  vec3 col = mix(baseCol, secLit, sec * (0.65 + 0.30 * act));
-  col = mix(col, primLit, prim * (0.72 + 0.24 * act));
+  vec3 col = mix(baseCol, secLit, sec * (0.68 + 0.30 * act));
+  col = mix(col, primLit, prim * (0.76 + 0.22 * act));
 
   o = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
@@ -164,11 +171,13 @@ uniform float uFadeRad;
 out vec4 o;
 void main(){
   float a = uAlpha;
+  vec3 c = uColor;
   if(uFadeRad > 0.0){
     float d = length(vWPos.xz);
-    a *= (1.0 - smoothstep(uFadeRad * 0.48, uFadeRad, d));
+    a *= (1.0 - smoothstep(uFadeRad * 0.45, uFadeRad, d));
+    c *= (1.0 + 0.35 * (1.0 - smoothstep(0.0, uFadeRad * 0.55, d)));
   }
-  o = vec4(uColor, a);
+  o = vec4(c, a);
 }`;
 
   var SVERT = `#version 300 es

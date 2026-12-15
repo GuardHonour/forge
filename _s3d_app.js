@@ -1,17 +1,17 @@
-/* _s3d_app.js — FORGE's in-app 3D technique view (Phase 2: sculpted mannequin + 20 movements).
+/* _s3d_app.js — FORGE's in-app 3D technique view (Phase 3: sculpted mannequin + 36 movements).
    Inlined into index.html by _build_app3d.cjs. Consumes:
      window.S3D           — _s3d_core.js, the rigged-character engine
      window.S3D_SCULPT    — _s3d_sculpt.js, sculpted athletic mesh + 13-zone VLM muscles
      window.S3D_RENDER_V2 — _s3d_render_v2.js, studio WebGL2 renderer (falls back to S3D_RENDER)
      window.S3D_MEASURED  — _s3d_clips_measured.js, 4 video-measured clips
-     window.S3D_GUIDE     — _s3d_clip_guide.js, 16 biomechanically authored 3D guide clips
+     window.S3D_GUIDE     — _s3d_clip_guide.js, 32 biomechanically authored 3D guide clips
      window.S3D_PROPS_V2  — _s3d_props_v2.js, equipment props (falls back to S3D_PROPS)
 
    Honest provenance contract:
    - Only the 4 clips whose joint angles were measured from licensed reference video
      (`squat`, `ohp`, `legext`, `machine-press`, gated on M.TARGETS[clip]) carry `'3D MEASURED'`
      and `Measured from <source> · <licence>`.
-   - The 16 authored biomechanical lifts (gated on S3D_GUIDE.GUIDE[clip] + S3D.CLIPS[clip])
+   - The 32 authored biomechanical lifts (gated on S3D_GUIDE.GUIDE[clip] + S3D.CLIPS[clip])
      carry `'3D GUIDE'` and `'Biomechanical 3D guide · 3.14s tempo · drag to orbit, pinch to zoom'`.
    - Runs cleanly in both browser (window.S3D_APP) and Node (module.exports) with zero DOM
      calls at module load time.
@@ -55,17 +55,33 @@
 
   var GUIDE_FOR_EX = {
     'bench': 'bench',
+    'db-bench': 'db-bench',
+    'incline-bench': 'incline-bench',
     'incline-db': 'incline-db',
+    'cable-fly': 'cable-fly',
     'deadlift': 'deadlift',
     'rdl': 'rdl',
     'pullup': 'pullup',
     'chinup': 'chinup',
     'row': 'row',
+    'db-row': 'db-row',
     'pulldown': 'pulldown',
     'cablerow': 'cablerow',
+    'facepull': 'facepull',
+    'db-ohp': 'db-ohp',
+    'arnold-press': 'arnold-press',
     'lateral': 'lateral',
     'curl': 'curl',
+    'hammer': 'hammer',
     'pushdown': 'pushdown',
+    'skull': 'skull',
+    'db-ext': 'db-ext',
+    'front-squat': 'front-squat',
+    'sumo-deadlift': 'sumo-deadlift',
+    'legpress': 'legpress',
+    'legcurl': 'legcurl',
+    'calf': 'calf',
+    'hlr': 'hlr',
     'dip': 'dip',
     'pushup': 'pushup',
     'hipthrust': 'hipthrust',

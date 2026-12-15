@@ -84,7 +84,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
   'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
   'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','lbFormatVal','lbRowSub','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT',
-  'ui','splitPickerHTML','splitSessCount'];
+  'ui','splitPickerHTML','splitSessCount',
+  'vGlory','ACHIEVEMENTS','evalAchievements','syncAchievements','leaderboardPanelHTML'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -662,11 +663,11 @@ ok(typeof api.G.override === 'function' && typeof api.G.clearOverride === 'funct
 ok(typeof api.G.setRir === 'function', 'effort capture is wired');
 const nav = src.match(/<nav id="nav">([\s\S]*?)<\/nav>/)[1];
 const navBtns = [...nav.matchAll(/data-nav="([a-z]+)"/g)].map(x => x[1]);
-ok(navBtns.length === 6, 'six nav tabs, got ' + navBtns.length + ': ' + navBtns.join(','));
-ok(navBtns.indexOf('coach') >= 0, 'coach is in the nav');
+ok(navBtns.length === 5, 'five nav tabs, got ' + navBtns.length + ': ' + navBtns.join(','));
+ok(navBtns.indexOf('coach') >= 0 && navBtns.indexOf('glory') >= 0, 'coach and glory are in the nav');
 const cols = (src.match(/nav#nav\{[^}]*grid-template-columns:repeat\((\d+)/) || [])[1];
 ok(String(cols) === String(navBtns.length), 'nav grid columns match tab count (' + cols + ')');
-ok(navBtns.every(t => ['train', 'coach', 'hist', 'prog', 'lib', 'plan'].indexOf(t) >= 0), 'no stray nav target');
+ok(navBtns.every(t => ['train', 'coach', 'prog', 'glory', 'lib'].indexOf(t) >= 0), 'no stray nav target');
 ok(navBtns.every(t => typeof api.VIEWS()[t] === 'function'), 'every nav tab maps to a view function');
 /* An unbalanced </div> does not throw and does not look wrong in a string —
    the browser just closes .sheet early and the rest of the card list renders
@@ -3022,15 +3023,15 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
     const demoIds = Object.keys(api.DEMOS);
     const tagsOf = id => (api.demoHUD(id).match(/<[^>]+>/g) || []).join('');
     const diffHud = demoIds.filter(id => tagsOf(id) !== tagsOf(demoIds[0]));
-    ok(demoIds.length === 85 && diffHud.length === 0,
-      'demoHUD tag skeleton is 100% uniform across all 85 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
+    ok(demoIds.length === 100 && diffHud.length === 0,
+      'demoHUD tag skeleton is 100% uniform across all 100 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
     const sampleHud = api.demoHUD('bench');
     ok(sampleHud.includes('id="demo-scrub"') && sampleHud.includes('G.demoScrub(this.value)')
       && sampleHud.includes('id="demo-spd"') && sampleHud.includes('G.demoSpeedCycle()')
       && sampleHud.includes('id="demo-cue"'),
       'demoHUD ships #demo-scrub, #demo-spd, and #demo-cue wired to G handlers');
     ok(demoIds.every(id => ['away', 'hold', 'home', 'holdHome'].every(p => typeof api.phaseCueFor(id, p) === 'string' && api.phaseCueFor(id, p).trim().length > 0)),
-      'phaseCueFor returns non-empty dynamic cues for every phase across all 85 exercises');
+      'phaseCueFor returns non-empty dynamic cues for every phase across all 100 exercises');
 
     /* 3. Speed cycle (1 -> 1.5 -> 0.5 -> 1), scrubber, step, trail toggle, camera presets */
     const fakeSpd = makeEl();
@@ -3097,7 +3098,7 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
         || !Array.isArray(g.mistakes) || g.mistakes.length < 2
         || g.mistakes.some(pair => !Array.isArray(pair) || !pair[0] || !pair[1]);
     });
-    ok(all85Ids.length === 85 && fgBad.length === 0, 'FORM_GUIDE covers all 85 exercises with breath and >=2 [dont, do] pairs'
+    ok(all85Ids.length === 100 && fgBad.length === 0, 'FORM_GUIDE covers all 100 exercises with breath and >=2 [dont, do] pairs'
       + (fgBad.length ? ' BAD: ' + fgBad.join(',') : ''));
 
     const tabExec = makeEl(), tabForm = makeEl(), paneExec = makeEl(), paneForm = makeEl();
@@ -3171,14 +3172,19 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
       const isV2 = typeof origS3D.badge === 'function';
       if (isV2) {
         const measured = ['squat', 'ohp', 'legext', 'machine-press'];
-        const guides = ['bench', 'incline-db', 'deadlift', 'rdl', 'pullup', 'chinup', 'row', 'pulldown', 'cablerow', 'lateral', 'curl', 'pushdown', 'dip', 'pushup', 'hipthrust', 'bulgarian'];
-        ok(Object.keys(map).length === 20, 'S3D_APP.mapping() has 20 lifts (4 measured + 16 guide)');
+        const guides = [
+          'bench', 'incline-bench', 'db-bench', 'incline-db', 'cable-fly', 'dip', 'pushup',
+          'deadlift', 'rdl', 'sumo-deadlift', 'pullup', 'chinup', 'row', 'db-row', 'pulldown', 'cablerow', 'facepull',
+          'db-ohp', 'arnold-press', 'lateral', 'curl', 'hammer', 'pushdown', 'skull', 'db-ext',
+          'front-squat', 'legpress', 'legcurl', 'hipthrust', 'bulgarian', 'calf', 'hlr'
+        ];
+        ok(Object.keys(map).length === 36, 'S3D_APP.mapping() has 36 lifts (4 measured + 32 guide)');
         ok(measured.every(id => origS3D.badge(id) === '3D MEASURED' && origS3D.isMeasured(id) && !origS3D.isGuide(id)),
           '4 video-measured lifts carry 3D MEASURED badge');
         ok(guides.every(id => origS3D.badge(id) === '3D GUIDE' && origS3D.isGuide(id) && !origS3D.isMeasured(id)),
-          '16 biomechanical guide lifts carry 3D GUIDE badge (never 3D MEASURED)');
+          '32 biomechanical guide lifts carry 3D GUIDE badge (never 3D MEASURED)');
         ok(measured.concat(guides).every(id => typeof origS3D.provenance(id) === 'string' && origS3D.provenance(id).length > 10 && origS3D.phaseAligned(id) === true && Array.isArray(origS3D.cuesFor(id)) && origS3D.cuesFor(id).length === 4),
-          'all 20 3D clips report provenance, 3.14s phase alignment, and 4-phase cues');
+          'all 36 3D clips report provenance, 3.14s phase alignment, and 4-phase cues');
         ok(typeof origS3D.presets === 'function' && origS3D.presets().join(',') === '3/4,side,front,rear',
           'S3D_APP.presets() exposes 3/4,side,front,rear');
         advance(1000);
@@ -3204,16 +3210,16 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
   }
 }
 
-/* ---------- 40. PHASE 3 · 85 MOVEMENTS, CUSTOM CREATORS, DISCOVERY, SMART SWAPS & ANALYTICS ---------- */
-sect('PHASE 3 · 85 exercises, 8 splits, library discovery, custom builders, smart swaps, analytics & day config');
+/* ---------- 40. PHASE 3 · 100 MOVEMENTS, CUSTOM CREATORS, DISCOVERY, SMART SWAPS & ANALYTICS ---------- */
+sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, smart swaps, analytics & day config');
 {
   const live = api.__S;
   live().hist = api.seed().hist;
   live().unit = 'kg';
 
-  /* 1. 85 built-in exercises with pattern tags + 8 built-in splits */
-  ok(api.BASE_EXS.length === 85 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
-    'all 85 built-in exercises define canonical pattern tags');
+  /* 1. 100 built-in exercises with pattern tags + 8 built-in splits */
+  ok(api.BASE_EXS.length === 100 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
+    'all 100 built-in exercises define canonical pattern tags');
   ok(Object.keys(api.BASE_SPLITS).length === 8 && api.BASE_SPLITS.fb3 && api.BASE_SPLITS.pb4,
     'BASE_SPLITS defines all 8 built-in splits including Full Body (fb3) and Powerbuilding (pb4)');
   ok(api.BASE_SPLITS.fb3.days.length === 3 && api.BASE_SPLITS.pb4.days.length === 4,
@@ -3298,7 +3304,7 @@ sect('PHASE 3 · 85 exercises, 8 splits, library discovery, custom builders, sma
   ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('New custom exercise'),
     'openCustomEx() renders balanced creator sheet');
   const cx = api.G.saveCustomEx(null, { n: 'Neck Harness Extension', g: 'Back', cat: 'Barbell', mode: 'std', m: ['midback'], m2: ['erectors'], s: 3, min: 12, max: 15, rest: 90, inc: 2.5, start: 10, cue: 'Control extension slowly.' });
-  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 86,
+  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 101,
     'saveCustomEx creates unique cx_<slug>_<hash> exercise and hydrates EXS/EXBY');
   ok(api.exMuscles(cx.id).p[0] === 'midback', 'exMuscles resolves custom exercise primary muscle cleanly');
   api.G.libMode('custom');
@@ -3378,7 +3384,7 @@ sect('PHASE 3 · 85 exercises, 8 splits, library discovery, custom builders, sma
   api.G.delCustomSplit(cs.id);
   ok(!api.SPLITS[cs.id] && live().split === 'ul4', 'delCustomSplit removes custom split and restores ul4');
   api.G.delCustomEx(cx.id);
-  ok(!api.EXBY[cx.id] && api.EXS.length === 85, 'delCustomEx removes custom exercise cleanly');
+  ok(!api.EXBY[cx.id] && api.EXS.length === 100, 'delCustomEx removes custom exercise cleanly');
 }
 
 /* ---------- 41. PHASE 4 · PERSONAL TRAINER COACH ---------- */
@@ -3728,8 +3734,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15i' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15i (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-16a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-16a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4137,6 +4143,123 @@ sect('STEPPER BUTTON CSS · border clipping and @media (hover:hover) scoping');
     '.stepbtn does not override inner frame height with outer box min-height');
   ok(/@media\s*\(hover:hover\)\s*and\s*\(pointer:fine\)\{[^}]*\.stepbtn:hover/.test(cssSrc),
     '.stepbtn:hover is scoped inside @media (hover:hover) and (pointer:fine) so mobile taps never stick');
+}
+
+/* ---------- 48. PHASE 5 · 5-TAB NAV, GLORY (50 ACHIEVEMENTS) & PTCOACH V2 ---------- */
+sect('5-TAB NAV, GLORY (50 ACHIEVEMENTS), INNATE PTCOACH V2 TECHNIQUES & NON-SPAM NUDGES');
+{
+  const live = api.__S;
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origProf = JSON.parse(JSON.stringify(live().profile || api.freshProfile()));
+  const origCheckin = live().checkin ? JSON.parse(JSON.stringify(live().checkin)) : null;
+  const origMeso = live().meso ? JSON.parse(JSON.stringify(live().meso)) : null;
+  const origAch = live().ach ? JSON.parse(JSON.stringify(live().ach)) : undefined;
+  try {
+    // 1. Legacy nav redirects and inline sub-views
+    api.nav('hist');
+    ok(api.ui.progTab === 'hist', 'nav("hist") routes into Progress History view');
+    ok(api.vProg().includes('History') && api.vProg().includes('Overview'), 'vProg includes Overview & History switcher');
+    api.nav('plan');
+    ok(api.ui.trainTab === 'plan', 'nav("plan") routes into Train Plan & Rules view');
+    ok(api.vTrain().includes('Plan &amp; Rules'), 'vTrain includes Plan & Rules switcher');
+    api.nav('train');
+
+    // 2. Glory tab + 50 achievements + BAK_KEEP persistence
+    ok(Array.isArray(api.ACHIEVEMENTS) && api.ACHIEVEMENTS.length === 50,
+      'ACHIEVEMENTS defines 50 achievements (' + (api.ACHIEVEMENTS && api.ACHIEVEMENTS.length) + ')');
+    const achIds = new Set(api.ACHIEVEMENTS.map(a => a.id));
+    ok(achIds.size === 50 && api.ACHIEVEMENTS.every(a => a.title && a.cat && a.tier && a.target > 0),
+      'all 50 achievement IDs are unique with valid tier/category/target metadata');
+    ok(api.BAK_KEEP.includes('ach'), 'BAK_KEEP preserves unlocked achievements across backup/restore');
+
+    live().hist = api.seed().hist;
+    live().ach = {};
+    const ev = api.evalAchievements();
+    ok(ev.total === 50 && ev.unlockedCount > 0 && ev.rankTitle && ev.points > 0,
+      'evalAchievements evaluates seeded history cleanly (' + ev.unlockedCount + '/50 unlocked, ' + ev.rankTitle + ')');
+    api.syncAchievements(false);
+    ok(Object.keys(live().ach).length === ev.unlockedCount, 'syncAchievements persists unlocked dates into S.ach');
+
+    api.ui.gloryTab = 'rank';
+    const gloryRankHtml = api.vGlory();
+    ok(gloryRankHtml.includes('id="glory-lb"') && gloryRankHtml.includes('Rankings') && gloryRankHtml.includes('Achievements ('),
+      'vGlory renders Rankings inline container and Achievements switch');
+    api.ui.gloryTab = 'ach';
+    const gloryAchHtml = api.vGlory();
+    ok(gloryAchHtml.includes('FORGE RANK') && gloryAchHtml.includes(ev.rankTitle) && gloryAchHtml.includes('/50'),
+      'vGlory Achievements tab renders FORGE RANK hero and achievement progress cards');
+
+    // 3. PTCoach v2 capacity, safety gating, innate sets, supersets & anti-spam nudges
+    ok(api.PTCoach.isSafeIntensityEx(api.EXBY.lateral) === true && api.PTCoach.isSafeIntensityEx(api.EXBY.squat) === false,
+      'isSafeIntensityEx permits safe isolations (lateral) and blocks heavy axial barbells (squat)');
+
+    live().split = 'ul4';
+    api.syncRoutinesFromState();
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, level: 'intermediate', goal: 'strength', days: 4, rir: 2 });
+    live().checkin = { date: api.todayISO(), sleep: 4, energy: 4, soreness: 1 };
+    live().meso = { week: 2, length: 4 };
+    const capPush = api.PTCoach.evaluateCapacity();
+    ok(capPush.state === 'push', 'evaluateCapacity returns push when onboarded intermediate is fresh (' + capPush.state + ')');
+
+    const strBuilt = api.PTCoach.buildCoachSession('upper-a');
+    ok(strBuilt && strBuilt.entries[0].sets.some(s => s.k === 'wu'),
+      'onboarded strength opener automatically includes warm-up sets (k:"wu")');
+    ok(strBuilt.entries[0].sets.some(s => s.k === 'back'),
+      'strength goal automatically prescribes back-off work (k:"back") on main lift');
+    ok(strBuilt.entries.every(en => !(en.id === 'bench' && en.sets.some(s => s.k === 'drop' || s.k === 'fail'))),
+      'heavy barbell compounds never receive drop/failure sets');
+
+    live().profile = Object.assign(api.freshProfile(), { onboarded: true, level: 'intermediate', goal: 'hypertrophy', days: 4, rir: 2 });
+    const hypBuilt = api.PTCoach.buildCoachSession('upper-a');
+    const hypFinishers = hypBuilt.entries.some(en => api.PTCoach.isSafeIntensityEx(api.EXBY[en.id]) && en.sets.some(s => s.k === 'drop' || s.k === 'fail'));
+    ok(hypFinishers, 'push-ready hypertrophy session injects safe isolation drop or failure finisher');
+
+    // Superset suggestion & G.applyCoachSuperset / dismissCoachSuperset
+    ok(hypBuilt.ssSuggestion && hypBuilt.ssSuggestion.i > 0 && hypBuilt.ssSuggestion.j > hypBuilt.ssSuggestion.i,
+      'suggestSuperset pairs non-competing accessory lifts cleanly');
+    advance(1000);
+    api.G.startRoutine('upper-a');
+    const sess = api.sessRef();
+    sess.ssSuggestion = api.PTCoach.suggestSuperset(sess.entries);
+    sess.ssDismissed = false;
+    if (sess.ssSuggestion) {
+      const { idA, idB } = sess.ssSuggestion;
+      advance(1000);
+      api.G.applyCoachSuperset();
+      const enA = sess.entries.find(e => e.id === idA), enB = sess.entries.find(e => e.id === idB);
+      ok(enA && enB && enA.ss && enA.ss === enB.ss && sess.ssDismissed === true,
+        'G.applyCoachSuperset links suggested pair with matching ss id and dismisses prompt');
+      sess.ssDismissed = false;
+      sess.ssSuggestion = { i: 1, j: 2, idA: 'row', idB: 'curl', nameA: 'Barbell Row', nameB: 'Barbell Curl', reason: 'test' };
+      advance(1000);
+      api.G.dismissCoachSuperset();
+      ok(sess.ssDismissed === true && !api.vTrain().includes('G.applyCoachSuperset()'),
+        'G.dismissCoachSuperset dismisses superset prompt and hides card');
+    }
+    advance(1000);
+    api.G.discard();
+
+    // Recover capacity blocks failure/drop & supersets
+    live().checkin = { date: api.todayISO(), sleep: 1, energy: 1, soreness: 5 };
+    ok(api.PTCoach.evaluateCapacity().state === 'recover', 'fatigued check-in drops evaluateCapacity to recover');
+    ok(api.PTCoach.suggestSuperset(hypBuilt.entries) === null, 'recover capacity suppresses superset suggestions');
+
+    // Quiet anti-spam nudge check
+    const passiveNudge = api.PTCoach.midSessionNudge({ id: 'bench', sets: [{ w: 80, r: 8, k: 'wu', done: true }, { w: 100, r: 8, done: false }] }, { w: 80, r: 8, k: 'wu', done: true }, 0, api.EXBY.bench);
+    ok(passiveNudge && passiveNudge.quiet === true, 'passive warmup nudge sets quiet:true to avoid mid-session toast/banner spam');
+  } finally {
+    try { api.G.discard(); } catch (e) {}
+    live().hist = origHist;
+    live().profile = origProf;
+    live().checkin = origCheckin;
+    live().meso = origMeso;
+    if (origAch === undefined) delete live().ach;
+    else live().ach = origAch;
+    api.ui.gloryTab = 'rank';
+    api.ui.trainTab = 'work';
+    api.ui.progTab = 'over';
+    api.saveLS();
+  }
 }
 
 console.log('\n==============================');

@@ -505,6 +505,225 @@
   };
 
   /* ============================================================================
+     17. DB-BENCH — Flat Dumbbell Bench Press (hands converge at top, widen at stretch)
+     ============================================================================ */
+  var DBB_HOME = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([11.5, 79.0, -30.0], BENCH_POLE)) };
+  var DBB_AWAY = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([21.0, 56.5, -24.0], BENCH_POLE)) };
+
+  /* ============================================================================
+     18. INCLINE-BENCH — 30° Incline Barbell Press
+     ============================================================================ */
+  var INCB_HOME = { p: INC_TORSO, root: INC_ROOT, ik: mergeIK(INC_LEGS, armsSym([16.0, 90.0, -18.5], INC_POLE)) };
+  var INCB_AWAY = { p: INC_TORSO, root: INC_ROOT, ik: mergeIK(INC_LEGS, armsSym([16.0, 68.5, -12.5], INC_POLE)) };
+
+  /* ============================================================================
+     19. CABLE-FLY — Standing Dual-Pulley Cable Chest Fly
+     ============================================================================ */
+  var CFLY_LEGS = {
+    legL: { t: [9.0, ANKLE_Y, 10.0], pole: [9.0, 42.0, 66.0], level: 'toeL' },
+    legR: { t: [-9.0, ANKLE_Y, -10.0], pole: [-9.0, 42.0, 46.0], level: 'toeR' }
+  };
+  var CFLY_TORSO = both({ spine: qA([1, 0, 0], 8), chest: qA([1, 0, 0], 6), head: qA([1, 0, 0], -6) });
+  var CFLY_ROOT = [0, -3.5, 1.0];
+  var CFLY_POLE = [28.0, 96.0, 14.0];
+  var CFLY_HOME = { p: CFLY_TORSO, root: CFLY_ROOT, ik: mergeIK(CFLY_LEGS, armsSym([6.0, 94.0, 38.0], CFLY_POLE)) };
+  var CFLY_AWAY = { p: CFLY_TORSO, root: CFLY_ROOT, ik: mergeIK(CFLY_LEGS, armsSym([38.0, 100.0, 8.0], CFLY_POLE)) };
+
+  /* ============================================================================
+     20. DB-ROW — One-Arm Bench-Supported Dumbbell Row (left hand braced on bench)
+     ============================================================================ */
+  var DBR_LEGS = {
+    legL: { t: [8.0, 31.0, -16.0], pole: [8.0, 22.0, 14.0] },
+    legR: { t: [-11.5, ANKLE_Y, -10.0], pole: [-11.5, 42.0, 56.0], level: 'toeR' }
+  };
+  var DBR_TORSO = Object.assign(both({
+    hips: qA([1, 0, 0], 66), spine: qA([1, 0, 0], 2), chest: qA([1, 0, 0], -2),
+    neck: qA([1, 0, 0], -20), head: qA([1, 0, 0], -22)
+  }), { wrL: qA([1, 0, 0], -45) });
+  var DBR_ROOT = [0, 52.0 - HIPS_Y, -10.0];
+  var DBR_HOME = {
+    p: DBR_TORSO, root: DBR_ROOT,
+    ik: mergeIK(DBR_LEGS, {
+      armL: { t: [8.5, 31.5, 6.0], pole: [14.0, 58.0, -6.0] },
+      armR: { t: [-11.0, 56.0, -6.0], pole: [-22.0, 74.0, -28.0] }
+    })
+  };
+  var DBR_AWAY = {
+    p: DBR_TORSO, root: DBR_ROOT,
+    ik: mergeIK(DBR_LEGS, {
+      armL: { t: [8.5, 31.5, 6.0], pole: [14.0, 58.0, -6.0] },
+      armR: { t: [-11.0, 32.0, 6.0], pole: [-18.0, 52.0, 2.0] }
+    })
+  };
+
+  /* ============================================================================
+     21. FACEPULL — Rope Face Pull (elbows flare high & back beside ears)
+     ============================================================================ */
+  var FP_LEGS = {
+    legL: { t: [9.0, ANKLE_Y, 8.0], pole: [9.0, 42.0, 62.0], level: 'toeL' },
+    legR: { t: [-9.0, ANKLE_Y, -9.0], pole: [-9.0, 42.0, 44.0], level: 'toeR' }
+  };
+  var FP_TORSO = both({ spine: qA([1, 0, 0], -4), chest: qA([1, 0, 0], -4), neck: qA([1, 0, 0], 4), head: qA([1, 0, 0], 4) });
+  var FP_POLE = [34.0, 106.0, 8.0];
+  var FP_HOME = { p: FP_TORSO, root: [0, -3.5, -1.5], ik: mergeIK(FP_LEGS, armsSym([14.0, 115.0, 6.0], FP_POLE)) };
+  var FP_AWAY = { p: FP_TORSO, root: [0, -3.5, -1.5], ik: mergeIK(FP_LEGS, armsSym([9.0, 112.0, 32.0], FP_POLE)) };
+
+  /* ============================================================================
+     22. DB-OHP — Seated Dumbbell Shoulder Press
+     ============================================================================ */
+  var DBSP_LEGS = legsSym(12.5, ANKLE_Y, 34.0, 12.5, 42.0, 68.0);
+  var DBSP_TORSO = both({ spine: qA([1, 0, 0], -6), chest: qA([1, 0, 0], -4), neck: qA([1, 0, 0], 4), head: qA([1, 0, 0], 6) });
+  var DBSP_ROOT = [0, 36.0 - HIPS_Y, 0.0];
+  var DBSP_POLE = [28.0, 66.0, 10.0];
+  var DBSP_HOME = { p: DBSP_TORSO, root: DBSP_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([11.0, 107.0, -2.0], DBSP_POLE)) };
+  var DBSP_AWAY = { p: DBSP_TORSO, root: DBSP_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([18.5, 81.5, 1.0], DBSP_POLE)) };
+
+  /* ============================================================================
+     23. ARNOLD-PRESS — Seated Arnold Dumbbell Press (converges in front at bottom)
+     ============================================================================ */
+  var ARN_AWAY = { p: DBSP_TORSO, root: DBSP_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([8.5, 80.5, 12.0], [18.0, 58.0, 16.0])) };
+
+  /* ============================================================================
+     24. HAMMER — Standing Dumbbell Hammer Curl (neutral grip along forearm)
+     ============================================================================ */
+  var HAM_LEGS = legsSym(10.0, ANKLE_Y, 0.0, 10.0, 42.0, 65.0);
+  var HAM_SH = qMul(qA([0, 0, 1], -24), qA([1, 0, 0], -6));
+  var HAM_AX = qRot(qConj(HAM_SH), [1, 0, 0]);
+  var HAM_HOME = { p: both({ spine: qA([1, 0, 0], -1), shL: HAM_SH, elbL: qA(HAM_AX, -126) }), root: [0, -0.8, 0], ik: HAM_LEGS };
+  var HAM_AWAY = { p: both({ spine: qA([1, 0, 0], 1),  shL: HAM_SH, elbL: qA(HAM_AX, -10)  }), root: [0, -0.8, 0], ik: HAM_LEGS };
+
+  /* ============================================================================
+     25. SKULL — Lying EZ-Bar Skullcrusher (upper arms angled slightly behind vertical)
+     ============================================================================ */
+  var SK_POLE = [18.0, 82.0, -36.0];
+  var SK_HOME = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([10.5, 79.0, -34.0], SK_POLE)) };
+  var SK_AWAY = { p: BENCH_TORSO, root: BENCH_ROOT, ik: mergeIK(BENCH_LEGS, armsSym([10.5, 50.0, -49.0], SK_POLE)) };
+
+  /* ============================================================================
+     26. DB-EXT — Seated Overhead Dumbbell Triceps Extension
+     ============================================================================ */
+  var DBE_ROOT = [0, 36.0 - HIPS_Y, 0.0];
+  var DBE_TORSO = both({ spine: qA([1, 0, 0], -2), chest: qA([1, 0, 0], -2), head: qA([1, 0, 0], 4) });
+  var DBE_POLE = [15.0, 106.0, 8.0];
+  var DBE_HOME = { p: DBE_TORSO, root: DBE_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([3.5, 108.0, -2.0], DBE_POLE)) };
+  var DBE_AWAY = { p: DBE_TORSO, root: DBE_ROOT, ik: mergeIK(DBSP_LEGS, armsSym([4.0, 82.0, -14.0], DBE_POLE)) };
+
+  /* ============================================================================
+     27. FRONT-SQUAT — Barbell Front Squat (upright torso, elbows high on front rack)
+     ============================================================================ */
+  var FS_LEGS = legsSym(11.5, ANKLE_Y, 0.0, 14.0, 44.0, 68.0);
+  var FS_POLE = [15.0, 88.0, 26.0];
+  var FS_HOME = {
+    p: both({ spine: qA([1, 0, 0], 3), chest: qA([1, 0, 0], 2), head: qA([1, 0, 0], -3) }),
+    root: [0, -1.0, 0],
+    ik: mergeIK(FS_LEGS, armsSym([12.5, 103.5, 4.5], FS_POLE))
+  };
+  var FS_AWAY = {
+    p: both({ hips: qA([1, 0, 0], 18), spine: qA([1, 0, 0], 4), chest: qA([1, 0, 0], -4), neck: qA([1, 0, 0], -8), head: qA([1, 0, 0], -10) }),
+    root: [0, 39.5 - HIPS_Y, -10.5],
+    ik: mergeIK(FS_LEGS, armsSym([12.5, 73.5, 3.5], [15.0, 60.0, 22.0]))
+  };
+
+  /* ============================================================================
+     28. SUMO-DEADLIFT — Wide-Stance Sumo Deadlift (narrow grip inside knees)
+     ============================================================================ */
+  var SUM_LEGS = legsSym(23.5, ANKLE_Y, 4.0, 29.0, 42.0, 58.0);
+  var SUM_SH_HOME = qMul(qA([1, 0, 0], 2), qA([0, 0, 1], -36));
+  var SUM_SH_AWAY = qMul(qA([1, 0, 0], -36), qA([0, 0, 1], -36));
+  var SUM_HOME = {
+    p: both({ hips: qA([1, 0, 0], 2), spine: qA([1, 0, 0], 2), chest: qA([1, 0, 0], -2), shL: SUM_SH_HOME, elbL: DL_ELB }),
+    root: [0, -2.5, 0],
+    ik: SUM_LEGS
+  };
+  var SUM_AWAY = {
+    p: both({ hips: qA([1, 0, 0], 40), spine: qA([1, 0, 0], 2), chest: qA([1, 0, 0], -2), neck: qA([1, 0, 0], -14), head: qA([1, 0, 0], -14), shL: SUM_SH_AWAY, elbL: DL_ELB }),
+    root: [0, 40.5 - HIPS_Y, -12.0],
+    ik: SUM_LEGS
+  };
+
+  /* ============================================================================
+     29. LEGPRESS — 45° Seated Leg Press (feet track sled up-forward; home=locked out)
+     ============================================================================ */
+  var LP_ROOT = [0, 29.0 - HIPS_Y, -15.0];
+  var LP_TORSO = both({
+    hips: qA([1, 0, 0], -45), spine: qA([1, 0, 0], 4), chest: qA([1, 0, 0], 4),
+    neck: qA([1, 0, 0], 14), head: qA([1, 0, 0], 16), ankleL: qA([1, 0, 0], -14)
+  });
+  var LP_HANDS = armsSym([15.0, 26.0, -15.0], [20.0, 42.0, -28.0]);
+  var LP_HOME = {
+    p: LP_TORSO, root: LP_ROOT,
+    ik: mergeIK(legsSym(10.5, 65.0, 29.0, 10.5, 80.0, 0.0, true), LP_HANDS)
+  };
+  var LP_AWAY = {
+    p: LP_TORSO, root: LP_ROOT,
+    ik: mergeIK(legsSym(10.5, 42.0, 8.0, 10.5, 68.0, -14.0, true), LP_HANDS)
+  };
+
+  /* ============================================================================
+     30. LEGCURL — Prone Lying Leg Curl (home = heels curled to glutes, away = straight)
+     ============================================================================ */
+  var LC_TORSO = both({
+    hips: qA([1, 0, 0], 82), spine: qA([1, 0, 0], -4), chest: qA([1, 0, 0], -6),
+    neck: qA([1, 0, 0], -20), head: qA([1, 0, 0], -24)
+  });
+  var LC_ROOT = [0, 37.5 - HIPS_Y, 0.0];
+  var LC_HANDS = armsSym([15.0, 24.0, 42.0], [22.0, 42.0, 26.0]);
+  var LC_HOME = {
+    p: LC_TORSO, root: LC_ROOT,
+    ik: mergeIK({
+      legL: { t: [8.5, 62.0, -30.0], pole: [8.5, 32.0, -36.0] },
+      legR: { t: [-8.5, 62.0, -30.0], pole: [-8.5, 32.0, -36.0] }
+    }, LC_HANDS)
+  };
+  var LC_AWAY = {
+    p: LC_TORSO, root: LC_ROOT,
+    ik: mergeIK({
+      legL: { t: [8.5, 38.0, -56.0], pole: [8.5, 30.0, -34.0] },
+      legR: { t: [-8.5, 38.0, -56.0], pole: [-8.5, 30.0, -34.0] }
+    }, LC_HANDS)
+  };
+
+  /* ============================================================================
+     31. CALF — Standing Calf Raise (heels rise on block, barbell across shoulders)
+     ============================================================================ */
+  var CALF_LEGS_HOME = {
+    legL: { t: [8.5, 16.5, 4.0], pole: [8.5, 48.0, 62.0] },
+    legR: { t: [-8.5, 16.5, 4.0], pole: [-8.5, 48.0, 62.0] }
+  };
+  var CALF_LEGS_AWAY = {
+    legL: { t: [8.5, 10.5, 4.0], pole: [8.5, 42.0, 62.0] },
+    legR: { t: [-8.5, 10.5, 4.0], pole: [-8.5, 42.0, 62.0] }
+  };
+  var CALF_POLE = [30.0, 96.0, -20.0];
+  var CALF_HOME = {
+    p: both({ ankleL: qA([1, 0, 0], 26) }),
+    root: [0, 5.5, 0],
+    ik: mergeIK(CALF_LEGS_HOME, armsSym([19.0, 114.0, -3.5], CALF_POLE))
+  };
+  var CALF_AWAY = {
+    p: both({ ankleL: qA([1, 0, 0], -14) }),
+    root: [0, -0.5, 0],
+    ik: mergeIK(CALF_LEGS_AWAY, armsSym([19.0, 108.0, -3.5], CALF_POLE))
+  };
+
+  /* ============================================================================
+     32. HLR — Hanging Leg Raise (hands fixed on pullup bar, legs curl past 90°)
+     ============================================================================ */
+  var HLR_HAND = [13.5, BAR_Y, BAR_Z];
+  var HLR_ROOT = [0, 93.0 - HIPS_Y, 0.0];
+  var HLR_ARMS = armsSym(HLR_HAND, [24.0, 128.0, 12.0]);
+  var HLR_HOME = {
+    p: both({ hips: qA([1, 0, 0], -12), spine: qA([1, 0, 0], 10), chest: qA([1, 0, 0], 8), hipL: qA([1, 0, 0], -104), kneeL: qA([1, 0, 0], 14) }),
+    root: HLR_ROOT,
+    ik: HLR_ARMS
+  };
+  var HLR_AWAY = {
+    p: both({ hips: qA([1, 0, 0], 0), spine: qA([1, 0, 0], 0), chest: qA([1, 0, 0], 0), hipL: qA([1, 0, 0], -6), kneeL: qA([1, 0, 0], 6) }),
+    root: HLR_ROOT,
+    ik: HLR_ARMS
+  };
+
+  /* ============================================================================
      CLIP TABLE & GUIDE METADATA
      ============================================================================ */
   var SPECS = [
@@ -730,6 +949,230 @@
         'Front heel stays planted, rear knee hovers above floor',
         'Drive up through whole front foot to standing',
         'Pause tall without locking front knee harshly'
+      ]
+    },
+    {
+      name: 'db-bench', label: 'Dumbbell Bench Press', pattern: 'horiz-push',
+      desc: 'Flat dumbbell press: deeper bottom stretch, pressing bells slightly together over mid-chest',
+      keys: make5Keys(DBB_HOME, DBB_AWAY),
+      primaryMuscles: ['chest'], secondaryMuscles: ['frontdelts', 'triceps'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Converging dumbbell arc' },
+      camera: { yaw: 50, pitch: 20, dist: 420 },
+      cues: [
+        'Lower dumbbells beside mid-chest with ~45° elbow tuck',
+        'Feel deep pec stretch while keeping shoulder blades pinned',
+        'Press up smoothly in a slight arc over lower chest',
+        'Hold steady at top without banging weights together'
+      ]
+    },
+    {
+      name: 'incline-bench', label: 'Incline Barbell Press', pattern: 'incline-push',
+      desc: '30° incline barbell press: clavicular upper-chest focus with tight upper-back brace',
+      keys: make5Keys(INCB_HOME, INCB_AWAY),
+      primaryMuscles: ['chest'], secondaryMuscles: ['frontdelts', 'triceps'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Upper-chest press line' },
+      camera: { yaw: 50, pitch: 18, dist: 420 },
+      cues: [
+        'Lower barbell cleanly toward the upper chest line',
+        'Touch lightly below collarbone with forearms vertical',
+        'Drive feet down and press straight back over shoulders',
+        'Lock out cleanly while keeping ribs tight'
+      ]
+    },
+    {
+      name: 'cable-fly', label: 'Cable Chest Fly', pattern: 'fly',
+      desc: 'Dual-pulley standing cable fly: wide scapular stretch to midline pec squeeze',
+      keys: make5Keys(CFLY_HOME, CFLY_AWAY),
+      primaryMuscles: ['chest'], secondaryMuscles: ['frontdelts'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Wide hugging fly arc' },
+      camera: { yaw: 24, pitch: 16, dist: 440 },
+      cues: [
+        'Open arms wide into a deep chest stretch with soft elbows',
+        'Keep ribcage proud and shoulders depressed at full stretch',
+        'Sweep handles inward to meet cleanly in front of sternum',
+        'Squeeze pecs for one beat before opening slowly'
+      ]
+    },
+    {
+      name: 'db-row', label: 'Dumbbell Row', pattern: 'horiz-pull',
+      desc: 'One-arm bench-supported dumbbell row: square hips and pull elbow back toward the hip',
+      keys: make5Keys(DBR_HOME, DBR_AWAY),
+      primaryMuscles: ['lats'], secondaryMuscles: ['midback', 'biceps'],
+      anchor: { type: 'mid-wrists', joints: ['wrR', 'wrR'], label: 'Hip-pocket J-pull path' },
+      camera: { yaw: -62, pitch: 16, dist: 420 },
+      cues: [
+        'Lower bell to full arm reach without twisting torso',
+        'Let lat lengthen at the bottom while keeping spine flat',
+        'Pull elbow back in an arc toward your hip pocket',
+        'Squeeze back tight at top with shoulders level'
+      ]
+    },
+    {
+      name: 'facepull', label: 'Face Pull', pattern: 'rear-delt',
+      desc: 'High-pulley rope face pull: thumbs back, elbows high into a double-biceps finish',
+      keys: make5Keys(FP_HOME, FP_AWAY),
+      primaryMuscles: ['reardelts'], secondaryMuscles: ['midback'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Forehead external rotation pull' },
+      camera: { yaw: 52, pitch: 14, dist: 430 },
+      cues: [
+        'Extend arms straight ahead while staying balanced',
+        'Keep torso upright with ribs braced down',
+        'Pull rope toward forehead and rotate thumbs backward',
+        'Pause with elbows wide and rear delts contracted'
+      ]
+    },
+    {
+      name: 'db-ohp', label: 'Dumbbell Shoulder Press', pattern: 'vert-push',
+      desc: 'Seated upright dumbbell shoulder press: scapular-plane elbow path to clean overhead lockout',
+      keys: make5Keys(DBSP_HOME, DBSP_AWAY),
+      primaryMuscles: ['frontdelts', 'sidedelts'], secondaryMuscles: ['triceps'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Vertical press arc' },
+      camera: { yaw: 34, pitch: 12, dist: 430 },
+      cues: [
+        'Lower dumbbells cleanly to ear height with wrists stacked',
+        'Brief stretch pause without bouncing off shoulders',
+        'Press straight overhead keeping ribs anchored down',
+        'Finish with arms inline beside ears'
+      ]
+    },
+    {
+      name: 'arnold-press', label: 'Dumbbell Arnold Press', pattern: 'vert-push',
+      desc: 'Seated Arnold press: starts curled at chin height, rotates wide into full overhead press',
+      keys: make5Keys(DBSP_HOME, ARN_AWAY),
+      primaryMuscles: ['frontdelts', 'sidedelts'], secondaryMuscles: ['triceps'],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Rotational shoulder arc' },
+      camera: { yaw: 36, pitch: 12, dist: 430 },
+      cues: [
+        'Rotate bells inward down in front of the upper chest',
+        'Control bottom position with elbows tucked in front',
+        'Sweep elbows wide as you press vertically overhead',
+        'Lock out cleanly above shoulders without leaning back'
+      ]
+    },
+    {
+      name: 'hammer', label: 'Hammer Curl', pattern: 'bicep-curl',
+      desc: 'Standing neutral-grip hammer curl: elbows pinned beside ribs targeting brachialis and biceps',
+      keys: make5Keys(HAM_HOME, HAM_AWAY),
+      primaryMuscles: ['biceps'], secondaryMuscles: [],
+      anchor: { type: 'wrL+wrR', joints: ['wrL', 'wrR'], label: 'Neutral-grip curl arc' },
+      camera: { yaw: 52, pitch: 10, dist: 420 },
+      cues: [
+        'Lower dumbbells slowly keeping upper arms still',
+        'Pause just shy of full snap at the bottom hang',
+        'Curl thumbs toward front delts without swinging torso',
+        'Squeeze brachialis and forearm hard at top'
+      ]
+    },
+    {
+      name: 'skull', label: 'Skullcrusher', pattern: 'tricep-ext',
+      desc: 'Flat-bench EZ-bar skullcrusher: fixed slightly angled upper arms for deep triceps long-head stretch',
+      keys: make5Keys(SK_HOME, SK_AWAY),
+      primaryMuscles: ['triceps'], secondaryMuscles: [],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Forehead extension arc' },
+      camera: { yaw: 54, pitch: 18, dist: 420 },
+      cues: [
+        'Hinge elbows only to lower bar behind forehead',
+        'Keep upper arms angled slightly back to maintain tension',
+        'Extend forearms smoothly back overhead',
+        'Lock triceps hard without flaring elbows wide'
+      ]
+    },
+    {
+      name: 'db-ext', label: 'Overhead Triceps Extension', pattern: 'tricep-ext',
+      desc: 'Seated overhead dumbbell extension: elbows narrow beside head for full triceps stretch',
+      keys: make5Keys(DBE_HOME, DBE_AWAY),
+      primaryMuscles: ['triceps'], secondaryMuscles: [],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Overhead extension path' },
+      camera: { yaw: 58, pitch: 14, dist: 430 },
+      cues: [
+        'Lower dumbbell cleanly behind the neck under control',
+        'Hold deep triceps stretch with elbows pointed high',
+        'Extend forearms smoothly overhead keeping ribs braced',
+        'Finish overhead without arching the lower back'
+      ]
+    },
+    {
+      name: 'front-squat', label: 'Front Squat', pattern: 'squat',
+      desc: 'Barbell front squat: high elbows on front rack, upright torso, deep quad-focused squat',
+      keys: make5Keys(FS_HOME, FS_AWAY),
+      primaryMuscles: ['quads'], secondaryMuscles: ['glutes', 'abs', 'midback'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Vertical front-rack path' },
+      camera: { yaw: 48, pitch: 12, dist: 420 },
+      cues: [
+        'Sit straight between hips while keeping elbows driven high',
+        'Hold crisp depth with torso upright and heels planted',
+        'Drive through midfoot while punching elbows up',
+        'Stand tall to full hip and knee lockout'
+      ]
+    },
+    {
+      name: 'sumo-deadlift', label: 'Sumo Deadlift', pattern: 'hinge',
+      desc: 'Wide-stance sumo deadlift: knees pushed out over toes, chest tall, narrow grip inside thighs',
+      keys: make5Keys(SUM_HOME, SUM_AWAY),
+      primaryMuscles: ['glutes', 'hams'], secondaryMuscles: ['quads', 'midback'],
+      anchor: { type: 'mid-wrists', joints: ['wrL', 'wrR'], label: 'Close vertical pull path' },
+      camera: { yaw: 24, pitch: 12, dist: 420 },
+      cues: [
+        'Hinge and wedge hips toward bar keeping knees spread wide',
+        'Touch plates gently with chest tall and arms long',
+        'Push floor apart through legs and drag bar close',
+        'Squeeze glutes through upright lockout'
+      ]
+    },
+    {
+      name: 'legpress', label: 'Leg Press', pattern: 'squat',
+      desc: '45° angled leg press: hips anchored into seat, full controlled knee bend to clean press',
+      keys: make5Keys(LP_HOME, LP_AWAY),
+      primaryMuscles: ['quads'], secondaryMuscles: ['glutes'],
+      anchor: { type: 'hips', joints: ['ankleL', 'ankleR'], label: 'Sled press travel line' },
+      camera: { yaw: 64, pitch: 14, dist: 430 },
+      cues: [
+        'Lower sled smoothly until knees tuck deep without tailbone lift',
+        'Pause cleanly with lower back pinned against the seat pad',
+        'Drive evenly through whole feet without locking knees harsh',
+        'Control top stop while maintaining quad tension'
+      ]
+    },
+    {
+      name: 'legcurl', label: 'Lying Leg Curl', pattern: 'leg-curl',
+      desc: 'Prone lying leg curl: hips anchored flat on pad while curling heels smoothly to glutes',
+      keys: make5Keys(LC_HOME, LC_AWAY),
+      primaryMuscles: ['hams'], secondaryMuscles: ['calves'],
+      anchor: { type: 'hips', joints: ['ankleL', 'ankleR'], label: 'Hamstring curl arc' },
+      camera: { yaw: 64, pitch: 18, dist: 420 },
+      cues: [
+        'Lower roller smoothly toward straight legs without slamming stack',
+        'Keep hips pressed firmly into the bench pad',
+        'Curl heels explosively toward glutes through full range',
+        'Squeeze hamstrings hard at top contraction'
+      ]
+    },
+    {
+      name: 'calf', label: 'Standing Calf Raise', pattern: 'calf',
+      desc: 'Standing barbell calf raise on block: full deep heel drop and slow pause up on big toes',
+      keys: make5Keys(CALF_HOME, CALF_AWAY),
+      primaryMuscles: ['calves'], secondaryMuscles: [],
+      anchor: { type: 'hips', joints: ['hips'], label: 'Vertical ankle plantarflexion' },
+      camera: { yaw: 62, pitch: 10, dist: 420 },
+      cues: [
+        'Sink heels deep below block level under strict control',
+        'Pause cleanly in bottom stretch without bouncing Achilles',
+        'Drive smoothly high onto balls of feet and big toes',
+        'Hold peak contraction tall for one beat'
+      ]
+    },
+    {
+      name: 'hlr', label: 'Hanging Leg Raise', pattern: 'core-flex',
+      desc: 'Hanging leg raise: quiet hang with zero swing, curling pelvis up to bring legs past horizontal',
+      keys: make5Keys(HLR_HOME, HLR_AWAY),
+      primaryMuscles: ['abs'], secondaryMuscles: [],
+      anchor: { type: 'hips', joints: ['hips'], label: 'Pelvic curl ascent' },
+      camera: { yaw: 52, pitch: 10, dist: 450 },
+      cues: [
+        'Lower legs slowly under control to a dead quiet hang',
+        'Stop all body swing before initiating the next rep',
+        'Tuck pelvis upward and raise legs smoothly above hip height',
+        'Squeeze lower abs hard at top position'
       ]
     }
   ];

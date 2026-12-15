@@ -69,8 +69,8 @@ check('_s3d_render_v2.js sets S3D_RENDER_V2 without clobbering S3D_RENDER',
   globalThis.S3D_RENDER === R1 && globalThis.S3D_RENDER_V2 === R2 && R1 !== R2);
 check('_s3d_props_v2.js sets S3D_PROPS_V2 cleanly',
   globalThis.S3D_PROPS_V2 === PROPS2);
-check('_s3d_clip_guide.js auto-registers 16 clips onto S3D.CLIPS & S3D.GUIDE (separate from S3D.MEASURED)',
-  GUIDE.NAMES.length === 16 &&
+check('_s3d_clip_guide.js auto-registers 32 clips onto S3D.CLIPS & S3D.GUIDE (separate from S3D.MEASURED)',
+  GUIDE.NAMES.length === 32 &&
   GUIDE.NAMES.every(n => !!S3D.CLIPS[n] && !!(S3D.GUIDE && S3D.GUIDE[n]) && !(S3D.MEASURED && S3D.MEASURED[n])));
 
 /* 3. Cold + warm sculpted mesh build speed */
@@ -98,12 +98,15 @@ check('All 13 canonical VLM muscles present with >0 vertices',
   VLM_KEYS.every(k => geo.muscles && geo.muscles.counts[k] > 0),
   (geo.pos.length / 3) + ' verts, ' + (geo.idx.length / 3) + ' tris');
 
-/* 4. All 20 clips finite across 25 frames at duration 3.14 */
+/* 4. All 36 clips finite across 25 frames at duration 3.14 */
 const MEASURED_EX = { squat: 'squat', ohp: 'press', legext: 'legext', 'machine-press': 'machinepress' };
 const GUIDE_EX = {
-  bench: 'bench', 'incline-db': 'incline-db', deadlift: 'deadlift', rdl: 'rdl',
-  pullup: 'pullup', chinup: 'chinup', row: 'row', pulldown: 'pulldown',
-  cablerow: 'cablerow', lateral: 'lateral', curl: 'curl', pushdown: 'pushdown',
+  bench: 'bench', 'db-bench': 'db-bench', 'incline-bench': 'incline-bench', 'incline-db': 'incline-db',
+  'cable-fly': 'cable-fly', deadlift: 'deadlift', rdl: 'rdl', pullup: 'pullup', chinup: 'chinup',
+  row: 'row', 'db-row': 'db-row', pulldown: 'pulldown', cablerow: 'cablerow', facepull: 'facepull',
+  'db-ohp': 'db-ohp', 'arnold-press': 'arnold-press', lateral: 'lateral', curl: 'curl', hammer: 'hammer',
+  pushdown: 'pushdown', skull: 'skull', 'db-ext': 'db-ext', 'front-squat': 'front-squat',
+  'sumo-deadlift': 'sumo-deadlift', legpress: 'legpress', legcurl: 'legcurl', calf: 'calf', hlr: 'hlr',
   dip: 'dip', pushup: 'pushup', hipthrust: 'hipthrust', bulgarian: 'bulgarian'
 };
 const ALL_EX = Object.assign({}, MEASURED_EX, GUIDE_EX);
@@ -159,14 +162,14 @@ for (const exId of exIds) {
   }
 }
 
-check('All 20 clips finite, rigid, unclamped, duration 3.14s across 25 frames', clipBad === 0, clipBad + ' bad clips');
-check('All 20 clips emit 1..3 finite orthonormal props across 25 frames', propBad === 0, propBad + ' bad prop checks');
-check('All 20 clips produce 48 finite [x,y,z] trailPts', trailBad === 0, trailBad + ' bad trails');
+check('All 36 clips finite, rigid, unclamped, duration 3.14s across 25 frames', clipBad === 0, clipBad + ' bad clips');
+check('All 36 clips emit 1..3 finite orthonormal props across 25 frames', propBad === 0, propBad + ' bad prop checks');
+check('All 36 clips produce 48 finite [x,y,z] trailPts', trailBad === 0, trailBad + ' bad trails');
 
-/* 5. S3D_APP API & strict 4 MEASURED vs 16 GUIDE split */
+/* 5. S3D_APP API & strict 4 MEASURED vs 32 GUIDE split */
 const map = APP.mapping();
 const mapKeys = Object.keys(map);
-check('S3D_APP.mapping() returns exactly 20 exercises', mapKeys.length === 20, mapKeys.length + ' mapped');
+check('S3D_APP.mapping() returns exactly 36 exercises', mapKeys.length === 36, mapKeys.length + ' mapped');
 
 let badgeOk = true, provOk = true, cuesOk = true, phaseOk = true;
 for (const id of Object.keys(MEASURED_EX)) {
@@ -183,14 +186,14 @@ for (const id of Object.keys(GUIDE_EX)) {
   if (!Array.isArray(c) || c.length !== 4 || !c.every(s => typeof s === 'string' && s.length > 5)) cuesOk = false;
   if (!APP.phaseAligned(id)) phaseOk = false;
 }
-for (const id of ['skull', 'db-bench', 'legpress', 'cable-fly']) {
+for (const id of ['plank', 'farmers-walk', 'wrist-curl', 'dead-bug']) {
   if (APP.has3D(id) || APP.isMeasured(id) || APP.isGuide(id) || APP.badge(id) !== '' || APP.provenance(id) !== '') badgeOk = false;
 }
 
-check('Strict 4 MEASURED vs 16 GUIDE vs non-3D badge/predicate split', badgeOk);
-check('Provenance copy exact for 4 MEASURED + 16 GUIDE + non-3D', provOk);
-check('4-phase coaching cuesFor(id) valid across all 20 clips', cuesOk);
-check('phaseAligned(id) === true across all 20 clips', phaseOk);
+check('Strict 4 MEASURED vs 32 GUIDE vs non-3D badge/predicate split', badgeOk);
+check('Provenance copy exact for 4 MEASURED + 32 GUIDE + non-3D', provOk);
+check('4-phase coaching cuesFor(id) valid across all 36 clips', cuesOk);
+check('phaseAligned(id) === true across all 36 clips', phaseOk);
 check('presets() returns ["3/4", "side", "front", "rear"]',
   JSON.stringify(APP.presets()) === JSON.stringify(['3/4', 'side', 'front', 'rear']));
 
@@ -256,7 +259,7 @@ for (const m of EXPECTED_ORDER) {
 }
 const vmBootMs = performance.now() - tVm0;
 check('Exact _build_app3d.cjs 12-module browser boot in clean VM (<150ms)',
-  vmBootMs < 150 && !!vmSandbox.S3D_APP && Object.keys(vmSandbox.S3D_APP.mapping()).length === 20,
+  vmBootMs < 150 && !!vmSandbox.S3D_APP && Object.keys(vmSandbox.S3D_APP.mapping()).length === 36,
   vmBootMs.toFixed(2) + ' ms');
 check('Browser VM build preserves S3D.buildCharacter, sets S3D_SCULPT, S3D_RENDER_V2, S3D_PROPS_V2, S3D_GUIDE',
   !!vmSandbox.S3D_SCULPT && !!vmSandbox.S3D_RENDER_V2 && !!vmSandbox.S3D_PROPS_V2 && !!vmSandbox.S3D_GUIDE &&
