@@ -83,7 +83,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
   'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
   'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
-  'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT'];
+  'makeQrSvg','qrEncodeMatrix','openShare','shareSheetHTML','buildLeaderboardStats','leaderboardHTML','openLeaderboard','LB_API','lbFetch','APP_SHARE_INSTALL','APP_SHARE_DIRECT',
+  'ui','splitPickerHTML','splitSessCount'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3679,8 +3680,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-15e' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-15e (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-15f' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-15f (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -3954,6 +3955,81 @@ sect('FOCUSED SESSION DECK · sticky bar, swipe pager, superset grouping & Map/T
     ovl.classList = origClassList;
     ovl.querySelector = origOvlQs;
     ovl.innerHTML = origOvlHtml;
+  }
+}
+
+/* ---------- 45. SPLIT DROPDOWN & NEW-SPLIT BANNER ---------- */
+sect('SPLIT SELECTOR & RETURNING-USER BANNER · dropdown + split-aware copy');
+{
+  const live = () => api.__S();
+  const origHist = JSON.parse(JSON.stringify(live().hist || []));
+  const origSplit = live().split;
+  const origMenuOpen = !!api.ui.splitMenuOpen;
+
+  try {
+    /* 1. True fresh state on pb4 */
+    live().hist = [];
+    live().split = 'pb4';
+    api.ui.splitMenuOpen = false;
+    const hEmpty = api.vTrain();
+    ok(divBalance(hEmpty) === 0
+      && hEmpty.includes('FIRST SESSION · POWERBUILDING')
+      && hEmpty.includes('Start <b>Powerbuilding</b> with <b>Upper Power</b>.')
+      && hEmpty.includes('No sessions logged yet')
+      && !hEmpty.includes('Fresh app')
+      && !hEmpty.includes('counts double'),
+      'empty log on pb4 shows FIRST SESSION copy without "Fresh app"');
+
+    /* 2. Returning user with >14d-old Upper A session trying Powerbuilding */
+    const oldDate = api.addDays(api.todayISO(), -21);
+    live().hist = [{
+      date: oldDate,
+      routineId: 'upper-a',
+      name: 'Upper A',
+      dur: 45,
+      entries: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }]
+    }];
+    live().split = 'pb4';
+    const hReturn = api.vTrain();
+    ok(divBalance(hReturn) === 0
+      && hReturn.includes('NEW SPLIT · POWERBUILDING')
+      && hReturn.includes('First session on <b>Powerbuilding</b>: <b>Upper Power</b>.')
+      && hReturn.includes('Last session: <b>Upper A</b>')
+      && !hReturn.includes('Fresh app')
+      && !hReturn.includes('No sessions logged yet'),
+      'returning user switching to pb4 sees NEW SPLIT copy and Last session summary');
+
+    /* 3. Split dropdown starts collapsed and expands on toggleSplitMenu() */
+    ok(hReturn.includes('class="split-dd"') && hReturn.includes('aria-expanded="false"') && !hReturn.includes('class="split-menu"'),
+      'split selector starts collapsed on Train');
+    api.G.toggleSplitMenu();
+    const hOpen = api.vTrain();
+    ok(divBalance(hOpen) === 0
+      && api.ui.splitMenuOpen === true
+      && hOpen.includes('aria-expanded="true"')
+      && hOpen.includes('id="split-menu"')
+      && hOpen.includes('1 logged')
+      && hOpen.includes('+ Create custom split'),
+      'toggleSplitMenu expands split-menu with logged session count and custom split action');
+
+    /* 4. Selecting a split via setSplit switches split and closes menu */
+    api.G.setSplit('arnold6');
+    ok(live().split === 'arnold6' && api.ui.splitMenuOpen === false,
+      'setSplit activates arnold6 and collapses the dropdown');
+    const hAfter = api.vTrain();
+    ok(divBalance(hAfter) === 0 && hAfter.includes('NEW SPLIT · ARNOLD') && hAfter.includes('aria-expanded="false"'),
+      'Train re-renders collapsed dropdown and NEW SPLIT banner for arnold6');
+
+    /* 5. vPlan uses splitPickerHTML({hideCreate:true}) with balanced divs */
+    api.G.toggleSplitMenu();
+    const hPlan = api.vPlan();
+    ok(divBalance(hPlan) === 0 && hPlan.includes('class="split-dd open"') && !hPlan.includes('split-menu-foot'),
+      'vPlan renders interactive split dropdown without duplicate create-split footer');
+  } finally {
+    live().hist = origHist;
+    live().split = origSplit;
+    api.ui.splitMenuOpen = origMenuOpen;
+    api.saveLS();
   }
 }
 

@@ -141,7 +141,9 @@ section('SWITCHING · rotation follows active split');
     ok(chestPool.every(e => e.g === 'Chest'), 'swap pool filtered to Chest (' + chestPool.length + ' options)');
     // plan view renders for ALL splits without crashing
     let crashed = '';
+    const savedSplit = app4.S.split;
     for (const sid of Object.keys(app4.SPLITS)) { app4.S.split = sid; try { app4.fns.vPlan(); } catch (e) { crashed += sid + ':' + e.message + '; '; } }
+    app4.S.split = savedSplit;
     ok(!crashed, 'Plan view renders for all 8 splits' + (crashed ? ' CRASH: ' + crashed : ''));
     const trHtml = app4.fns.vTrain();
     ok(trHtml.includes('Bro Split'), 'Train home shows active split name');

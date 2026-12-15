@@ -224,7 +224,7 @@ section('UNITS · display-level kg <-> lb');
 section('VIEWS · all five render across states');
 {
   const tr = app2.fns.vTrain();
-  ok(tr.includes('Next in your program') || tr.includes('logged') || tr.includes('Fresh app'), 'Train: program banner present (state-aware)');
+  ok(tr.includes('Next in your program') || tr.includes('logged') || tr.includes('FIRST SESSION') || tr.includes('NEW SPLIT'), 'Train: program banner present (state-aware)');
   ok(app2.fns.vHist().includes('session'), 'History renders with records');
   ok(app2.fns.vProg().includes('PROGRESS'), 'Progress renders');
   ok(app2.fns.vLib().includes('85 movements'), 'Library renders');

@@ -132,7 +132,7 @@ try {
   ok(badFrames.length === 0, 'all 85 per-exercise rigs produce valid keyframes' + (badFrames.length ? ' BAD: ' + badFrames.slice(0, 6).join(' ') : ''));
 
   // 5. views render on empty state without throwing
-  ok(typeof api.fns.vTrain() === 'string' && api.fns.vTrain().includes('Fresh app, fresh start'), 'Train view: first-run banner shows Upper A');
+  ok(typeof api.fns.vTrain() === 'string' && api.fns.vTrain().includes('FIRST SESSION') && api.fns.vTrain().includes('Upper A'), 'Train view: first-run banner shows Upper A');
   ok(api.fns.vLib().includes('cc-calisthenic') && api.fns.vLib().includes('85 movements'), 'Library view: category chips + count render');
   ok(api.fns.vHist().includes('Nothing logged yet'), 'History empty state clean');
   ok(typeof api.fns.vProg() === 'string' && api.fns.vProg().length > 200, 'Progress renders on empty data');

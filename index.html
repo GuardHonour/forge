@@ -1037,6 +1037,40 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
 .lb-check{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mut);margin:10px 0;cursor:pointer}
 .lb-check input{width:17px;height:17px;accent-color:var(--volt);flex:0 0 auto}
 
+/* ---------- interactive split dropdown selector ---------- */
+.split-dd{position:relative;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-card);overflow:hidden;transition:border-color .18s}
+.split-dd.open{border-color:color-mix(in srgb,var(--volt) 46%,var(--line2))}
+.split-trig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;background:transparent;transition:background .15s}
+.split-trig:hover{background:color-mix(in srgb,var(--card2) 55%,transparent)}
+.split-trig-badge{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;background:color-mix(in srgb,var(--volt) 14%,var(--card2));border:1px solid color-mix(in srgb,var(--volt) 36%,transparent);color:var(--volt);font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:14px;letter-spacing:.03em}
+[data-theme="paper"] .split-trig-badge{color:var(--ink)}
+.split-trig-body{min-width:0;flex:1}
+.split-trig-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.split-trig-name{font-family:var(--font-display),system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:.01em;color:var(--ink);line-height:1.15}
+.split-trig-meta{font-size:11.5px;font-weight:600;color:var(--dim)}
+.split-trig-desc{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.split-trig-chev{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;background:var(--card2);border:1px solid var(--line2);color:var(--volt);transition:transform .2s var(--spring),border-color .15s,background .15s}
+[data-theme="paper"] .split-trig-chev{color:var(--ink)}
+.split-dd.open .split-trig-chev{transform:rotate(180deg);border-color:color-mix(in srgb,var(--volt) 46%,var(--line2))}
+.split-menu{border-top:1px solid var(--line);padding:6px;background:var(--bg2);display:flex;flex-direction:column;gap:4px;animation:splitDrop .16s var(--spring)}
+@keyframes splitDrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.split-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid transparent;background:transparent;transition:background .14s,border-color .14s}
+.split-opt:hover{background:color-mix(in srgb,var(--card) 72%,transparent)}
+.split-opt.on{background:color-mix(in srgb,var(--volt) 12%,var(--card));border-color:color-mix(in srgb,var(--volt) 42%,transparent)}
+.split-opt-badge{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;background:var(--card2);border:1px solid var(--line2);color:var(--mut);font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:12px}
+.split-opt.on .split-opt-badge{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.split-opt-body{min-width:0;flex:1}
+.split-opt-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.split-opt-name{font-size:13.5px;font-weight:700;color:var(--ink)}
+.split-opt-log{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--mut)}
+.split-opt-desc{font-size:11.5px;color:var(--dim);line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.split-opt-chk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-size:12px;font-weight:800;color:var(--dim)}
+.split-opt.on .split-opt-chk{background:var(--volt);color:var(--on-volt)}
+.split-menu-foot{border-top:1px solid var(--line);margin-top:4px;padding:6px 4px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.split-create-btn{width:100%;padding:8px 10px;border-radius:9px;border:1px dashed var(--line2);background:var(--card);color:var(--volt);font-size:12px;font-weight:700;text-align:center;transition:border-color .15s,background .15s}
+.split-create-btn:hover{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 8%,var(--card))}
+[data-theme="paper"] .split-create-btn{color:var(--ink)}
+
 @media (min-width:820px){
   #frame{max-width:680px}
   #pill{width:min(648px,calc(100vw - 24px))}
@@ -1403,7 +1437,7 @@ function saveSess(){
   syncWakeLock();
 }
 function loadSess(){try{const v=localStorage.getItem(KEY+'_sess');if(v){const o=JSON.parse(v);if(o&&o.entries){if(!o.date)o.date=isoOf(new Date(o.t0||Date.now()));return o}}}catch(e){}return null}
-const ui={view:'train',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,pickQ:'',pickG:'',pickCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
+const ui={view:'train',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,splitMenuOpen:false,pickQ:'',pickG:'',pickCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
 const isFav=id=>!!(S&&Array.isArray(S.favs)&&S.favs.indexOf(id)>=0);
 const exNoteOf=id=>(S&&S.exNotes&&typeof S.exNotes[id]==='string')?S.exNotes[id]:'';
 const dayCfgOf=(rid,exId)=>(rid&&exId&&S&&S.dayCfg&&S.dayCfg[rid]&&S.dayCfg[rid][exId])?S.dayCfg[rid][exId]:null;
@@ -5747,20 +5781,23 @@ function rerender(opts){
   syncLiveDock();
   wireHolds();
 }
-function nav(v,toTop){hideRirPop();ui.view=v;rerender(toTop?{top:true}:undefined)}
+function nav(v,toTop){hideRirPop();ui.splitMenuOpen=false;ui.view=v;rerender(toTop?{top:true}:undefined)}
 
 /* ================= RENDER: TRAIN ================= */
 function greet(){const h=new Date().getHours();return h<5?'Night shift mode':h<12?'Morning':h<17?'Arvo':h<22?'Evening':'Late night'}
 
 function nextDayBanner(){
   const p=progIndex();
+  const sp=curSplit();
+  const hasHistory=S.hist.length>0;
   const trainedToday=p.last&&p.last.date===todayISO();
   const restDays=(()=>{if(!p.last)return 99;return Math.round((new Date(todayISO()+'T00:00:00')-new Date(p.last.date+'T00:00:00'))/864e5)})();
   let tone,txt,kicker;
-  if(trainedToday){tone='done';kicker='SESSION LOGGED · NEXT UP';txt='<b>'+p.last.name+'</b> is logged. Next up: <b>'+p.next.label+'</b>. Recover, then attack.'}
-  else if(!p.last){tone='new';kicker='FIRST SESSION · '+curSplit().name.toUpperCase();txt='Fresh app, fresh start. Your first session is <b>'+p.next.label+'</b> of the '+curSplit().name+' split.'}
-  else if(restDays>=4){tone='warn';kicker='BACK ON THE BAR';txt='<b>'+restDays+' days</b> since <b>'+p.last.name+'</b>. Next in the rotation: <b>'+p.next.label+'</b>. Book it.'}
-  else{tone='go';const L=p.split.days.length;kicker='UP NEXT · '+curSplit().name.toUpperCase();txt='Next in your program: <b>'+p.next.label+'</b>'+((p.doneCount%L===0&&p.doneCount>0)?' · round '+(Math.floor(p.doneCount/L)+1):'')}
+  if(trainedToday){tone='done';kicker='SESSION LOGGED · NEXT UP';txt='<b>'+esc(p.last.name)+'</b> is logged. Next up: <b>'+esc(p.next.label)+'</b>. Recover, then attack.'}
+  else if(!p.last&&hasHistory){tone='go';kicker='NEW SPLIT · '+sp.name.toUpperCase();txt='First session on <b>'+esc(sp.name)+'</b>: <b>'+esc(p.next.label)+'</b>.'}
+  else if(!p.last){tone='new';kicker='FIRST SESSION · '+sp.name.toUpperCase();txt='Start <b>'+esc(sp.name)+'</b> with <b>'+esc(p.next.label)+'</b>.'}
+  else if(restDays>=4){tone='warn';kicker='BACK ON THE BAR';txt='<b>'+restDays+' days</b> since <b>'+esc(p.last.name)+'</b>. Next in the rotation: <b>'+esc(p.next.label)+'</b>. Book it.'}
+  else{tone='go';const L=p.split.days.length;kicker='UP NEXT · '+sp.name.toUpperCase();txt='Next in your program: <b>'+esc(p.next.label)+'</b>'+((p.doneCount%L===0&&p.doneCount>0)?' · round '+(Math.floor(p.doneCount/L)+1):'')}
   const ic={go:'M13 2 5 13h5l-1 9 8-12h-5l1-8z',done:'M4 12.5 9.5 18 20 6.5',warn:'M12 8v5M12 16.5v.5',new:'M12 5v14M5 12h14'}[tone];
   return '<button class="poster-cta" onclick="G.startNext()">'
    +'<span class="poster-cta-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(tone==='done'||tone==='warn'?'none':'currentColor')+'" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+ic+'"/></svg></span>'
@@ -5817,15 +5854,15 @@ function vTrain(){
   });
   return '<div class="hero"><div class="hero-kicker">'+greet()+' · '+dFull(todayISO())+'</div>'
     +'<h1 class="hero-big">'+(tw.n?'Week is live.<br>'+tw.n+' session'+(tw.n>1?'s':'')+' down.':(tw.v?'Mid-week.<br>Keep it rolling.':'Ready when you are.'))+'</h1>'
-    +'<div class="hero-sub">'+(lw?'Last week you moved <b>'+locW(lw)+'</b>. Beat it.':(tw.v?'<b>'+locW(tw.v)+'</b> moved so far this week.':'No sessions yet. The first one counts double.'))+'</div></div>'
+    +'<div class="hero-sub">'+(lw?'Last week you moved <b>'+locW(lw)+'</b>. Beat it.':(tw.v?'<b>'+locW(tw.v)+'</b> moved so far this week.':(last?'Last session: <b>'+esc(last.name)+'</b> ('+ago(last.date)+') · '+S.hist.length+' logged.':'No sessions logged yet. Start one to set your baseline.')))+'</div></div>'
     +nextDayBanner()
     +checkinBannerHTML()
     +nextPreview
     +onboard
     +'<div style="height:18px"></div>'
-    +'<div class="sect"><div class="sect-h"><span class="sect-t">Your split</span><span class="sect-s">tap to switch</span></div>'
-    +'<div class="chiprow" style="margin-bottom:8px">'+splitChips()+'</div>'
-    +'<div style="font-size:12.5px;color:var(--dim);line-height:1.5">'+esc(curSplit().desc)+'</div></div>'
+    +'<div class="sect"><div class="sect-h"><span class="sect-t">Your split</span><span class="sect-s">'+Object.keys(SPLITS).length+' programs</span></div>'
+    +splitPickerHTML()
+    +'</div>'
     +'<div class="sect"><div class="sect-h"><span class="sect-t">Start a session</span><span class="sect-s">'+esc(curSplit().name)+' · '+esc(curSplit().freq)+'</span></div><div class="rt-grid">'+rt+'</div></div>'
     +'<div style="display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:4px">'
     +'<button class="btn btn-ghost btn-block" onclick="G.startRepeat()">'+(last?'Repeat last session · '+esc(last.name)+' ('+ago(last.date)+')':'Build a freestyle session')+'</button>'
@@ -6645,14 +6682,54 @@ function splitChips(){
     return '<button class="fchip'+(on?' on':'')+'" onclick="G.setSplit(\''+id+'\')">'+esc(s.name)+(on?' ✓':'')+'</button>';
   }).join('');
 }
+function splitSessCount(sid){
+  const sp=SPLITS[sid];if(!sp)return 0;
+  const rids=sp.days.map(d=>d.rid);
+  return (S.hist||[]).filter(s=>s.routineId&&rids.indexOf(s.routineId)>=0).length;
+}
+function splitPickerHTML(opts){
+  const curId=(SPLITS[S.split]?S.split:'ul4');
+  const sp=SPLITS[curId]||curSplit();
+  const open=!!ui.splitMenuOpen;
+  const curDone=splitSessCount(curId);
+  const meta=esc(sp.freq)+(curDone?' · '+curDone+' logged':'');
+  const items=open?Object.entries(SPLITS).map(([id,s])=>{
+    const on=curId===id;
+    const done=splitSessCount(id);
+    return '<button type="button" role="option" aria-selected="'+(on?'true':'false')+'" class="split-opt'+(on?' on':'')+'" onclick="G.setSplit(\''+id+'\')">'
+      +'<span class="split-opt-badge">'+s.days.length+'D</span>'
+      +'<div class="split-opt-body">'
+        +'<div class="split-opt-top"><span class="split-opt-name">'+esc(s.name)+'</span>'+(s.custom?'<span class="bcustom">Custom</span>':'')+(done?'<span class="split-opt-log">'+done+' logged</span>':'')+'</div>'
+        +'<div class="split-opt-desc">'+esc(s.freq)+' · '+esc(s.desc)+'</div>'
+      +'</div>'
+      +'<span class="split-opt-chk" aria-hidden="true">'+(on?'✓':'')+'</span>'
+    +'</button>';
+  }).join(''):'';
+  const foot=(open&&!(opts&&opts.hideCreate))
+    ?'<div class="split-menu-foot"><button type="button" class="split-create-btn" onclick="G.closeSplitMenu();G.openSplitBuilder()">+ Create custom split</button></div>'
+    :'';
+  return '<div class="split-dd'+(open?' open':'')+'">'
+    +'<button type="button" class="split-trig" aria-haspopup="listbox" aria-expanded="'+(open?'true':'false')+'" aria-controls="split-menu" onclick="G.toggleSplitMenu()">'
+      +'<span class="split-trig-badge">'+sp.days.length+'D</span>'
+      +'<div class="split-trig-body">'
+        +'<div class="split-trig-top"><span class="split-trig-name">'+esc(sp.name)+'</span>'+(sp.custom?'<span class="bcustom">Custom</span>':'')+'<span class="split-trig-meta">'+meta+'</span></div>'
+        +'<div class="split-trig-desc">'+esc(sp.desc)+'</div>'
+      +'</div>'
+      +'<span class="split-trig-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>'
+    +'</button>'
+    +(open?'<div class="split-menu" id="split-menu" role="listbox" aria-label="Workout splits">'+items+foot+'</div>':'')
+  +'</div>';
+}
 function openSplits(){
   openModal('<div class="grab"></div><h2>Pick your split</h2><div class="shsub">The program engine tracks your rotation inside whichever split is active.</div>'
   +Object.entries(SPLITS).map(([id,s])=>{
     const on=(S.split||'ul4')===id;
+    const done=splitSessCount(id);
     return '<button class="pickrow" onclick="G.setSplit(\''+id+'\')"><span><span class="libname">'+esc(s.name)+(on?' <span style="color:var(--volt)">· active</span>':'')+(s.custom?' <span class="bcustom">Custom</span>':'')+'</span>'
-    +'<div class="libmeta">'+esc(s.freq)+' · '+s.days.length+' sessions</div>'
+    +'<div class="libmeta">'+esc(s.freq)+' · '+s.days.length+' sessions'+(done?' · '+done+' logged':'')+'</div>'
     +'<div class="libmeta" style="color:var(--mut)">'+esc(s.desc)+'</div></span><span class="pk-add">'+(on?'✓':'→')+'</span></button>';
-  }).join(''));
+  }).join('')
+  +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" onclick="G.closeModal();G.openSplitBuilder()">+ Create custom split</button>');
 }
 function dayEditHTML(rid){
   const r=ROUTINES[rid];
@@ -7307,7 +7384,7 @@ function vPlan(){
   return '<div class="hero" style="padding-top:2px"><div class="hero-kicker">THE PLAN</div><h1 class="hero-big" style="font-size:32px">'+esc(sp.name)+',<br>'+sp.days.length+' days a week.</h1>'
   +'<div class="hero-sub">'+esc(sp.desc)+' Every lift runs <b>double progression</b>: fixed weight, grow the reps, then buy more weight.</div></div>'
   +'<div class="sect"><div class="sect-h"><span class="sect-t">Training days</span><span class="sect-s">'+esc(sp.freq)+'</span></div>'
-  +'<div class="chiprow" style="margin-bottom:10px">'+splitChips()+'</div>'
+  +'<div style="margin-bottom:10px">'+splitPickerHTML({hideCreate:true})+'</div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
     +'<button type="button" class="btn btn-sm btn-pri" onclick="G.openSplitBuilder()">+ Create Custom Split</button>'
     +(sp.custom?'<button type="button" class="btn btn-sm btn-ghost" onclick="G.openSplitBuilder(\''+sp.id+'\')">Edit split</button><button type="button" class="btn btn-sm btn-danger" onclick="G.delCustomSplit(\''+sp.id+'\')">Delete split</button>':'')
@@ -10667,11 +10744,20 @@ const G={
     }
   },
   startNext(){G.startRoutine(progIndex().next.rid)},
+  toggleSplitMenu(){
+    ui.splitMenuOpen=!ui.splitMenuOpen;
+    rerender();
+  },
+  closeSplitMenu(){
+    if(ui.splitMenuOpen){ui.splitMenuOpen=false;rerender();}
+  },
   setSplit(id){
-    if(!SPLITS[id]||S.split===id)return;
-    S.split=id;saveLS();
+    if(!SPLITS[id])return;
+    const changed=S.split!==id;
+    ui.splitMenuOpen=false;
+    if(changed){S.split=id;saveLS();}
     closeModal();rerender();
-    toast(SPLITS[id].name+' split active · '+SPLITS[id].days.length+'-day rotation');
+    if(changed)toast(SPLITS[id].name+' split active · '+SPLITS[id].days.length+'-day rotation');
   },
   openSplits,
   openDayEdit,
@@ -12552,16 +12638,40 @@ try{
       }
     });
     document.addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&modalOpen())G.closeModal();
+      if(e.key==='Escape'){
+        if(modalOpen())G.closeModal();
+        else if(ui.splitMenuOpen)G.closeSplitMenu();
+      }
+    });
+    document.addEventListener('click',e=>{
+      if(ui.splitMenuOpen&&e.target&&e.target.closest&&!e.target.closest('.split-dd'))G.closeSplitMenu();
     });
   }
 }catch(e){}
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-15e';
+const APP_BUILD='2026-12-15f';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-15f",
+    "date": "2026-12-15",
+    "title": "Split Dropdown & Accurate New-Split Banner",
+    "summary": "Replaces the wrapped split chip pile with a compact interactive dropdown selector and fixes the banner copy when trying a new split.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Interactive workout split selector",
+        "detail": "Tap the active split card on Train or Plan to open a clean dropdown showing days per week, logged session counts, and custom split creation."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Returning users switching splits",
+        "detail": "Trying a new workout split with existing training history now shows NEW SPLIT instead of Fresh app, fresh start or No sessions yet."
+      }
+    ]
+  },
   {
     "build": "2026-12-15e",
     "date": "2026-12-15",
