@@ -97,8 +97,8 @@ try {
   let pi = api.progIndex();
   ok(pi.next.rid === 'upper-a', 'empty state -> next day is Upper A');
 
-  // 3. all 100 exercises categorized + animated
-  ok(api.EXS.length === 100, 'library has 100 exercises, got ' + api.EXS.length);
+  // 3. all 102 exercises categorized + animated
+  ok(api.EXS.length === 102, 'library has 102 exercises, got ' + api.EXS.length);
   const cats = [...new Set(api.EXS.map(e => e.cat))];
   const need = ['Barbell', 'Dumbbell', 'Machine', 'Cable', 'Calisthenic'];
   ok(need.every(c => cats.includes(c)) && cats.length === 5, 'categories complete: ' + cats.slice().sort().join(','));
@@ -109,7 +109,7 @@ try {
   ok(noCat.length === 0, 'every exercise has equipment category' + (noCat.length ? ' MISSING: ' + noCat : ''));
   ok(noAnim.length === 0, 'every exercise has its OWN animation' + (noAnim.length ? ' MISSING: ' + noAnim : ''));
   ok(orphan.length === 0, 'no animation rig without an exercise' + (orphan.length ? ' ORPHAN: ' + orphan : ''));
-  ok(Object.keys(api.ANIMS).length === 100, 'exactly 100 rigs, one per exercise, got ' + Object.keys(api.ANIMS).length);
+  ok(Object.keys(api.ANIMS).length === 102, 'exactly 102 rigs, one per exercise, got ' + Object.keys(api.ANIMS).length);
 
   // machine chest press exists specifically (user ask)
   ok(api.EXBY['machine-press'] && api.EXBY['machine-press'].cat === 'Machine' && api.EXBY['machine-press'].g === 'Chest', 'Machine Chest Press present, categorized Machine/Chest');
@@ -129,11 +129,11 @@ try {
       }
     }
   }
-  ok(badFrames.length === 0, 'all 100 per-exercise rigs produce valid keyframes' + (badFrames.length ? ' BAD: ' + badFrames.slice(0, 6).join(' ') : ''));
+  ok(badFrames.length === 0, 'all 102 per-exercise rigs produce valid keyframes' + (badFrames.length ? ' BAD: ' + badFrames.slice(0, 6).join(' ') : ''));
 
   // 5. views render on empty state without throwing
   ok(typeof api.fns.vTrain() === 'string' && api.fns.vTrain().includes('FIRST SESSION') && api.fns.vTrain().includes('Upper A'), 'Train view: first-run banner shows Upper A');
-  ok(api.fns.vLib().includes('cc-calisthenic') && api.fns.vLib().includes('100 movements'), 'Library view: category chips + count render');
+  ok(api.fns.vLib().includes('cc-calisthenic') && api.fns.vLib().includes('102 movements'), 'Library view: category chips + count render');
   ok(api.fns.vHist().includes('Nothing logged yet'), 'History empty state clean');
   ok(typeof api.fns.vProg() === 'string' && api.fns.vProg().length > 200, 'Progress renders on empty data');
 

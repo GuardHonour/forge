@@ -70,7 +70,7 @@ for (const [rid, r] of Object.entries(app.ROUTINES)) {
   for (const px of r.ex) if (!app.EXBY[px.id]) badRefs.push(rid + ':' + px.id);
 }
 ok(badRefs.length === 0, 'all ' + Object.keys(app.ROUTINES).length + ' routines reference real exercises' + (badRefs.length ? ' BAD: ' + badRefs.join(',') : ''));
-ok(app.EXS.length === 100, 'library grew to 100 exercises (' + app.EXS.length + ')');
+ok(app.EXS.length === 102, 'library grew to 102 exercises (' + app.EXS.length + ')');
 
 section('CALISTHENICS SPLIT · purity check');
 {

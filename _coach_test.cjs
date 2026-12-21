@@ -3025,8 +3025,8 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
     const demoIds = Object.keys(api.DEMOS);
     const tagsOf = id => (api.demoHUD(id).match(/<[^>]+>/g) || []).join('');
     const diffHud = demoIds.filter(id => tagsOf(id) !== tagsOf(demoIds[0]));
-    ok(demoIds.length === 100 && diffHud.length === 0,
-      'demoHUD tag skeleton is 100% uniform across all 100 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
+    ok(demoIds.length === 102 && diffHud.length === 0,
+      'demoHUD tag skeleton is 100% uniform across all 102 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
     const sampleHud = api.demoHUD('bench');
     ok(sampleHud.includes('id="demo-scrub"') && sampleHud.includes('G.demoScrub(this.value)')
       && sampleHud.includes('id="demo-spd"') && sampleHud.includes('G.demoSpeedCycle()')
@@ -3100,7 +3100,7 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
         || !Array.isArray(g.mistakes) || g.mistakes.length < 2
         || g.mistakes.some(pair => !Array.isArray(pair) || !pair[0] || !pair[1]);
     });
-    ok(all85Ids.length === 100 && fgBad.length === 0, 'FORM_GUIDE covers all 100 exercises with breath and >=2 [dont, do] pairs'
+    ok(all85Ids.length === 102 && fgBad.length === 0, 'FORM_GUIDE covers all 102 exercises with breath and >=2 [dont, do] pairs'
       + (fgBad.length ? ' BAD: ' + fgBad.join(',') : ''));
 
     const tabExec = makeEl(), tabForm = makeEl(), paneExec = makeEl(), paneForm = makeEl();
@@ -3220,8 +3220,8 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   live().unit = 'kg';
 
   /* 1. 100 built-in exercises with pattern tags + 8 built-in splits */
-  ok(api.BASE_EXS.length === 100 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
-    'all 100 built-in exercises define canonical pattern tags');
+  ok(api.BASE_EXS.length === 102 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
+    'all 102 built-in exercises define canonical pattern tags');
   ok(Object.keys(api.BASE_SPLITS).length === 8 && api.BASE_SPLITS.fb3 && api.BASE_SPLITS.pb4,
     'BASE_SPLITS defines all 8 built-in splits including Full Body (fb3) and Powerbuilding (pb4)');
   ok(api.BASE_SPLITS.fb3.days.length === 3 && api.BASE_SPLITS.pb4.days.length === 4,
@@ -3306,7 +3306,7 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('New custom exercise'),
     'openCustomEx() renders balanced creator sheet');
   const cx = api.G.saveCustomEx(null, { n: 'Neck Harness Extension', g: 'Back', cat: 'Barbell', mode: 'std', m: ['midback'], m2: ['erectors'], s: 3, min: 12, max: 15, rest: 90, inc: 2.5, start: 10, cue: 'Control extension slowly.' });
-  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 101,
+  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 103,
     'saveCustomEx creates unique cx_<slug>_<hash> exercise and hydrates EXS/EXBY');
   ok(api.exMuscles(cx.id).p[0] === 'midback', 'exMuscles resolves custom exercise primary muscle cleanly');
   api.G.libMode('custom');
@@ -3386,7 +3386,7 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   api.G.delCustomSplit(cs.id);
   ok(!api.SPLITS[cs.id] && live().split === 'ul4', 'delCustomSplit removes custom split and restores ul4');
   api.G.delCustomEx(cx.id);
-  ok(!api.EXBY[cx.id] && api.EXS.length === 100, 'delCustomEx removes custom exercise cleanly');
+  ok(!api.EXBY[cx.id] && api.EXS.length === 102, 'delCustomEx removes custom exercise cleanly');
 }
 
 /* ---------- 41. PHASE 4 · PERSONAL TRAINER COACH ---------- */
@@ -3736,8 +3736,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-21a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-21a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-21b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-21b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4582,6 +4582,11 @@ sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft aut
     api.syncRoutinesFromState();
     api.saveLS();
   }
+  // Upright Row family (Cable, Barbell, Dumbbell)
+  ok(api.EXBY['upright-row'] && api.EXBY['bb-upright-row'] && api.EXBY['db-upright-row'],
+    'EXBY contains Cable, Barbell, and Dumbbell Upright Row variants');
+  ok(['upright-row', 'bb-upright-row', 'db-upright-row'].every(id => api.ANIMS[id] && api.FORM_GUIDE[id] && api.FORM_GUIDE[id].mistakes && api.FORM_GUIDE[id].mistakes.length >= 2),
+    'all three Upright Row variants have valid ANIMS and FORM_GUIDE entries');
 }
 
 console.log('\n==============================');

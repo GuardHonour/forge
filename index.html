@@ -1344,6 +1344,8 @@ const EXS=[
  {id:'landmine-press',n:'Landmine Press',g:'Shoulders',cat:'Barbell',m:['Front + side delts'],m2:['Upper chest','Triceps','Core'],eq:'Barbell + landmine',db:0,pattern:'vert-push',cue:'Half-kneeling or staggered tall stance, wedge ribs down, and press the bar end forward-upward along its natural shoulder-friendly arc.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:30}},
  {id:'rear-delt-fly',n:'Bent-Over Rear Delt Fly',g:'Shoulders',cat:'Dumbbell',m:['Rear delts'],m2:['Mid-back'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'rear-delt',cue:'Hinge torso flat near parallel, hang dumbbells beneath shoulders with soft elbows, and sweep arms wide laterally without shrugging traps.',def:{s:3,min:12,max:20,rest:75,inc:2,start:8}},
  {id:'upright-row',n:'Cable Upright Row',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:['Traps','Front delts'],eq:'Cable + bar',db:0,pattern:'lat-raise',cue:'Wide shoulder-width grip on a low cable bar, keep the bar skating close to your torso, and lead with elbows just to upper-chest height.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
+ {id:'bb-upright-row',n:'Barbell Upright Row',g:'Shoulders',cat:'Barbell',m:['Side delts'],m2:['Traps','Front delts'],eq:'Barbell / EZ-bar',db:0,pattern:'lat-raise',cue:'Shoulder-width overhand grip on a barbell or EZ-bar, keep the bar close to your torso, and lead with elbows up to upper-chest height without shrugging.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
+ {id:'db-upright-row',n:'Dumbbell Upright Row',g:'Shoulders',cat:'Dumbbell',m:['Side delts'],m2:['Traps','Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lat-raise',cue:'Hold dumbbells in front of your thighs with a shoulder-width path, keep them gliding close to your torso, and drive elbows wide to shoulder height.',def:{s:3,min:10,max:15,rest:75,inc:2,start:12}},
  {id:'bayesian-curl',n:'Bayesian Cable Curl',g:'Arms',cat:'Cable',m:['Biceps'],m2:['Forearms'],eq:'Cable',db:0,pattern:'bicep-curl',cue:'Step forward facing away from a low pulley so your arm trails behind the torso at rest, then curl purely at the elbow to keep max stretch tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:12.5}},
  {id:'spider-curl',n:'Spider Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbells (ea) + incline',db:1,imp:2,pattern:'bicep-curl',cue:'Chest anchored over the top of a 45-degree incline bench, let arms hang straight down, and curl smoothly without upper arms drifting back.',def:{s:3,min:10,max:15,rest:75,inc:2,start:10}},
  {id:'dip-machine',n:'Machine Triceps Dip',g:'Arms',cat:'Machine',m:['Triceps'],m2:['Lower chest','Front delts'],eq:'Machine',db:0,pattern:'dip',cue:'Brace torso upright against backrest with elbows tight beside ribs, press handles down to clean triceps lockout without shrugging shoulders.',def:{s:3,min:10,max:15,rest:90,inc:5,start:55}},
@@ -4542,6 +4544,14 @@ const DEMO_NEW={
     ph:['LOWER','ROW'],pole:{elb:90,knee:0},toe:-14,
     home:{hip:[100,121],torso:-90,head:-90,wrN:[114,92],wrF:[86,92],anN:[108,181],anF:[92,181]},
     away:{hip:[100,121],torso:-90,head:-90,wrN:[108,122],wrF:[92,122],anN:[108,181],anF:[92,181]}},
+  'bb-upright-row':{setup:'Shoulder-width grip on barbell, glide close to torso, lead high elbows.',label:'Barbell Upright Row',view:'side',scene:'floor',load:'bar',
+    ph:['LOWER','ROW'],pole:{elb:-120,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[107,93],an:[104,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[106,124],an:[104,182]}},
+  'db-upright-row':{setup:'Dumbbells at thighs, glide close to torso, drive elbows to shoulder height.',label:'Dumbbell Upright Row',view:'front',scene:'floor',load:'db',
+    ph:['LOWER','ROW'],pole:{elb:90,knee:0},toe:-14,
+    home:{hip:[100,121],torso:-90,head:-90,wrN:[114,92],wrF:[86,92],anN:[108,181],anF:[92,181]},
+    away:{hip:[100,121],torso:-90,head:-90,wrN:[108,122],wrF:[92,122],anN:[108,181],anF:[92,181]}},
   'bayesian-curl':{setup:'Step ahead of low pulley so arm sits behind hip, keep elbow locked and curl.',label:'Bayesian Cable Curl',view:'side',scene:'cableLow',load:'handle',
     ph:['STRETCH','CURL'],pole:{elb:90,knee:0},toe:0,
     home:{hip:[108,122],torso:-84,head:-88,wr:[120,102],anN:[120,182],anF:[96,182]},
@@ -4669,6 +4679,8 @@ const FORM_GUIDE={
   "landmine-press":{"breath":"Brace core with a deep breath at shoulder, exhale punching the sleeve forward-upward cleanly.","mistakes":[["Flaring ribs and leaning backward to fake shoulder range","Keep ribs locked down over pelvis with tight glutes"],["Shrugging neck into top lockout position","Reach smoothly forward and upward through the scapular plane"]]},
   "rear-delt-fly":{"breath":"Inhale with bells hanging beneath chest, exhale sweeping knuckles wide toward the walls.","mistakes":[["Standing upright with torso momentum to swing the dumbbells","Hold torso near horizontal and sweep lightly through rear delts"],["Squeezing traps upward and pinching mid-back early","Reach slightly outward wide to bias rear delts over rhomboids"]]},
   "upright-row":{"breath":"Inhale at the bottom arm hang, exhale leading elbows upward to shoulder-height pull.","mistakes":[["Pulling too high above chest with jammed internal shoulder rotation","Use a shoulder-width grip and stop once elbows hit shoulder level"],["Swinging lower back backward to start each rep","Keep torso upright and glide the bar close along the front"]]},
+  "bb-upright-row":{"breath":"Inhale with bar at thigh level, exhale driving elbows up to shoulder height.","mistakes":[["Using a narrow grip and pulling to the chin, jamming the shoulder joint","Take a shoulder-width grip and stop once elbows reach shoulder height"],["Swinging the hips to heave the bar upward","Keep torso stacked and glide the bar straight up close to your shirt"]]},
+  "db-upright-row":{"breath":"Inhale lowering bells smoothly to thighs, exhale leading elbows wide and up.","mistakes":[["Shrugging traps before elbows lift so delts lose tension","Keep shoulders depressed and pull elbows out and upward"],["Letting dumbbells drift forward away from the body","Keep knuckles skimming close along the front of your torso"]]},
   "bayesian-curl":{"breath":"Inhale stretching the arm behind the hip, exhale curling strictly at the elbow without moving shoulder.","mistakes":[["Dragging the elbow forward as you curl so tension leaves the bicep","Lock upper arm slightly behind torso throughout the entire set"],["Rotating torso away from the pulley to generate momentum","Anchor pelvis square forward and isolate the elbow hinge"]]},
   "spider-curl":{"breath":"Inhale letting arms extend cleanly downward, exhale curling bells toward chest squeeze.","mistakes":[["Peeling chest off the top pad to heave weights with your back","Keep sternum glued to the incline pad at every rep"],["Pulling elbows back toward hips as weights rise","Let upper arms hang vertically beneath shoulders"]]},
   "dip-machine":{"breath":"Inhale lifting handles smoothly toward mid-chest, exhale driving down to crisp triceps lockout.","mistakes":[["Shrugging shoulders upward toward your ears between reps","Push shoulders down away from ears through peak stretch and lockout"],["Leaning forward off the pad so chest takes over","Sit upright against backrest to isolate the triceps"]]},
@@ -13791,9 +13803,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-21a';
+const APP_BUILD='2026-12-21b';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-21b",
+    "date": "2026-12-21",
+    "title": "Barbell & Dumbbell Upright Rows",
+    "summary": "Adds Barbell Upright Row and Dumbbell Upright Row alongside Cable Upright Row in the exercise library.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Barbell & Dumbbell Upright Rows",
+        "detail": "Search Upright Row in the Library or Picker to log Barbell/EZ-Bar, Dumbbell, or Cable Upright Rows with full form cues and animations."
+      }
+    ]
+  },
   {
     "build": "2026-12-21a",
     "date": "2026-12-21",
