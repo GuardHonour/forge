@@ -773,7 +773,7 @@ body.has-dock #pill{bottom:calc(144px + var(--sab))}
 .segb{padding:7px 14px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--mut);white-space:nowrap}
 .segb.on{background:var(--volt);color:var(--on-volt)}
 
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sab));z-index:50;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(450px,calc(100vw - 36px));transition:bottom .2s ease}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sab));z-index:68;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(450px,calc(100vw - 36px));transition:bottom .2s ease}
 body.resting #toasts{bottom:calc(166px + var(--sab))}
 body.has-dock #toasts{bottom:calc(150px + var(--sab))}
 body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
@@ -889,6 +889,9 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .de-cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
 .spb-day{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
 .spb-pick{max-height:220px;overflow-y:auto;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.cx-inp.err,.spb-day.err{border-color:var(--hot)}
+.spb-err{margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--hot) 55%,transparent);background:color-mix(in srgb,var(--hot) 12%,var(--card2));color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.4}
+.spb-draft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--volt) 35%,var(--line));background:color-mix(in srgb,var(--volt) 8%,var(--card2));font-size:12px;color:var(--mut)}
 
 /* ---------- phase 4: PT coach, scorecards, mesocycle, check-in, nudges ---------- */
 .pt-grade-top{display:flex;align-items:center;gap:14px}
@@ -1799,7 +1802,7 @@ function seed(){
   return {v:1,unit:'kg',hist};
 }
 
-function saveLS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveLS(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
 function loadLS(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 /* The profile is ADDITIVE: an older store simply has no profile key and gets
    sensible defaults, so nothing needs migrating and nothing is lost.
@@ -8022,6 +8025,7 @@ function openModal(html,key,opts){
 }
 const modalOpen=()=>{const o=$('#ovl');return !!(o&&o.classList&&o.classList.contains&&o.classList.contains('on'))};
 function closeModal(){
+  if(__modalKey==='splitBuilder'&&__spb&&!__spb.editSid){spbSyncInputs();saveSpbDraft();}
   stopDemo();
   __modalKey=null;__sheetGen++;
   $('#ovl').classList.remove('on');$('#ovl').innerHTML='';
@@ -8351,7 +8355,68 @@ function openCustomEx(editId){
 }
 
 /* ================= CUSTOM SPLIT BUILDER ================= */
+const SPB_DRAFT_KEY=KEY+'_spb_draft';
 let __spb=null;
+function spbDefaultDays(){return[{rid:'',label:'Day 1',ex:['squat','bench','row']},{rid:'',label:'Day 2',ex:['ohp','pullup','rdl']},{rid:'',label:'Day 3',ex:['incline-db','cablerow','legpress']}]}
+function spbIsModified(s){
+  if(!s)return false;
+  if(String(s.name||'').trim()||String(s.desc||'').trim())return true;
+  const def=spbDefaultDays(),days=Array.isArray(s.days)?s.days:[];
+  if(days.length!==def.length)return true;
+  for(let i=0;i<def.length;i++){
+    const d=days[i];
+    if(!d||String(d.label||'').trim()!==def[i].label)return true;
+    const ex=Array.isArray(d.ex)?d.ex:[];
+    if(ex.length!==def[i].ex.length)return true;
+    for(let j=0;j<ex.length;j++){if(ex[j]!==def[i].ex[j])return true;}
+  }
+  return false;
+}
+function clearSpbDraft(){try{localStorage.removeItem(SPB_DRAFT_KEY)}catch(e){}}
+function saveSpbDraft(){
+  if(!__spb||__spb.editSid)return;
+  if(!spbIsModified(__spb)){clearSpbDraft();return;}
+  try{
+    const payload={
+      name:String(__spb.name||''),
+      desc:String(__spb.desc||''),
+      days:(__spb.days||[]).map(d=>({rid:d&&d.rid?String(d.rid):'',label:String(d&&d.label||''),ex:Array.isArray(d&&d.ex)?d.ex.slice():[]}))
+    };
+    localStorage.setItem(SPB_DRAFT_KEY,JSON.stringify(payload));
+  }catch(e){}
+}
+function loadSpbDraft(){
+  try{
+    const raw=localStorage.getItem(SPB_DRAFT_KEY);
+    if(!raw)return null;
+    const o=JSON.parse(raw);
+    if(!o||typeof o!=='object'||!Array.isArray(o.days)||o.days.length<1||o.days.length>7)return null;
+    const draft={
+      name:String(o.name||''),
+      desc:String(o.desc||''),
+      days:o.days.map(d=>({rid:'',label:String(d&&d.label||''),ex:Array.isArray(d&&d.ex)?d.ex.filter(id=>!!EXBY[id]):[]}))
+    };
+    return spbIsModified(draft)?draft:null;
+  }catch(e){return null}
+}
+function spbFail(msg,field){
+  if(__spb){
+    __spb.err=msg;
+    __spb.errField=field||'';
+    paintSplitBuilder();
+    if(typeof document!=='undefined'){
+      let target=null;
+      if(field==='name'&&document.getElementById)target=document.getElementById('spb-name');
+      else if(field&&field.indexOf('day-')===0&&document.querySelector)target=document.querySelector('[data-spb-daycard="'+field.slice(4)+'"]');
+      if(!target&&document.getElementById)target=document.getElementById('spb-err');
+      if(target){
+        if(typeof target.scrollIntoView==='function'){try{target.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+        if(field==='name'&&typeof target.focus==='function'){try{target.focus()}catch(e){}}
+      }
+    }
+  }
+  toast(msg,'hot');
+}
 function spbSyncInputs(){
   if(!__spb||typeof document==='undefined')return;
   if(document.getElementById){
@@ -8388,10 +8453,10 @@ function splitBuilderHTML(){
       const ex=EXBY[id];if(!ex)return'';
       return '<button type="button" class="fchip-xs on" onclick="G.spbToggleEx('+di+',\''+id+'\')" title="Tap to remove">'+esc(shortExName(ex))+' ×</button>';
     }).join('');
-    return '<div class="spb-day">'
+    return '<div class="spb-day'+(s.errField==='day-'+di?' err':'')+'" data-spb-daycard="'+di+'">'
       +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'
         +'<span class="xnum" style="width:26px;height:26px;font-size:12px">D'+(di+1)+'</span>'
-        +'<input class="cx-inp" style="flex:1" type="text" maxlength="32" data-spb-day="'+di+'" value="'+escA(d.label)+'" placeholder="Day '+(di+1)+' name">'
+        +'<input class="cx-inp" style="flex:1" type="text" maxlength="32" data-spb-day="'+di+'" value="'+escA(d.label)+'" placeholder="Day '+(di+1)+' name" oninput="G.spbSync()">'
         +(s.days.length>1?'<button type="button" class="btn btn-xs btn-ghost dangerbtn" onclick="G.spbDelDay('+di+')" aria-label="Remove day '+(di+1)+'">×</button>':'')
       +'</div>'
       +'<div class="chiprow" style="margin-bottom:8px">'+(tags||'<span style="font-size:12px;color:var(--dim)">No exercises selected yet.</span>')+'</div>'
@@ -8401,16 +8466,18 @@ function splitBuilderHTML(){
   }).join('');
   return '<div class="grab"></div><h2>'+(s.editSid?'Edit custom split':'Create custom split')+'</h2>'
     +'<div class="shsub">Build a 1–7 day rotation. Activated immediately on Plan &amp; Train.</div>'
+    +((!s.editSid&&s._restored)?'<div class="spb-draft"><span>Unsaved draft restored</span><button type="button" class="btn btn-xs btn-ghost" onclick="G.spbResetDraft()">Start fresh</button></div>':'')
     +'<div style="margin-bottom:10px"><label class="cx-lbl" for="spb-name">Split name</label>'
-      +'<input class="cx-inp" id="spb-name" type="text" maxlength="40" placeholder="e.g. Upper / Lower / Arms" value="'+escA(s.name)+'"></div>'
+      +'<input class="cx-inp'+(s.errField==='name'?' err':'')+'" id="spb-name" type="text" maxlength="40" placeholder="e.g. Upper / Lower / Arms" value="'+escA(s.name)+'" oninput="G.spbSync()"></div>'
     +'<div style="margin-bottom:12px"><label class="cx-lbl" for="spb-desc">Description</label>'
-      +'<input class="cx-inp" id="spb-desc" type="text" maxlength="100" placeholder="Short goal or structure summary..." value="'+escA(s.desc)+'"></div>'
+      +'<input class="cx-inp" id="spb-desc" type="text" maxlength="100" placeholder="Short goal or structure summary..." value="'+escA(s.desc)+'" oninput="G.spbSync()"></div>'
     +'<div class="sect-h" style="margin-bottom:8px"><span class="sect-t">Days ('+s.days.length+' / 7)</span>'
       +(s.days.length<7?'<button type="button" class="btn btn-xs btn-ghost" onclick="G.spbAddDay()">+ Add day</button>':'')+'</div>'
     +daysHtml
+    +(s.err?'<div class="spb-err" id="spb-err" role="alert">'+esc(s.err)+'</div>':'')
     +'<button type="button" class="btn btn-pri btn-block" style="margin-top:8px" onclick="G.saveCustomSplit('+(s.editSid?'\''+s.editSid+'\'':'')+') ">Save &amp; activate split</button>'
     +(s.editSid?'<button type="button" class="btn btn-danger btn-block" style="margin-top:8px" onclick="G.delCustomSplit(\''+s.editSid+'\')">Delete split</button>':'')
-    +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.closeModal()">Cancel</button>';
+    +'<button type="button" class="btn btn-ghost btn-block" style="margin-top:8px" onclick="G.spbCancel()">Cancel</button>';
 }
 function paintSplitBuilder(){
   const prevPick=(typeof document!=='undefined'&&document.querySelector)?document.querySelector('.spb-pick'):null;
@@ -8430,18 +8497,23 @@ function openSplitBuilder(editSid){
     __spb={
       editSid:existing.id,name:existing.name,desc:existing.desc||'',
       days:existing.days.map(d=>({rid:d.rid,label:d.label,ex:ROUTINES[d.rid]?ROUTINES[d.rid].ex.map(p=>p.id):['bench','row','squat']})),
-      pickDay:null,q:''
+      pickDay:null,q:'',err:'',errField:'',_restored:false
     };
   }else{
-    __spb={
-      editSid:null,name:'',desc:'',
-      days:[
-        {rid:'',label:'Day 1',ex:['squat','bench','row']},
-        {rid:'',label:'Day 2',ex:['ohp','pullup','rdl']},
-        {rid:'',label:'Day 3',ex:['incline-db','cablerow','legpress']}
-      ],
-      pickDay:null,q:''
-    };
+    const draft=loadSpbDraft();
+    if(draft){
+      __spb={
+        editSid:null,name:draft.name,desc:draft.desc,
+        days:draft.days,
+        pickDay:null,q:'',err:'',errField:'',_restored:true
+      };
+    }else{
+      __spb={
+        editSid:null,name:'',desc:'',
+        days:spbDefaultDays(),
+        pickDay:null,q:'',err:'',errField:'',_restored:false
+      };
+    }
   }
   openModal(splitBuilderHTML(),'splitBuilder');
 }
@@ -12930,11 +13002,49 @@ const G={
     toast('Deleted · '+nm);
   },
   openSplitBuilder,
+  spbSync(){
+    spbSyncInputs();
+    if(!__spb)return;
+    __spb.err='';__spb.errField='';
+    if(typeof document!=='undefined'){
+      const errEl=document.getElementById&&document.getElementById('spb-err');
+      if(errEl&&typeof errEl.remove==='function')errEl.remove();
+      if(document.querySelectorAll){
+        document.querySelectorAll('#spb-name.err,.spb-day.err').forEach(el=>{
+          if(el.classList&&el.classList.remove)el.classList.remove('err');
+        });
+      }
+    }
+    saveSpbDraft();
+  },
+  spbResetDraft(){
+    clearSpbDraft();
+    __spb={
+      editSid:null,name:'',desc:'',
+      days:spbDefaultDays(),
+      pickDay:null,q:'',err:'',errField:'',_restored:false
+    };
+    paintSplitBuilder();
+    toast('Started fresh split');
+  },
+  spbCancel(){
+    if(__spb&&!__spb.editSid){
+      spbSyncInputs();
+      const dirty=spbIsModified(__spb);
+      saveSpbDraft();
+      closeModal();
+      if(dirty)toast('Split draft saved · reopen to continue');
+    }else{
+      closeModal();
+    }
+  },
   spbPickDay(di){
     spbSyncInputs();
     if(!__spb)return;
     __spb.pickDay=(__spb.pickDay===di)?null:di;
     __spb.q='';
+    __spb.err='';__spb.errField='';
+    saveSpbDraft();
     paintSplitBuilder();
   },
   spbSearch(v){
@@ -12948,6 +13058,8 @@ const G={
     if(!__spb||__spb.days.length>=7)return;
     const n=__spb.days.length+1;
     __spb.days.push({rid:'',label:'Day '+n,ex:['bench','row','squat']});
+    __spb.err='';__spb.errField='';
+    saveSpbDraft();
     paintSplitBuilder();
   },
   spbDelDay(di){
@@ -12956,6 +13068,8 @@ const G={
     __spb.days.splice(di,1);
     if(__spb.pickDay===di)__spb.pickDay=null;
     else if(__spb.pickDay!==null&&__spb.pickDay>di)__spb.pickDay--;
+    __spb.err='';__spb.errField='';
+    saveSpbDraft();
     paintSplitBuilder();
   },
   spbToggleEx(di,id){
@@ -12964,6 +13078,8 @@ const G={
     const arr=__spb.days[di].ex;
     const idx=arr.indexOf(id);
     if(idx>=0)arr.splice(idx,1);else arr.push(id);
+    __spb.err='';__spb.errField='';
+    saveSpbDraft();
     paintSplitBuilder();
   },
   saveCustomSplit(editSid,payload){
@@ -12971,13 +13087,13 @@ const G={
     spbSyncInputs();
     const src=Object.assign({},__spb||{},payload||{});
     const name=cleanNote(src.name);
-    if(!name){toast('Enter a split name');return null}
+    if(!name){spbFail('Enter a split name first','name');return null}
     const desc=cleanNote(src.desc)||'Custom training rotation.';
     const rawDays=Array.isArray(src.days)?src.days:[];
-    if(!rawDays.length||rawDays.length>7){toast('Pick 1 to 7 days');return null}
+    if(!rawDays.length||rawDays.length>7){spbFail('Pick 1 to 7 days','');return null}
     for(let i=0;i<rawDays.length;i++){
       const ex=(rawDays[i].ex||[]).filter(id=>!!EXBY[id]);
-      if(!ex.length){toast('Add at least 1 exercise to '+(rawDays[i].label||('Day '+(i+1))));return null}
+      if(!ex.length){spbFail('Add at least 1 exercise to '+(rawDays[i].label||('Day '+(i+1))),'day-'+i);return null}
     }
     let sid=editSid;
     if(!sid){
@@ -12988,19 +13104,37 @@ const G={
       sid='cs_'+slug+'_'+(h>>>0).toString(36).slice(0,5);
       while(SPLITS[sid]){sid='cs_'+slug+'_'+((Math.random()*1e9)>>>0).toString(36);}
     }
+    const usedRids=new Set();
     const days=rawDays.map((d,i)=>{
       const label=cleanNote(d.label)||('Day '+(i+1));
       const ex=(d.ex||[]).filter(id=>!!EXBY[id]);
-      const rid=(d.rid&&/^cr_/.test(d.rid))?d.rid:('cr_'+sid+'_d'+(i+1));
+      let rid=(d.rid&&/^cr_/.test(d.rid)&&!usedRids.has(d.rid))?d.rid:'';
+      if(!rid){
+        let n=i+1;
+        do{rid='cr_'+sid+'_d'+n;n++;}while(usedRids.has(rid));
+      }
+      usedRids.add(rid);
       return{rid,label,ex};
     });
     const csObj={id:sid,name,freq:days.length+' days / wk',desc,days};
+    const prevSplits=Array.isArray(S.customSplits)?S.customSplits.slice():[];
+    const prevSplit=S.split;
+    const prevDayEx={};
+    days.forEach(d=>{if(S.dayEx&&Object.prototype.hasOwnProperty.call(S.dayEx,d.rid))prevDayEx[d.rid]=S.dayEx[d.rid];});
     S.customSplits=Array.isArray(S.customSplits)?S.customSplits:[];
     const idx=S.customSplits.findIndex(x=>x&&x.id===sid);
     if(idx>=0)S.customSplits[idx]=csObj;else S.customSplits.push(csObj);
     days.forEach(d=>{if(S.dayEx&&S.dayEx[d.rid])delete S.dayEx[d.rid]});
     S.split=sid;
-    saveLS();syncRoutinesFromState();
+    if(!saveLS()){
+      S.customSplits=prevSplits;
+      S.split=prevSplit;
+      if(S.dayEx){Object.keys(prevDayEx).forEach(rid=>{S.dayEx[rid]=prevDayEx[rid]});}
+      spbFail('Could not save — browser storage is full or blocked (check Private Browsing).','');
+      return null;
+    }
+    clearSpbDraft();
+    syncRoutinesFromState();
     __spb=null;closeModal();rerender();
     toast(name+' split active · '+days.length+'-day rotation');
     return csObj;
@@ -13657,9 +13791,32 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-16d';
+const APP_BUILD='2026-12-21a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-21a",
+    "date": "2026-12-21",
+    "title": "Reliable Custom Split Saving & Auto-Draft",
+    "summary": "Fixes silent validation errors behind modals, adds inline error highlighting, auto-saves custom split drafts so closing the sheet never wipes work, checks browser storage writes, and prevents day ID collisions when editing splits.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Validation alerts and storage errors now show clearly above modals",
+        "detail": "Toasts now layer above modal sheets, and missing split names or empty days show an inline alert with field highlighting and auto-scroll."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Automatic draft saving in Custom Split Builder",
+        "detail": "Edits are saved as you go and restored if you close or cancel the sheet, with a one-tap Start fresh option."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Rollback-safe save check & unique day IDs on edit",
+        "detail": "Failed localStorage writes roll back and alert instead of silently claiming success, and removing then adding days never collides day IDs."
+      }
+    ]
+  },
   {
     "build": "2026-12-16d",
     "date": "2026-12-16",

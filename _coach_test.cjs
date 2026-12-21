@@ -79,7 +79,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
-  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','nav','PTCoach',
+  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','SPB_DRAFT_KEY','nav','PTCoach',
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
   'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
   'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
@@ -3736,8 +3736,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-16d' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-16d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-21a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-21a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4455,6 +4455,130 @@ sect('UNTICK EN.ADJ RECOMPUTATION, NEXT-SET COPY & OPTION B BACKGROUND REST PUSH
     live().profile = origProf;
     live().progStyle = origStyle;
     live().checkin = origCheckin;
+    api.syncRoutinesFromState();
+    api.saveLS();
+  }
+}
+
+/* ---------- 51. CUSTOM SPLIT BUILDER · TOAST Z-INDEX, INLINE VALIDATION, DRAFT & UNIQUE RIDS ---------- */
+sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft auto-save, storage check & unique day rids');
+{
+  const live = api.__S;
+  const origSplits = JSON.parse(JSON.stringify(live().customSplits || []));
+  const origSplit = live().split;
+  const origDayEx = JSON.parse(JSON.stringify(live().dayEx || {}));
+  const origSetItem = sandbox.localStorage.setItem;
+  const origGetItem = sandbox.localStorage.getItem;
+  const origRemoveItem = sandbox.localStorage.removeItem;
+  const ovl = getEl('#ovl');
+  const origOvlClassList = ovl.classList;
+  const origOvlQs = ovl.querySelector;
+  const origOvlHtmlDesc = Object.getOwnPropertyDescriptor(ovl, 'innerHTML');
+
+  try {
+    // 1. CSS layering: #toasts z-index > #ovl z-index
+    const ovlZ = Number((src.match(/#ovl\{[^}]*z-index:(\d+)/) || [])[1]);
+    const toastZ = Number((src.match(/#toasts\{[^}]*z-index:(\d+)/) || [])[1]);
+    ok(ovlZ > 0 && toastZ > ovlZ, '#toasts z-index (' + toastZ + ') sits above #ovl z-index (' + ovlZ + ')');
+
+    // Setup stateful #ovl so modalOpen()/in-place repaint work reliably
+    let ovlHtml = '';
+    let sheetNode = null;
+    const classes = new Set();
+    Object.defineProperty(ovl, 'innerHTML', {
+      configurable: true,
+      get() { return ovlHtml; },
+      set(v) {
+        ovlHtml = String(v || '');
+        sheetNode = ovlHtml.includes('class="sheet"') ? Object.assign(makeEl(), { isConnected: true }) : null;
+      }
+    });
+    ovl.classList = {
+      add(c) { classes.add(c); },
+      remove(c) { classes.delete(c); },
+      toggle(c, f) { const on = f === undefined ? !classes.has(c) : !!f; if (on) this.add(c); else this.remove(c); },
+      contains(c) { return classes.has(c); }
+    };
+    ovl.querySelector = s => (s === '.sheet' && classes.has('on')) ? sheetNode : null;
+
+    // 2. Empty name validation -> inline #spb-err, name .err, modal stays open
+    sandbox.localStorage.removeItem(api.SPB_DRAFT_KEY);
+    api.openSplitBuilder();
+    const resNoName = api.G.saveCustomSplit(null, { name: '   ' });
+    const hNoName = (sheetNode && sheetNode.innerHTML) || ovlHtml;
+    ok(resNoName === null && api.modalOpen() && hNoName.includes('id="spb-err"') && hNoName.includes('Enter a split name first') && /id="spb-name"[^>]*class="[^"]*\berr\b|class="cx-inp err" id="spb-name"/.test(hNoName),
+      'empty split name fails with inline #spb-err banner, .err highlight on #spb-name, and modal stays open');
+
+    // 3. Empty day exercises validation -> inline #spb-err, day .err, modal stays open
+    const resNoEx = api.G.saveCustomSplit(null, { name: 'NoEx Split', days: [{ rid: '', label: 'Empty Day', ex: [] }] });
+    const hNoEx = (sheetNode && sheetNode.innerHTML) || ovlHtml;
+    ok(resNoEx === null && api.modalOpen() && hNoEx.includes('id="spb-err"') && hNoEx.includes('Add at least 1 exercise to Empty Day') && hNoEx.includes('class="spb-day err"'),
+      '0-exercise day fails with inline #spb-err banner, .err highlight on day card, and modal stays open');
+
+    // 4. Draft auto-save on edits/close and restore on reopen, plus spbResetDraft
+    api.openSplitBuilder();
+    api.G.spbAddDay();
+    const savedDraft = JSON.parse(sandbox.localStorage.getItem(api.SPB_DRAFT_KEY) || 'null');
+    ok(savedDraft && savedDraft.days && savedDraft.days.length === 4,
+      'editing split builder auto-saves draft to localStorage (' + api.SPB_DRAFT_KEY + ')');
+    api.G.closeModal();
+    api.openSplitBuilder();
+    const hRestored = (sheetNode && sheetNode.innerHTML) || ovlHtml;
+    ok(hRestored.includes('Unsaved draft restored') && hRestored.includes('Days (4 / 7)'),
+      'reopening openSplitBuilder restores saved draft with Start fresh banner');
+    api.G.spbResetDraft();
+    const hReset = (sheetNode && sheetNode.innerHTML) || ovlHtml;
+    ok(!sandbox.localStorage.getItem(api.SPB_DRAFT_KEY) && hReset.includes('Days (3 / 7)') && !hReset.includes('Unsaved draft restored'),
+      'G.spbResetDraft clears stored draft and resets builder to default 3 days');
+
+    // 5. Storage failure rollback -> saveLS returns false, state rolled back, modal stays open
+    const beforeCount = (live().customSplits || []).length;
+    const beforeSplit = live().split;
+    sandbox.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    const failedSave = api.G.saveCustomSplit(null, {
+      name: 'Blocked Split',
+      days: [{ rid: '', label: 'Push', ex: ['bench'] }]
+    });
+    sandbox.localStorage.setItem = origSetItem;
+    const hStorageErr = (sheetNode && sheetNode.innerHTML) || ovlHtml;
+    ok(failedSave === null && api.modalOpen() && (live().customSplits || []).length === beforeCount && live().split === beforeSplit && hStorageErr.includes('browser storage is full or blocked'),
+      'localStorage.setItem failure returns false, rolls back S.customSplits/S.split, keeps modal open with error banner');
+
+    // 6. Successful save clears draft and persists; editing after delete Day 1 + add day produces unique rids
+    api.G.spbAddDay(); // create dirty draft first
+    const cs1 = api.G.saveCustomSplit(null, {
+      name: 'Unique Rid Split',
+      desc: 'Testing unique rids',
+      days: [
+        { rid: '', label: 'D1', ex: ['squat'] },
+        { rid: '', label: 'D2', ex: ['bench'] },
+        { rid: '', label: 'D3', ex: ['row'] }
+      ]
+    });
+    ok(cs1 && !sandbox.localStorage.getItem(api.SPB_DRAFT_KEY) && live().split === cs1.id && !api.modalOpen(),
+      'successful saveCustomSplit clears draft, closes modal, and activates split');
+    const persisted = JSON.parse(sandbox.localStorage.getItem('forge.v1') || '{}');
+    ok(Array.isArray(persisted.customSplits) && persisted.customSplits.some(x => x && x.id === cs1.id),
+      'saved custom split persists in localStorage[forge.v1]');
+
+    api.openSplitBuilder(cs1.id);
+    api.G.spbDelDay(0); // drops d1, surviving are d2 and d3
+    api.G.spbAddDay();  // new day at index 2 (would collide with d3 without unique rid check!)
+    const cs2 = api.G.saveCustomSplit(cs1.id);
+    const rids = cs2 ? cs2.days.map(d => d.rid) : [];
+    ok(cs2 && rids.length === 3 && new Set(rids).size === 3,
+      'editing split after delete Day 1 + add day keeps all day rids strictly unique (' + rids.join(', ') + ')');
+  } finally {
+    sandbox.localStorage.setItem = origSetItem;
+    sandbox.localStorage.getItem = origGetItem;
+    sandbox.localStorage.removeItem = origRemoveItem;
+    try { sandbox.localStorage.removeItem(api.SPB_DRAFT_KEY); } catch (e) {}
+    ovl.classList = origOvlClassList;
+    ovl.querySelector = origOvlQs;
+    if (origOvlHtmlDesc) Object.defineProperty(ovl, 'innerHTML', origOvlHtmlDesc);
+    live().customSplits = origSplits;
+    live().split = origSplit;
+    live().dayEx = origDayEx;
     api.syncRoutinesFromState();
     api.saveLS();
   }
