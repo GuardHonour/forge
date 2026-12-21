@@ -79,7 +79,7 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'cleanNote','lastNoteOf','barSetting','barbellPlates','restChimeOn','wakeLockOn','restStart','restStop','tickT','resumeRest','playRestChime','unlockAudio','syncWakeLock','releaseWakeLock','T','swapPool','openSwap','saveSess','loadSess','showUpdateReady','__onUpdateReady',
   'svgBodyMap','svgPlateBar','patchSetUI','syncLiveDock','sfxOn','playSfx','safeVibrate','finishFlow','openExSheet','openExAnim','openSettings','BAK_KEEP','APP_BUILD','rerender','syncRoutinesFromState','THEMES','bestOn','relLum',
   'FORM_GUIDE','phaseCueFor','demoHUD','demoScrub','demoSpeedCycle','demoTrailToggle','demoCam','drawBody','drawFigure','drawFrame','ANIMS','DEMOS','solve','exTab','libListHTML','has3D','exEnv','view3D','badge3D','repActivation','getTrail2D',
-  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','SPB_DRAFT_KEY','nav','PTCoach',
+  'BASE_EXS','BASE_ROUTINES','BASE_SPLITS','SPLITS','syncCustomExFromState','smartSwapPool','translateLoad','isFav','exNoteOf','dayCfgOf','effDef','dayEditHTML','openProfile','openCheckin','openProgStyle','openCustomEx','openSplitBuilder','SPB_DRAFT_KEY','BG_IMG_KEY','BG_PRESETS','bgCfg','loadBgImg','saveBgImg','clearBgImg','applyBackdrop','nav','PTCoach',
   'sessionMuscleProfile','sessionTips','sessDeckPages','activeSessIdx','sessionBriefHTML','isEntryDone',
   'supersetMenuHTML','showRirPop','hideRirPop','EFFORT_LV','effortMeta','FX',
   'RELEASE_NOTES','parseReleasesFromHTML','pendingReleasesBetween','whatsNewHTML','openWhatsNew','dismissUpdateBar','applyUpdate','fetchPendingReleases',
@@ -3736,8 +3736,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-21b' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-21b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-21c' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-21c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4587,6 +4587,104 @@ sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft aut
     'EXBY contains Cable, Barbell, and Dumbbell Upright Row variants');
   ok(['upright-row', 'bb-upright-row', 'db-upright-row'].every(id => api.ANIMS[id] && api.FORM_GUIDE[id] && api.FORM_GUIDE[id].mistakes && api.FORM_GUIDE[id].mistakes.length >= 2),
     'all three Upright Row variants have valid ANIMS and FORM_GUIDE entries');
+}
+
+/* ---------- 52. FORGE BACKDROP STUDIO · PRESETS, GRADED CUSTOM PHOTO ISOLATION & FALLBACK ---------- */
+sect('FORGE BACKDROP STUDIO · presets, graded custom photo isolation, overlay controls & fallback');
+{
+  const live = api.__S;
+  const origBg = live().bg ? JSON.parse(JSON.stringify(live().bg)) : undefined;
+  const origTheme = live().theme;
+  const bodyEl = sandbox.document.body;
+  const origBodyClassList = bodyEl.classList;
+  const origGetById = sandbox.document.getElementById;
+  const bgLayer = makeEl('bg-layer');
+  const bgMedia = makeEl('bg-media');
+  const bgAttrs = {};
+  const bodyClasses = new Set();
+  bgLayer.setAttribute = (k, v) => { bgAttrs[k] = String(v); };
+  bgLayer.removeAttribute = k => { delete bgAttrs[k]; };
+  bgLayer.querySelector = s => (s === '.bg-media' ? bgMedia : null);
+  const bgVars = {};
+  bgMedia.style = {
+    backgroundImage: '',
+    setProperty(k, v) { bgVars[k] = String(v); },
+    removeProperty(k) { delete bgVars[k]; }
+  };
+  bodyEl.classList = {
+    add(c) { bodyClasses.add(c); },
+    remove(c) { bodyClasses.delete(c); },
+    toggle(c, f) { const on = f === undefined ? !bodyClasses.has(c) : !!f; if (on) bodyClasses.add(c); else bodyClasses.delete(c); return on; },
+    contains(c) { return bodyClasses.has(c); }
+  };
+  sandbox.document.getElementById = id => (id === 'bg-layer' ? bgLayer : origGetById(id));
+
+  try {
+    // 1. Defaults & backup contract
+    delete live().bg;
+    api.clearBgImg();
+    const def = api.bgCfg();
+    ok(def.preset === 'none' && def.grade === 'forge' && def.level === 'bal' && def.mark === true,
+      'bgCfg() defaults to {preset:"none", grade:"forge", level:"bal", mark:true}');
+    ok(api.BAK_KEEP.indexOf('bg') >= 0, 'BAK_KEEP includes "bg" preference key');
+    ok(api.BG_IMG_KEY === 'forge.v1_bg', 'BG_IMG_KEY isolates photo storage at forge.v1_bg');
+
+    // 2. Procedural presets toggle body.has-bg & #bg-layer attrs
+    for (const p of ['knurl', 'plates', 'foundry']) {
+      api.G.setBgPreset(p);
+      ok(live().bg.preset === p && bodyClasses.has('has-bg') && bgAttrs['data-bg-preset'] === p && !!bgMedia.style.backgroundImage && !!bgVars['--bg-op'],
+        'preset "' + p + '" activates body.has-bg, data-bg-preset, backgroundImage, and --bg-op');
+    }
+    api.G.setBgPreset('none');
+    ok(!bodyClasses.has('has-bg') && !bgAttrs['data-bg-preset'] && bgMedia.style.backgroundImage === '',
+      'preset "none" clears body.has-bg and #bg-layer styling');
+
+    // 3. Custom photo isolated in forge.v1_bg, never inside forge.v1
+    const sampleDataUrl = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    const savedOk = api.saveBgImg(sampleDataUrl);
+    ok(savedOk && api.loadBgImg() === sampleDataUrl, 'saveBgImg/loadBgImg persist image under forge.v1_bg');
+    api.G.setBgPreset('custom');
+    api.G.setBgGrade('mono');
+    api.G.setBgLevel('sub');
+    api.G.setBgMark(false);
+    const storeRaw = sandbox.localStorage.getItem('forge.v1') || '';
+    ok(!storeRaw.includes(sampleDataUrl), 'custom photo bytes are NOT duplicated inside localStorage[forge.v1]');
+    ok(bodyClasses.has('has-bg') && bgAttrs['data-bg-preset'] === 'custom' && bgAttrs['data-bg-grade'] === 'mono' && bgAttrs['data-bg-level'] === 'sub' && bgAttrs['data-bg-mark'] === '0',
+      'custom photo supports grade (mono), presence (sub), and FORGE mark (off)');
+
+    // 4. Settings UI renders balanced Backdrop Studio HTML
+    api.openSettings();
+    const setHtml = els['#ovl'].innerHTML;
+    ok(divBalance(setHtml) === 0 && setHtml.includes('BACKDROP') && setHtml.includes('bg-prev') && setHtml.includes('Overlay grade') && setHtml.includes('Remove photo'),
+      'openSettings() renders balanced Backdrop Studio with live preview, grade controls, and Remove photo');
+
+    // 5. Fallback when forge.v1_bg is missing while preset is custom
+    sandbox.localStorage.removeItem(api.BG_IMG_KEY);
+    api.applyBackdrop();
+    ok(!bodyClasses.has('has-bg') && !bgAttrs['data-bg-preset'],
+      'missing forge.v1_bg safely disables backdrop layer instead of showing broken background');
+
+    // 6. clearBgPhoto resets preset and removes key
+    api.saveBgImg(sampleDataUrl);
+    api.G.setBgPreset('custom');
+    api.G.clearBgPhoto();
+    ok(!api.loadBgImg() && live().bg.preset === 'none' && !bodyClasses.has('has-bg'),
+      'G.clearBgPhoto() deletes forge.v1_bg and resets preset to "none"');
+
+    // 7. Invariants: single fetch() and exact 2 env(safe-area) declarations
+    const htmlSrc = fs.readFileSync('index.html', 'utf8');
+    ok((htmlSrc.match(/\bfetch\s*\(/g) || []).length === 1, 'index.html still has strictly 1 fetch() call');
+    ok((htmlSrc.match(/env\(safe-area/g) || []).length === 2, 'index.html still has exactly 2 env(safe-area) declarations');
+  } finally {
+    bodyEl.classList = origBodyClassList;
+    sandbox.document.getElementById = origGetById;
+    api.clearBgImg();
+    if (origBg === undefined) delete live().bg; else live().bg = origBg;
+    live().theme = origTheme;
+    api.applyBackdrop();
+    api.saveLS();
+    api.G.closeModal();
+  }
 }
 
 console.log('\n==============================');

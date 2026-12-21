@@ -98,7 +98,7 @@ header{
 .iconbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- main ---------- */
-main{flex:1;padding:18px 16px 188px;overflow-x:clip;overflow-anchor:none}
+main{flex:1;position:relative;z-index:1;padding:18px 16px 188px;overflow-x:clip;overflow-anchor:none}
 body.has-dock main{padding-bottom:228px}
 body.in-sess main{display:flex;flex-direction:column;padding-bottom:6px}
 body.in-sess.resting main{padding-bottom:84px}
@@ -893,6 +893,66 @@ body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
 .spb-err{margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--hot) 55%,transparent);background:color-mix(in srgb,var(--hot) 12%,var(--card2));color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.4}
 .spb-draft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--volt) 35%,var(--line));background:color-mix(in srgb,var(--volt) 8%,var(--card2));font-size:12px;color:var(--mut)}
 
+/* ---------- FORGE backdrop customizer & atmospheric overlay ---------- */
+#bg-layer{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(518px,100vw);z-index:0;pointer-events:none;overflow:hidden;display:none}
+@media (max-width:524px){#bg-layer{width:100vw}}
+body.has-bg #bg-layer{display:block}
+.bg-media{position:absolute;inset:-14px;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:var(--bg-op,.3);transition:opacity .25s ease,filter .25s ease}
+[data-bg-preset="knurl"] .bg-media{inset:0;background-size:28px 28px;background-repeat:repeat;filter:none}
+[data-bg-preset="plates"] .bg-media,[data-bg-preset="foundry"] .bg-media{inset:0;background-size:cover;background-position:center;filter:none}
+[data-bg-preset="custom"][data-bg-grade="forge"] .bg-media{filter:grayscale(100%) contrast(1.18) brightness(.86) blur(1.5px)}
+[data-bg-preset="custom"][data-bg-grade="tint"] .bg-media{filter:saturate(.38) contrast(1.12) brightness(.82) blur(1.5px)}
+[data-bg-preset="custom"][data-bg-grade="mono"] .bg-media{filter:grayscale(100%) contrast(1.22) brightness(.82) blur(1.5px)}
+[data-theme="paper"] [data-bg-preset="custom"][data-bg-grade="forge"] .bg-media{filter:grayscale(100%) contrast(1.08) brightness(1.08) blur(1.5px)}
+[data-theme="paper"] [data-bg-preset="custom"][data-bg-grade="tint"] .bg-media{filter:saturate(.34) contrast(1.04) brightness(1.06) blur(1.5px)}
+[data-theme="paper"] [data-bg-preset="custom"][data-bg-grade="mono"] .bg-media{filter:grayscale(100%) contrast(1.1) brightness(1.08) blur(1.5px)}
+.bg-veil{position:absolute;inset:0;background:
+  radial-gradient(ellipse 90% 44% at 50% -8%,color-mix(in srgb,var(--volt) 18%,transparent),transparent 70%),
+  linear-gradient(180deg,color-mix(in srgb,var(--bg2) 48%,transparent) 0%,color-mix(in srgb,var(--bg2) 72%,transparent) 46%,color-mix(in srgb,var(--bg2) 92%,transparent) 100%),
+  radial-gradient(circle at 50% 40%,transparent 48%,color-mix(in srgb,var(--bg2) 70%,transparent) 100%)}
+[data-bg-grade="mono"] .bg-veil{background:
+  linear-gradient(180deg,color-mix(in srgb,var(--bg2) 52%,transparent) 0%,color-mix(in srgb,var(--bg2) 76%,transparent) 48%,color-mix(in srgb,var(--bg2) 94%,transparent) 100%),
+  radial-gradient(circle at 50% 40%,transparent 46%,color-mix(in srgb,var(--bg2) 74%,transparent) 100%)}
+[data-theme="paper"] .bg-veil{background:
+  radial-gradient(ellipse 90% 44% at 50% -8%,color-mix(in srgb,var(--volt) 12%,transparent),transparent 70%),
+  linear-gradient(180deg,color-mix(in srgb,var(--bg2) 62%,transparent) 0%,color-mix(in srgb,var(--bg2) 80%,transparent) 48%,color-mix(in srgb,var(--bg2) 94%,transparent) 100%),
+  radial-gradient(circle at 50% 40%,transparent 48%,color-mix(in srgb,var(--bg2) 78%,transparent) 100%)}
+[data-theme="paper"] [data-bg-grade="mono"] .bg-veil{background:
+  linear-gradient(180deg,color-mix(in srgb,var(--bg2) 64%,transparent) 0%,color-mix(in srgb,var(--bg2) 82%,transparent) 48%,color-mix(in srgb,var(--bg2) 95%,transparent) 100%)}
+.bg-grid{position:absolute;inset:0;background-image:
+  linear-gradient(to right,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),
+  linear-gradient(to bottom,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 58%,transparent 100%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 58%,transparent 100%)}
+.bg-mark{position:absolute;top:52px;right:-26px;width:210px;height:210px;color:var(--volt);opacity:.048;display:grid;place-items:center}
+.bg-mark svg{width:100%;height:100%;fill:currentColor}
+[data-bg-mark="0"] .bg-mark{display:none}
+[data-bg-grade="mono"] .bg-mark{color:var(--ink);opacity:.04}
+body.has-bg .card,body.has-bg .xcard,body.has-bg .rt,body.has-bg .split-dd,body.has-bg .stat,body.has-bg .bigstat{background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.has-bg .xcard.xcard-done{background:color-mix(in srgb,var(--card) 74%,var(--bg2))}
+body.has-bg .split-menu{background:color-mix(in srgb,var(--card) 94%,transparent)}
+.bg-prev{position:relative;height:112px;border-radius:12px;overflow:hidden;background:var(--bg2);border:1px solid var(--line2);margin-bottom:10px;display:flex;align-items:center;justify-content:center;padding:12px}
+.bg-prev .bg-mark{top:10px;right:-10px;width:96px;height:96px}
+.bg-prev .bg-grid{background-size:18px 18px}
+.bg-prev-card{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;border:1px solid color-mix(in srgb,var(--volt) 45%,var(--line));background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 3px 0 0 var(--volt),0 4px 16px rgba(0,0,0,.22)}
+.bg-prev-k{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);line-height:1.1}
+.bg-prev-s{font-size:11px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.bg-prev-pill{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--volt);color:var(--on-volt);white-space:nowrap;flex:0 0 auto}
+.bg-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bg-popt{display:flex;align-items:center;gap:9px;border:1px solid var(--line2);background:var(--card2);border-radius:11px;padding:9px 10px;text-align:left;min-width:0;transition:border-color .15s,background .15s}
+.bg-popt.on{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 9%,transparent)}
+.bg-popt[data-bg-opt="custom"]{grid-column:1/-1}
+.bg-segrow{padding:9px 0;border-bottom:1px dashed var(--line)}
+.bg-segrow:last-child{border-bottom:0}
+.bg-segrow .seg{width:100%;margin-top:7px}
+.bg-segrow .segb{flex:1;padding:7px 8px;text-align:center}
+.bg-popt-sw{width:28px;height:28px;border-radius:7px;border:1px solid var(--line2);background-color:var(--bg2);background-size:cover;background-position:center;flex:0 0 auto}
+.bg-popt-n{font-weight:700;font-size:12.5px;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-popt-s{font-size:10px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bg-upload-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed var(--line)}
+.bg-note{font-size:11px;color:var(--dim);line-height:1.45;margin-top:7px}
+
 /* ---------- phase 4: PT coach, scorecards, mesocycle, check-in, nudges ---------- */
 .pt-grade-top{display:flex;align-items:center;gap:14px}
 .pt-grade-badge{width:64px;height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border:1.5px solid var(--volt);background:var(--volt);color:var(--on-volt);box-shadow:0 4px 16px color-mix(in srgb,var(--volt) 22%,transparent)}
@@ -1186,6 +1246,12 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
 </head>
 <body>
 <div id="frame">
+  <div id="bg-layer" aria-hidden="true">
+    <div class="bg-media"></div>
+    <div class="bg-veil"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-mark"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h5l-1 9 8-12h-5l1-8z"/></svg></div>
+  </div>
   <header>
     <div class="logo">
       <div class="logomark"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h5l-1 9 8-12h-5l1-8z"/></svg></div>
@@ -8674,6 +8740,7 @@ function openSettings(){
   +'<input type="color" value="'+accHex()+'" onchange="G.setAccent(this.value)" style="width:44px;height:34px;border:1px solid var(--line2);border-radius:9px;background:var(--card2);padding:3px;cursor:pointer;margin-left:auto">'
   +(S.accent?'<button class="btn btn-sm btn-ghost" onclick="G.setAccent(\'\')">Reset</button>':'')
   +'</div></div>'
+  +backdropSettingsHTML()
   +'<div class="card" style="margin-top:10px"><div class="sect-t" style="margin-bottom:9px">DATA</div>'
   +'<div style="font-size:11.5px;color:var(--dim);line-height:1.5;margin-bottom:10px">'+backupLine()+'</div>'
   +'<button class="btn btn-ghost btn-block btn-sm" style="margin-bottom:8px" onclick="G.exportJSON()">Download backup (.json)</button>'
@@ -8700,7 +8767,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','restPush','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
+const BAK_KEEP=['unit','theme','accent','bg','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','restPush','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -13208,6 +13275,51 @@ const G={
   setWakeLock(on){S.wakeLock=!!on;saveLS();syncWakeLock();openSettings();toast(on?'Screen wake-lock on':'Screen wake-lock off')},
   setTheme(id){S.theme=id;delete S.accent;saveLS();applyTheme();openSettings();toast(THEMES[id].name+' theme on')},
   setAccent(v){if(v){S.accent=v}else{delete S.accent}saveLS();applyTheme();openSettings()},
+  setBgPreset(p){
+    if(!BG_PRESETS[p])return;
+    if(p==='custom'&&!loadBgImg()){G.pickBgPhoto();return}
+    const c=bgCfg();c.preset=p;S.bg=c;
+    saveLS();applyBackdrop();openSettings();
+    toast(p==='none'?'Backdrop reset to clean':BG_PRESETS[p].name+' backdrop on');
+  },
+  setBgGrade(g){
+    if(['forge','tint','mono'].indexOf(g)<0)return;
+    const c=bgCfg();c.grade=g;S.bg=c;
+    saveLS();applyBackdrop();openSettings();
+  },
+  setBgLevel(l){
+    if(['sub','bal','bold'].indexOf(l)<0)return;
+    const c=bgCfg();c.level=l;S.bg=c;
+    saveLS();applyBackdrop();openSettings();
+  },
+  setBgMark(on){
+    const c=bgCfg();c.mark=!!on;S.bg=c;
+    saveLS();applyBackdrop();openSettings();
+  },
+  pickBgPhoto(){
+    if(typeof document==='undefined'||!document.getElementById)return;
+    const el=document.getElementById('bg-file');
+    if(el){el.value='';el.click();}
+  },
+  onBgFile(inp){
+    const f=inp&&inp.files&&inp.files[0];
+    if(!f)return;
+    processBgFile(f,(err,dataUrl)=>{
+      if(err||!dataUrl){toast('Could not read that image','hot');return}
+      if(!saveBgImg(dataUrl)){toast('Storage full — try a smaller photo','hot');return}
+      const c=bgCfg();c.preset='custom';S.bg=c;
+      saveLS();applyBackdrop();openSettings();
+      toast('Photo applied with FORGE overlay');
+    });
+  },
+  clearBgPhoto(){
+    clearBgImg();
+    const c=bgCfg();
+    if(c.preset==='custom')c.preset='none';
+    S.bg=c;
+    saveLS();applyBackdrop();openSettings();
+    toast('Custom photo removed');
+  },
   openWhatsNew(mode){openWhatsNew(mode)},
   applyUpdate(){applyUpdate()},
   dismissUpdateBar(){dismissUpdateBar()},
@@ -13436,6 +13548,7 @@ const G={
     if(keep.wakeLock!==undefined)S.wakeLock=keep.wakeLock;
     if(keep.barKg!==undefined)S.barKg=keep.barKg;
     if(keep.sfx!==undefined)S.sfx=keep.sfx;
+    clearBgImg();
     saveLS();syncCustomExFromState();syncRoutinesFromState();applyTheme();closeModal();nav('train',true);
     toast('Clean slate');
   },
@@ -13770,6 +13883,203 @@ function applyTheme(){
   R.setProperty('--font-body',"'"+(t.vars.fontb||'Archivo')+"'");
   R.setProperty('--accent-a',shade(acc,1.12));
   R.setProperty('--accent-d',t.vars.dim);
+  applyBackdrop();
+}
+
+/* ================= FORGE BACKDROP STUDIO ================= */
+const BG_IMG_KEY=KEY+'_bg';
+const BG_PRESETS={
+  none:{name:'Clean',sub:'Solid theme surface'},
+  knurl:{name:'Barbell Knurl',sub:'Machined diamond grip'},
+  plates:{name:'Calibrated Iron',sub:'Concentric plate rings'},
+  foundry:{name:'Foundry Heat',sub:'Brushed steel grain'},
+  custom:{name:'Your Photo',sub:'FORGE-graded upload'}
+};
+function bgPresetCss(id){
+  if(id==='knurl'){
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">'
+      +'<path d="M14 1l13 13-13 13L1 14z" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>'
+      +'<path d="M0 14h28M14 0v28" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="0.75"/>'
+      +'<circle cx="14" cy="14" r="1.2" fill="rgba(255,255,255,0.10)"/>'
+      +'</svg>';
+    return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';
+  }
+  if(id==='plates'){
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">'
+      +'<g fill="none" stroke="rgba(255,255,255,0.11)">'
+      +'<circle cx="290" cy="180" r="105" stroke-width="1.4"/>'
+      +'<circle cx="290" cy="180" r="142" stroke-width="1"/>'
+      +'<circle cx="290" cy="180" r="184" stroke-width="0.9" stroke-dasharray="10 14"/>'
+      +'<circle cx="290" cy="180" r="228" stroke-width="0.8"/>'
+      +'<circle cx="290" cy="180" r="286" stroke-width="0.7" stroke-dasharray="4 18"/>'
+      +'<circle cx="80" cy="540" r="130" stroke-width="0.8" opacity="0.55"/>'
+      +'<circle cx="80" cy="540" r="175" stroke-width="0.7" stroke-dasharray="8 16" opacity="0.45"/>'
+      +'</g>'
+      +'<path d="M0 180h400M290 0v720" stroke="rgba(255,255,255,0.045)" stroke-width="0.8"/>'
+      +'</svg>';
+    return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';
+  }
+  if(id==='foundry'){
+    return 'repeating-linear-gradient(122deg,rgba(255,255,255,0.032) 0px,rgba(255,255,255,0.032) 1px,transparent 1px,transparent 5px),'
+      +'repeating-linear-gradient(122deg,transparent 0px,transparent 17px,rgba(255,255,255,0.045) 18px,transparent 19px),'
+      +'radial-gradient(ellipse 85% 55% at 80% 10%,rgba(255,255,255,0.09),transparent 65%),'
+      +'linear-gradient(160deg,rgba(255,255,255,0.04) 0%,transparent 48%,rgba(0,0,0,0.22) 100%)';
+  }
+  return 'none';
+}
+function bgPresetCssForTheme(id,isPaper){
+  const raw=bgPresetCss(id);
+  if(!isPaper||raw==='none')return raw;
+  return raw.replace(/255,255,255/g,'20,22,20');
+}
+function bgCfg(){
+  const raw=(typeof S!=='undefined'&&S&&S.bg&&typeof S.bg==='object')?S.bg:{};
+  const preset=BG_PRESETS[raw.preset]?raw.preset:'none';
+  const grade=['forge','tint','mono'].indexOf(raw.grade)>=0?raw.grade:'forge';
+  const level=['sub','bal','bold'].indexOf(raw.level)>=0?raw.level:'bal';
+  const mark=raw.mark===undefined?true:!!raw.mark;
+  return{preset,grade,level,mark};
+}
+function loadBgImg(){
+  try{
+    const v=localStorage.getItem(BG_IMG_KEY);
+    return (typeof v==='string'&&/^data:image\//.test(v))?v:'';
+  }catch(e){return ''}
+}
+function saveBgImg(dataUrl){
+  if(typeof dataUrl!=='string'||!/^data:image\//.test(dataUrl))return false;
+  try{localStorage.setItem(BG_IMG_KEY,dataUrl);return true}catch(e){return false}
+}
+function clearBgImg(){try{localStorage.removeItem(BG_IMG_KEY)}catch(e){}}
+function bgOpacityFor(preset,level,isPaper){
+  const map=preset==='custom'
+    ?(isPaper?{sub:0.14,bal:0.21,bold:0.28}:{sub:0.20,bal:0.30,bold:0.42})
+    :(isPaper?{sub:0.32,bal:0.50,bold:0.70}:{sub:0.42,bal:0.62,bold:0.84});
+  return map[level]!==undefined?map[level]:map.bal;
+}
+function processBgFile(file,cb){
+  if(!file||!/^image\//.test(String(file.type||''))){cb(new Error('not-image'));return}
+  if(typeof FileReader==='undefined'||typeof Image==='undefined'||typeof document==='undefined'){cb(new Error('unsupported'));return}
+  const reader=new FileReader();
+  reader.onerror=()=>cb(new Error('read-failed'));
+  reader.onload=()=>{
+    const img=new Image();
+    img.onerror=()=>cb(new Error('decode-failed'));
+    img.onload=()=>{
+      try{
+        const maxEdge=960;
+        let w=img.naturalWidth||img.width||0,h=img.naturalHeight||img.height||0;
+        if(!w||!h){cb(new Error('bad-dims'));return}
+        const scale=Math.min(1,maxEdge/Math.max(w,h));
+        w=Math.max(1,Math.round(w*scale));
+        h=Math.max(1,Math.round(h*scale));
+        const cv=document.createElement('canvas');
+        cv.width=w;cv.height=h;
+        const ctx=cv.getContext('2d');
+        if(!ctx){cb(new Error('no-canvas'));return}
+        ctx.drawImage(img,0,0,w,h);
+        const out=cv.toDataURL('image/jpeg',0.72);
+        if(!/^data:image\//.test(out)){cb(new Error('encode-failed'));return}
+        cb(null,out);
+      }catch(e){cb(e)}
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function applyBackdrop(){
+  if(typeof document==='undefined'||!document.body)return;
+  const cfg=bgCfg();
+  const isPaper=(typeof S!=='undefined'&&S&&S.theme==='paper');
+  const img=cfg.preset==='custom'?loadBgImg():'';
+  const active=cfg.preset!=='none'&&(cfg.preset!=='custom'||!!img);
+  if(document.body.classList&&document.body.classList.toggle)document.body.classList.toggle('has-bg',active);
+  const layer=document.getElementById?document.getElementById('bg-layer'):null;
+  if(!layer)return;
+  const media=layer.querySelector?layer.querySelector('.bg-media'):null;
+  if(!active){
+    if(layer.removeAttribute){
+      layer.removeAttribute('data-bg-preset');
+      layer.removeAttribute('data-bg-grade');
+      layer.removeAttribute('data-bg-level');
+      layer.removeAttribute('data-bg-mark');
+    }
+    if(media&&media.style){media.style.backgroundImage='';media.style.removeProperty('--bg-op');}
+    return;
+  }
+  const op=bgOpacityFor(cfg.preset,cfg.level,isPaper);
+  if(layer.setAttribute){
+    layer.setAttribute('data-bg-preset',cfg.preset);
+    layer.setAttribute('data-bg-grade',cfg.preset==='custom'?cfg.grade:'forge');
+    layer.setAttribute('data-bg-level',cfg.level);
+    layer.setAttribute('data-bg-mark',cfg.mark?'1':'0');
+  }
+  if(media&&media.style){
+    media.style.setProperty('--bg-op',String(op));
+    media.style.backgroundImage=(cfg.preset==='custom')?('url("'+img+'")'):bgPresetCssForTheme(cfg.preset,isPaper);
+  }
+}
+function backdropSettingsHTML(){
+  const cfg=bgCfg();
+  const isPaper=(typeof S!=='undefined'&&S&&S.theme==='paper');
+  const hasPhoto=!!loadBgImg();
+  const active=cfg.preset!=='none'&&(cfg.preset!=='custom'||hasPhoto);
+  const op=bgOpacityFor(cfg.preset,cfg.level,isPaper);
+  const prevImg=(cfg.preset==='custom'&&hasPhoto)?('url("'+loadBgImg()+'")'):(cfg.preset==='none'?'none':bgPresetCssForTheme(cfg.preset,isPaper));
+  const swBg=id=>{
+    if(id==='none')return 'background-color:var(--bg2)';
+    if(id==='custom')return hasPhoto?('background-image:url("'+loadBgImg()+'");filter:grayscale(100%) contrast(1.18) brightness(1.05)'):'background-image:linear-gradient(135deg,var(--card3),var(--bg2))';
+    if(id==='plates'){
+      const col=isPaper?'rgba(20,22,20,0.42)':'rgba(255,255,255,0.34)';
+      const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><g fill="none" stroke="'+col+'"><circle cx="14" cy="14" r="10.5" stroke-width="1.2"/><circle cx="14" cy="14" r="6.5" stroke-width="1" stroke-dasharray="3 2.5"/><circle cx="14" cy="14" r="2.2" stroke-width="1"/></g></svg>';
+      return "background-image:url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)+"');background-size:28px 28px";
+    }
+    return 'background-image:'+bgPresetCssForTheme(id,isPaper).replace(/"/g,"'")+';background-size:'+(id==='knurl'?'14px 14px':'cover');
+  };
+  const presetBtns=Object.entries(BG_PRESETS).map(([id,info])=>{
+    const on=cfg.preset===id&&(id!=='custom'||hasPhoto);
+    const sub=(id==='custom'&&!hasPhoto)?'Tap to upload':info.sub;
+    return '<button type="button" class="bg-popt'+(on?' on':'')+'" data-bg-opt="'+id+'" onclick="G.setBgPreset(\''+id+'\')">'
+      +'<span class="bg-popt-sw" style="'+swBg(id)+'"></span>'
+      +'<span style="min-width:0;flex:1"><span class="bg-popt-n">'+esc(info.name)+'</span>'
+      +'<span class="bg-popt-s">'+esc(sub)+'</span></span></button>';
+  }).join('');
+  const gradeRow=(cfg.preset==='custom'&&hasPhoto)
+    ?'<div class="bg-segrow"><div><div class="setrow-t">Overlay grade</div><div class="setrow-s">How FORGE tints and softens your photo</div></div>'
+      +'<div class="seg">'
+      +'<button type="button" class="segb'+(cfg.grade==='forge'?' on':'')+'" onclick="G.setBgGrade(\'forge\')">FORGE</button>'
+      +'<button type="button" class="segb'+(cfg.grade==='tint'?' on':'')+'" onclick="G.setBgGrade(\'tint\')">Muted</button>'
+      +'<button type="button" class="segb'+(cfg.grade==='mono'?' on':'')+'" onclick="G.setBgGrade(\'mono\')">Mono</button>'
+      +'</div></div>':'';
+  const tuneRows=active
+    ?(gradeRow
+      +'<div class="bg-segrow"><div><div class="setrow-t">Presence</div><div class="setrow-s">Balances atmosphere against card contrast</div></div>'
+      +'<div class="seg">'
+      +'<button type="button" class="segb'+(cfg.level==='sub'?' on':'')+'" onclick="G.setBgLevel(\'sub\')">Subtle</button>'
+      +'<button type="button" class="segb'+(cfg.level==='bal'?' on':'')+'" onclick="G.setBgLevel(\'bal\')">Balanced</button>'
+      +'<button type="button" class="segb'+(cfg.level==='bold'?' on':'')+'" onclick="G.setBgLevel(\'bold\')">Bold</button>'
+      +'</div></div>'
+      +'<div class="setrow-opt"><div><div class="setrow-t">FORGE mark</div><div class="setrow-s">Subtle lightning watermark behind cards</div></div>'
+      +'<div class="seg">'
+      +'<button type="button" class="segb'+(cfg.mark?' on':'')+'" onclick="G.setBgMark(true)">ON</button>'
+      +'<button type="button" class="segb'+(!cfg.mark?' on':'')+'" onclick="G.setBgMark(false)">OFF</button>'
+      +'</div></div>'):'';
+  const prevAttrs=active?(' data-bg-preset="'+cfg.preset+'" data-bg-grade="'+(cfg.preset==='custom'?cfg.grade:'forge')+'" data-bg-level="'+cfg.level+'" data-bg-mark="'+(cfg.mark?'1':'0')+'"'):'';
+  return '<div class="card" style="margin-top:10px">'
+    +'<div class="sect-h" style="margin-bottom:9px"><span class="sect-t">BACKDROP</span><span class="sect-s">'+(active?'FORGE OVERLAY':'OFF')+'</span></div>'
+    +'<div class="bg-prev"'+prevAttrs+'>'
+      +(active?'<div class="bg-media" style="--bg-op:'+op+';background-image:'+escA(prevImg)+'"></div><div class="bg-veil"></div><div class="bg-grid"></div><div class="bg-mark"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h5l-1 9 8-12h-5l1-8z"/></svg></div>':'')
+      +'<div class="bg-prev-card"><div><div class="bg-prev-k">Upper A</div><div class="bg-prev-s">Bench Press · 3×8 · 100 kg</div></div><span class="bg-prev-pill">Today</span></div>'
+    +'</div>'
+    +'<div class="bg-presets">'+presetBtns+'</div>'
+    +'<div class="bg-upload-row">'
+      +'<input id="bg-file" type="file" accept="image/*" style="display:none" onchange="G.onBgFile(this)">'
+      +'<button type="button" class="btn btn-sm btn-ghost" onclick="G.pickBgPhoto()">'+(hasPhoto?'Change photo':'Choose photo')+'</button>'
+      +(hasPhoto?'<button type="button" class="btn btn-sm btn-ghost" onclick="G.clearBgPhoto()">Remove photo</button>':'')
+    +'</div>'
+    +'<div class="bg-note">Photos are graded on-device with a FORGE overlay so cards stay crisp. Stored locally only.</div>'
+    +(tuneRows?'<div style="margin-top:8px;padding-top:4px;border-top:1px dashed var(--line)">'+tuneRows+'</div>':'')
+    +'</div>';
 }
 
 /* boot */
@@ -13803,9 +14113,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-21b';
+const APP_BUILD='2026-12-21c';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-21c",
+    "date": "2026-12-21",
+    "title": "Tasteful FORGE Backdrops & Graded Photo Overlay",
+    "summary": "Adds a Backdrop Studio in Settings with three offline FORGE hardware surfaces (Barbell Knurl, Calibrated Iron, Foundry Heat) and on-device custom photo uploads automatically graded under a restrained FORGE overlay.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "FORGE Backdrop Studio behind exercise & split cards",
+        "detail": "Choose Barbell Knurl, Calibrated Iron, or Foundry Heat, or upload your own photo — every backdrop passes through a theme-aware luminance veil, hairline grid, optional FORGE watermark, and frosted card elevation."
+      },
+      {
+        "tag": "NEW",
+        "title": "Private, local-only photo grading",
+        "detail": "Uploaded photos are resized and compressed on-device, stored separately from workout backups, and offer FORGE, Muted, or Mono grading with Subtle, Balanced, or Bold presence."
+      }
+    ]
+  },
   {
     "build": "2026-12-21b",
     "date": "2026-12-21",
