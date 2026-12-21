@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0d">
 <title>FORGE · Training Log</title>
 <link rel="manifest" href="manifest.json?v=3">
@@ -52,7 +52,7 @@
   --ss:#c084fc; --on-ss:#140821;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%}
+html,body{min-height:100%;touch-action:manipulation}
 html{background:var(--bg);-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 body{
   background:var(--bg); color:var(--ink);
@@ -61,10 +61,10 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 @supports (-webkit-touch-callout:none){
-  .searchbox,.sel,.enote-inp,.cx-inp{font-size:16px!important}
-  textarea.searchbox{font-size:16px!important}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),select,textarea{font-size:16px!important}
 }
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+a,[role="button"]{touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:8px}
 ::selection{background:var(--volt);color:var(--on-volt)}
 
@@ -14108,14 +14108,34 @@ try{
     document.addEventListener('click',e=>{
       if(ui.splitMenuOpen&&e.target&&e.target.closest&&!e.target.closest('.split-dd'))G.closeSplitMenu();
     });
+    const blockPageZoom=e=>{if(e&&e.preventDefault)e.preventDefault()};
+    document.addEventListener('gesturestart',blockPageZoom,{passive:false});
+    document.addEventListener('gesturechange',blockPageZoom,{passive:false});
+    document.addEventListener('gestureend',blockPageZoom,{passive:false});
+    document.addEventListener('touchmove',e=>{
+      if(e.touches&&e.touches.length>1&&!(e.target&&e.target.closest&&e.target.closest('#anim-stage')))e.preventDefault();
+    },{passive:false});
   }
 }catch(e){}
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-21c';
+const APP_BUILD='2026-12-21d';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-21d",
+    "date": "2026-12-21",
+    "title": "iOS Accidental Zoom Lock",
+    "summary": "Locks accidental pinch-zoom, double-tap zoom, and input-focus auto-zoom on iOS Safari and iOS Home-Screen PWA while keeping rapid stepper taps, scrolling, card swiping, and 3D viewer zoom responsive.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "No more accidental zoom during workouts on iOS",
+        "detail": "Prevents viewport pinch-zoom, double-tap zoom on controls, and Safari auto-zoom when focusing inputs. Pinch-to-zoom remains enabled inside the 3D exercise viewer."
+      }
+    ]
+  },
   {
     "build": "2026-12-21c",
     "date": "2026-12-21",

@@ -3736,8 +3736,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-21c' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-21c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-21d' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-21d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4685,6 +4685,35 @@ sect('FORGE BACKDROP STUDIO · presets, graded custom photo isolation, overlay c
     api.saveLS();
     api.G.closeModal();
   }
+}
+
+/* ---------- 53. IOS ZOOM LOCK · VIEWPORT, TOUCH-ACTION, 16PX FLOOR & PINCH GUARDS ---------- */
+sect('IOS ZOOM LOCK · viewport meta, touch-action manipulation, 16px input floor & gesture/pinch guards');
+{
+  const htmlSrc = fs.readFileSync('index.html', 'utf8');
+  const vpMatch = htmlSrc.match(/<meta\s+name="viewport"\s+content="([^"]+)"/);
+  const vp = vpMatch ? vpMatch[1] : '';
+  ok(vp.includes('maximum-scale=1') && vp.includes('user-scalable=no') && vp.includes('viewport-fit=cover'),
+    'viewport meta locks page scale and preserves viewport-fit=cover (' + vp + ')');
+  ok(/html,body\{[^}]*touch-action:manipulation/.test(htmlSrc),
+    'html,body applies touch-action:manipulation');
+  ok(/button\{[^}]*touch-action:manipulation/.test(htmlSrc) && /a,\[role="button"\]\{touch-action:manipulation\}/.test(htmlSrc),
+    'buttons, links, and role="button" controls apply touch-action:manipulation');
+  ok(/@supports\s*\(-webkit-touch-callout:none\)\{[^}]*font-size:16px!important/.test(htmlSrc)
+    && htmlSrc.includes('input:not([type="checkbox"])')
+    && htmlSrc.includes('select,textarea{font-size:16px!important}'),
+    'iOS @supports block enforces 16px floor on all text/numeric inputs, selects, and textareas');
+  ok(htmlSrc.includes("addEventListener('gesturestart',blockPageZoom,{passive:false})")
+    && htmlSrc.includes("addEventListener('gesturechange',blockPageZoom,{passive:false})")
+    && htmlSrc.includes("addEventListener('gestureend',blockPageZoom,{passive:false})"),
+    'registers gesturestart/gesturechange/gestureend zoom guards with {passive:false}');
+  ok(htmlSrc.includes("addEventListener('touchmove',e=>{")
+    && htmlSrc.includes("e.touches.length>1")
+    && htmlSrc.includes("#anim-stage")
+    && htmlSrc.includes("e.preventDefault()"),
+    'blocks multi-touch pinch zoom outside #anim-stage while preserving 3D viewer pinch');
+  ok((htmlSrc.match(/\bfetch\s*\(/g) || []).length === 1, 'index.html still has strictly 1 fetch() call');
+  ok((htmlSrc.match(/env\(safe-area/g) || []).length === 2, 'index.html still has exactly 2 env(safe-area) declarations');
 }
 
 console.log('\n==============================');
