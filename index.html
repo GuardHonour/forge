@@ -88,6 +88,7 @@ header{
 .logomark svg{width:16px;height:16px;fill:var(--on-volt)}
 .wordmark{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:19px;letter-spacing:.14em;line-height:1}
 .tag{font-size:8.5px;letter-spacing:.16em;color:var(--dim);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.in-sess .tag{display:none}
 .hspacer{flex:1}
 .livepill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--volt) 45%,transparent);background:color-mix(in srgb,var(--volt) 12%,transparent);color:var(--volt);font-size:10px;font-weight:800;letter-spacing:.1em;flex:0 0 auto}
 .livepill-dot{width:6px;height:6px;border-radius:50%;background:var(--volt)}
@@ -102,6 +103,8 @@ main{flex:1;position:relative;z-index:1;padding:18px 16px 188px;overflow-x:clip;
 body.has-dock main{padding-bottom:228px}
 body.in-sess main{display:flex;flex-direction:column;padding-bottom:6px}
 body.in-sess.resting main{padding-bottom:84px}
+body.in-sess.has-rir main{padding-bottom:136px}
+body.in-sess.resting.has-rir main{padding-bottom:204px}
 body.in-sess main>.view{flex:1;display:flex;flex-direction:column;min-height:0}
 body.in-sess .sess-deck{flex:1;display:flex;flex-direction:column;min-height:0}
 body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column}
@@ -292,7 +295,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .ss-combined .ptnudge{margin-top:4px;padding:5px 8px;gap:6px}
 .ss-combined .ptnudge-t{font-size:10px}
 .ss-combined .ptnudge-m{font-size:11px;line-height:1.25;margin-top:1px}
-.ss-round{margin-top:2px;padding:2px 5px;border-radius:9px;background:color-mix(in srgb,var(--bg2) 66%,transparent);border:1px solid color-mix(in srgb,var(--ss) 26%,var(--line))}
+.ss-round{margin-top:5px;padding:4px 6px;border-radius:9px;background:color-mix(in srgb,var(--bg2) 66%,transparent);border:1px solid color-mix(in srgb,var(--ss) 20%,var(--line))}
 .ss-round:last-of-type{margin-bottom:2px}
 .ss-rhead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:2px}
 .ss-rtag{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--ss) 16%,transparent);border:1px solid color-mix(in srgb,var(--ss) 45%,transparent);color:var(--ss);flex:0 0 auto}
@@ -300,7 +303,9 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .ss-match-btn{border-style:dashed;border-color:color-mix(in srgb,var(--ss) 55%,transparent);color:var(--ss)}
 .ss-reffs{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}
 .ss-combined .rir-inrow{min-height:18px;padding:1px 5px;font-size:9px}
-.sess-deck .ss-subrow{margin-top:2px;padding:2px 4px;background:var(--card);border:1px solid var(--line);border-radius:8px;grid-template-columns:26px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
+.ss-combined .rir-inrow.rir-pending{display:none}
+.sess-deck .ss-subrow{margin-top:2px;padding:1px 0;background:transparent;border:1px solid transparent;border-radius:8px;grid-template-columns:26px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
+.sess-deck .ss-subrow.done{background:color-mix(in srgb,var(--volt) 6%,transparent);border-radius:7px;padding:1px 3px}
 .sess-deck .ss-subrow .stepbox{height:30px;border-radius:7px}
 .sess-deck .ss-subrow .stepbtn{width:22px;font-size:13.5px}
 .sess-deck .ss-subrow .stepval{font-size:13px}
@@ -317,7 +322,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
 .ss-combined.ss-dense .ss-pair-head{padding:2px 6px;margin-top:2px;gap:1px}
 .ss-combined.ss-dense .ss-prow{line-height:1.12}
 .ss-combined.ss-dense .ptnudge{margin-top:2px;padding:3px 7px}
-.ss-combined.ss-dense .ptnudge-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0}
+.ss-combined.ss-dense .ptnudge-m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.25;margin-top:1px}
 .ss-combined.ss-dense .ss-round{margin-top:2px;padding:2px 5px}
 .ss-combined.ss-dense .ss-rhead{margin-bottom:1px}
 .ss-combined.ss-dense .rir-inrow{min-height:16px;padding:0 5px;font-size:9px}
@@ -335,7 +340,7 @@ body.in-sess .sess-deck .xcard:not(.deck-off){display:flex;flex-direction:column
   width:min(488px,calc(100vw - 24px));
   background:color-mix(in srgb,var(--card2) 98%,var(--bg));
   border:1px solid color-mix(in srgb,var(--volt) 36%,var(--line2));
-  border-radius:14px;padding:9px 11px 9px;
+  border-radius:14px;padding:7px 10px 7px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 34px rgba(0,0,0,.55);display:none;
   will-change:transform,opacity;
 }
@@ -348,15 +353,15 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 [data-theme="paper"] .rirpop-val{color:var(--ink)}
 .rirpop-x{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--dim);font-size:15px;line-height:1;background:var(--card);border:1px solid var(--line)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.ef-gauge{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;padding:5px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
-.rirpop-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:46px;padding:4px 2px 5px;border-radius:8px;border:1px solid transparent;background:color-mix(in srgb,var(--card) 72%,transparent);color:var(--dim);font-family:var(--font-body),system-ui,sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.01em;transition:background .12s,border-color .12s,color .12s}
-.ef-bar-wrap{width:100%;height:22px;display:flex;align-items:flex-end;justify-content:center;padding:0 5px}
+.ef-gauge{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px;padding:4px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.rirpop-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:38px;padding:3px 2px 4px;border-radius:8px;border:1px solid transparent;background:color-mix(in srgb,var(--card) 72%,transparent);color:var(--dim);font-family:var(--font-body),system-ui,sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.01em;transition:background .12s,border-color .12s,color .12s}
+.ef-bar-wrap{width:100%;height:17px;display:flex;align-items:flex-end;justify-content:center;padding:0 5px}
 .ef-bar{width:100%;height:calc(var(--bh,50%));border-radius:3px;background:var(--card3);transition:background .12s,opacity .12s,transform .12s}
 .rirpop-btn.fill .ef-bar{background:var(--ef-fill,var(--volt));opacity:var(--ef-op,1)}
 .rirpop-btn.fill{color:var(--mut)}
 .rirpop-btn.on{background:color-mix(in srgb,var(--ef-fill,var(--volt)) 15%,var(--card2));border-color:color-mix(in srgb,var(--ef-fill,var(--volt)) 55%,transparent);color:var(--ink)}
 .rirpop-btn.on .ef-bar{transform:scaleY(1.06)}
-.rirpop-sub{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--dim);font-weight:600;margin-top:5px;padding:0 2px}
+.rirpop-sub{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--dim);font-weight:600;margin-top:4px;padding:0 2px}
 .xmore-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:var(--dim);padding:1px 0}
 .xmore-sum::-webkit-details-marker{display:none}
 .xmore-sum:hover{color:var(--mut)}
@@ -777,6 +782,7 @@ body.has-dock #pill{bottom:calc(144px + var(--sab))}
 body.resting #toasts{bottom:calc(166px + var(--sab))}
 body.has-dock #toasts{bottom:calc(150px + var(--sab))}
 body.has-dock.resting #toasts{bottom:calc(222px + var(--sab))}
+body.has-rir #toasts{top:calc(62px + var(--sat));bottom:auto}
 .toast{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:10px 15px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;text-align:center}
 [data-theme="paper"] .toast{box-shadow:0 10px 26px rgba(26,27,24,.15)}
 .toast.on{opacity:1}
@@ -1060,6 +1066,7 @@ body.has-bg .split-menu{background:color-mix(in srgb,var(--card) 94%,transparent
 body.resting .updbar{bottom:calc(var(--sab) + 148px)}
 body.has-dock .updbar{bottom:calc(var(--sab) + 132px)}
 body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
+body.has-rir .updbar{display:none}
 .updbar-top{display:flex;align-items:center;gap:6px}
 .updbar-kicker{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--volt)}
 [data-theme="paper"] .updbar-kicker{color:var(--ink)}
@@ -1207,6 +1214,8 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
   body.has-dock main{padding-bottom:224px}
   body.in-sess main{padding-bottom:6px}
   body.in-sess.resting main{padding-bottom:82px}
+  body.in-sess.has-rir main{padding-bottom:136px}
+  body.in-sess.resting.has-rir main{padding-bottom:204px}
   .sess-sticky{top:calc(57px + var(--sat));margin:-16px -12px 6px;padding:5px 12px 5px}
   .sess-name{font-size:15.5px}
   .sess-meta{font-size:10.5px;gap:4px}
@@ -1222,7 +1231,7 @@ body.has-dock.resting .updbar{bottom:calc(var(--sab) + 206px)}
   .sess-deck .setrow{padding:4px 6px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 36px;gap:3px 5px}
   .sess-deck .xcard.xcard-dense .setcols{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 36px}
   .sess-deck .xcard.xcard-dense .setrow{padding:3px 6px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) 36px;gap:2px 5px}
-  .sess-deck .ss-subrow{padding:2px 4px;grid-template-columns:24px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
+  .sess-deck .ss-subrow{padding:1px 0;grid-template-columns:24px minmax(0,1.22fr) minmax(0,1fr) 32px;grid-template-areas:"idx w r chk";gap:4px}
   .sess-deck .ss-subrow .chk{width:32px;height:30px}
   .ss-rowtag{width:24px;height:30px;font-size:10.5px}
   .stepbtn{width:28px;font-size:15.5px}
@@ -4983,18 +4992,22 @@ const FX={
   },
   toastIn(el){
     if(!el)return;
+    const cl=typeof document!=='undefined'&&document.body&&document.body.classList;
+    const topToast=!!(cl&&typeof cl.contains==='function'&&cl.contains('has-rir'));
     if(fxOk()){
       const g=window.gsap;g.killTweensOf(el);
-      g.fromTo(el,{y:10,opacity:0},{y:0,opacity:1,duration:.22,ease:'power3.out',clearProps:'transform'});
+      g.fromTo(el,{y:topToast?-10:10,opacity:0},{y:0,opacity:1,duration:.22,ease:'power3.out',clearProps:'transform'});
     }else if(el.classList){
       el.classList.add('on');
     }
   },
   toastOut(el,onDone){
     if(!el)return;
+    const cl=typeof document!=='undefined'&&document.body&&document.body.classList;
+    const topToast=!!(cl&&typeof cl.contains==='function'&&cl.contains('has-rir'));
     if(fxOk()){
       const g=window.gsap;g.killTweensOf(el);
-      g.to(el,{y:8,opacity:0,duration:.18,ease:'power2.in',onComplete:()=>{if(onDone)onDone()}});
+      g.to(el,{y:topToast?-8:8,opacity:0,duration:.18,ease:'power2.in',onComplete:()=>{if(onDone)onDone()}});
     }else{
       if(el.classList)el.classList.remove('on');
       if(onDone)onDone();
@@ -6505,6 +6518,7 @@ function hideRirPop(immediate){
   __rirPopCtx=null;
   const gen=++__rirPopGen;
   if(typeof document==='undefined')return;
+  if(document.body&&document.body.classList)document.body.classList.remove('has-rir');
   const el=document.getElementById('rir-pop');
   if(!el)return;
   const clear=()=>{if(gen!==__rirPopGen)return;if(el.classList)el.classList.remove('on');el.innerHTML=''};
@@ -6582,6 +6596,7 @@ function showRirPop(i,k){
         +'<div class="rirpop-sub"><span>Tap or slide across bars</span><span>Target: '+esc(tgtM.name)+'</span></div>';
       FX.kill(el);
       if(el.classList)el.classList.add('on');
+      if(document.body&&document.body.classList)document.body.classList.add('has-rir');
       if(!wasOn)FX.rirShow(el);
       wireEfGauge(i,k);
     }
@@ -6715,9 +6730,10 @@ function patchSetUI(i,k,opts){
       const pref=(rirBtn.getAttribute&&rirBtn.getAttribute('data-rir-prefix'))||'';
       const rirVal=hasRir(st)?st.rir:null;
       const em=rirVal!==null?effortMeta(rirVal):null;
-      const cls=String(rirBtn.className||'').replace(/\bef-e\d\b/g,'').replace(/\bon\b/g,'').trim();
+      const cls=String(rirBtn.className||'').replace(/\bef-e\d\b/g,'').replace(/\bon\b/g,'').replace(/\brir-pending\b/g,'').trim();
+      const pend=(!st.done&&!hasRir(st))?' rir-pending':'';
       rirBtn.textContent=pref+(em?em.short:'Effort');
-      rirBtn.className=em?(cls+' on ef-'+em.tone):cls;
+      rirBtn.className=(em?(cls+' on ef-'+em.tone):cls)+pend;
     }
   }
   const sDate=(sess&&sess.date)||todayISO();
@@ -7096,7 +7112,7 @@ function vSession(){
         +'<div class="xcard-headbar">'
           +'<div class="xhead" style="cursor:default">'
             +'<span class="xnum" style="background:var(--ss);border-color:var(--ss);color:var(--on-ss)">'+esc(grp)+'</span>'
-            +'<span style="min-width:0;flex:1"><span class="xtitle">'+ssMeta.map(m=>esc(shortExName(m.ex))).join(' + ')+' <span class="ssbadge">SUPERSET '+esc(grp)+'</span></span></span>'
+            +'<span style="min-width:0;flex:1"><span class="xtitle">'+ssMeta.map(m=>esc(shortExName(m.ex))).join(' + ')+' <span class="ssbadge">SUPERSET</span></span></span>'
           +'</div>'
         +'</div>'
         +'<div class="ss-pair-head">'
@@ -7129,7 +7145,7 @@ function vSession(){
         const rDone=present.length>0&&present.every(m=>m.en.sets[r].done);
         const effChips=present.map(m=>{
           const st=m.en.sets[r],code=grp+(m.pi+1),rv=hasRir(st)?st.rir:null,em=rv!==null?effortMeta(rv):null,isWu=isWarm(st);
-          return '<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+'" data-rir-btn="'+m.idx+'-'+r+'" data-rir-prefix="'+escA(code)+' " onclick="G.rirMenu('+m.idx+','+r+')" aria-label="Effort for '+escA(m.ex.n)+' round '+(r+1)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'">'+esc(code)+' '+(em?em.short:'Effort')+'</button>';
+          return '<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+(!st.done&&!hasRir(st)?' rir-pending':'')+'" data-rir-btn="'+m.idx+'-'+r+'" data-rir-prefix="'+escA(code)+' " onclick="G.rirMenu('+m.idx+','+r+')" aria-label="Effort for '+escA(m.ex.n)+' round '+(r+1)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'">'+esc(code)+' '+(em?em.short:'Effort')+'</button>';
         }).join('')+missing.map(m=>{
           const code=grp+(m.pi+1);
           return '<button type="button" class="rirset rir-inrow ss-match-btn" onclick="G.addSet('+m.idx+')" aria-label="Add set '+(r+1)+' to '+escA(m.ex.n)+' to match superset">+ Match '+esc(code)+'</button>';
@@ -12622,7 +12638,7 @@ const G={
     if(!rirNudgeChanged&&btn&&btn.isConnected){
       const pref=(btn.getAttribute&&btn.getAttribute('data-rir-prefix'))||'';
       btn.textContent=pref+m.short;
-      btn.className=String(btn.className||'').replace(/\bef-e\d\b/g,'').trim()+' on ef-'+m.tone;
+      btn.className=String(btn.className||'').replace(/\bef-e\d\b/g,'').replace(/\brir-pending\b/g,'').trim()+' on ef-'+m.tone;
       saveSess();
     }else{
       rerender();
@@ -14120,9 +14136,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-21d';
+const APP_BUILD='2026-12-23a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-23a",
+    "date": "2026-12-23",
+    "title": "Decluttered Superset & Effort Meter Layout",
+    "summary": "Stops toasts from overlapping the post-set effort meter, adds scroll clearance beneath superset rounds, hides premature effort pills on upcoming rounds, and flattens nested superset row borders.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Effort meter and toasts no longer collide",
+        "detail": "Toasts anchor cleanly below the top header while the effort meter is open, and the update bar stays hidden until the meter closes."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Cleaner superset card and readable coaching nudges",
+        "detail": "Hides unlogged Effort pills until a set is completed, removes redundant nested borders and duplicate group letters, wraps dense nudge messages to two lines, and hides the header tagline during active sessions."
+      }
+    ]
+  },
   {
     "build": "2026-12-21d",
     "date": "2026-12-21",

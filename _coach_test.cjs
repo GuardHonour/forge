@@ -2884,8 +2884,8 @@ sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & f
     ok(sLive.entries[0].ss === 'A' && sLive.entries[1].ss === 'A',
       'toggleSuperset(0) pairs entries 0 and 1 under shared group A');
     const ssHtml = api.vSession();
-    ok(ssHtml.includes('ss-card') && ssHtml.includes('ss-end') && ssHtml.includes('SUPERSET A') && ssHtml.includes('Unlink A'),
-      'vSession renders Volt left rail classes (.ss-card, .ss-end), SUPERSET A badge, and Unlink button');
+    ok(ssHtml.includes('ss-card') && ssHtml.includes('ss-end') && ssHtml.includes('ssbadge">SUPERSET</span>') && ssHtml.includes('Unlink A'),
+      'vSession renders Volt left rail classes (.ss-card, .ss-end), SUPERSET badge, and Unlink button');
 
     api.restStop(false);
     sLive.entries[0].sets.forEach(st => { st.w = 80; st.r = 8; });
@@ -3736,8 +3736,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-21d' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-21d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-23a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-23a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -3936,20 +3936,36 @@ sect('FOCUSED SESSION DECK · sticky bar, swipe pager, superset grouping & Map/T
       'single-lift card renders inline RIR pills inside set rows and compact xcard-foot');
     const rirPopEl = makeEl();
     const origGetByIdSS = sandbox.document.getElementById;
+    const origBodyCL = sandbox.document.body.classList;
+    const bodyCls = new Set();
+    sandbox.document.body.classList = {
+      add(c) { bodyCls.add(c); },
+      remove(c) { bodyCls.delete(c); },
+      toggle(c, f) { const on = f === undefined ? !bodyCls.has(c) : !!f; if (on) bodyCls.add(c); else bodyCls.delete(c); return on; },
+      contains(c) { return bodyCls.has(c); }
+    };
     sandbox.document.getElementById = id => (id === 'rir-pop' ? rirPopEl : origGetByIdSS(id));
     s.entries[2].sets[0].w = 20; s.entries[2].sets[0].r = 10;
     api.G.checkSet(2, 0);
     ok(rirPopEl.innerHTML.includes('rirpop-slider') && rirPopEl.innerHTML.includes('SET 1 EFFORT'),
       'checking a working set opens post-set interactive #rir-pop slider');
+    ok(bodyCls.has('has-rir'),
+      'showRirPop sets has-rir on document.body.classList');
     api.G.setSetRirQuick(2, 0, 2);
     ok(s.entries[2].sets[0].rir === 2 && s.entries[2].rir === undefined && rirPopEl.innerHTML === '',
       'G.setSetRirQuick logs per-set RIR, clears exercise-level rir, and dismisses #rir-pop');
+    ok(!bodyCls.has('has-rir'),
+      'hideRirPop removes has-rir from document.body.classList');
+    ok(/body\.has-rir\s+#toasts\{[^}]*top:[^}]*bottom:\s*auto/.test(src),
+      'CSS rule body.has-rir #toasts anchors toasts at the top when effort meter is open');
     /* Unchecking a completed set clears per-set effort so re-completing prompts again */
     api.G.checkSet(2, 0);
     ok(s.entries[2].sets[0].done === false && s.entries[2].sets[0].rir === undefined && s.entries[2].rir === undefined,
       'unchecking a set clears st.rir so effort must be re-entered on re-completion');
     /* Uneven Coach-Adjusted superset: A1 has 4 sets, A2 has 3 sets -> explicit A1 SET 4 + Match A2 button */
     api.G.toggleSuperset(0);
+    const vsSSPend = api.vSession();
+    ok(vsSSPend.includes('rir-pending'), 'uncompleted superset sets render rir-pending on effort buttons');
     api.G.addSet(0);
     const vsUneven = api.vSession();
     ok(vsUneven.includes('A1 · SET 4') && vsUneven.includes('+ Match A2') && divBalance(vsUneven) === 0,
@@ -3958,9 +3974,17 @@ sect('FOCUSED SESSION DECK · sticky bar, swipe pager, superset grouping & Map/T
     const vsMatched = api.vSession();
     ok(vsMatched.includes('SS4') && !vsMatched.includes('+ Match A2') && divBalance(vsMatched) === 0,
       'matching partner set upgrades solo round 4 to full SS4');
+    /* Completing a superset set clears rir-pending on that button */
+    s.entries[1].sets[0].w = 20; s.entries[1].sets[0].r = 10;
+    api.G.checkSet(1, 0);
+    const vsSSDone1 = api.vSession();
+    const rirBtn10 = (vsSSDone1.match(/<button[^>]*data-rir-btn="1-0"[^>]*>/) || [''])[0];
+    ok(rirBtn10 && !rirBtn10.includes('rir-pending'), 'completing a superset set clears rir-pending from its effort button');
+    api.G.checkSet(1, 0);
     api.G.delSet(0);
     api.G.delSet(1);
     api.G.toggleSuperset(0);
+    sandbox.document.body.classList = origBodyCL;
     sandbox.document.getElementById = origGetByIdSS;
 
     /* Superset Partner Picker: next lift, other session lifts, or add any lift (e.g. Forearms) */
