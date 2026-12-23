@@ -790,6 +790,13 @@ body.has-rir #toasts{top:calc(62px + var(--sat));bottom:auto}
 .toast b{color:inherit}
 
 #fx{position:fixed;inset:0;z-index:70;pointer-events:none}
+#orient-guard{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#orient-guard .og-ico{width:46px;height:46px;border-radius:14px;border:1px solid color-mix(in srgb,var(--volt) 45%,var(--line2));background:color-mix(in srgb,var(--volt) 12%,var(--card));color:var(--volt);display:grid;place-items:center}
+#orient-guard .og-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#orient-guard .og-t{font-family:var(--font-display),system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+#orient-guard .og-s{font-size:13px;color:var(--mut);max-width:300px;line-height:1.4}
+#orient-guard .og-skip{margin-top:4px;padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font-size:11.5px;font-weight:700}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){body:not(.allow-land) #orient-guard{display:flex}}
 
 .empty{padding:30px 18px;text-align:center;color:var(--dim);font-size:13.5px;border:1px dashed var(--line2);border-radius:var(--r)}
 .divider{height:1px;background:var(--line);margin:20px 0}
@@ -1319,6 +1326,12 @@ body.has-rir .updbar{display:none}
 <div id="ovl"></div>
 <canvas id="fx"></canvas>
 <div id="toasts"></div>
+<div id="orient-guard" role="dialog" aria-modal="true" aria-label="Portrait orientation recommended">
+  <div class="og-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg></div>
+  <div class="og-t">Portrait Mode</div>
+  <div class="og-s">Rotate your phone upright to keep logging without cramped controls.</div>
+  <button type="button" class="og-skip" onclick="document.body.classList.add('allow-land')">Continue in landscape</button>
+</div>
 
 <script>
 'use strict';
@@ -14131,14 +14144,47 @@ try{
     document.addEventListener('touchmove',e=>{
       if(e.touches&&e.touches.length>1&&!(e.target&&e.target.closest&&e.target.closest('#anim-stage')))e.preventDefault();
     },{passive:false});
+    const lockPortrait=()=>{
+      try{
+        if(typeof screen!=='undefined'&&screen.orientation&&typeof screen.orientation.lock==='function'){
+          const p=screen.orientation.lock('portrait-primary');
+          if(p&&typeof p.catch==='function')p.catch(()=>{try{const p2=screen.orientation.lock('portrait');if(p2&&typeof p2.catch==='function')p2.catch(()=>{})}catch(e){}});
+        }
+      }catch(e){}
+    };
+    lockPortrait();
+    if(typeof window!=='undefined'&&window.addEventListener){
+      window.addEventListener('pointerdown',lockPortrait,{once:true,passive:true});
+      const resetLand=()=>{if(window.innerHeight>window.innerWidth&&document.body&&document.body.classList)document.body.classList.remove('allow-land')};
+      window.addEventListener('orientationchange',resetLand,{passive:true});
+      window.addEventListener('resize',resetLand,{passive:true});
+    }
   }
 }catch(e){}
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-23a';
+const APP_BUILD='2026-12-23b';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-23b",
+    "date": "2026-12-23",
+    "title": "Portrait Orientation Lock",
+    "summary": "Keeps FORGE upright in portrait mode on installed PWAs and adds a phone-only rotate-back prompt when rotated to landscape on iOS Safari and iOS Home-Screen apps.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Locks portrait orientation where supported",
+        "detail": "Sets portrait-primary in the web manifest and requests Screen Orientation Lock on load and first tap, so Android PWAs stay locked vertically."
+      },
+      {
+        "tag": "NEW",
+        "title": "iOS landscape guard overlay",
+        "detail": "Because iOS Safari ignores web orientation locks, rotating a phone sideways shows a clean Portrait Mode prompt with an optional Continue in landscape override that resets when rotated back upright."
+      }
+    ]
+  },
   {
     "build": "2026-12-23a",
     "date": "2026-12-23",

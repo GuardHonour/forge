@@ -3,6 +3,7 @@
   "short_name": "FORGE",
   "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#0a0b0d",
   "theme_color": "#0a0b0d",
   "icons": [

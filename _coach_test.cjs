@@ -1576,6 +1576,11 @@ let man = null;
 try { man = JSON.parse(fs.readFileSync('manifest.json', 'utf8')); } catch (e) { man = null; }
 ok(!!man, 'manifest.json parses as JSON');
 if (man) {
+  ok(man.orientation === 'portrait-primary', 'manifest.json locks orientation to portrait-primary');
+  ok(src.includes("screen.orientation.lock('portrait-primary')")
+    && src.includes('id="orient-guard"')
+    && src.includes('@media (orientation:landscape) and (max-height:500px) and (pointer:coarse)'),
+    'index.html requests portrait-primary orientation lock and includes phone-only #orient-guard');
   ok(!!(man.name || man.short_name), 'it declares a name');
   ok(!!man.short_name && man.short_name.length <= 12, 'short_name fits under a home-screen icon, got ' + JSON.stringify(man.short_name));
   ok(!!man.start_url, 'it declares a start_url');
@@ -3736,8 +3741,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-23a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-23a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-23b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-23b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
