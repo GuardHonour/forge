@@ -6204,12 +6204,31 @@ function showLocalRestNotif(label){
     __swReg.showNotification('Rest over · next set',{body,icon:'./icon-192.png',badge:'./favicon-96.png',tag:'forge-rest',renotify:true,vibrate:[120,60,120],data:{url:'./index.html'}}).catch(()=>{});
   }
 }
-function restStart(sec,label){
+function restStart(sec,label,meta){
   __lastPip=null;
   T.total=Math.max(5,sec);T.end=Date.now()+T.total*1000;T.label=label||'REST';
+  T.exId=(meta&&meta.exId)||null;
+  T.setIdx=(meta&&typeof meta.setIdx==='number')?meta.setIdx:null;
+  T.ss=(meta&&meta.ss)||null;
   if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}
   scheduleRestPush(T.total,T.label);
   if(T.int)clearInterval(T.int);T.int=setInterval(tickT,250);tickT(true);
+}
+function applyNudgeRest(en,k){
+  const nd=en&&en._nudge;
+  if(!nd||nd.setIndex!==k||typeof nd.suggestedRest!=='number'||!isFinite(nd.suggestedRest)||nd.suggestedRest<=0)return null;
+  if(!T.end)return null;
+  const sameSet=(T.setIdx===k)&&((T.exId&&T.exId===en.id)||(en.ss&&T.ss===en.ss));
+  if(!sameSet)return null;
+  const nextTotal=Math.max(5,Math.round(nd.suggestedRest));
+  if(nextTotal>=T.total)return null;
+  const startedAt=T.end-T.total*1000;
+  T.total=nextTotal;
+  T.end=Math.max(Date.now()+1000,startedAt+nextTotal*1000);
+  if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}
+  if(restAlertsOn())scheduleRestPush(Math.max(1,Math.round((T.end-Date.now())/1000)),T.label);
+  tickT(false);
+  return nextTotal;
 }
 function resumeRest(){
   if(!sess||!sess.rest||typeof sess.rest.end!=='number')return false;
@@ -6247,7 +6266,7 @@ function tickT(first){
 }
 function restStop(done){
   if(T.int){clearInterval(T.int);T.int=null}
-  T.end=null;T.left=0;__lastPip=null;
+  T.end=null;T.left=0;__lastPip=null;T.exId=null;T.setIdx=null;T.ss=null;
   if(sess&&sess.rest){delete sess.rest;saveSess()}
   const p=$('#pill');if(p&&p.classList)p.classList.remove('on');
   if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.remove('resting');
@@ -11559,6 +11578,10 @@ const PTCoach = (function () {
       };
     }
 
+    var baseRest = (en._cfg && en._cfg.rest) || d.rest || 90;
+    var shortRest = baseRest > 30 ? Math.max(30, Math.min(baseRest - 15, Math.round((baseRest * 0.75) / 15) * 15)) : baseRest;
+    var canShortenRest = shortRest < baseRest;
+
     var crushedMax = (st.r > d.max) || (st.r >= d.max && rir !== null && rir >= wantRir + 2);
     if (crushedMax && hasMore) {
       if (isTbTop) {
@@ -11581,10 +11604,13 @@ const PTCoach = (function () {
         title: 'Crushed top reps on Set ' + (k + 1),
         message: canBump
           ? 'You beat the ' + d.max + '-' + ctx.repWord(ex) + ' ceiling cleanly — bump Set ' + nextNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' or push closer to ' + wantRir + ' RIR.'
-          : 'Cleanly past ' + d.max + ' ' + ctx.repWord(ex) + ' — tighten rest and push Set ' + nextNum + ' closer to ' + wantRir + ' RIR.',
+          : (canShortenRest
+              ? 'Cleanly past ' + d.max + ' ' + ctx.repWord(ex) + ' — rest shortened to ' + shortRest + 's so Set ' + nextNum + ' pushes closer to ' + wantRir + ' RIR.'
+              : 'Cleanly past ' + d.max + ' ' + ctx.repWord(ex) + ' — push Set ' + nextNum + ' closer to ' + wantRir + ' RIR.'),
         setIndex: k,
         suggestedW: canBump ? nextStepW : st.w,
-        suggestedR: canBump ? d.min : Math.max(d.max, st.r)
+        suggestedR: canBump ? d.min : Math.max(d.max, st.r),
+        suggestedRest: (!canBump && canShortenRest) ? shortRest : null
       };
     }
 
@@ -11631,14 +11657,20 @@ const PTCoach = (function () {
           suggestedKind: 'back'
         };
       }
+      var canBumpHigh = nextStepW > st.w + 1e-9;
       return {
         kind: 'reserve_high',
         tone: 'push',
         title: 'Plenty left in the tank',
-        message: rir + ' RIR leaves room to push — add ' + ctx.fw(inc) + ' ' + ctx.wl() + ' on Set ' + nextNum + ' (' + ctx.loadLbl(ex, nextStepW) + ') or drive deeper toward ' + wantRir + ' RIR.',
+        message: canBumpHigh
+          ? (rir + ' RIR leaves room to push — add ' + ctx.fw(inc) + ' ' + ctx.wl() + ' on Set ' + nextNum + ' (' + ctx.loadLbl(ex, nextStepW) + ') or drive deeper toward ' + wantRir + ' RIR.')
+          : (canShortenRest
+              ? (rir + ' RIR leaves room to push — rest shortened to ' + shortRest + 's so Set ' + nextNum + ' drives deeper toward ' + wantRir + ' RIR.')
+              : (rir + ' RIR leaves room to push — drive Set ' + nextNum + ' deeper toward ' + wantRir + ' RIR.')),
         setIndex: k,
         suggestedW: nextStepW,
-        suggestedR: d.max
+        suggestedR: d.max,
+        suggestedRest: (!canBumpHigh && canShortenRest) ? shortRest : null
       };
     }
 
@@ -12399,18 +12431,22 @@ const G={
         if(!isNewPr&&!adjusted)toast('Superset '+en.ss+' · next: '+EXBY[nextP.e.id].n);
         rerender();
       }else{
-        const restSec=Math.max.apply(null,partners.map(p=>(EXBY[p.e.id]&&EXBY[p.e.id].def&&EXBY[p.e.id].def.rest)||90));
+        let restSec=Math.max.apply(null,partners.map(p=>(p.e._cfg&&p.e._cfg.rest)||(EXBY[p.e.id]&&EXBY[p.e.id].def&&EXBY[p.e.id].def.rest)||90));
+        if(en._nudge&&en._nudge.setIndex===k&&typeof en._nudge.suggestedRest==='number'&&en._nudge.suggestedRest>0&&en._nudge.suggestedRest<restSec){
+          restSec=en._nudge.suggestedRest;
+        }
         const firstWithWork=partners.find(p=>p.e.sets.some(s2=>!s2.done&&countsVol(s2)));
         if(firstWithWork&&firstWithWork.j!==i){ui.lastCard=firstWithWork.j;ui.cardFold=ui.cardFold||{};ui.cardFold[firstWithWork.j]='open';ssSwitched=true}
-        restStart(restSec,'SUPERSET '+en.ss);
+        restStart(restSec,'SUPERSET '+en.ss,{exId:en.id,setIdx:k,ss:en.ss});
         if(ssSwitched)rerender();
       }
     }else{
       const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
       if(isWarm(st)){
-        restStart(warmupRestSec(en,k,dd.rest),'WARM-UP · '+ex.n.toUpperCase());
+        restStart(warmupRestSec(en,k,dd.rest),'WARM-UP · '+ex.n.toUpperCase(),{exId:en.id,setIdx:k});
       }else{
-        restStart(dd.rest,ex.n.toUpperCase());
+        const restTarget=(en._nudge&&en._nudge.setIndex===k&&typeof en._nudge.suggestedRest==='number'&&en._nudge.suggestedRest>0&&en._nudge.suggestedRest<dd.rest)?en._nudge.suggestedRest:dd.rest;
+        restStart(restTarget,ex.n.toUpperCase(),{exId:en.id,setIdx:k});
       }
     }
     if(!ssSwitched){
@@ -12648,12 +12684,14 @@ const G={
     ui.lastCard=i;
     hideRirPop(true);
     let rirNudgeChanged=false;
+    let autoRest=null;
     if(countsVol(st)&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
       const prevN=en._nudge?JSON.stringify(en._nudge):'';
       const hasMore=en.sets.some((s2,j)=>j>k&&!s2.done&&countsVol(s2));
       const nd=PTCoach.midSessionNudge(en,st,k,EXBY[en.id]);
       if(nd&&!nd.quiet&&(hasMore||nd.action==='add_drop'))en._nudge=nd;else delete en._nudge;
       rirNudgeChanged=(en._nudge?JSON.stringify(en._nudge):'')!==prevN;
+      autoRest=applyNudgeRest(en,k);
     }
     const row=(typeof document!=='undefined'&&document.querySelector)?document.querySelector('[data-row="'+i+'-'+k+'"]'):null;
     const btn=(typeof document!=='undefined'&&document.querySelector)
@@ -12667,7 +12705,7 @@ const G={
     }else{
       rerender();
     }
-    toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')');
+    toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')'+(autoRest?' · Rest shortened to '+autoRest+'s':''));
   },
   hideRirPop,
   setSetRir(i,k,v){
@@ -12677,14 +12715,16 @@ const G={
     st.rir=v;
     /* an exercise-level value would now be a second, contradictory record */
     delete en.rir;
+    let autoRest=null;
     if(countsVol(st)&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
       const hasMore=en.sets.some((s2,j)=>j>k&&!s2.done&&countsVol(s2));
       const nd=PTCoach.midSessionNudge(en,st,k,EXBY[en.id]);
       if(nd&&!nd.quiet&&(hasMore||nd.action==='add_drop'))en._nudge=nd;else delete en._nudge;
+      autoRest=applyNudgeRest(en,k);
     }
     ui.lastCard=i;
     closeModal();rerender();
-    toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')');
+    toast('Set '+(k+1)+' · '+m.name+' ('+m.cue+')'+(autoRest?' · Rest shortened to '+autoRest+'s':''));
   },
   /* one reading for every set — the fast path when they really were all the same */
   rirAllMenu(i){
@@ -14175,9 +14215,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-28a';
+const APP_BUILD='2026-12-28b';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-28b",
+    "date": "2026-12-28",
+    "title": "Auto-Shortened Coach Rest Timer",
+    "summary": "Automatically tightens the active rest timer whenever the Coach recommends shorter rest after an easy or rep-beating set.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Rest timer adjusts automatically on coach rest cues",
+        "detail": "When you beat the rep ceiling or log high RIR and the Coach recommends tightening rest instead of bumping load, the rest timer now starts or updates to the shorter target automatically (preserving elapsed rest time)."
+      }
+    ]
+  },
   {
     "build": "2026-12-28a",
     "date": "2026-12-28",

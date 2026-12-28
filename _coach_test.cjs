@@ -3681,6 +3681,39 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     api.G.dismissNudge(0);
     ok(!cfgPt._nudge, 'G.dismissNudge clears nudge cleanly');
 
+    /* 7b. Coach rest-shortening nudge automatically adjusts rest timer (on checkSet and on RIR log) */
+    const sRest = api.sessRef();
+    const lrIdx = sRest.entries.length;
+    sRest.entries.push({
+      id: 'wrist-curl',
+      sets: [
+        { w: 10, r: 22, done: false },
+        { w: 10, r: 20, done: false },
+        { w: 10, r: 20, done: false }
+      ]
+    });
+    api.restStop(false);
+    api.G.checkSet(lrIdx, 0);
+    const lrDefRest = api.EXBY['wrist-curl'].def.rest; /* 60s -> 45s */
+    ok(sRest.entries[lrIdx]._nudge && sRest.entries[lrIdx]._nudge.suggestedRest === 45 && api.T.total === 45 && api.T.total < lrDefRest,
+      'checkSet starts rest timer automatically at shortened coach rest (45s < ' + lrDefRest + 's) when load cannot bump');
+    api.restStop(false);
+    /* Set 2 hits top rep exactly (20), full 60s rest starts; 5s later user logs Easy (5 RIR) -> running timer auto-shortens to 45s preserving elapsed 5s */
+    api.G.checkSet(lrIdx, 1);
+    const tEndBeforeRir = api.T.end;
+    ok(api.T.total === lrDefRest, 'hitting rep ceiling before RIR starts standard full rest (' + lrDefRest + 's)');
+    advance(5000);
+    api.G.setSetRirQuick(lrIdx, 1, 5);
+    ok(api.T.total === 45 && api.T.end === tEndBeforeRir - 15000,
+      'logging high RIR automatically shortens running rest timer to 45s while preserving elapsed time');
+    /* Editing RIR on an older set must not disturb the timer running for Set 2 */
+    const tEndAfterRir = api.T.end;
+    api.G.setSetRir(lrIdx, 0, 5);
+    ok(api.T.end === tEndAfterRir && api.T.total === 45,
+      'editing RIR on an earlier set does not alter the active rest timer for a newer set');
+    sRest.entries.pop();
+    api.restStop(false);
+
     /* 8. Finish poster & History grade badges + PNG export */
     advance(1000);
     api.G.finishFlow();
@@ -3749,8 +3782,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-28a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-28a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-28b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-28b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
