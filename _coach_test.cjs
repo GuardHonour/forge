@@ -2902,6 +2902,14 @@ sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & f
     const wantSSRest = Math.max(api.EXBY[sLive.entries[0].id].def.rest, api.EXBY[sLive.entries[1].id].def.rest);
     ok(api.T.end !== null && api.T.label === 'SUPERSET A' && api.T.total === wantSSRest,
       'completing partner round fires combined rest timer ("SUPERSET A", ' + wantSSRest + 's)');
+    const ssDomAfterPartner = (els['main'] && els['main'].innerHTML) || '';
+    ok(ssDomAfterPartner.includes('class="setrow ss-subrow done" data-row="1-0"')
+      && ssDomAfterPartner.includes('class="chk on" data-i="1" data-k="0"')
+      && ssDomAfterPartner.includes('SS1 ✓'),
+      'completing second superset lift immediately rerenders its checkbox checked, row done, and SS1 ✓');
+    const savedSsSess = JSON.parse(store['forge.v1_sess'] || '{}');
+    ok(savedSsSess.entries && savedSsSess.entries[1] && savedSsSess.entries[1].sets[0].done === true,
+      'completing second superset lift persists done state to localStorage');
     api.restStop(false);
 
     api.G.toggleSuperset(0);
@@ -3741,8 +3749,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-23b' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-23b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-28a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-28a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

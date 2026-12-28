@@ -6736,6 +6736,16 @@ function patchSetUI(i,k,opts){
     if(row.classList)row.classList.toggle('done',!!st.done);
     const chk=row.querySelector('.chk');
     if(chk&&chk.classList){chk.classList.toggle('on',!!st.done);if(st.done)FX.chk(chk)}
+    const ssRound=row.closest?row.closest('.ss-round'):null;
+    if(ssRound){
+      const rtag=ssRound.querySelector('.ss-rtag');
+      if(rtag){
+        const rows=ssRound.querySelectorAll('.ss-subrow');
+        const allRowDone=rows.length>0&&Array.prototype.every.call(rows,rEl=>rEl.classList&&rEl.classList.contains('done'));
+        const base=String(rtag.textContent||'').replace(/\s*✓$/,'');
+        rtag.textContent=base+(allRowDone?' ✓':'');
+      }
+    }
     const rirBtn=(typeof document!=='undefined'&&document.querySelector)
       ?(document.querySelector('[data-rir-btn="'+i+'-'+k+'"]')||(row.querySelector?row.querySelector('.rir-inrow'):null))
       :null;
@@ -12393,6 +12403,7 @@ const G={
         const firstWithWork=partners.find(p=>p.e.sets.some(s2=>!s2.done&&countsVol(s2)));
         if(firstWithWork&&firstWithWork.j!==i){ui.lastCard=firstWithWork.j;ui.cardFold=ui.cardFold||{};ui.cardFold[firstWithWork.j]='open';ssSwitched=true}
         restStart(restSec,'SUPERSET '+en.ss);
+        if(ssSwitched)rerender();
       }
     }else{
       const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
@@ -14164,9 +14175,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-23b';
+const APP_BUILD='2026-12-28a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-28a",
+    "date": "2026-12-28",
+    "title": "Superset Checkbox Fix",
+    "summary": "Fixes superset round completion so completing the second exercise immediately checks its box, marks the round done, and saves session progress.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Superset partner completion checkbox now updates immediately",
+        "detail": "Finishing the second lift in a superset round switched focus back to the first lift for the next round without rerendering, leaving the checkbox visually unchecked until a later refresh."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Round completion badge stays in sync on toggle",
+        "detail": "Toggling a superset set checkbox now keeps the round checkmark badge (SS1 ✓) in sync without requiring a full reload."
+      }
+    ]
+  },
   {
     "build": "2026-12-23b",
     "date": "2026-12-23",
