@@ -6212,6 +6212,7 @@ function restStart(sec,label,meta){
   __lastPip=null;
   T.total=Math.max(5,sec);T.end=Date.now()+T.total*1000;T.label=label||'REST';
   T.exId=(meta&&meta.exId)||null;
+  T.entryIdx=(meta&&typeof meta.entryIdx==='number')?meta.entryIdx:null;
   T.setIdx=(meta&&typeof meta.setIdx==='number')?meta.setIdx:null;
   T.ss=(meta&&meta.ss)||null;
   if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}
@@ -6270,7 +6271,7 @@ function tickT(first){
 }
 function restStop(done){
   if(T.int){clearInterval(T.int);T.int=null}
-  T.end=null;T.left=0;__lastPip=null;T.exId=null;T.setIdx=null;T.ss=null;
+  T.end=null;T.left=0;__lastPip=null;T.exId=null;T.entryIdx=null;T.setIdx=null;T.ss=null;
   if(sess&&sess.rest){delete sess.rest;saveSess()}
   const p=$('#pill');if(p&&p.classList)p.classList.remove('on');
   if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.remove('resting');
@@ -11693,8 +11694,48 @@ const PTCoach = (function () {
       };
     }
 
+    var earlyRest = (st._earlyRest && typeof st._earlyRest === 'object')
+      ? st._earlyRest
+      : ((en._restSkip && en._restSkip.afterSet === k) ? en._restSkip : null);
+    var earlyCount = Number(en._earlyCount) || (earlyRest ? 1 : 0);
+    var inDeload = !!((ctx.sess && ctx.sess.deload) || (typeof sess !== 'undefined' && sess && sess.deload));
+    if (earlyRest && !inDeload && st.r >= d.min && (rir === null || rir >= wantRir) && hasMore) {
+      var canBumpFast = nextStepW > st.w + 1e-9;
+      var skippedRest = earlyRest.skipped !== false;
+      var autoShortFast = (!canBumpFast || earlyCount >= 2) && canShortenRest;
+      var restNote = autoShortFast ? (' Rest shortened to ' + shortRest + 's.') : '';
+      if (isTbTop) {
+        return {
+          kind: 'fast_recovery',
+          tone: 'push',
+          quiet: tbAlreadyBack,
+          title: 'Fast recovery · push back-offs',
+          message: (skippedRest ? ('Skipped rest with ' + earlyRest.left + 's left') : ('Started early after ' + earlyRest.used + 's rest')) + ' — keep Set ' + nextNum + ' crisp at ' + ctx.loadLbl(ex, tbBackW) + ' (-12%) and drive closer to ' + wantRir + ' RIR.' + restNote,
+          setIndex: k,
+          suggestedW: tbBackW,
+          suggestedR: tbBackR,
+          suggestedKind: 'back',
+          suggestedRest: autoShortFast ? shortRest : null
+        };
+      }
+      var targetFastR = canBumpFast ? d.min : Math.min(d.max + 4, Math.max(d.max + 1, st.r + 2));
+      return {
+        kind: 'fast_recovery',
+        tone: 'push',
+        title: canBumpFast ? ('Fast recovery · push Set ' + nextNum) : ('Fast recovery · raise intensity'),
+        message: canBumpFast
+          ? ((skippedRest ? ('Skipped rest with ' + earlyRest.left + 's left') : ('Started early after ' + earlyRest.used + 's rest')) + ' and handled ' + ctx.loadLbl(ex, st.w) + ' cleanly — bump Set ' + nextNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' to keep effort near ' + wantRir + ' RIR.' + restNote)
+          : ((skippedRest ? ('Skipped rest with ' + earlyRest.left + 's left') : ('Started early after ' + earlyRest.used + 's rest')) + ' — push Set ' + nextNum + ' to ' + targetFastR + ' ' + ctx.repWord(ex) + ' (or slow the lowering to 3s) to raise intensity.' + restNote),
+        setIndex: k,
+        suggestedW: canBumpFast ? nextStepW : st.w,
+        suggestedR: targetFastR,
+        suggestedRest: autoShortFast ? shortRest : null
+      };
+    }
+
     var pfCap = ctx.prof();
-    if (!hasMore && pfCap.goal === 'hypertrophy' && isSafeIntensityEx(ex) && rir !== null && rir >= 2 && !(en.sets || []).some(function (x) { return x.k === 'drop'; })) {
+    var fastFinishOk = !!(earlyRest && !inDeload && st.r >= d.min && (rir === null || rir >= 2));
+    if (!hasMore && pfCap.goal === 'hypertrophy' && isSafeIntensityEx(ex) && ((rir !== null && rir >= 2) || fastFinishOk) && !(en.sets || []).some(function (x) { return x.k === 'drop'; })) {
       var capNow = evaluateCapacity(ctx);
       if (capNow.state === 'push' && !bwf && st.w >= inc * 2) {
         var dropFinW = Math.max(inc, ctx.snapW(st.w * 0.72, d.inc));
@@ -11704,7 +11745,9 @@ const PTCoach = (function () {
             tone: 'push',
             action: 'add_drop',
             title: 'Optional drop set finisher',
-            message: rir + ' RIR with steady recovery — tap Apply to add a quick ' + ctx.loadLbl(ex, dropFinW) + ' × ' + d.max + ' drop set.',
+            message: (fastFinishOk && rir === null)
+              ? ('Finished strong on short rest — tap Apply to add a quick ' + ctx.loadLbl(ex, dropFinW) + ' × ' + d.max + ' drop set finisher.')
+              : (rir + ' RIR with steady recovery — tap Apply to add a quick ' + ctx.loadLbl(ex, dropFinW) + ' × ' + d.max + ' drop set.'),
             setIndex: k,
             suggestedW: dropFinW,
             suggestedR: d.max
@@ -12381,7 +12424,7 @@ const G={
       const prevNudgeJson=en._nudge?JSON.stringify(en._nudge):'';
       const prevAdjJson=en.adj?JSON.stringify(en.adj):'';
       if(en._nudge&&en._nudge.setIndex>=k)delete en._nudge;
-      st.done=false;delete st.ts;delete st.rir;delete en.rir;ui.lastCard=i;
+      st.done=false;delete st.ts;delete st.rir;delete st._earlyRest;delete en.rir;ui.lastCard=i;
       if(en.adj&&en.adj.at>=k){
         recomputeAdj(en,ex);
         const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
@@ -12417,6 +12460,24 @@ const G={
     if(st.r<=0){toast('Log some reps');return}
     st.done=true;st.ts=Date.now();
     ui.lastCard=i;
+    /* Detect starting a working set early (either after tapping SKIP with plenty of
+       rest left, or completing the next set while this lift's rest timer still has
+       significant time remaining and at least 5s have elapsed). */
+    if(countsVol(st)&&!isWarm(st)&&!(sess&&sess.deload)){
+      if(en._restSkip&&typeof en._restSkip.afterSet==='number'&&en._restSkip.afterSet<k){
+        st._earlyRest={used:en._restSkip.used,left:en._restSkip.left,total:en._restSkip.total,skipped:true};
+        delete en._restSkip;
+      }else if(T.end&&!String(T.label||'').startsWith('WARM-UP')&&typeof T.setIdx==='number'&&T.setIdx<k&&((T.exId&&T.exId===en.id)||(en.ss&&T.ss===en.ss))){
+        const startedAt=T.end-T.total*1000;
+        const elapsedSec=Math.round((Date.now()-startedAt)/1000);
+        const leftSec=Math.round((T.end-Date.now())/1000);
+        const minLeft=Math.max(15,Math.round(T.total*0.30));
+        if(elapsedSec>=5&&leftSec>=minLeft){
+          st._earlyRest={used:elapsedSec,left:leftSec,total:T.total,skipped:false};
+          en._earlyCount=(en._earlyCount||0)+1;
+        }
+      }
+    }
     /* a set that missed its rep floor eases the remaining sets of this exercise —
        stated on the card and in a toast, never a silent rewrite of the log */
     const adjusted=adjustAfterSet(en,ex,st,k);
@@ -12456,16 +12517,16 @@ const G={
         }
         const firstWithWork=partners.find(p=>p.e.sets.some(s2=>!s2.done&&countsVol(s2)));
         if(firstWithWork&&firstWithWork.j!==i){ui.lastCard=firstWithWork.j;ui.cardFold=ui.cardFold||{};ui.cardFold[firstWithWork.j]='open';ssSwitched=true}
-        restStart(restSec,'SUPERSET '+en.ss,{exId:en.id,setIdx:k,ss:en.ss});
+        restStart(restSec,'SUPERSET '+en.ss,{exId:en.id,entryIdx:i,setIdx:k,ss:en.ss});
         if(ssSwitched)rerender();
       }
     }else{
       const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
       if(isWarm(st)){
-        restStart(warmupRestSec(en,k,dd.rest),'WARM-UP · '+ex.n.toUpperCase(),{exId:en.id,setIdx:k});
+        restStart(warmupRestSec(en,k,dd.rest),'WARM-UP · '+ex.n.toUpperCase(),{exId:en.id,entryIdx:i,setIdx:k});
       }else{
         const restTarget=(en._nudge&&en._nudge.setIndex===k&&typeof en._nudge.suggestedRest==='number'&&en._nudge.suggestedRest>0&&en._nudge.suggestedRest<dd.rest)?en._nudge.suggestedRest:dd.rest;
-        restStart(restTarget,ex.n.toUpperCase(),{exId:en.id,setIdx:k});
+        restStart(restTarget,ex.n.toUpperCase(),{exId:en.id,entryIdx:i,setIdx:k});
       }
     }
     if(!ssSwitched){
@@ -12648,7 +12709,43 @@ const G={
     return false;
   },
   restAdj(n){if(!T.end)return;unlockAudio();T.end=Math.max(Date.now()+1000,T.end+n*1000);T.total=Math.max(1,Math.round((T.end-Date.now())/1000));if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}if(restAlertsOn())scheduleRestPush(T.total,T.label);tickT(false)},
-  restSkip(){restStop(false)},
+  restSkip(){
+    let skipEn=null,skipIdx=-1,skipSetIdx=null,leftSec=0,totalSec=0;
+    if(sess&&!sess.deload&&T.end&&!String(T.label||'').startsWith('WARM-UP')){
+      totalSec=T.total||0;
+      leftSec=Math.round((T.end-Date.now())/1000);
+      const minLeft=Math.max(15,Math.round(totalSec*0.30));
+      if(leftSec>=minLeft&&typeof T.setIdx==='number'){
+        if(typeof T.entryIdx==='number'&&sess.entries[T.entryIdx]){
+          skipIdx=T.entryIdx;
+        }else{
+          skipIdx=sess.entries.findIndex(e2=>(T.exId&&e2.id===T.exId)||(T.ss&&e2.ss===T.ss));
+        }
+        if(skipIdx>=0){
+          skipEn=sess.entries[skipIdx];
+          skipSetIdx=T.setIdx;
+        }
+      }
+    }
+    restStop(false);
+    if(skipEn&&skipEn.sets&&skipEn.sets[skipSetIdx]&&countsVol(skipEn.sets[skipSetIdx])){
+      skipEn._restSkip={afterSet:skipSetIdx,total:totalSec,left:leftSec,used:Math.max(0,totalSec-leftSec),at:Date.now()};
+      skipEn._earlyCount=(skipEn._earlyCount||0)+1;
+      const prevSt=skipEn.sets[skipSetIdx];
+      const hasMore=skipEn.sets.some((s2,j)=>j>skipSetIdx&&!s2.done&&countsVol(s2));
+      const existingStrong=skipEn._nudge&&['beat_max','reserve_high','missed_floor','early_failure'].includes(skipEn._nudge.kind);
+      if(hasMore&&!existingStrong&&typeof PTCoach!=='undefined'&&PTCoach.midSessionNudge){
+        const nd=PTCoach.midSessionNudge(skipEn,prevSt,skipSetIdx,EXBY[skipEn.id]);
+        if(nd&&!nd.quiet){
+          skipEn._nudge=nd;
+          rerender();
+          if(nd.kind==='fast_recovery')toast('<b>Fast recovery</b> · Coach suggested raising intensity for your next set');
+          return;
+        }
+      }
+      saveSess();
+    }
+  },
   /* ---- effort (RIR) ----
      Effort is logged on the SET. "5 reps in reserve on set 1, 2 on set 2, none on
      set 3" is a normal session and the log has to be able to say it, so a reading
@@ -14250,9 +14347,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-29a';
+const APP_BUILD='2026-12-29b';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-29b",
+    "date": "2026-12-29",
+    "title": "Intuitive Fast-Recovery Coaching",
+    "summary": "Detects when you skip rest or start working sets early and adapts your remaining sets to raise intensity safely.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Early rest-skip intensity nudges",
+        "detail": "Tapping SKIP with 30%+ (at least 15s) left on a working rest timer — or completing the next set well ahead of the clock — now prompts the Coach to suggest bumping load, adding reps, or adding a drop-set finisher when you are handling the weight cleanly."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Adaptive rest tightening on repeated fast recovery",
+        "detail": "When you repeatedly start sets early without losing reps (or cannot step up load within the 10% cap), the Coach automatically shortens your remaining rest timer to match your pace, while still standing down on deloads, warm-ups, missed reps, or 0-RIR sets."
+      }
+    ]
+  },
   {
     "build": "2026-12-29a",
     "date": "2026-12-29",

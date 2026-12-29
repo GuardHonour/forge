@@ -3748,6 +3748,42 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     sRest.entries.pop();
     api.restStop(false);
 
+    /* 7d. Intuitive fast-recovery coaching (restSkip + early set start + guardrails) */
+    const frIdx = sRest.entries.length;
+    sRest.entries.push({
+      id: 'bench',
+      sets: [
+        { w: 80, r: 7, done: false },
+        { w: 80, r: 7, done: false },
+        { w: 80, r: 7, done: false }
+      ]
+    });
+    api.restStop(false);
+    api.G.checkSet(frIdx, 0); /* 180s rest starts; 7 reps is inside 5-8 range so no beat_max */
+    advance(30000); /* only 30s rested, 150s left (>= 30% & >= 15s) */
+    api.G.restSkip();
+    const frEn = sRest.entries[frIdx];
+    ok(frEn._nudge && frEn._nudge.kind === 'fast_recovery' && frEn._nudge.suggestedW === 82.5,
+      'tapping SKIP with 150s left surfaces fast_recovery nudge recommending load bump (82.5 kg)');
+    /* Completing Set 2 early while Set 1 was skipped consumes _restSkip and auto-shortens rest on 2nd fast recovery */
+    api.G.checkSet(frIdx, 1); /* starts 180s rest; consumes _restSkip -> st._earlyRest */
+    ok(frEn.sets[1]._earlyRest && frEn.sets[1]._earlyRest.skipped === true && frEn._nudge && frEn._nudge.kind === 'fast_recovery',
+      'completing Set 2 after restSkip preserves fast_recovery nudge for Set 3');
+    /* Completing Set 3 early while timer still has 120s left (60s elapsed >= 5s) records _earlyRest without tapping SKIP */
+    advance(60000);
+    frEn.sets.push({ w: 80, r: 7, done: false }); /* add Set 4 so hasMore=true */
+    api.G.checkSet(frIdx, 2);
+    ok(frEn.sets[2]._earlyRest && frEn.sets[2]._earlyRest.skipped === false && api.T.total === 135,
+      'completing Set 3 well ahead of rest clock (60s/180s) triggers repeated fast_recovery and auto-shortens rest to 135s');
+    /* Guardrail: skipping rest with <15s left does NOT trigger fast_recovery */
+    delete frEn._nudge;
+    delete frEn._restSkip;
+    advance(125000); /* 10s left < 15s */
+    api.G.restSkip();
+    ok(!frEn._nudge && !frEn._restSkip, 'tapping SKIP with <15s remaining does not false-trigger fast_recovery');
+    sRest.entries.pop();
+    api.restStop(false);
+
     /* 8. Finish poster & History grade badges + PNG export */
     advance(1000);
     api.G.finishFlow();
@@ -3816,8 +3852,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-29a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-29a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-29b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-29b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
