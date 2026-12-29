@@ -3714,6 +3714,40 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     sRest.entries.pop();
     api.restStop(false);
 
+    /* 7c. Consecutive double progression (RDL 90x10 -> 92.5x10 -> 95) & applyNudge syncing en.adj */
+    const savedHist7c = api.__S().hist.slice();
+    api.__S().hist = [
+      { id: 'rdl-1', date: '2026-09-23', name: 'Lower A', entries: [{ id: 'rdl', sets: [{ w: 90, r: 10, done: true }, { w: 90, r: 10, done: true }, { w: 90, r: 10, done: true }] }] },
+      { id: 'rdl-2', date: '2026-12-15', name: 'Lower A', entries: [{ id: 'rdl', sets: [{ w: 92.5, r: 10, rir: 2, done: true }, { w: 92.5, r: 10, rir: 2, done: true }, { w: 92.5, r: 10, rir: 2, done: true }] }] }
+    ];
+    const rdlNext = api.nextLoad('rdl');
+    ok(rdlNext.w === 95 && rdlNext.jump === 1 && rdlNext.note.includes('2.5'),
+      'consecutive single-step double progression (90 -> 92.5x10) steps up to 95 kg instead of damping to a hold (got ' + rdlNext.w + ')');
+    api.__S().hist = savedHist7c;
+
+    const lcIdx = sRest.entries.length;
+    sRest.entries.push({
+      id: 'legcurl',
+      _cfg: { min: 8, max: 12 },
+      sets: [
+        { w: 27.5, r: 8, done: true, rir: 0 },
+        { w: 25, r: 7, done: false },
+        { w: 25, r: 8, done: false }
+      ]
+    });
+    api.G.checkSet(lcIdx, 1); /* misses 8-rep floor by 1 -> en.adj = 7 @ 25 kg */
+    api.G.setSetRirQuick(lcIdx, 1, 0); /* 0 RIR + missed floor -> 22.5 kg back-off nudge */
+    const lcEn = sRest.entries[lcIdx];
+    ok(lcEn._nudge && lcEn._nudge.suggestedW === 22.5 && lcEn._nudge.suggestedKind === 'back',
+      'Lying Leg Curl 0 RIR + missed 8-rep floor on Set 2 surfaces 22.5 kg back-off nudge');
+    api.G.applyNudge(lcIdx);
+    const lcHtml = api.vSession();
+    ok(lcEn.sets[2].w === 22.5 && lcEn.sets[2].k === 'back' && lcEn.adj && lcEn.adj.w === 22.5 && lcEn.adj.fromNudge === true
+      && lcHtml.includes('Coach switched Set 3 to a back-off') && !lcHtml.includes('missed the 8-rep floor at 25 kg') && !lcHtml.includes('REC<br>25'),
+      'applyNudge updates en.adj so card header and REC badge match the applied 22.5 kg back-off set');
+    sRest.entries.pop();
+    api.restStop(false);
+
     /* 8. Finish poster & History grade badges + PNG export */
     advance(1000);
     api.G.finishFlow();
@@ -3782,8 +3816,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-28b' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-28b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-29a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-29a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

@@ -2658,10 +2658,15 @@ function nextLoad(exId){
     const prevEasy=prevS&&prevS.rir!==null&&(prevS.rir-want)>=2;
     if(!prevEasy){factor=1.05;note='One clear jump this time — repeat it next session before going bigger.';why='A single easy session is weak evidence; two in a row is a pattern worth acting on.'}
   }
-  /* damp a second consecutive increase */
+  const gstep=gridOf(d.inc);
+  /* damp a second consecutive multi-step jump, without erasing a normal
+     single-step double-progression increase into a false hold */
   if(factor>1&&prevS&&prevS.top&&mx>prevS.top.w+0.001){
-    const damped=mx+(mx*factor-mx)*0.6;
-    factor=damped/mx;
+    const jumpAmt=mx*(factor-1);
+    if(jumpAmt>gstep+1e-9){
+      const damped=mx+Math.max(gstep,jumpAmt*0.6);
+      factor=damped/mx;
+    }
   }
   factor=Math.max(0.90,Math.min(1.10,factor));
   /* An increase smaller than one plate step cannot be loaded, and rounding it to
@@ -2669,7 +2674,6 @@ function nextLoad(exId){
      "it cost you, smaller jump, rebuild the reps" means. So an intended increase
      under one step becomes a hold, which is the honest loadable reading of "do
      not go up much this time". */
-  const gstep=gridOf(d.inc);
   const partial=factor>1&&(factor-1)*mx<gstep-1e-9;
   /* The 10% guardrail is a promise about the LOAD, so the grid must not round
      through it: on a 5 kg step the nearest loadable weight to mx*1.10 can sit
@@ -7259,7 +7263,22 @@ function vSession(){
     const adj=en.adj;
     if(adj){
       const remAdj=(en.sets||[]).map((s,idx)=>({s,idx})).filter(x=>x.idx>adj.at&&!x.s.done&&countsVol(x.s));
-      if(remAdj.length===1){
+      if(adj.fromNudge){
+        const isBack=adj.nudgeSetKind==='back';
+        if(remAdj.length===1){
+          progLine=isBack
+            ?'Coach switched Set '+(remAdj[0].idx+1)+' to a back-off at <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.'
+            :'Coach adjusted Set '+(remAdj[0].idx+1)+' to <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.';
+        }else if(remAdj.length>=2){
+          progLine=isBack
+            ?'Coach switched remaining sets (from Set '+(remAdj[0].idx+1)+') to back-offs at <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.'
+            :'Coach adjusted remaining sets (from Set '+(remAdj[0].idx+1)+') to <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.';
+        }else{
+          progLine=isBack
+            ?'Coach switched to back-off target: <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.'
+            :'Coach adjusted target to <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b>.';
+        }
+      }else if(remAdj.length===1){
         progLine='Set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor at '+loadLbl(ex,adj.fromW)
           +' — aim for <b>'+adj.r+' reps @ '+loadLbl(ex,adj.w)+'</b> on Set '+(remAdj[0].idx+1)
           +(adj.near?'. Same load, a target you just hit.':' — one step easier.');
@@ -7311,7 +7330,7 @@ function vSession(){
     h+=(fn?'<div class="xnote xnote-form" title="Personal form note"><b>FORM CUE</b><span>'+esc(fn)+'</span></div>':'');
     h+=(pn?'<div class="xnote xnote-prev" title="Note from '+escA(dShort(pn.date))+'"><b>LAST NOTE'+(pv&&pn.date===pv.sd?'':' · '+dShort(pn.date))+'</b><span>'+esc(pn.note)+'</span></div>':'');
     h+='<div class="rxbar">'
-      +'<span class="rxpill rxtgt" title="'+(adj?'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor':'Prescribed rep range for '+esc(ex.n))+'">'
+      +'<span class="rxpill rxtgt" title="'+(adj?(adj.fromNudge?'Adjusted by Coach after set '+(adj.at+1):'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor'):'Prescribed rep range for '+esc(ex.n))+'">'
         +(adj?'<b>'+dd.s+'×'+adj.r+'</b>':'<b>'+dd.s+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
       +progStyleBtnHTML(en.id,stId,'rxpill rxstyle','')
       +(bwf
@@ -11513,7 +11532,7 @@ const PTCoach = (function () {
     if (!en || !st) return null;
     var ex = exArg || ctx.EXBY[en.id];
     if (!ex || !ex.def) return null;
-    var d = ex.def;
+    var d = en._cfg ? Object.assign({}, ex.def, en._cfg) : ex.def;
 
     if (ctx.isWarm(st)) {
       return {
@@ -11553,7 +11572,7 @@ const PTCoach = (function () {
     var tbAlreadyBack = hasMore && remWork.every(function (x) { return x.set.w <= tbBackW + 1e-6 && x.set.k === 'back'; });
 
     if (st.r < d.min) {
-      var near = (d.min - st.r) <= 1;
+      var near = (d.min - st.r) <= 1 && rir !== 0 && st.k !== 'fail';
       var easeW = near ? st.w : (bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(ctx.stepLoad(st.w, -1, ex), inc));
       var boW = near ? easeW : (bwf ? easeW : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc)));
       if (isTbTop && !near && tbBackW < boW) boW = tbBackW;
@@ -13792,6 +13811,22 @@ const G={
         changed++;
       }
     });
+    if(changed>0&&(typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')){
+      const firstRem=en.sets.find((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
+      const newW=(typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW))?nd.suggestedW:(firstRem?firstRem.w:(en.adj?en.adj.w:0));
+      const newR=(typeof nd.suggestedR==='number'&&isFinite(nd.suggestedR)&&nd.suggestedR>0)?nd.suggestedR:(firstRem?firstRem.r:(en.adj?en.adj.r:8));
+      en.adj={
+        w:newW,
+        r:newR,
+        at:nd.setIndex,
+        fromW:en.sets[nd.setIndex]?en.sets[nd.setIndex].w:newW,
+        fromR:en.adj?en.adj.fromR:(ex&&ex.def?ex.def.min:newR),
+        near:false,
+        fromNudge:true,
+        nudgeKind:nd.kind||'',
+        nudgeSetKind:nd.suggestedKind||null
+      };
+    }
     delete en._nudge;
     ui.lastCard=i;
     rerender();
@@ -14215,9 +14250,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-28b';
+const APP_BUILD='2026-12-29a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-29a",
+    "date": "2026-12-29",
+    "title": "Double Progression & Back-Off Sync Fix",
+    "summary": "Fixes double progression stalling on consecutive weight increases and keeps the exercise card header in sync after applying a Coach back-off recommendation.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "Consecutive double-progression increases now step up cleanly",
+        "detail": "Consecutive-increase damping previously multiplied a normal single-step jump by 0.6, dropping it below one plate step and flooring it back to the same load while the Coach note still said to add weight. Damping now only trims multi-step jumps and never erases a standard single-step progression."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Applying a Coach back-off updates the card header and REC badge",
+        "detail": "Tapping Apply on a Coach nudge (such as a back-off set after 0 RIR) now updates the card's NOW weight pill, summary banner, and row REC indicator instead of leaving the older missed-floor message on screen."
+      }
+    ]
+  },
   {
     "build": "2026-12-28b",
     "date": "2026-12-28",
