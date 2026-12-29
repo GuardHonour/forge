@@ -3797,6 +3797,39 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     advance(1000);
     api.G.discard();
 
+    /* 8b. Volume-aware cross-split workout recommender (recommendWorkout + Train/Coach card) */
+    const savedHist7e = api.__S().hist.slice();
+    const savedSplit7e = api.__S().split;
+    api.__S().split = 'ul4';
+    api.__S().hist = [];
+    const recEmpty = api.PTCoach.recommendWorkout();
+    ok(recEmpty && recEmpty.mode === 'scheduled' && recEmpty.rid === 'upper-a',
+      'recommendWorkout stays on scheduled split day when no sessions logged in last 7 days');
+    const yest = api.addDays(api.todayISO(), -1);
+    const threeAgo = api.addDays(api.todayISO(), -3);
+    api.__S().hist = [
+      { id: 'v1', date: threeAgo, name: 'Upper A', routineId: 'upper-a', entries: [
+        { id: 'bench', sets: [{ w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }] },
+        { id: 'row', sets: [{ w: 70, r: 10, done: true }, { w: 70, r: 10, done: true }, { w: 70, r: 10, done: true }, { w: 70, r: 10, done: true }] }
+      ] },
+      { id: 'v2', date: yest, name: 'Lower B', routineId: 'lower-b', entries: [
+        { id: 'bench', sets: [{ w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }] },
+        { id: 'row', sets: [{ w: 70, r: 10, done: true }, { w: 70, r: 10, done: true }, { w: 70, r: 10, done: true }, { w: 70, r: 10, done: true }] },
+        { id: 'ohp', sets: [{ w: 50, r: 8, done: true }, { w: 50, r: 8, done: true }, { w: 50, r: 8, done: true }] }
+      ] }
+    ];
+    const recCross = api.PTCoach.recommendWorkout();
+    ok(recCross && recCross.mode === 'cross_split' && recCross.splitId !== 'ul4' && recCross.gain >= 4 && recCross.lagging.length > 0,
+      'recommendWorkout recommends a higher-value cross-split workout when scheduled day hits fatigued/loaded muscles (' + (recCross && recCross.splitName + ' · ' + recCross.name) + ')');
+    const trCrossHtml = api.vTrain();
+    ok(trCrossHtml.includes('COACH VOLUME PICK') && trCrossHtml.includes("G.startRoutine('" + recCross.rid + "')") && divBalance(trCrossHtml) === 0,
+      'vTrain renders balanced COACH VOLUME PICK card with 1-tap launch for cross-split workout');
+    api.__S().split = 'cali6';
+    const recCali = api.PTCoach.recommendWorkout();
+    ok(recCali && recCali.mode === 'scheduled', 'cali6 split stays calisthenics-pure (no weighted cross-split override)');
+    api.__S().split = savedSplit7e;
+    api.__S().hist = savedHist7e;
+
     const histHtml4 = api.vHist();
     ok(divBalance(histHtml4) === 0 && histHtml4.includes('class="hgrade'),
       'vHist renders compact session grade pills with balanced divs');
@@ -3852,8 +3885,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-29b' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-29b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-29c' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-29c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

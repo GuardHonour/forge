@@ -3245,6 +3245,7 @@ function vCoach(){
   });
   h+='<div class="sect"><div class="sect-h"><span class="sect-t">Weekly volume audit</span><span class="sect-s">last 7 days · sets vs target</span></div>'
    +'<div class="card">'+svgBodyMap(bmScores,{mode:'heat',status:bmStatus,details:bmDetails,readout:'Tap any muscle for 7-day sets vs target'})+'<div style="margin-top:8px"></div>'+rows.map(volRow).join('')+'</div>'
+   +coachWorkoutPickHTML()
    +'<div style="font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:9px">Targets scale with your experience level (<b>'+esc(pf.level)+'</b>) and your goal (<b>'+esc((GOALS.filter(g=>g.v===pf.goal)[0]||GOALS[0]).n)+'</b>), which sets where in the band a week is graded. '
    +'Primary muscles count a full set, assisting muscles half. Markers show the productive target.</div></div>';
   /* coaching actions */
@@ -6443,6 +6444,25 @@ function nextDayBanner(){
    +'<span class="poster-cta-body"><div class="poster-cta-kicker">'+esc(kicker)+'</div><div class="poster-cta-txt">'+txt+'</div></span>'
    +'<span class="poster-cta-go" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>';
 }
+function coachWorkoutPickHTML(){
+  if(typeof PTCoach==='undefined'||!PTCoach.recommendWorkout)return '';
+  const rec=PTCoach.recommendWorkout();
+  if(!rec||rec.mode!=='cross_split')return '';
+  const chips=(rec.lagging||[]).slice(0,4).map(n=>'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 42%,transparent)">'+esc(n)+'</span>').join('');
+  return '<div class="card" style="margin-top:10px;border-color:color-mix(in srgb,var(--volt) 42%,var(--line2));background:linear-gradient(180deg,color-mix(in srgb,var(--volt) 8%,var(--card)),var(--card))">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">'
+      +'<span style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--volt)">COACH VOLUME PICK · '+esc(rec.splitName)+'</span>'
+      +'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 38%,transparent)">GOAL FIT</span>'
+    +'</div>'
+    +'<div style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px">'+esc(rec.name)+'</div>'
+    +'<div style="font-size:12.5px;line-height:1.5;color:var(--mut);margin-bottom:8px">'+esc(rec.reason)+'</div>'
+    +(chips?'<div class="chiprow" style="margin-bottom:10px">'+chips+'</div>':'')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button type="button" class="btn btn-pri btn-sm" style="flex:1;min-width:140px" onclick="G.startRoutine(\''+escJsAttr(rec.rid)+'\')">Start '+esc(rec.name)+'</button>'
+      +'<button type="button" class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="G.startNext()">Keep '+esc(rec.schedName)+'</button>'
+    +'</div>'
+    +'</div>';
+}
 function vTrain(){
   if(sess)return vSession();
   const trainTabBar='<div class="seg" style="width:100%;margin-bottom:14px">'
@@ -6500,6 +6520,7 @@ function vTrain(){
     +'<h1 class="hero-big">'+(tw.n?'Week is live.<br>'+tw.n+' session'+(tw.n>1?'s':'')+' down.':(tw.v?'Mid-week.<br>Keep it rolling.':'Ready when you are.'))+'</h1>'
     +'<div class="hero-sub">'+(lw?'Last week you moved <b>'+locW(lw)+'</b>. Beat it.':(tw.v?'<b>'+locW(tw.v)+'</b> moved so far this week.':(last?'Last session: <b>'+esc(last.name)+'</b> ('+ago(last.date)+') · '+S.hist.length+' logged.':'No sessions logged yet. Start one to set your baseline.')))+'</div></div>'
     +nextDayBanner()
+    +coachWorkoutPickHTML()
     +checkinBannerHTML()
     +nextPreview
     +onboard
@@ -11829,12 +11850,196 @@ const PTCoach = (function () {
     };
   }
 
+  /* ================= 7. VOLUME-AWARE CROSS-SPLIT WORKOUT RECOMMENDER =================
+     Assesses 7-day per-muscle volume against goal/level landmarks and recent recovery
+     when the user returns to the app. Keeps the active split's scheduled next day when
+     it already fits well, or recommends a higher-value session from another split when
+     specific muscles are under MEV or the scheduled day hits fatigued/over-MRV muscles. */
+  function recommendWorkout(rawCtx) {
+    var ctx = resolveCtx(rawCtx);
+    var _S = ctx.S;
+    var p = (typeof progIndex === 'function') ? progIndex() : null;
+    if (!p || !p.next || !p.split) return null;
+    var schedRid = p.next.rid;
+    var schedSplitId = _S.split || 'ul4';
+    var schedSplitName = p.split.name || schedSplitId;
+    var schedR = ctx.ROUTINES[schedRid];
+    var schedName = (schedR && schedR.name) || p.next.label || schedRid;
+    var today = ctx.todayISO();
+    var from = addDays(today, -6);
+    var recent7 = (_S.hist || []).filter(function (s) { return s.date >= from && s.date <= today; });
+    if (!recent7.length) {
+      return {
+        mode: 'scheduled',
+        rid: schedRid,
+        name: schedName,
+        splitId: schedSplitId,
+        splitName: schedSplitName,
+        schedRid: schedRid,
+        schedName: schedName,
+        schedSplitName: schedSplitName,
+        reason: 'Start your scheduled ' + schedName + ' session to build this week\'s volume baseline.',
+        lagging: [],
+        overloaded: [],
+        score: 0,
+        schedScore: 0,
+        gain: 0
+      };
+    }
+
+    var vc = (typeof volumeCheck === 'function') ? volumeCheck() : [];
+    var byMus = {};
+    for (var vi = 0; vi < vc.length; vi++) byMus[vc[vi].id] = vc[vi];
+    var pf = ctx.prof();
+    var goal = pf.goal || 'hypertrophy';
+    var injuries = Array.isArray(pf.injuries) ? pf.injuries : [];
+    var wsec = (typeof WSEC === 'number') ? WSEC : 0.5;
+    var goalLbl = goal === 'strength' ? 'strength' : (goal === 'general' ? 'general fitness' : 'hypertrophy');
+
+    function scoreCandidate(rid, splitId, splitName) {
+      var r = ctx.ROUTINES[rid];
+      if (!r || !Array.isArray(r.ex) || !r.ex.length) return null;
+      var add = {};
+      var heavyCompounds = 0, hypLifts = 0;
+      for (var ei = 0; ei < r.ex.length; ei++) {
+        var px = r.ex[ei];
+        var ex = ctx.EXBY[px.id];
+        if (!ex || !ex.def) continue;
+        var cfg = (typeof dayCfgOf === 'function') ? dayCfgOf(rid, px.id) : null;
+        var dd = cfg ? Object.assign({}, ex.def, cfg) : ex.def;
+        var setsN = dd.s || 3;
+        if (ex.cat === 'Barbell' && dd.min <= 6) heavyCompounds++;
+        if (dd.min >= 6 && dd.max <= 15) hypLifts++;
+        var mx = (typeof exMuscles === 'function') ? exMuscles(px.id) : { p: [], s: [] };
+        for (var pi = 0; pi < mx.p.length; pi++) add[mx.p[pi]] = (add[mx.p[pi]] || 0) + setsN;
+        for (var si = 0; si < mx.s.length; si++) add[mx.s[si]] = (add[mx.s[si]] || 0) + setsN * wsec;
+      }
+      var score = 0;
+      var laggingHits = [];
+      var fatiguedHits = [];
+      var overHits = [];
+      var mids = Object.keys(add);
+      for (var mi = 0; mi < mids.length; mi++) {
+        var mid = mids[mi], row = byMus[mid], a = add[mid];
+        if (!row || !row.lm || !(a > 0)) continue;
+        var lm = row.lm;
+        var dAgo = row.last ? daysBetween(row.last, today) : 99;
+        if (injuries.indexOf(row.g) >= 0) score -= a * 4.0;
+        if (dAgo <= 1) {
+          score -= a * 3.0;
+          if (a >= 2.5) fatiguedHits.push(row.n);
+          continue;
+        }
+        if (row.sets < lm[0]) {
+          var under = Math.min(a, lm[0] - row.sets);
+          score += under * 2.2;
+          if (a >= 2) laggingHits.push({ id: mid, n: row.n, deficit: lm[0] - row.sets, add: a });
+        }
+        if (row.sets < lm[1]) {
+          var alreadyCounted = row.sets < lm[0] ? Math.min(a, lm[0] - row.sets) : 0;
+          var toMav = Math.max(0, Math.min(a, lm[1] - row.sets) - alreadyCounted);
+          score += toMav * 1.1;
+        }
+        if (row.sets + a > lm[2]) {
+          var over = (row.sets + a) - lm[2];
+          score -= over * 1.8;
+          if (over >= 1.5) overHits.push(row.n);
+        }
+      }
+      if (goal === 'strength' && heavyCompounds >= 2) score += 1.5;
+      if (goal === 'hypertrophy' && hypLifts >= 4) score += 1.0;
+      if (goal === 'general' && (r.dur || 60) <= 60) score += 1.0;
+      if (rid === schedRid) score += 2.5;
+      laggingHits.sort(function (a, b) { return b.deficit - a.deficit; });
+      return {
+        rid: rid,
+        name: r.name || rid,
+        splitId: splitId,
+        splitName: splitName,
+        score: Math.round(score * 10) / 10,
+        laggingHits: laggingHits,
+        fatiguedHits: fatiguedHits,
+        overHits: overHits
+      };
+    }
+
+    var schedCand = scoreCandidate(schedRid, schedSplitId, schedSplitName);
+    if (!schedCand) return null;
+
+    var seen = {};
+    seen[schedRid] = true;
+    var bestCross = null;
+    var allSplits = (typeof SPLITS !== 'undefined' && SPLITS) ? SPLITS : {};
+    if (schedSplitId !== 'cali6') {
+      var sIds = Object.keys(allSplits);
+      for (var si2 = 0; si2 < sIds.length; si2++) {
+        var sid = sIds[si2];
+        if (sid === schedSplitId || sid === 'cali6') continue;
+        var sp = allSplits[sid];
+        if (!sp || !Array.isArray(sp.days)) continue;
+        for (var di = 0; di < sp.days.length; di++) {
+          var crid = sp.days[di].rid;
+          if (!crid || seen[crid]) continue;
+          seen[crid] = true;
+          var cand = scoreCandidate(crid, sid, sp.name || sid);
+          if (cand && (!bestCross || cand.score > bestCross.score)) bestCross = cand;
+        }
+      }
+    }
+
+    var useCross = !!(bestCross && bestCross.score >= schedCand.score + 4.0 && bestCross.laggingHits.length > 0);
+    if (useCross) {
+      var lagNames = bestCross.laggingHits.slice(0, 3).map(function (x) { return x.n; });
+      var schedIssues = schedCand.fatiguedHits.concat(schedCand.overHits).filter(function (v, idx, arr) { return arr.indexOf(v) === idx; }).slice(0, 2);
+      var whyParts = [];
+      whyParts.push(lagNames.join(', ') + (lagNames.length === 1 ? ' is' : ' are') + ' under weekly MEV');
+      if (schedIssues.length) {
+        whyParts.push('while ' + schedIssues.join(' & ') + ' ' + (schedIssues.length === 1 ? 'was' : 'were') + ' just hit or near ceiling');
+      }
+      var reason = whyParts.join(' ') + ' — this ' + bestCross.splitName + ' session fits your ' + goalLbl + ' goal better today than scheduled ' + schedName + '.';
+      return {
+        mode: 'cross_split',
+        rid: bestCross.rid,
+        name: bestCross.name,
+        splitId: bestCross.splitId,
+        splitName: bestCross.splitName,
+        schedRid: schedRid,
+        schedName: schedName,
+        schedSplitName: schedSplitName,
+        reason: reason,
+        lagging: lagNames,
+        overloaded: schedIssues,
+        score: bestCross.score,
+        schedScore: schedCand.score,
+        gain: Math.round((bestCross.score - schedCand.score) * 10) / 10
+      };
+    }
+
+    return {
+      mode: 'scheduled',
+      rid: schedRid,
+      name: schedName,
+      splitId: schedSplitId,
+      splitName: schedSplitName,
+      schedRid: schedRid,
+      schedName: schedName,
+      schedSplitName: schedSplitName,
+      reason: 'Scheduled ' + schedName + ' already lines up best with your 7-day muscle volume and ' + goalLbl + ' goal.',
+      lagging: schedCand.laggingHits.slice(0, 3).map(function (x) { return x.n; }),
+      overloaded: [],
+      score: schedCand.score,
+      schedScore: schedCand.score,
+      gain: 0
+    };
+  }
+
   return {
     PROG_STYLES: PROG_STYLES,
     resolveCtx: resolveCtx,
     evaluateCapacity: evaluateCapacity,
     isSafeIntensityEx: isSafeIntensityEx,
     suggestSuperset: suggestSuperset,
+    recommendWorkout: recommendWorkout,
     scoreToLetter: scoreToLetter,
     gradeSession: gradeSession,
     gradeWeekly: gradeWeekly,
@@ -14347,9 +14552,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-29b';
+const APP_BUILD='2026-12-29c';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-29c",
+    "date": "2026-12-29",
+    "title": "Volume-Aware Cross-Split Workout Picks",
+    "summary": "Assesses your 7-day muscle volume, recovery, and training goal when you open FORGE and can recommend a higher-value workout from another split when it fills a real volume gap.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Coach Volume Pick on Train & Coach tabs",
+        "detail": "When your scheduled split day overlaps recently trained or near-ceiling muscles while other muscle groups sit under weekly MEV, Coach now suggests the best-fitting session across splits with one-tap launch — or lets you stay on your scheduled split day."
+      }
+    ]
+  },
   {
     "build": "2026-12-29b",
     "date": "2026-12-29",
