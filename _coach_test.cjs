@@ -88,7 +88,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'vGlory','ACHIEVEMENTS','evalAchievements','syncAchievements','leaderboardPanelHTML',
   'mkEntry','styledSetTarget','topbackDropW','progStyleRec',
   'recomputeAdj','restAlertsOn',
-  'canSplitUni','isSideSet','setVolWeight','workSetEquiv','isSplitEntry','shouldSplitUni','roundIdxOf','setBadgeLabel','isAwaitingOppositeSide','sideSwitchRestSec','compareEntryVol','uniNote'];
+  'canSplitUni','isSideSet','setVolWeight','workSetEquiv','isSplitEntry','shouldSplitUni','roundIdxOf','setBadgeLabel','isAwaitingOppositeSide','sideSwitchRestSec','compareEntryVol','uniNote',
+  'swapFilteredItems','swapListHTML'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3901,8 +3902,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-31h' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-31h (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31i' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31i (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -5236,7 +5237,87 @@ sect('FORGE BACKDROP STUDIO · presets, graded custom photo isolation, overlay c
   }
 }
 
-/* ---------- 53. IOS ZOOM LOCK · VIEWPORT, TOUCH-ACTION, 16PX FLOOR & PINCH GUARDS ---------- */
+/* ---------- 53. SWAP SHEET · ALPHABETICAL A-Z ORDER & FILTERS ---------- */
+sect('SWAP SHEET · alphabetical A-Z order, search, match-tier & equipment filters');
+{
+  const extractSwapNames = html => {
+    const out = [];
+    const re = /class="sw-badge sw-t[123]">[^<]+<\/span>([^<]+)<\/span>/g;
+    let m;
+    while ((m = re.exec(html))) out.push(m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+    return out;
+  };
+  const isSortedAZ = arr => arr.every((v, i) => i === 0 || arr[i - 1].localeCompare(v) <= 0);
+
+  // Live swap sheet
+  advance(1000);
+  api.G.startRoutine('lower-b');
+  api.G.openSwap(null, 1); // Walking Lunge
+  const liveSwHtml = els['#ovl'].innerHTML;
+  const liveNames = extractSwapNames(liveSwHtml);
+  ok(divBalance(liveSwHtml) === 0
+    && liveSwHtml.includes('id="sw-q"')
+    && liveSwHtml.includes('id="sw-tier"')
+    && liveSwHtml.includes('id="sw-cats"')
+    && liveSwHtml.includes('id="sw-meta"')
+    && liveSwHtml.includes('id="sw-list"')
+    && liveNames.length > 5
+    && isSortedAZ(liveNames),
+    'live openSwap renders balanced search/filter controls and strictly A-Z rows (' + liveNames.length + ' items)');
+  advance(1000);
+  api.G.discard();
+
+  // Template swap sheet for lunge (lower-b index 1)
+  api.G.openSwap('lower-b', 1);
+  const tplSwHtml = els['#ovl'].innerHTML;
+  const tplNames = extractSwapNames(tplSwHtml);
+  ok(divBalance(tplSwHtml) === 0 && tplNames.length > 5 && isSortedAZ(tplNames),
+    'template openSwap("lower-b", 1) renders balanced A-Z lunge swap pool');
+
+  // Filter: Same pattern (Tier 1)
+  api.G.swapTier(1);
+  const t1Items = api.swapFilteredItems();
+  const t1Names = t1Items.map(x => x.ex.n);
+  ok(t1Items.length > 0 && t1Items.every(x => x.tier === 1) && isSortedAZ(t1Names),
+    'G.swapTier(1) narrows strictly to Tier 1 SAME PATTERN items in A-Z order (' + t1Items.length + ')');
+
+  // Filter: Smith machine equipment chip
+  api.G.swapCat('Smith');
+  const smItems = api.swapFilteredItems();
+  const smNames = smItems.map(x => x.ex.n);
+  ok(smItems.length >= 3
+    && smNames.includes('Smith Machine Bulgarian Split Squat')
+    && smNames.includes('Smith Machine Reverse Lunge')
+    && smNames.includes('Smith Machine Static Lunge')
+    && isSortedAZ(smNames),
+    'G.swapCat("Smith") narrows to Smith machine Tier 1 lunges in A-Z order');
+
+  // Filter: Barbell equipment chip
+  api.G.swapCat('Barbell');
+  const bbItems = api.swapFilteredItems();
+  ok(bbItems.length > 0 && bbItems.every(x => x.ex.cat === 'Barbell') && isSortedAZ(bbItems.map(x => x.ex.n)),
+    'G.swapCat("Barbell") narrows strictly to Barbell options in A-Z order');
+
+  // Filter: Search query + Clear filters
+  api.G.swapCat('All');
+  api.G.swapTier(0);
+  api.G.swapSearch('reverse');
+  const revItems = api.swapFilteredItems();
+  ok(revItems.length >= 3 && revItems.every(x => x.ex.n.toLowerCase().includes('reverse')) && isSortedAZ(revItems.map(x => x.ex.n)),
+    'G.swapSearch("reverse") filters to reverse lunge options in A-Z order');
+  api.G.swapClear();
+  const clrItems = api.swapFilteredItems();
+  ok(clrItems.length === tplNames.length && api.ui.swapQ === '' && api.ui.swapTier === 0 && api.ui.swapCat === 'All',
+    'G.swapClear() resets all filters back to the full A-Z pool');
+  api.G.closeModal();
+
+  // Verify smartSwapPool tie-breaking keeps Tier 1 first
+  const benchRank = api.smartSwapPool('bench', []);
+  ok(benchRank.length > 5 && benchRank[0].tier === 1 && benchRank.some(x => x.tier === 2),
+    'smartSwapPool("bench") preserves Tier 1 ranking ahead of Tier 2');
+}
+
+/* ---------- 54. IOS ZOOM LOCK · VIEWPORT, TOUCH-ACTION, 16PX FLOOR & PINCH GUARDS ---------- */
 sect('IOS ZOOM LOCK · viewport meta, touch-action manipulation, 16px input floor & gesture/pinch guards');
 {
   const htmlSrc = fs.readFileSync('index.html', 'utf8');
