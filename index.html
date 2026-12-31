@@ -634,6 +634,13 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 [data-theme="paper"] .cc-calisthenic{color:#176838;border-color:color-mix(in srgb,#176838 38%,transparent);background:color-mix(in srgb,#176838 8%,transparent)}
 .fchip.catchip.on{background:var(--volt);color:var(--on-volt);border-color:var(--volt)}
 .gchip{font-size:10.5px;font-weight:700;color:var(--mut)}
+.loadchip{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2.5px 7px;border:1px solid var(--line2);color:var(--mut);background:var(--card2);white-space:nowrap}
+.lc-plate{color:#f6c453;border-color:color-mix(in srgb,#f6c453 42%,transparent);background:color-mix(in srgb,#f6c453 9%,transparent)}
+.lc-pin{color:#67e8f9;border-color:color-mix(in srgb,#67e8f9 38%,transparent);background:color-mix(in srgb,#67e8f9 8%,transparent)}
+.lc-smith{color:#d8b4fe;border-color:color-mix(in srgb,#d8b4fe 40%,transparent);background:color-mix(in srgb,#d8b4fe 8%,transparent)}
+[data-theme="paper"] .lc-plate{color:#8a5a00;border-color:color-mix(in srgb,#8a5a00 38%,transparent);background:color-mix(in srgb,#8a5a00 8%,transparent)}
+[data-theme="paper"] .lc-pin{color:#0e6b7c;border-color:color-mix(in srgb,#0e6b7c 38%,transparent);background:color-mix(in srgb,#0e6b7c 8%,transparent)}
+[data-theme="paper"] .lc-smith{color:#6b3fa0;border-color:color-mix(in srgb,#6b3fa0 38%,transparent);background:color-mix(in srgb,#6b3fa0 8%,transparent)}
 
 /* plan */
 .planrule{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -1344,110 +1351,139 @@ body.has-rir .updbar{display:none}
 'use strict';
 /* ================= DATA ================= */
 const EXS=[
- {id:'bench',n:'Barbell Bench Press',g:'Chest',cat:'Barbell',m:['Chest'],m2:['Triceps','Front delts'],eq:'Barbell + bench',db:0,pattern:'horiz-push',cue:'Squeeze shoulder blades down and back, bar path to mid-chest, drive your feet into the floor. Touch, pause half a second, press.',def:{s:3,min:5,max:8,rest:180,inc:2.5,start:70}},
- {id:'db-bench',n:'Dumbbell Bench Press',g:'Chest',cat:'Dumbbell',m:['Chest'],m2:['Triceps','Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'horiz-push',cue:'Same idea as the barbell press but each arm works alone. Deeper stretch at the bottom, press slightly together at the top.',def:{s:3,min:8,max:12,rest:120,inc:2,start:26}},
- {id:'incline-db',n:'Incline Dumbbell Press',g:'Chest',cat:'Dumbbell',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'incline-push',cue:'Bench at 30 degrees. Press up and slightly together, lower until you feel a stretch across the chest.',def:{s:3,min:8,max:12,rest:120,inc:2,start:26}},
- {id:'machine-press',n:'Machine Chest Press',g:'Chest',cat:'Machine',m:['Chest'],m2:['Triceps'],eq:'Machine',db:0,pattern:'horiz-push',cue:'Set the seat so handles sit mid-chest. Grip, brace, press to full extension without slamming the lockout.',def:{s:3,min:8,max:12,rest:120,inc:5,start:60}},
- {id:'cable-fly',n:'Cable Chest Fly',g:'Chest',cat:'Cable',m:['Chest'],m2:['Front delts'],eq:'Cable',db:0,pattern:'fly',cue:'Soft elbows locked in place, hug a wide tree. Stretch wide, squeeze to the midline. Weight stays modest.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:15}},
- {id:'pecdec',n:'Machine Chest Fly',g:'Chest',cat:'Machine',m:['Chest'],m2:['Front delts'],eq:'Machine',db:0,pattern:'fly',cue:'Seat height so handles line up with mid-chest. Controlled squeeze one beat at full contraction.',def:{s:3,min:12,max:15,rest:75,inc:5,start:40}},
- {id:'pushup',n:'Push-Up',g:'Chest',cat:'Calisthenic',m:['Chest'],m2:['Triceps','Core'],eq:'Bodyweight',db:0,bw:1,pattern:'horiz-push',cue:'Straight line ear to ankle, hands under shoulders. Chest to the floor, full lockout every rep.',def:{s:3,min:15,max:25,rest:60,inc:2.5,start:0}},
- {id:'row',n:'Barbell Row',g:'Back',cat:'Barbell',m:['Lats','Mid-back'],m2:['Biceps'],eq:'Barbell',db:0,pattern:'horiz-pull',cue:'Hinge to about 45 degrees, pull the bar to your lower ribs, control the lowering. No bouncing.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:65}},
- {id:'db-row',n:'Dumbbell Row',g:'Back',cat:'Dumbbell',m:['Lats'],m2:['Biceps','Grip'],eq:'Dumbbell (ea)',db:1,pattern:'horiz-pull',cue:'One knee and hand on the bench, flat back. Pull the dumbbell to your hip, no torso twist.',def:{s:3,min:8,max:12,rest:90,inc:2,start:30}},
- {id:'machine-row',n:'Machine Row',g:'Back',cat:'Machine',m:['Mid-back','Lats'],m2:['Biceps'],eq:'Machine',db:0,pattern:'horiz-pull',cue:'Chest glued to the pad, drive elbows back and squeeze the blades. Machines kill momentum, use it.',def:{s:3,min:8,max:12,rest:120,inc:5,start:50}},
- {id:'cablerow',n:'Seated Cable Row',g:'Back',cat:'Cable',m:['Mid-back','Lats'],m2:['Biceps'],eq:'Cable',db:0,pattern:'horiz-pull',cue:'Tall chest, pull handles to the sternum, squeeze the shoulder blades for a beat each rep.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
- {id:'pulldown',n:'Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Biceps'],eq:'Cable',db:0,pattern:'vert-pull',cue:'Lean back ten degrees, pull the bar to your collarbone, control the stretch at the top. No swinging.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
- {id:'pullup',n:'Pull-Up',g:'Back',cat:'Calisthenic',m:['Lats'],m2:['Biceps','Grip'],eq:'Bar · added weight',db:0,bwPlus:1,pattern:'vert-pull',cue:'Dead hang, chest to bar, full lockout at the bottom. Weight logged is plates added to the belt.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:5}},
- {id:'facepull',n:'Face Pull',g:'Back',cat:'Cable',m:['Rear delts','Rotator cuff'],m2:['Traps'],eq:'Cable + rope',db:0,pattern:'rear-delt',cue:'Rope to the forehead, elbows high, externally rotate at the end. Keep it light and clean.',def:{s:3,min:15,max:20,rest:75,inc:2.5,start:27.5}},
- {id:'ohp',n:'Overhead Press',g:'Shoulders',cat:'Barbell',m:['Front + side delts'],m2:['Triceps','Core'],eq:'Barbell standing',db:0,pattern:'vert-push',cue:'Brace hard, squeeze glutes, bar from chin to lockout with head through at the top. No lean-back.',def:{s:3,min:5,max:8,rest:180,inc:2.5,start:42.5}},
- {id:'db-ohp',n:'Dumbbell Shoulder Press',g:'Shoulders',cat:'Dumbbell',m:['Front + side delts'],m2:['Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'vert-push',cue:'Seated with back support. Press from ear height to lockout, wrists stacked over elbows.',def:{s:3,min:8,max:12,rest:120,inc:2,start:18}},
- {id:'machine-ohp',n:'Machine Shoulder Press',g:'Shoulders',cat:'Machine',m:['Delts'],m2:['Triceps'],eq:'Machine',db:0,pattern:'vert-push',cue:'Back against the pad, press without shrugging. Great for pushing delts close to failure safely.',def:{s:3,min:8,max:12,rest:120,inc:5,start:35}},
- {id:'lateral',n:'Lateral Raise',g:'Shoulders',cat:'Dumbbell',m:['Side delts'],m2:[],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lat-raise',cue:'Lead with the elbows, raise to shoulder height, no shrug. Slow on the way down.',def:{s:4,min:12,max:15,rest:75,inc:2,start:9}},
- {id:'curl',n:'Barbell Curl',g:'Arms',cat:'Barbell',m:['Biceps'],m2:['Forearms'],eq:'Barbell',db:0,pattern:'bicep-curl',cue:'Elbows pinned to your sides, curl full range, resist on the way down. Zero swing.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
- {id:'hammer',n:'Hammer Curl',g:'Arms',cat:'Dumbbell',m:['Biceps','Brachialis'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'bicep-curl',cue:'Neutral grip, curl both hands evenly. These hit the brachialis for thicker arms.',def:{s:3,min:8,max:12,rest:90,inc:2,start:14}},
- {id:'cable-curl',n:'Cable Curl',g:'Arms',cat:'Cable',m:['Biceps'],m2:['Forearms'],eq:'Cable',db:0,pattern:'bicep-curl',cue:'Constant tension the whole set. Elbows pinned, squeeze at the top, slow return.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:20}},
- {id:'preacher',n:'Preacher Curl',g:'Arms',cat:'Machine',m:['Biceps'],m2:[],eq:'Machine',db:0,pattern:'bicep-curl',cue:'Arms locked into the pad, zero cheating. Full stretch at the bottom, no half reps.',def:{s:3,min:10,max:12,rest:90,inc:2.5,start:25}},
- {id:'pushdown',n:'Triceps Pushdown',g:'Arms',cat:'Cable',m:['Triceps'],m2:[],eq:'Cable',db:0,pattern:'tricep-ext',cue:'Elbows locked at your sides, full extension, squeeze at the bottom. Body stays quiet.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:32.5}},
- {id:'skull',n:'Skullcrusher',g:'Arms',cat:'Barbell',m:['Triceps'],m2:[],eq:'Barbell',db:0,pattern:'tricep-ext',cue:'Elbows pointed at the ceiling, lower the bar to your forehead, extend without flaring.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
- {id:'db-ext',n:'Overhead Triceps Extension',g:'Arms',cat:'Dumbbell',m:['Triceps'],m2:[],eq:'Dumbbell',db:1,pattern:'tricep-ext',cue:'Both hands on one bell overhead. Elbows narrow, lower behind the head, full stretch.',def:{s:3,min:10,max:15,rest:75,inc:2,start:15}},
- {id:'squat',n:'Back Squat',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Adductors','Core'],eq:'Barbell + rack',db:0,pattern:'squat',cue:'Big breath at the top, sit between the hips, knees tracking toes, hit depth, drive up evenly.',def:{s:3,min:5,max:8,rest:210,inc:5,start:95}},
- {id:'hack',n:'Hack Squat',g:'Legs',cat:'Machine',m:['Quads'],m2:['Glutes'],eq:'Machine',db:0,pattern:'squat',cue:'Back flat against the pad, feet mid-platform. Deep knees, no bouncing out of the hole.',def:{s:3,min:8,max:12,rest:150,inc:5,start:80}},
- {id:'deadlift',n:'Conventional Deadlift',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes','Back'],m2:['Grip','Traps'],eq:'Barbell floor',db:0,pattern:'hinge',cue:'Wedge into the bar, take the slack out, push the floor away. Reset your setup every rep.',def:{s:3,min:5,max:8,rest:210,inc:5,start:120}},
- {id:'rdl',n:'Romanian Deadlift',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Barbell',db:0,pattern:'hinge',cue:'Soft knees, push hips back until you feel the hamstrings load, stand up by driving the hips forward.',def:{s:3,min:8,max:10,rest:150,inc:2.5,start:90}},
- {id:'hipthrust',n:'Hip Thrust',g:'Legs',cat:'Barbell',m:['Glutes'],m2:['Hamstrings'],eq:'Barbell + bench',db:0,pattern:'hip-thrust',cue:'Shoulders on the bench, chin tucked, drive hips to full lockout and squeeze. Pause each rep.',def:{s:3,min:8,max:12,rest:120,inc:5,start:80}},
- {id:'legpress',n:'Leg Press',g:'Legs',cat:'Machine',m:['Quads'],m2:['Glutes'],eq:'Machine',db:0,pattern:'squat',cue:'Feet mid-platform, lower until knees reach 90 degrees, never bounce out of the hole.',def:{s:3,min:10,max:12,rest:150,inc:5,start:160}},
- {id:'bulgarian',n:'Bulgarian Split Squat',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lunge',cue:'Rear foot on the bench, drop straight down. Front heel stays planted the whole set.',def:{s:3,min:8,max:12,rest:120,inc:2,start:14}},
- {id:'lunge',n:'Walking Lunge',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lunge',cue:'Long stride, back knee kisses the ground, torso tall, push through the front heel.',def:{s:3,min:10,max:12,rest:120,inc:2,start:18}},
- {id:'legcurl',n:'Lying Leg Curl',g:'Legs',cat:'Machine',m:['Hamstrings'],m2:['Calves'],eq:'Machine',db:0,pattern:'leg-curl',cue:'Hips glued down, curl to full contraction, 2-second lowering on every rep.',def:{s:3,min:10,max:15,rest:90,inc:2.5,start:45}},
- {id:'legext',n:'Leg Extension',g:'Legs',cat:'Machine',m:['Quads'],m2:[],eq:'Machine',db:0,pattern:'knee-ext',cue:'Pause one second at full extension, lower slow. Finish the quad, do not rush it.',def:{s:3,min:12,max:15,rest:90,inc:2.5,start:55}},
- {id:'calf',n:'Standing Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Machine',db:0,pattern:'calf',cue:'Full stretch at the bottom, up onto the big toe, pause at the top. Deep range beats heavy.',def:{s:4,min:12,max:15,rest:60,inc:5,start:100}},
+ {id:'bench',n:'Barbell Bench Press',g:'Chest',cat:'Barbell',m:['Chest'],m2:['Triceps','Front delts'],eq:'Barbell + bench',db:0,pattern:'horiz-push',family:'chest-press',cue:'Squeeze shoulder blades down and back, bar path to mid-chest, drive your feet into the floor. Touch, pause half a second, press.',def:{s:3,min:5,max:8,rest:180,inc:2.5,start:70}},
+ {id:'db-bench',n:'Dumbbell Bench Press',g:'Chest',cat:'Dumbbell',m:['Chest'],m2:['Triceps','Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'horiz-push',family:'chest-press',cue:'Same idea as the barbell press but each arm works alone. Deeper stretch at the bottom, press slightly together at the top.',def:{s:3,min:8,max:12,rest:120,inc:2,start:26}},
+ {id:'incline-db',n:'Incline Dumbbell Press',g:'Chest',cat:'Dumbbell',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'incline-push',family:'incline-press',cue:'Bench at 30 degrees. Press up and slightly together, lower until you feel a stretch across the chest.',def:{s:3,min:8,max:12,rest:120,inc:2,start:26}},
+ {id:'machine-press',n:'Machine Chest Press',g:'Chest',cat:'Machine',m:['Chest'],m2:['Triceps'],eq:'Machine · pin-loaded',db:0,pattern:'horiz-push',family:'chest-press',cue:'Set the seat so handles sit mid-chest. Grip, brace, press to full extension without slamming the lockout.',def:{s:3,min:8,max:12,rest:120,inc:5,start:60}},
+ {id:'cable-fly',n:'Cable Chest Fly',g:'Chest',cat:'Cable',m:['Chest'],m2:['Front delts'],eq:'Cable · pin-loaded',db:0,pattern:'fly',family:'chest-fly',cue:'Soft elbows locked in place, hug a wide tree. Stretch wide, squeeze to the midline. Weight stays modest.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:15}},
+ {id:'pecdec',n:'Machine Chest Fly',g:'Chest',cat:'Machine',m:['Chest'],m2:['Front delts'],eq:'Machine · pin-loaded',db:0,pattern:'fly',family:'chest-fly',cue:'Seat height so handles line up with mid-chest. Controlled squeeze one beat at full contraction.',def:{s:3,min:12,max:15,rest:75,inc:5,start:40}},
+ {id:'pushup',n:'Push-Up',g:'Chest',cat:'Calisthenic',m:['Chest'],m2:['Triceps','Core'],eq:'Bodyweight',db:0,bw:1,pattern:'horiz-push',family:'chest-press',cue:'Straight line ear to ankle, hands under shoulders. Chest to the floor, full lockout every rep.',def:{s:3,min:15,max:25,rest:60,inc:2.5,start:0}},
+ {id:'row',n:'Barbell Row',g:'Back',cat:'Barbell',m:['Lats','Mid-back'],m2:['Biceps'],eq:'Barbell',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Hinge to about 45 degrees, pull the bar to your lower ribs, control the lowering. No bouncing.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:65}},
+ {id:'db-row',n:'Dumbbell Row',g:'Back',cat:'Dumbbell',m:['Lats'],m2:['Biceps','Grip'],eq:'Dumbbell (ea)',db:1,pattern:'horiz-pull',family:'seated-row',cue:'One knee and hand on the bench, flat back. Pull the dumbbell to your hip, no torso twist.',def:{s:3,min:8,max:12,rest:90,inc:2,start:30}},
+ {id:'machine-row',n:'Seated Machine Row',g:'Back',cat:'Machine',m:['Mid-back','Lats'],m2:['Biceps'],eq:'Machine · pin-loaded',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Chest glued to the pad, drive elbows back and squeeze the blades. Machines kill momentum, use it.',def:{s:3,min:8,max:12,rest:120,inc:5,start:50}},
+ {id:'cablerow',n:'Seated Cable Row',g:'Back',cat:'Cable',m:['Mid-back','Lats'],m2:['Biceps'],eq:'Cable · pin-loaded',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Tall chest, pull handles to the sternum, squeeze the shoulder blades for a beat each rep.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
+ {id:'pulldown',n:'Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Biceps'],eq:'Cable · pin-loaded',db:0,pattern:'vert-pull',family:'lat-pulldown',cue:'Lean back ten degrees, pull the bar to your collarbone, control the stretch at the top. No swinging.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'pullup',n:'Pull-Up',g:'Back',cat:'Calisthenic',m:['Lats'],m2:['Biceps','Grip'],eq:'Bar · added weight',db:0,bwPlus:1,pattern:'vert-pull',family:'lat-pulldown',cue:'Dead hang, chest to bar, full lockout at the bottom. Weight logged is plates added to the belt.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:5}},
+ {id:'facepull',n:'Face Pull',g:'Back',cat:'Cable',m:['Rear delts','Rotator cuff'],m2:['Traps'],eq:'Cable · pin-loaded + rope',db:0,pattern:'rear-delt',family:'rear-delt',cue:'Rope to the forehead, elbows high, externally rotate at the end. Keep it light and clean.',def:{s:3,min:15,max:20,rest:75,inc:2.5,start:27.5}},
+ {id:'ohp',n:'Overhead Press',g:'Shoulders',cat:'Barbell',m:['Front + side delts'],m2:['Triceps','Core'],eq:'Barbell standing',db:0,pattern:'vert-push',family:'shoulder-press',cue:'Brace hard, squeeze glutes, bar from chin to lockout with head through at the top. No lean-back.',def:{s:3,min:5,max:8,rest:180,inc:2.5,start:42.5}},
+ {id:'db-ohp',n:'Dumbbell Shoulder Press',g:'Shoulders',cat:'Dumbbell',m:['Front + side delts'],m2:['Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'vert-push',family:'shoulder-press',cue:'Seated with back support. Press from ear height to lockout, wrists stacked over elbows.',def:{s:3,min:8,max:12,rest:120,inc:2,start:18}},
+ {id:'machine-ohp',n:'Machine Shoulder Press',g:'Shoulders',cat:'Machine',m:['Delts'],m2:['Triceps'],eq:'Machine · pin-loaded',db:0,pattern:'vert-push',family:'shoulder-press',cue:'Back against the pad, press without shrugging. Great for pushing delts close to failure safely.',def:{s:3,min:8,max:12,rest:120,inc:5,start:35}},
+ {id:'lateral',n:'Lateral Raise',g:'Shoulders',cat:'Dumbbell',m:['Side delts'],m2:[],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lat-raise',family:'lat-raise',cue:'Lead with the elbows, raise to shoulder height, no shrug. Slow on the way down.',def:{s:4,min:12,max:15,rest:75,inc:2,start:9}},
+ {id:'curl',n:'Barbell Curl',g:'Arms',cat:'Barbell',m:['Biceps'],m2:['Forearms'],eq:'Barbell',db:0,pattern:'bicep-curl',family:'bicep-curl',cue:'Elbows pinned to your sides, curl full range, resist on the way down. Zero swing.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
+ {id:'hammer',n:'Hammer Curl',g:'Arms',cat:'Dumbbell',m:['Biceps','Brachialis'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'bicep-curl',family:'bicep-curl',cue:'Neutral grip, curl both hands evenly. These hit the brachialis for thicker arms.',def:{s:3,min:8,max:12,rest:90,inc:2,start:14}},
+ {id:'cable-curl',n:'Cable Curl',g:'Arms',cat:'Cable',m:['Biceps'],m2:['Forearms'],eq:'Cable · pin-loaded',db:0,pattern:'bicep-curl',family:'bicep-curl',cue:'Constant tension the whole set. Elbows pinned, squeeze at the top, slow return.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:20}},
+ {id:'preacher',n:'Preacher Curl',g:'Arms',cat:'Machine',m:['Biceps'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'bicep-curl',family:'preacher-curl',cue:'Arms locked into the pad, zero cheating. Full stretch at the bottom, no half reps.',def:{s:3,min:10,max:12,rest:90,inc:2.5,start:25}},
+ {id:'pushdown',n:'Triceps Pushdown',g:'Arms',cat:'Cable',m:['Triceps'],m2:[],eq:'Cable · pin-loaded',db:0,pattern:'tricep-ext',family:'tricep-pushdown',cue:'Elbows locked at your sides, full extension, squeeze at the bottom. Body stays quiet.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:32.5}},
+ {id:'skull',n:'Skullcrusher',g:'Arms',cat:'Barbell',m:['Triceps'],m2:[],eq:'Barbell',db:0,pattern:'tricep-ext',family:'skullcrusher',cue:'Elbows pointed at the ceiling, lower the bar to your forehead, extend without flaring.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
+ {id:'db-ext',n:'Overhead Triceps Extension',g:'Arms',cat:'Dumbbell',m:['Triceps'],m2:[],eq:'Dumbbell',db:1,pattern:'tricep-ext',family:'oh-tricep-ext',cue:'Both hands on one bell overhead. Elbows narrow, lower behind the head, full stretch.',def:{s:3,min:10,max:15,rest:75,inc:2,start:15}},
+ {id:'squat',n:'Back Squat',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Adductors','Core'],eq:'Barbell + rack',db:0,pattern:'squat',family:'squat',cue:'Big breath at the top, sit between the hips, knees tracking toes, hit depth, drive up evenly.',def:{s:3,min:5,max:8,rest:210,inc:5,start:95}},
+ {id:'hack',n:'Hack Squat',g:'Legs',cat:'Machine',m:['Quads'],m2:['Glutes'],eq:'Machine · plate-loaded',db:0,pattern:'squat',family:'squat',cue:'Back flat against the pad, feet mid-platform. Deep knees, no bouncing out of the hole.',def:{s:3,min:8,max:12,rest:150,inc:5,start:80}},
+ {id:'deadlift',n:'Conventional Deadlift',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes','Back'],m2:['Grip','Traps'],eq:'Barbell floor',db:0,pattern:'hinge',family:'deadlift',cue:'Wedge into the bar, take the slack out, push the floor away. Reset your setup every rep.',def:{s:3,min:5,max:8,rest:210,inc:5,start:120}},
+ {id:'rdl',n:'Romanian Deadlift',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Barbell',db:0,pattern:'hinge',family:'rdl',cue:'Soft knees, push hips back until you feel the hamstrings load, stand up by driving the hips forward.',def:{s:3,min:8,max:10,rest:150,inc:2.5,start:90}},
+ {id:'hipthrust',n:'Hip Thrust',g:'Legs',cat:'Barbell',m:['Glutes'],m2:['Hamstrings'],eq:'Barbell + bench',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Shoulders on the bench, chin tucked, drive hips to full lockout and squeeze. Pause each rep.',def:{s:3,min:8,max:12,rest:120,inc:5,start:80}},
+ {id:'legpress',n:'Leg Press',g:'Legs',cat:'Machine',m:['Quads'],m2:['Glutes'],eq:'Machine · plate-loaded',db:0,pattern:'squat',family:'leg-press',cue:'Feet mid-platform, lower until knees reach 90 degrees, never bounce out of the hole.',def:{s:3,min:10,max:12,rest:150,inc:5,start:160}},
+ {id:'bulgarian',n:'Bulgarian Split Squat',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lunge',family:'split-squat',cue:'Rear foot on the bench, drop straight down. Front heel stays planted the whole set.',def:{s:3,min:8,max:12,rest:120,inc:2,start:14}},
+ {id:'lunge',n:'Walking Lunge',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lunge',family:'split-squat',cue:'Long stride, back knee kisses the ground, torso tall, push through the front heel.',def:{s:3,min:10,max:12,rest:120,inc:2,start:18}},
+ {id:'legcurl',n:'Lying Leg Curl',g:'Legs',cat:'Machine',m:['Hamstrings'],m2:['Calves'],eq:'Machine · pin-loaded',db:0,pattern:'leg-curl',family:'leg-curl',cue:'Hips glued down, curl to full contraction, 2-second lowering on every rep.',def:{s:3,min:10,max:15,rest:90,inc:2.5,start:45}},
+ {id:'legext',n:'Leg Extension',g:'Legs',cat:'Machine',m:['Quads'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'knee-ext',cue:'Pause one second at full extension, lower slow. Finish the quad, do not rush it.',def:{s:3,min:12,max:15,rest:90,inc:2.5,start:55}},
+ {id:'calf',n:'Standing Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'calf',family:'calf-raise',cue:'Full stretch at the bottom, up onto the big toe, pause at the top. Deep range beats heavy.',def:{s:4,min:12,max:15,rest:60,inc:5,start:100}},
  {id:'plank',n:'Plank',g:'Core',cat:'Calisthenic',m:['Abs','Core'],m2:['Shoulders'],eq:'Bodyweight · seconds',db:0,bw:1,pattern:'core-anti',cue:'Forearms down, ribs down, squeeze glutes. Reps here are seconds, quality over clock.',def:{s:3,min:30,max:60,rest:60,inc:5,start:0,unit:'sec'}},
- {id:'hlr',n:'Hanging Leg Raise',g:'Core',cat:'Calisthenic',m:['Abs','Hip flexors'],m2:['Grip'],eq:'Bar · bodyweight',db:0,bw:1,pattern:'core-flex',cue:'Hang quiet, raise legs to hip height or higher, no swinging. Control every inch down.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:0}},
- {id:'crunch',n:'Cable Crunch',g:'Core',cat:'Cable',m:['Abs'],m2:[],eq:'Cable + rope',db:0,pattern:'core-flex',cue:'Kneel, hinge from the ribs, crunch the elbows toward the thighs. Hips stay put.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:27.5}},
- {id:'dip',n:'Dip',g:'Chest',cat:'Calisthenic',m:['Lower chest','Triceps'],m2:['Front delts'],eq:'Parallel bars',db:0,bw:1,pattern:'dip',cue:'Lean forward slightly for chest, upright for triceps. Shoulders stay down away from the ears.',def:{s:3,min:6,max:12,rest:120,inc:2.5,start:0}},
- {id:'chinup',n:'Chin-Up',g:'Back',cat:'Calisthenic',m:['Lats','Biceps'],m2:['Grip'],eq:'Bar underhand',db:0,bw:1,pattern:'vert-pull',cue:'Palms facing you, pull until your chin clears the bar. The underhand grip loads the biceps hard.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:0}},
- {id:'pike-pushup',n:'Pike Push-Up',g:'Shoulders',cat:'Calisthenic',m:['Delts','Triceps'],m2:['Upper chest'],eq:'Bodyweight',db:0,bw:1,pattern:'vert-push',cue:'Hips high, crown of the head toward the floor between your hands. That angle is the shoulder press of bodyweight training.',def:{s:3,min:8,max:12,rest:90,inc:1,start:0}},
- {id:'aus-row',n:'Inverted Row',g:'Back',cat:'Calisthenic',m:['Mid-back','Lats'],m2:['Biceps','Grip'],eq:'Low bar or rings',db:0,bw:1,pattern:'horiz-pull',cue:'Straight line heels to head, pull the chest to the bar, squeeze the blades. Walk feet out to scale difficulty.',def:{s:3,min:8,max:15,rest:90,inc:1,start:0}},
- {id:'air-squat',n:'Bodyweight Squat',g:'Legs',cat:'Calisthenic',m:['Quads','Glutes'],m2:['Core'],eq:'Bodyweight',db:0,bw:1,pattern:'squat',cue:'Chest tall, knees track toes, full depth, drive the floor away. High reps build the engine.',def:{s:3,min:15,max:25,rest:75,inc:2,start:0}},
- {id:'bw-split',n:'Bodyweight Split Squat',g:'Legs',cat:'Calisthenic',m:['Quads','Glutes'],m2:['Balance'],eq:'Bodyweight',db:0,bw:1,pattern:'lunge',cue:'Long stance, drop the back knee straight down, torso proud. Burn city, population: you.',def:{s:3,min:10,max:15,rest:75,inc:2,start:0}},
- {id:'bridge',n:'Glute Bridge',g:'Legs',cat:'Calisthenic',m:['Glutes','Hamstrings'],m2:['Core'],eq:'Floor',db:0,bw:1,pattern:'hip-thrust',cue:'Heels close, drive the hips up and squeeze hard at the top. Two-second pause makes it real.',def:{s:3,min:12,max:20,rest:60,inc:2,start:0}},
- {id:'situp',n:'Sit-Up',g:'Core',cat:'Calisthenic',m:['Abs'],m2:['Hip flexors'],eq:'Floor',db:0,bw:1,pattern:'core-flex',cue:'Peel the spine off the floor one vertebra at a time. Hands unloaded, no neck pulling.',def:{s:3,min:15,max:25,rest:60,inc:2,start:0}},
- {id:'bw-calf',n:'Single-Leg Calf Raise',g:'Legs',cat:'Calisthenic',m:['Calves'],m2:['Balance'],eq:'Step edge',db:0,bw:1,pattern:'calf',cue:'One leg, full stretch at the bottom, up onto the big toe. Hold the rail lightly for balance only.',def:{s:3,min:12,max:20,rest:45,inc:2,start:0}},
+ {id:'hlr',n:'Hanging Leg Raise',g:'Core',cat:'Calisthenic',m:['Abs','Hip flexors'],m2:['Grip'],eq:'Bar · bodyweight',db:0,bw:1,pattern:'core-flex',family:'ab-crunch',cue:'Hang quiet, raise legs to hip height or higher, no swinging. Control every inch down.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:0}},
+ {id:'crunch',n:'Cable Crunch',g:'Core',cat:'Cable',m:['Abs'],m2:[],eq:'Cable · pin-loaded + rope',db:0,pattern:'core-flex',family:'ab-crunch',cue:'Kneel, hinge from the ribs, crunch the elbows toward the thighs. Hips stay put.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:27.5}},
+ {id:'dip',n:'Dip',g:'Chest',cat:'Calisthenic',m:['Lower chest','Triceps'],m2:['Front delts'],eq:'Parallel bars',db:0,bw:1,pattern:'dip',family:'tricep-pushdown',cue:'Lean forward slightly for chest, upright for triceps. Shoulders stay down away from the ears.',def:{s:3,min:6,max:12,rest:120,inc:2.5,start:0}},
+ {id:'chinup',n:'Chin-Up',g:'Back',cat:'Calisthenic',m:['Lats','Biceps'],m2:['Grip'],eq:'Bar underhand',db:0,bw:1,pattern:'vert-pull',family:'lat-pulldown',cue:'Palms facing you, pull until your chin clears the bar. The underhand grip loads the biceps hard.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:0}},
+ {id:'pike-pushup',n:'Pike Push-Up',g:'Shoulders',cat:'Calisthenic',m:['Delts','Triceps'],m2:['Upper chest'],eq:'Bodyweight',db:0,bw:1,pattern:'vert-push',family:'shoulder-press',cue:'Hips high, crown of the head toward the floor between your hands. That angle is the shoulder press of bodyweight training.',def:{s:3,min:8,max:12,rest:90,inc:1,start:0}},
+ {id:'aus-row',n:'Inverted Row',g:'Back',cat:'Calisthenic',m:['Mid-back','Lats'],m2:['Biceps','Grip'],eq:'Low bar or rings',db:0,bw:1,pattern:'horiz-pull',family:'seated-row',cue:'Straight line heels to head, pull the chest to the bar, squeeze the blades. Walk feet out to scale difficulty.',def:{s:3,min:8,max:15,rest:90,inc:1,start:0}},
+ {id:'air-squat',n:'Bodyweight Squat',g:'Legs',cat:'Calisthenic',m:['Quads','Glutes'],m2:['Core'],eq:'Bodyweight',db:0,bw:1,pattern:'squat',family:'squat',cue:'Chest tall, knees track toes, full depth, drive the floor away. High reps build the engine.',def:{s:3,min:15,max:25,rest:75,inc:2,start:0}},
+ {id:'bw-split',n:'Bodyweight Split Squat',g:'Legs',cat:'Calisthenic',m:['Quads','Glutes'],m2:['Balance'],eq:'Bodyweight',db:0,bw:1,pattern:'lunge',family:'split-squat',cue:'Long stance, drop the back knee straight down, torso proud. Burn city, population: you.',def:{s:3,min:10,max:15,rest:75,inc:2,start:0}},
+ {id:'bridge',n:'Glute Bridge',g:'Legs',cat:'Calisthenic',m:['Glutes','Hamstrings'],m2:['Core'],eq:'Floor',db:0,bw:1,pattern:'hip-thrust',family:'hip-thrust',cue:'Heels close, drive the hips up and squeeze hard at the top. Two-second pause makes it real.',def:{s:3,min:12,max:20,rest:60,inc:2,start:0}},
+ {id:'situp',n:'Sit-Up',g:'Core',cat:'Calisthenic',m:['Abs'],m2:['Hip flexors'],eq:'Floor',db:0,bw:1,pattern:'core-flex',family:'ab-crunch',cue:'Peel the spine off the floor one vertebra at a time. Hands unloaded, no neck pulling.',def:{s:3,min:15,max:25,rest:60,inc:2,start:0}},
+ {id:'bw-calf',n:'Single-Leg Calf Raise',g:'Legs',cat:'Calisthenic',m:['Calves'],m2:['Balance'],eq:'Step edge',db:0,bw:1,pattern:'calf',family:'calf-raise',cue:'One leg, full stretch at the bottom, up onto the big toe. Hold the rail lightly for balance only.',def:{s:3,min:12,max:20,rest:45,inc:2,start:0}},
  /* ---------- PHASE 3 EXPANSION (37) ---------- */
- {id:'incline-bench',n:'Incline Barbell Press',g:'Chest',cat:'Barbell',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Barbell + bench',db:0,pattern:'incline-push',cue:'Set bench to 30 degrees, eyes under the bar, lower with control to the upper chest and press smoothly to lockout.',def:{s:3,min:6,max:10,rest:180,inc:2.5,start:55}},
+ {id:'incline-bench',n:'Incline Barbell Press',g:'Chest',cat:'Barbell',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Barbell + bench',db:0,pattern:'incline-push',family:'incline-press',cue:'Set bench to 30 degrees, eyes under the bar, lower with control to the upper chest and press smoothly to lockout.',def:{s:3,min:6,max:10,rest:180,inc:2.5,start:55}},
  {id:'decline-bench',n:'Decline Barbell Press',g:'Chest',cat:'Barbell',m:['Lower chest'],m2:['Triceps','Front delts'],eq:'Barbell + decline bench',db:0,pattern:'horiz-push',cue:'Hook ankles securely, retract shoulder blades, touch the lower chest line and drive up along a steady path.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:65}},
- {id:'smith-bench',n:'Smith Machine Bench Press',g:'Chest',cat:'Machine',m:['Chest'],m2:['Triceps','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',cue:'Center a flat bench under the bar so it touches mid-chest. Lock wrists over elbows and press evenly along the rails.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
- {id:'chest-supported-row',n:'Chest-Supported Row',g:'Back',cat:'Dumbbell',m:['Mid-back','Lats'],m2:['Biceps','Rear delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'horiz-pull',cue:'Lie prone on a 30-45 degree bench, keep chest glued to the pad, and drive elbows back toward your hips without jerking.',def:{s:3,min:8,max:12,rest:120,inc:2,start:22}},
- {id:'tbar-row',n:'T-Bar Row',g:'Back',cat:'Barbell',m:['Mid-back','Lats'],m2:['Biceps','Lower back'],eq:'Barbell + landmine',db:0,pattern:'horiz-pull',cue:'Straddle the bar with a neutral V-handle, hinge to 45 degrees with a flat spine, and pull until plates kiss the torso.',def:{s:3,min:8,max:12,rest:150,inc:2.5,start:45}},
- {id:'pendlay-row',n:'Pendlay Row',g:'Back',cat:'Barbell',m:['Mid-back','Lats'],m2:['Biceps','Lower back'],eq:'Barbell floor',db:0,pattern:'horiz-pull',cue:'Set torso near parallel to the floor, pull explosively from a dead stop to the lower ribs, and return cleanly to the floor each rep.',def:{s:3,min:5,max:8,rest:150,inc:2.5,start:60}},
- {id:'straight-arm-pulldown',n:'Straight-Arm Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Triceps','Core'],eq:'Cable + bar',db:0,pattern:'vert-pull',cue:'Hinge slightly from the hips with soft fixed elbows, sweep the bar in a wide arc down to the thighs, and stretch at the top.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:25}},
- {id:'shrug',n:'Barbell Shrug',g:'Back',cat:'Barbell',m:['Traps'],m2:['Forearms'],eq:'Barbell',db:0,pattern:'shrug',cue:'Overhand grip outside the thighs, keep arms long without bending elbows, elevate shoulders straight toward your ears and pause.',def:{s:3,min:10,max:15,rest:90,inc:5,start:80}},
+ {id:'smith-bench',n:'Smith Machine Bench Press',g:'Chest',cat:'Machine',m:['Chest'],m2:['Triceps','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',family:'chest-press',cue:'Center a flat bench under the bar so it touches mid-chest. Lock wrists over elbows and press evenly along the rails.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
+ {id:'chest-supported-row',n:'Chest-Supported Row',g:'Back',cat:'Dumbbell',m:['Mid-back','Lats'],m2:['Biceps','Rear delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'horiz-pull',family:'seated-row',cue:'Lie prone on a 30-45 degree bench, keep chest glued to the pad, and drive elbows back toward your hips without jerking.',def:{s:3,min:8,max:12,rest:120,inc:2,start:22}},
+ {id:'tbar-row',n:'T-Bar Row',g:'Back',cat:'Barbell',m:['Mid-back','Lats'],m2:['Biceps','Lower back'],eq:'Barbell + landmine',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Straddle the bar with a neutral V-handle, hinge to 45 degrees with a flat spine, and pull until plates kiss the torso.',def:{s:3,min:8,max:12,rest:150,inc:2.5,start:45}},
+ {id:'pendlay-row',n:'Pendlay Row',g:'Back',cat:'Barbell',m:['Mid-back','Lats'],m2:['Biceps','Lower back'],eq:'Barbell floor',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Set torso near parallel to the floor, pull explosively from a dead stop to the lower ribs, and return cleanly to the floor each rep.',def:{s:3,min:5,max:8,rest:150,inc:2.5,start:60}},
+ {id:'straight-arm-pulldown',n:'Straight-Arm Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Triceps','Core'],eq:'Cable · pin-loaded + bar',db:0,pattern:'vert-pull',family:'lat-pulldown',cue:'Hinge slightly from the hips with soft fixed elbows, sweep the bar in a wide arc down to the thighs, and stretch at the top.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:25}},
+ {id:'shrug',n:'Barbell Shrug',g:'Back',cat:'Barbell',m:['Traps'],m2:['Forearms'],eq:'Barbell',db:0,pattern:'shrug',family:'shrug',cue:'Overhand grip outside the thighs, keep arms long without bending elbows, elevate shoulders straight toward your ears and pause.',def:{s:3,min:10,max:15,rest:90,inc:5,start:80}},
  {id:'back-ext',n:'Back Extension',g:'Back',cat:'Calisthenic',m:['Lower back','Glutes'],m2:['Hamstrings'],eq:'Roman chair · bw/plate',db:0,bw:1,pattern:'hinge',cue:'Set pad just below the hip crease, hinge with a neutral spine, and squeeze glutes and erectors to align torso with legs without over-arching.',def:{s:3,min:10,max:15,rest:90,inc:2.5,start:0}},
- {id:'reverse-pecdec',n:'Reverse Pec Deck',g:'Shoulders',cat:'Machine',m:['Rear delts'],m2:['Mid-back'],eq:'Machine',db:0,pattern:'rear-delt',cue:'Chest flat against the pad, handles aligned with shoulders, sweep arms out wide with soft elbows without pinching traps up.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:35}},
- {id:'cable-lateral',n:'Cable Lateral Raise',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:[],eq:'Cable',db:0,pattern:'lat-raise',cue:'Set pulleys low, maintain constant tension at the bottom, and lead with the wrists and elbows out to shoulder height.',def:{s:4,min:12,max:15,rest:75,inc:2.5,start:7.5}},
- {id:'arnold-press',n:'Dumbbell Arnold Press',g:'Shoulders',cat:'Dumbbell',m:['Front + side delts'],m2:['Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'vert-push',cue:'Start seated with palms facing you at chin height, rotate smoothly outward as you press overhead, and reverse cleanly down.',def:{s:3,min:8,max:12,rest:120,inc:2,start:16}},
- {id:'close-grip-bench',n:'Close-Grip Bench Press',g:'Arms',cat:'Barbell',m:['Triceps'],m2:['Chest','Front delts'],eq:'Barbell + bench',db:0,pattern:'horiz-push',cue:'Grip roughly shoulder-width, keep elbows tucked close to the torso, lower to the lower chest and drive straight to lockout.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:60}},
- {id:'ez-curl',n:'EZ-Bar Curl',g:'Arms',cat:'Barbell',m:['Biceps'],m2:['Forearms'],eq:'EZ curl bar',db:0,pattern:'bicep-curl',cue:'Hold the inner angled cambers for wrist comfort, keep elbows pinned at your sides, and control the lowering with zero body English.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
- {id:'incline-curl',n:'Incline Dumbbell Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'bicep-curl',cue:'Set bench to 45 degrees and let arms hang straight behind the torso. Keep elbows back as you curl for a full long-head stretch.',def:{s:3,min:10,max:12,rest:90,inc:2,start:12}},
- {id:'conc-curl',n:'Concentration Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbell (ea)',db:1,pattern:'bicep-curl',cue:'Sit tall at the bench end, brace the working triceps firmly against the inner thigh, and curl strictly without shoulder swing.',def:{s:3,min:10,max:15,rest:60,inc:2,start:12}},
- {id:'oh-cable-ext',n:'Overhead Cable Triceps Extension',g:'Arms',cat:'Cable',m:['Triceps'],m2:[],eq:'Cable + rope',db:0,pattern:'tricep-ext',cue:'Face away from a low pulley in a split stance, point elbows high beside the head, and extend forward to full lockout.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
- {id:'rope-hammer',n:'Rope Hammer Curl',g:'Arms',cat:'Cable',m:['Biceps','Brachialis'],m2:['Forearms'],eq:'Cable + rope',db:0,pattern:'bicep-curl',cue:'Neutral grip on a low rope attachment, elbows pinned by the ribs, curl evenly while keeping constant cable tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:22.5}},
- {id:'wrist-curl',n:'Dumbbell Wrist Curl',g:'Arms',cat:'Dumbbell',m:['Forearms'],m2:[],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'wrist-curl',cue:'Rest forearms flat across your thighs with wrists over the knees. Let bells roll into the fingers, then curl up cleanly.',def:{s:3,min:12,max:20,rest:60,inc:2,start:8}},
- {id:'front-squat',n:'Front Squat',g:'Legs',cat:'Barbell',m:['Quads'],m2:['Glutes','Core','Mid-back'],eq:'Barbell + rack',db:0,pattern:'squat',cue:'Rest the bar across the front delts with elbows driven high and forward. Keep the torso upright and drive knees forward cleanly.',def:{s:3,min:5,max:8,rest:180,inc:5,start:70}},
- {id:'sumo-deadlift',n:'Sumo Deadlift',g:'Legs',cat:'Barbell',m:['Glutes','Hamstrings'],m2:['Adductors','Quads','Lower back'],eq:'Barbell floor',db:0,pattern:'hinge',cue:'Wide stance with toes turned out, grip inside the knees, wedge hips close to the bar and push the floor apart to lock out.',def:{s:3,min:5,max:8,rest:210,inc:5,start:115}},
- {id:'trap-deadlift',n:'Trap Bar Deadlift',g:'Legs',cat:'Barbell',m:['Quads','Glutes','Hamstrings'],m2:['Traps','Grip','Lower back'],eq:'Trap / hex bar',db:0,pattern:'hinge',cue:'Stand centered inside the hex frame, grab the side handles tightly, pack lats down, and drive straight up through whole feet.',def:{s:3,min:5,max:8,rest:180,inc:5,start:110}},
- {id:'goblet-squat',n:'Dumbbell Goblet Squat',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Core'],eq:'Dumbbell',db:0,pattern:'squat',cue:'Cup the top head of one dumbbell at chest height, keep elbows tucked inside the knees at the bottom, and stand tall.',def:{s:3,min:10,max:15,rest:90,inc:2,start:24}},
- {id:'smith-squat',n:'Smith Machine Squat',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Core'],eq:'Smith machine',db:0,pattern:'squat',cue:'Place feet slightly forward of the bar line so your back stays upright on the fixed rails, hit deep knee bend, and drive straight up.',def:{s:3,min:8,max:12,rest:150,inc:5,start:75}},
- {id:'db-rdl',n:'Dumbbell Romanian Deadlift',g:'Legs',cat:'Dumbbell',m:['Hamstrings','Glutes'],m2:['Lower back','Grip'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'hinge',cue:'Soft knees locked in angle, slide dumbbells down the front of your thighs by pushing hips straight back until hamstrings load.',def:{s:3,min:8,max:12,rest:120,inc:2,start:24}},
- {id:'good-morning',n:'Barbell Good Morning',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Barbell + rack',db:0,pattern:'hinge',cue:'Bar pinned on the upper back, brace core hard, keep shins vertical and hinge hips back smoothly without rounding the spine.',def:{s:3,min:8,max:12,rest:150,inc:2.5,start:45}},
- {id:'seated-legcurl',n:'Seated Leg Curl',g:'Legs',cat:'Machine',m:['Hamstrings'],m2:['Calves'],eq:'Machine',db:0,pattern:'leg-curl',cue:'Lock the lap pad tight over your thighs, start from a full knee-straight hamstring stretch, and curl heels smoothly beneath the seat.',def:{s:3,min:10,max:15,rest:90,inc:2.5,start:45}},
- {id:'seated-calf',n:'Seated Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Machine',db:0,pattern:'calf',cue:'Pad snug across lower thighs, pause in a full bottom heel drop for two beats, then drive onto the big toe without bouncing.',def:{s:4,min:12,max:20,rest:60,inc:2.5,start:40}},
- {id:'legpress-calf',n:'Leg Press Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Leg press sled',db:0,pattern:'calf',cue:'Place balls of the feet at the bottom edge of the sled with knees unlocked but steady, stretch deep and press through the toes.',def:{s:4,min:12,max:20,rest:60,inc:5,start:120}},
- {id:'hip-abduction',n:'Machine Hip Abduction',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Core'],eq:'Machine',db:0,pattern:'hip-abd',cue:'Back supported on the pad, push knees wide against the outer pads, pause one beat at peak contraction and resist the return.',def:{s:3,min:12,max:20,rest:60,inc:5,start:45}},
- {id:'hip-adduction',n:'Machine Hip Adduction',g:'Legs',cat:'Machine',m:['Adductors'],m2:['Glutes'],eq:'Machine',db:0,pattern:'hip-add',cue:'Start from a comfortable wide inner-thigh stretch, squeeze pads smoothly together to the midline and control the opening.',def:{s:3,min:12,max:20,rest:60,inc:5,start:45}},
- {id:'step-up',n:'Dumbbell Step-Up',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Core'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lunge',cue:'Keep the working foot planted flat on the box and drive through that heel without pushing off the back toes on the floor.',def:{s:3,min:8,max:12,rest:90,inc:2,start:14}},
+ {id:'reverse-pecdec',n:'Reverse Pec Deck',g:'Shoulders',cat:'Machine',m:['Rear delts'],m2:['Mid-back'],eq:'Machine · pin-loaded',db:0,pattern:'rear-delt',family:'rear-delt',cue:'Chest flat against the pad, handles aligned with shoulders, sweep arms out wide with soft elbows without pinching traps up.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:35}},
+ {id:'cable-lateral',n:'Cable Lateral Raise',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:[],eq:'Cable · pin-loaded',db:0,pattern:'lat-raise',family:'lat-raise',cue:'Set pulleys low, maintain constant tension at the bottom, and lead with the wrists and elbows out to shoulder height.',def:{s:4,min:12,max:15,rest:75,inc:2.5,start:7.5}},
+ {id:'arnold-press',n:'Dumbbell Arnold Press',g:'Shoulders',cat:'Dumbbell',m:['Front + side delts'],m2:['Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'vert-push',family:'shoulder-press',cue:'Start seated with palms facing you at chin height, rotate smoothly outward as you press overhead, and reverse cleanly down.',def:{s:3,min:8,max:12,rest:120,inc:2,start:16}},
+ {id:'close-grip-bench',n:'Close-Grip Bench Press',g:'Arms',cat:'Barbell',m:['Triceps'],m2:['Chest','Front delts'],eq:'Barbell + bench',db:0,pattern:'horiz-push',family:'tricep-pushdown',cue:'Grip roughly shoulder-width, keep elbows tucked close to the torso, lower to the lower chest and drive straight to lockout.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:60}},
+ {id:'ez-curl',n:'EZ-Bar Curl',g:'Arms',cat:'Barbell',m:['Biceps'],m2:['Forearms'],eq:'EZ curl bar',db:0,pattern:'bicep-curl',family:'bicep-curl',cue:'Hold the inner angled cambers for wrist comfort, keep elbows pinned at your sides, and control the lowering with zero body English.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
+ {id:'incline-curl',n:'Incline Dumbbell Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'bicep-curl',family:'bicep-curl',cue:'Set bench to 45 degrees and let arms hang straight behind the torso. Keep elbows back as you curl for a full long-head stretch.',def:{s:3,min:10,max:12,rest:90,inc:2,start:12}},
+ {id:'conc-curl',n:'Concentration Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbell (ea)',db:1,pattern:'bicep-curl',family:'bicep-curl',cue:'Sit tall at the bench end, brace the working triceps firmly against the inner thigh, and curl strictly without shoulder swing.',def:{s:3,min:10,max:15,rest:60,inc:2,start:12}},
+ {id:'oh-cable-ext',n:'Overhead Cable Triceps Extension',g:'Arms',cat:'Cable',m:['Triceps'],m2:[],eq:'Cable · pin-loaded + rope',db:0,pattern:'tricep-ext',family:'oh-tricep-ext',cue:'Face away from a low pulley in a split stance, point elbows high beside the head, and extend forward to full lockout.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
+ {id:'rope-hammer',n:'Rope Hammer Curl',g:'Arms',cat:'Cable',m:['Biceps','Brachialis'],m2:['Forearms'],eq:'Cable · pin-loaded + rope',db:0,pattern:'bicep-curl',family:'bicep-curl',cue:'Neutral grip on a low rope attachment, elbows pinned by the ribs, curl evenly while keeping constant cable tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:22.5}},
+ {id:'wrist-curl',n:'Dumbbell Wrist Curl',g:'Arms',cat:'Dumbbell',m:['Forearms'],m2:[],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'wrist-curl',family:'wrist-curl',cue:'Rest forearms flat across your thighs with wrists over the knees. Let bells roll into the fingers, then curl up cleanly.',def:{s:3,min:12,max:20,rest:60,inc:2,start:8}},
+ {id:'front-squat',n:'Front Squat',g:'Legs',cat:'Barbell',m:['Quads'],m2:['Glutes','Core','Mid-back'],eq:'Barbell + rack',db:0,pattern:'squat',family:'squat',cue:'Rest the bar across the front delts with elbows driven high and forward. Keep the torso upright and drive knees forward cleanly.',def:{s:3,min:5,max:8,rest:180,inc:5,start:70}},
+ {id:'sumo-deadlift',n:'Sumo Deadlift',g:'Legs',cat:'Barbell',m:['Glutes','Hamstrings'],m2:['Adductors','Quads','Lower back'],eq:'Barbell floor',db:0,pattern:'hinge',family:'deadlift',cue:'Wide stance with toes turned out, grip inside the knees, wedge hips close to the bar and push the floor apart to lock out.',def:{s:3,min:5,max:8,rest:210,inc:5,start:115}},
+ {id:'trap-deadlift',n:'Trap Bar Deadlift',g:'Legs',cat:'Barbell',m:['Quads','Glutes','Hamstrings'],m2:['Traps','Grip','Lower back'],eq:'Trap / hex bar',db:0,pattern:'hinge',family:'deadlift',cue:'Stand centered inside the hex frame, grab the side handles tightly, pack lats down, and drive straight up through whole feet.',def:{s:3,min:5,max:8,rest:180,inc:5,start:110}},
+ {id:'goblet-squat',n:'Dumbbell Goblet Squat',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Core'],eq:'Dumbbell',db:0,pattern:'squat',family:'squat',cue:'Cup the top head of one dumbbell at chest height, keep elbows tucked inside the knees at the bottom, and stand tall.',def:{s:3,min:10,max:15,rest:90,inc:2,start:24}},
+ {id:'smith-squat',n:'Smith Machine Squat',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Core'],eq:'Smith machine',db:0,pattern:'squat',family:'squat',cue:'Place feet slightly forward of the bar line so your back stays upright on the fixed rails, hit deep knee bend, and drive straight up.',def:{s:3,min:8,max:12,rest:150,inc:5,start:75}},
+ {id:'db-rdl',n:'Dumbbell Romanian Deadlift',g:'Legs',cat:'Dumbbell',m:['Hamstrings','Glutes'],m2:['Lower back','Grip'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'hinge',family:'rdl',cue:'Soft knees locked in angle, slide dumbbells down the front of your thighs by pushing hips straight back until hamstrings load.',def:{s:3,min:8,max:12,rest:120,inc:2,start:24}},
+ {id:'good-morning',n:'Barbell Good Morning',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Barbell + rack',db:0,pattern:'hinge',family:'rdl',cue:'Bar pinned on the upper back, brace core hard, keep shins vertical and hinge hips back smoothly without rounding the spine.',def:{s:3,min:8,max:12,rest:150,inc:2.5,start:45}},
+ {id:'seated-legcurl',n:'Seated Leg Curl',g:'Legs',cat:'Machine',m:['Hamstrings'],m2:['Calves'],eq:'Machine · pin-loaded',db:0,pattern:'leg-curl',family:'leg-curl',cue:'Lock the lap pad tight over your thighs, start from a full knee-straight hamstring stretch, and curl heels smoothly beneath the seat.',def:{s:3,min:10,max:15,rest:90,inc:2.5,start:45}},
+ {id:'seated-calf',n:'Seated Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Machine · plate-loaded',db:0,pattern:'calf',family:'calf-raise',cue:'Pad snug across lower thighs, pause in a full bottom heel drop for two beats, then drive onto the big toe without bouncing.',def:{s:4,min:12,max:20,rest:60,inc:2.5,start:40}},
+ {id:'legpress-calf',n:'Leg Press Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Machine · plate-loaded sled',db:0,pattern:'calf',family:'calf-raise',cue:'Place balls of the feet at the bottom edge of the sled with knees unlocked but steady, stretch deep and press through the toes.',def:{s:4,min:12,max:20,rest:60,inc:5,start:120}},
+ {id:'hip-abduction',n:'Machine Hip Abduction',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Core'],eq:'Machine · pin-loaded',db:0,pattern:'hip-abd',cue:'Back supported on the pad, push knees wide against the outer pads, pause one beat at peak contraction and resist the return.',def:{s:3,min:12,max:20,rest:60,inc:5,start:45}},
+ {id:'hip-adduction',n:'Machine Hip Adduction',g:'Legs',cat:'Machine',m:['Adductors'],m2:['Glutes'],eq:'Machine · pin-loaded',db:0,pattern:'hip-add',cue:'Start from a comfortable wide inner-thigh stretch, squeeze pads smoothly together to the midline and control the opening.',def:{s:3,min:12,max:20,rest:60,inc:5,start:45}},
+ {id:'step-up',n:'Dumbbell Step-Up',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Core'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lunge',family:'split-squat',cue:'Keep the working foot planted flat on the box and drive through that heel without pushing off the back toes on the floor.',def:{s:3,min:8,max:12,rest:90,inc:2,start:14}},
  {id:'kb-swing',n:'Kettlebell Swing',g:'Legs',cat:'Dumbbell',m:['Glutes','Hamstrings'],m2:['Core','Lower back','Grip'],eq:'Kettlebell',db:0,pattern:'hinge',cue:'Hike the bell high between the thighs with a flat back, then snap the hips violently forward so the bell floats to chest height.',def:{s:3,min:12,max:20,rest:90,inc:2,start:20}},
  {id:'farmers-walk',n:"Farmer's Walk",g:'Core',cat:'Dumbbell',m:['Forearms','Core'],m2:['Traps','Glutes'],eq:'Dumbbells (ea) · seconds',db:1,imp:2,pattern:'carry',cue:'Pack shoulders down, brace ribs over pelvis, and march with brisk controlled steps. Reps logged are seconds under load.',def:{s:3,min:30,max:45,rest:90,inc:2,start:24,unit:'sec'}},
  {id:'ab-wheel',n:'Ab Wheel Rollout',g:'Core',cat:'Calisthenic',m:['Abs','Core'],m2:['Lats','Shoulders'],eq:'Ab wheel',db:0,bw:1,pattern:'core-anti',cue:'Tuck pelvis and lock ribs down before rolling forward. Extend only as far as your lower back stays flat, then pull back through lats and abs.',def:{s:3,min:8,max:15,rest:90,inc:2.5,start:0}},
- {id:'pallof-press',n:'Cable Pallof Press',g:'Core',cat:'Cable',m:['Abs','Core'],m2:['Shoulders'],eq:'Cable',db:0,pattern:'core-anti',cue:'Stand sideways to a chest-high pulley, press handle straight ahead without letting the cable rotate your torso, hold one beat and return.',def:{s:3,min:10,max:15,rest:60,inc:2.5,start:15}},
- {id:'woodchop',n:'Cable Woodchop',g:'Core',cat:'Cable',m:['Abs','Core'],m2:['Shoulders'],eq:'Cable',db:0,pattern:'core-rot',cue:'High pulley to one side, arms nearly straight, pivot the back foot slightly and rotate your ribcage diagonally across to the opposite hip.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:17.5}},
+ {id:'pallof-press',n:'Cable Pallof Press',g:'Core',cat:'Cable',m:['Abs','Core'],m2:['Shoulders'],eq:'Cable · pin-loaded',db:0,pattern:'core-anti',cue:'Stand sideways to a chest-high pulley, press handle straight ahead without letting the cable rotate your torso, hold one beat and return.',def:{s:3,min:10,max:15,rest:60,inc:2.5,start:15}},
+ {id:'woodchop',n:'Cable Woodchop',g:'Core',cat:'Cable',m:['Abs','Core'],m2:['Shoulders'],eq:'Cable · pin-loaded',db:0,pattern:'core-rot',cue:'High pulley to one side, arms nearly straight, pivot the back foot slightly and rotate your ribcage diagonally across to the opposite hip.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:17.5}},
  /* ---------- PHASE 4 EXPANSION (15 -> 100 TOTAL) ---------- */
- {id:'incline-fly',n:'Incline Dumbbell Fly',g:'Chest',cat:'Dumbbell',m:['Upper chest'],m2:['Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'fly',cue:'Bench at 30 degrees, soft 15-degree elbow lock, open wide into a controlled upper-chest stretch and hug bells back above mid-chest.',def:{s:3,min:10,max:15,rest:75,inc:2,start:14}},
- {id:'low-cable-fly',n:'Low-to-High Cable Fly',g:'Chest',cat:'Cable',m:['Upper chest'],m2:['Front delts'],eq:'Cable',db:0,pattern:'fly',cue:'Pulleys anchored low beside hips, brace tall in split stance, and sweep hands upward in an arc to meet at upper-chest height.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:10}},
- {id:'db-pullover',n:'Dumbbell Pullover',g:'Back',cat:'Dumbbell',m:['Lats'],m2:['Chest','Triceps'],eq:'Dumbbell + bench',db:0,pattern:'vert-pull',cue:'Shoulder blades resting across a flat bench, soft fixed elbows, stretch one bell smoothly overhead and sweep back over the sternum using the lats.',def:{s:3,min:10,max:15,rest:90,inc:2,start:24}},
- {id:'meadows-row',n:'Single-Arm Landmine Row',g:'Back',cat:'Barbell',m:['Lats','Mid-back'],m2:['Biceps','Rear delts'],eq:'Barbell + landmine',db:0,pattern:'horiz-pull',cue:'Stand perpendicular to the loaded sleeve end in a braced staggered hinge, grab the sleeve overhand, and drive your elbow back toward the hip.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:35}},
- {id:'neutral-pulldown',n:'Close-Grip Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Biceps','Mid-back'],eq:'Cable + V-bar',db:0,pattern:'vert-pull',cue:'Neutral V-handle gripped tightly, tall chest with slight lean back, and drive elbows cleanly down toward your front pockets.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
- {id:'landmine-press',n:'Landmine Press',g:'Shoulders',cat:'Barbell',m:['Front + side delts'],m2:['Upper chest','Triceps','Core'],eq:'Barbell + landmine',db:0,pattern:'vert-push',cue:'Half-kneeling or staggered tall stance, wedge ribs down, and press the bar end forward-upward along its natural shoulder-friendly arc.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:30}},
- {id:'rear-delt-fly',n:'Bent-Over Rear Delt Fly',g:'Shoulders',cat:'Dumbbell',m:['Rear delts'],m2:['Mid-back'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'rear-delt',cue:'Hinge torso flat near parallel, hang dumbbells beneath shoulders with soft elbows, and sweep arms wide laterally without shrugging traps.',def:{s:3,min:12,max:20,rest:75,inc:2,start:8}},
- {id:'upright-row',n:'Cable Upright Row',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:['Traps','Front delts'],eq:'Cable + bar',db:0,pattern:'lat-raise',cue:'Wide shoulder-width grip on a low cable bar, keep the bar skating close to your torso, and lead with elbows just to upper-chest height.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
- {id:'bb-upright-row',n:'Barbell Upright Row',g:'Shoulders',cat:'Barbell',m:['Side delts'],m2:['Traps','Front delts'],eq:'Barbell / EZ-bar',db:0,pattern:'lat-raise',cue:'Shoulder-width overhand grip on a barbell or EZ-bar, keep the bar close to your torso, and lead with elbows up to upper-chest height without shrugging.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
- {id:'db-upright-row',n:'Dumbbell Upright Row',g:'Shoulders',cat:'Dumbbell',m:['Side delts'],m2:['Traps','Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lat-raise',cue:'Hold dumbbells in front of your thighs with a shoulder-width path, keep them gliding close to your torso, and drive elbows wide to shoulder height.',def:{s:3,min:10,max:15,rest:75,inc:2,start:12}},
- {id:'bayesian-curl',n:'Bayesian Cable Curl',g:'Arms',cat:'Cable',m:['Biceps'],m2:['Forearms'],eq:'Cable',db:0,pattern:'bicep-curl',cue:'Step forward facing away from a low pulley so your arm trails behind the torso at rest, then curl purely at the elbow to keep max stretch tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:12.5}},
- {id:'spider-curl',n:'Spider Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbells (ea) + incline',db:1,imp:2,pattern:'bicep-curl',cue:'Chest anchored over the top of a 45-degree incline bench, let arms hang straight down, and curl smoothly without upper arms drifting back.',def:{s:3,min:10,max:15,rest:75,inc:2,start:10}},
- {id:'dip-machine',n:'Machine Triceps Dip',g:'Arms',cat:'Machine',m:['Triceps'],m2:['Lower chest','Front delts'],eq:'Machine',db:0,pattern:'dip',cue:'Brace torso upright against backrest with elbows tight beside ribs, press handles down to clean triceps lockout without shrugging shoulders.',def:{s:3,min:10,max:15,rest:90,inc:5,start:55}},
- {id:'sissy-squat',n:'Sissy Squat',g:'Legs',cat:'Calisthenic',m:['Quads'],m2:['Core'],eq:'Bodyweight',db:0,bw:1,pattern:'squat',cue:'Tall plank from knees to chest, pivot strictly forward over the toes while leaning torso back until knees drive deep forward, then squeeze quads to stand.',def:{s:3,min:10,max:15,rest:90,inc:2,start:0}},
- {id:'nordic-curl',n:'Nordic Hamstring Curl',g:'Legs',cat:'Calisthenic',m:['Hamstrings'],m2:['Glutes','Core'],eq:'Ankle anchor',db:0,bw:1,pattern:'leg-curl',cue:'Ankles locked solidly, squeeze glutes so hips stay completely extended, and resist falling forward with hamstrings under full control.',def:{s:3,min:5,max:10,rest:120,inc:2,start:0}},
- {id:'cable-kickback',n:'Cable Glute Kickback',g:'Legs',cat:'Cable',m:['Glutes'],m2:['Hamstrings'],eq:'Cable + ankle cuff',db:0,pattern:'hip-thrust',cue:'Lightly brace torso forward holding the cable frame, keep working leg nearly straight, and sweep heel back squeezing peak glute without lumbar twist.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:15}},
+ {id:'incline-fly',n:'Incline Dumbbell Fly',g:'Chest',cat:'Dumbbell',m:['Upper chest'],m2:['Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'fly',family:'chest-fly',cue:'Bench at 30 degrees, soft 15-degree elbow lock, open wide into a controlled upper-chest stretch and hug bells back above mid-chest.',def:{s:3,min:10,max:15,rest:75,inc:2,start:14}},
+ {id:'low-cable-fly',n:'Low-to-High Cable Fly',g:'Chest',cat:'Cable',m:['Upper chest'],m2:['Front delts'],eq:'Cable · pin-loaded',db:0,pattern:'fly',family:'chest-fly',cue:'Pulleys anchored low beside hips, brace tall in split stance, and sweep hands upward in an arc to meet at upper-chest height.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:10}},
+ {id:'db-pullover',n:'Dumbbell Pullover',g:'Back',cat:'Dumbbell',m:['Lats'],m2:['Chest','Triceps'],eq:'Dumbbell + bench',db:0,pattern:'vert-pull',family:'lat-pulldown',cue:'Shoulder blades resting across a flat bench, soft fixed elbows, stretch one bell smoothly overhead and sweep back over the sternum using the lats.',def:{s:3,min:10,max:15,rest:90,inc:2,start:24}},
+ {id:'meadows-row',n:'Single-Arm Landmine Row',g:'Back',cat:'Barbell',m:['Lats','Mid-back'],m2:['Biceps','Rear delts'],eq:'Barbell + landmine',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Stand perpendicular to the loaded sleeve end in a braced staggered hinge, grab the sleeve overhand, and drive your elbow back toward the hip.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:35}},
+ {id:'neutral-pulldown',n:'Close-Grip Lat Pulldown',g:'Back',cat:'Cable',m:['Lats'],m2:['Biceps','Mid-back'],eq:'Cable · pin-loaded + V-bar',db:0,pattern:'vert-pull',family:'lat-pulldown',cue:'Neutral V-handle gripped tightly, tall chest with slight lean back, and drive elbows cleanly down toward your front pockets.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'landmine-press',n:'Landmine Press',g:'Shoulders',cat:'Barbell',m:['Front + side delts'],m2:['Upper chest','Triceps','Core'],eq:'Barbell + landmine',db:0,pattern:'vert-push',family:'shoulder-press',cue:'Half-kneeling or staggered tall stance, wedge ribs down, and press the bar end forward-upward along its natural shoulder-friendly arc.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:30}},
+ {id:'rear-delt-fly',n:'Bent-Over Rear Delt Fly',g:'Shoulders',cat:'Dumbbell',m:['Rear delts'],m2:['Mid-back'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'rear-delt',family:'rear-delt',cue:'Hinge torso flat near parallel, hang dumbbells beneath shoulders with soft elbows, and sweep arms wide laterally without shrugging traps.',def:{s:3,min:12,max:20,rest:75,inc:2,start:8}},
+ {id:'upright-row',n:'Cable Upright Row',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:['Traps','Front delts'],eq:'Cable · pin-loaded + bar',db:0,pattern:'lat-raise',family:'upright-row',cue:'Wide shoulder-width grip on a low cable bar, keep the bar skating close to your torso, and lead with elbows just to upper-chest height.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
+ {id:'bb-upright-row',n:'Barbell Upright Row',g:'Shoulders',cat:'Barbell',m:['Side delts'],m2:['Traps','Front delts'],eq:'Barbell / EZ-bar',db:0,pattern:'lat-raise',family:'upright-row',cue:'Shoulder-width overhand grip on a barbell or EZ-bar, keep the bar close to your torso, and lead with elbows up to upper-chest height without shrugging.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:30}},
+ {id:'db-upright-row',n:'Dumbbell Upright Row',g:'Shoulders',cat:'Dumbbell',m:['Side delts'],m2:['Traps','Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'lat-raise',family:'upright-row',cue:'Hold dumbbells in front of your thighs with a shoulder-width path, keep them gliding close to your torso, and drive elbows wide to shoulder height.',def:{s:3,min:10,max:15,rest:75,inc:2,start:12}},
+ {id:'bayesian-curl',n:'Bayesian Cable Curl',g:'Arms',cat:'Cable',m:['Biceps'],m2:['Forearms'],eq:'Cable · pin-loaded',db:0,pattern:'bicep-curl',family:'bicep-curl',cue:'Step forward facing away from a low pulley so your arm trails behind the torso at rest, then curl purely at the elbow to keep max stretch tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:12.5}},
+ {id:'spider-curl',n:'Spider Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbells (ea) + incline',db:1,imp:2,pattern:'bicep-curl',family:'bicep-curl',cue:'Chest anchored over the top of a 45-degree incline bench, let arms hang straight down, and curl smoothly without upper arms drifting back.',def:{s:3,min:10,max:15,rest:75,inc:2,start:10}},
+ {id:'dip-machine',n:'Machine Triceps Dip',g:'Arms',cat:'Machine',m:['Triceps'],m2:['Lower chest','Front delts'],eq:'Machine · pin-loaded',db:0,pattern:'dip',family:'tricep-pushdown',cue:'Brace torso upright against backrest with elbows tight beside ribs, press handles down to clean triceps lockout without shrugging shoulders.',def:{s:3,min:10,max:15,rest:90,inc:5,start:55}},
+ {id:'sissy-squat',n:'Sissy Squat',g:'Legs',cat:'Calisthenic',m:['Quads'],m2:['Core'],eq:'Bodyweight',db:0,bw:1,pattern:'squat',family:'squat',cue:'Tall plank from knees to chest, pivot strictly forward over the toes while leaning torso back until knees drive deep forward, then squeeze quads to stand.',def:{s:3,min:10,max:15,rest:90,inc:2,start:0}},
+ {id:'nordic-curl',n:'Nordic Hamstring Curl',g:'Legs',cat:'Calisthenic',m:['Hamstrings'],m2:['Glutes','Core'],eq:'Ankle anchor',db:0,bw:1,pattern:'leg-curl',family:'leg-curl',cue:'Ankles locked solidly, squeeze glutes so hips stay completely extended, and resist falling forward with hamstrings under full control.',def:{s:3,min:5,max:10,rest:120,inc:2,start:0}},
+ {id:'cable-kickback',n:'Cable Glute Kickback',g:'Legs',cat:'Cable',m:['Glutes'],m2:['Hamstrings'],eq:'Cable · pin-loaded + ankle cuff',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Lightly brace torso forward holding the cable frame, keep working leg nearly straight, and sweep heel back squeezing peak glute without lumbar twist.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:15}},
  {id:'dead-bug',n:'Dead Bug',g:'Core',cat:'Calisthenic',m:['Abs','Core'],m2:['Hip flexors'],eq:'Floor · alternating',db:0,bw:1,pattern:'core-anti',cue:'Flatten low back firmly into the floor with knees over hips and arms tall, then slowly extend opposite arm and heel without ribs lifting.',def:{s:3,min:12,max:20,rest:60,inc:2,start:0}},
+ /* ---------- EQUIPMENT & LOADING VARIANTS (28 -> 130 TOTAL) ---------- */
+ {id:'plate-chest-press',n:'Plate-Loaded Chest Press',g:'Chest',cat:'Machine',m:['Chest'],m2:['Triceps','Front delts'],eq:'Machine · plate-loaded',db:0,pattern:'horiz-push',family:'chest-press',cue:'Set seat so handles sit mid-chest, load plates evenly, retract shoulder blades, and press smoothly to lockout without slamming.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:60}},
+ {id:'incline-machine-press',n:'Incline Machine Chest Press',g:'Chest',cat:'Machine',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Machine · plate-loaded',db:0,pattern:'incline-push',family:'incline-press',cue:'Keep chest tall against the angled backrest, grip handles at upper-chest line, and drive up and slightly inward cleanly.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'smith-incline-bench',n:'Smith Machine Incline Press',g:'Chest',cat:'Machine',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Smith machine',db:0,pattern:'incline-push',family:'incline-press',cue:'Set bench to 30 degrees inside the Smith rails so the bar touches upper chest, keep wrists stacked, and press evenly to lockout.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'db-fly',n:'Dumbbell Chest Fly',g:'Chest',cat:'Dumbbell',m:['Chest'],m2:['Front delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'fly',family:'chest-fly',cue:'Flat bench, lock a soft 15-degree bend in the elbows, lower wide into a controlled pec stretch, and hug dumbbells back above mid-chest.',def:{s:3,min:10,max:15,rest:75,inc:2,start:14}},
+ {id:'high-cable-fly',n:'High-to-Low Cable Fly',g:'Chest',cat:'Cable',m:['Lower chest','Chest'],m2:['Front delts'],eq:'Cable · pin-loaded',db:0,pattern:'fly',family:'chest-fly',cue:'Set pulleys above head height, step forward in a staggered stance, and sweep handles down and together in front of your lower chest.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:12.5}},
+ {id:'plate-row',n:'Plate-Loaded Seated Row',g:'Back',cat:'Machine',m:['Mid-back','Lats'],m2:['Biceps'],eq:'Machine · plate-loaded',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Chest glued to the support pad, load plates evenly, let shoulder blades protract in the stretch, then drive elbows back and squeeze.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:60}},
+ {id:'plate-tbar-row',n:'Chest-Supported T-Bar Row',g:'Back',cat:'Machine',m:['Mid-back','Lats'],m2:['Biceps','Rear delts'],eq:'Machine · plate-loaded',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Lock sternum against the angled chest pad, grasp the neutral or wide handles, and drive elbows past your torso without heaving.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:45}},
+ {id:'plate-pulldown',n:'Plate-Loaded Lat Pulldown',g:'Back',cat:'Machine',m:['Lats'],m2:['Biceps','Mid-back'],eq:'Machine · plate-loaded',db:0,pattern:'vert-pull',family:'lat-pulldown',cue:'Anchor thighs snugly under the pad, reach tall for a full lat stretch, and drive the independent lever handles down beside your ribs.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'db-shrug',n:'Dumbbell Shrug',g:'Back',cat:'Dumbbell',m:['Traps'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'shrug',family:'shrug',cue:'Stand tall holding dumbbells at your sides with arms long, elevate shoulders straight toward your ears, pause a beat, and lower slow.',def:{s:3,min:10,max:15,rest:75,inc:2,start:30}},
+ {id:'cable-shrug',n:'Cable Shrug',g:'Back',cat:'Cable',m:['Traps'],m2:['Forearms'],eq:'Cable · pin-loaded + bar',db:0,pattern:'shrug',family:'shrug',cue:'Hold a low cable bar in front of your thighs, lean slightly forward, keep elbows locked straight, and shrug up cleanly against constant tension.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:40}},
+ {id:'plate-ohp',n:'Plate-Loaded Shoulder Press',g:'Shoulders',cat:'Machine',m:['Front + side delts'],m2:['Triceps'],eq:'Machine · plate-loaded',db:0,pattern:'vert-push',family:'shoulder-press',cue:'Keep back pressed flat against the upright pad, wrists stacked directly over elbows, and drive the lever arms to lockout without arching.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:40}},
+ {id:'smith-ohp',n:'Smith Machine Shoulder Press',g:'Shoulders',cat:'Machine',m:['Front + side delts'],m2:['Triceps'],eq:'Smith machine',db:0,pattern:'vert-push',family:'shoulder-press',cue:'Center a high upright bench under the Smith bar, unrack with elbows under wrists, lower smoothly to chin level, and press straight up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:40}},
+ {id:'machine-lateral',n:'Machine Lateral Raise',g:'Shoulders',cat:'Machine',m:['Side delts'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'lat-raise',family:'lat-raise',cue:'Align shoulder joints with the machine pivot, relax traps away from your ears, and drive elbow pads smoothly out to shoulder height.',def:{s:4,min:12,max:15,rest:75,inc:2.5,start:25}},
+ {id:'cable-rear-delt',n:'Cable Rear Delt Fly',g:'Shoulders',cat:'Cable',m:['Rear delts'],m2:['Mid-back'],eq:'Cable · pin-loaded',db:0,pattern:'rear-delt',family:'rear-delt',cue:'Set pulleys at shoulder height, cross-grab opposite cables without handles, keep elbows soft, and sweep arms wide behind the torso.',def:{s:3,min:12,max:20,rest:75,inc:2.5,start:10}},
+ {id:'db-curl',n:'Dumbbell Bicep Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'bicep-curl',family:'bicep-curl',cue:'Stand tall with dumbbells at your sides, pin elbows beside your ribs, supinate palms upward as you curl, and lower under full control.',def:{s:3,min:8,max:12,rest:90,inc:2,start:14}},
+ {id:'ez-preacher',n:'EZ-Bar Preacher Curl',g:'Arms',cat:'Barbell',m:['Biceps'],m2:['Forearms'],eq:'EZ curl bar + bench',db:0,pattern:'bicep-curl',family:'preacher-curl',cue:'Lock armpits over the preacher pad holding the angled inner cambers, stretch down with control, and curl strictly without lifting elbows.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
+ {id:'db-skull',n:'Dumbbell Skullcrusher',g:'Arms',cat:'Dumbbell',m:['Triceps'],m2:[],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'tricep-ext',family:'skullcrusher',cue:'Lie flat on a bench with neutral-grip dumbbells stacked over shoulders, bend strictly at the elbows beside temples, and press to lockout.',def:{s:3,min:10,max:12,rest:90,inc:2,start:12}},
+ {id:'cable-skull',n:'Cable Skullcrusher',g:'Arms',cat:'Cable',m:['Triceps'],m2:[],eq:'Cable · pin-loaded + bar',db:0,pattern:'tricep-ext',family:'skullcrusher',cue:'Lie on a flat bench facing away from a low pulley, lock upper arms angled slightly back, and extend cleanly against constant tension.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:25}},
+ {id:'bb-oh-ext',n:'Barbell Overhead Triceps Extension',g:'Arms',cat:'Barbell',m:['Triceps'],m2:[],eq:'EZ curl bar',db:0,pattern:'tricep-ext',family:'oh-tricep-ext',cue:'Stand or sit tall holding an EZ-bar overhead with elbows tucked narrow, lower deeply behind the head, and drive up smoothly to full lockout.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
+ {id:'machine-tricep-ext',n:'Machine Triceps Extension',g:'Arms',cat:'Machine',m:['Triceps'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'tricep-ext',family:'tricep-pushdown',cue:'Seat height so upper arms rest flat along the angled pad, keep wrists neutral, and extend forearms straight to peak triceps squeeze.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:35}},
+ {id:'bb-wrist-curl',n:'Barbell Wrist Curl',g:'Arms',cat:'Barbell',m:['Forearms'],m2:[],eq:'Barbell',db:0,pattern:'wrist-curl',family:'wrist-curl',cue:'Rest forearms flat along a flat bench with wrists hanging over the edge, let the bar roll into fingers, and curl wrists upward smoothly.',def:{s:3,min:12,max:20,rest:60,inc:2.5,start:20}},
+ {id:'pin-legpress',n:'Seated Leg Press (Pin-Loaded)',g:'Legs',cat:'Machine',m:['Quads'],m2:['Glutes'],eq:'Machine · pin-loaded',db:0,pattern:'squat',family:'leg-press',cue:'Set the pin stack and backrest so hips stay glued to the pad, place feet mid-platform, lower to deep knee bend, and press smoothly.',def:{s:3,min:10,max:15,rest:120,inc:5,start:90}},
+ {id:'smith-rdl',n:'Smith Machine Romanian Deadlift',g:'Legs',cat:'Machine',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Smith machine',db:0,pattern:'hinge',family:'rdl',cue:'Stand with shins close to the fixed bar track, keep knees unlocked and spine flat, push hips straight back along the rails, and stand tall.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:70}},
+ {id:'cable-pullthrough',n:'Cable Pull-Through',g:'Legs',cat:'Cable',m:['Glutes','Hamstrings'],m2:['Lower back'],eq:'Cable · pin-loaded + rope',db:0,pattern:'hinge',family:'rdl',cue:'Straddle a low rope pulley facing away, hinge hips far back with flat back and soft knees, then drive glutes forward to tall lockout.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:30}},
+ {id:'machine-hipthrust',n:'Machine Hip Thrust',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Hamstrings'],eq:'Machine · plate-loaded',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Buckle the padded lap belt snug across the hip crease, upper back on the pad, chin tucked, and drive hips to full lockout with a pause.',def:{s:3,min:8,max:12,rest:120,inc:5,start:80}},
+ {id:'smith-hipthrust',n:'Smith Machine Hip Thrust',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Hamstrings'],eq:'Smith machine',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Center a flat bench perpendicular to the Smith track, pad across hips, feet stacked under knees at top, and lock hips out without arching.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:70}},
+ {id:'bb-bulgarian',n:'Barbell Bulgarian Split Squat',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Core'],eq:'Barbell + bench',db:0,pattern:'lunge',family:'split-squat',cue:'Bar pinned securely on upper traps, rear laces resting on bench, drop straight down over a planted front heel, and drive smoothly up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'machine-crunch',n:'Machine Crunch',g:'Core',cat:'Machine',m:['Abs'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'core-flex',family:'ab-crunch',cue:'Brace pelvis flat into the seat, hold handles lightly without pulling with arms, and flex ribcage down toward hips under steady control.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:35}},
 ];
 const BASE_EXS=EXS.slice();
 const EXBY={};
@@ -4214,7 +4250,7 @@ const DEMO_BACK={
     home:{hip:[74,132],torso:-30,head:-26,wrN:[116,122],wrF:[100,148],anN:[100,182],anF:[68,168]},
     away:{hip:[74,132],torso:-30,head:-26,wrN:[116,154],wrF:[100,148],anN:[100,182],anF:[68,168]}},
 
-  'machine-row':{setup:'Chest against the pad, feet braced, handles set at mid-chest.',label:'Machine Row',view:'side',scene:'machineRow',load:'handle',
+  'machine-row':{setup:'Chest against the pad, feet braced, handles set at mid-chest.',label:'Seated Machine Row',view:'side',scene:'machineRow',load:'handle',
     ph:['RETURN','ROW'],pole:{elb:180,knee:0},toe:0,
     home:{hip:[66,134],torso:-84,head:-88,wr:[84,102],an:[100,182]},
     away:{hip:[66,134],torso:-84,head:-88,wr:[112,100],an:[100,182]}},
@@ -4679,7 +4715,121 @@ const DEMO_NEW={
   'dead-bug':{setup:'Low back glued flat to floor, knees stacked over hips, reach opposite limbs out.',label:'Dead Bug',view:'side',scene:'floor',load:null,
     ph:['RETURN','EXTEND'],pole:{elb:90,knee:180},toe:0,
     home:{hip:[100,173],torso:180,head:178,wr:[64,134],an:[122,144]},
-    away:{hip:[100,173],torso:180,head:178,wrN:[28,166],wrF:[64,134],anN:[154,166],anF:[122,144]}}
+    away:{hip:[100,173],torso:180,head:178,wrN:[28,166],wrF:[64,134],anN:[154,166],anF:[122,144]}},
+  /* ---------- EQUIPMENT & LOADING VARIANT DEMOS (28 -> 130 TOTAL) ---------- */
+  'plate-chest-press':{setup:'Set seat so handles sit mid-chest, load plates evenly, press without shrugging.',label:'Plate-Loaded Chest Press',view:'side',scene:'machinePress',load:'handle',
+    ph:['RETURN','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[70,132],torso:-88,head:-92,wr:[111,102],an:[98,180]},
+    away:{hip:[70,132],torso:-88,head:-92,wr:[92,100],an:[98,180]}},
+  'incline-machine-press':{setup:'Chest tall against angled pad, handles at upper chest, press smoothly up.',label:'Incline Machine Chest Press',view:'side',scene:'machinePress',load:'handle',
+    ph:['RETURN','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[70,132],torso:-88,head:-92,wr:[110,94],an:[98,180]},
+    away:{hip:[70,132],torso:-88,head:-92,wr:[91,98],an:[98,180]}},
+  'smith-incline-bench':{setup:'30-degree bench under Smith rails, bar touches upper chest, wrists stacked.',label:'Smith Machine Incline Press',view:'side',scene:'benchIncline',load:'bar',
+    ph:['LOWER','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[112,148],torso:-150,head:-155,wr:[88,89],an:[138,182]},
+    away:{hip:[112,148],torso:-150,head:-155,wr:[88,118],an:[138,182]}},
+  'db-fly':{setup:'Flat bench, soft fixed elbow bend, open wide for stretch then hug overhead.',label:'Dumbbell Chest Fly',view:'side',scene:'benchFlat',load:'db',
+    ph:['OPEN','SQUEEZE'],pole:{elb:140,knee:0},toe:0,
+    home:{hip:[106,135],torso:180,head:178,wr:[74,93],an:[138,182]},
+    away:{hip:[106,135],torso:180,head:178,wr:[86,125],an:[138,182]}},
+  'high-cable-fly':{setup:'High pulleys, slight lean forward, sweep handles down and together in front.',label:'High-to-Low Cable Fly',view:'front',scene:'cableDual',load:'handle',
+    ph:['OPEN','SWEEP DOWN'],pole:{elb:90,knee:0},toe:-14,
+    home:{hip:[100,121],torso:-90,head:-90,wrN:[106,112],wrF:[94,112],anN:[108,181],anF:[92,181]},
+    away:{hip:[100,121],torso:-90,head:-90,wrN:[138,88],wrF:[62,88],anN:[108,181],anF:[92,181]}},
+  'plate-row':{setup:'Chest braced on pad, load plates evenly, drive elbows back and squeeze blades.',label:'Plate-Loaded Seated Row',view:'side',scene:'machineRow',load:'handle',
+    ph:['RETURN','ROW'],pole:{elb:180,knee:0},toe:0,
+    home:{hip:[66,134],torso:-84,head:-88,wr:[84,102],an:[100,182]},
+    away:{hip:[66,134],torso:-84,head:-88,wr:[112,100],an:[100,182]}},
+  'plate-tbar-row':{setup:'Sternum locked on chest pad, neutral handles, pull elbows deep past torso.',label:'Chest-Supported T-Bar Row',view:'side',scene:'benchIncline',load:'handle',
+    ph:['LOWER','ROW'],pole:{elb:200,knee:0},toe:0,
+    home:{hip:[76,146],torso:-42,head:-38,wr:[86,128],an:[54,182]},
+    away:{hip:[76,146],torso:-42,head:-38,wr:[106,161],an:[54,182]}},
+  'plate-pulldown':{setup:'Thighs locked under pads, grip overhead levers, drive elbows down to ribs.',label:'Plate-Loaded Lat Pulldown',view:'side',scene:'cableHigh',load:'handle',
+    ph:['STRETCH','PULL'],pole:{elb:0,knee:0},toe:0,
+    home:{hip:[92,140],torso:-78,head:-82,wr:[104,116],an:[112,182]},
+    away:{hip:[92,140],torso:-78,head:-82,wr:[108,72],an:[112,182]}},
+  'db-shrug':{setup:'Stand tall with dumbbells at sides, arms long, elevate shoulders straight up.',label:'Dumbbell Shrug',view:'side',scene:'floor',load:'db',
+    ph:['LOWER','SHRUG'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[104,119],an:[102,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[104,127],an:[102,182]}},
+  'cable-shrug':{setup:'Low pulley bar in front of thighs, arms straight, shrug traps to ears and hold.',label:'Cable Shrug',view:'side',scene:'cableLow',load:'bar',
+    ph:['LOWER','SHRUG'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[104,119],an:[102,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[104,127],an:[102,182]}},
+  'plate-ohp':{setup:'Back flat on upright pad, load plates evenly, press overhead without arching.',label:'Plate-Loaded Shoulder Press',view:'side',scene:'machineOHP',load:'handle',
+    ph:['LOWER','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[78,138],torso:-86,head:-90,wr:[82,62],an:[112,182]},
+    away:{hip:[78,138],torso:-86,head:-90,wr:[88,92],an:[112,182]}},
+  'smith-ohp':{setup:'Upright bench centered in Smith track, lower bar to chin, press straight up.',label:'Smith Machine Shoulder Press',view:'side',scene:'benchUpright',load:'bar',
+    ph:['LOWER','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[96,138],torso:-84,head:-88,wr:[100,62],an:[118,182]},
+    away:{hip:[96,138],torso:-84,head:-88,wr:[106,92],an:[118,182]}},
+  'machine-lateral':{setup:'Seat aligned with shoulder pivot, pads on elbows, raise out to shoulder height.',label:'Machine Lateral Raise',view:'front',scene:'pecDec',load:'handle',
+    ph:['LOWER','RAISE'],pole:{elb:90,knee:0},toe:-14,
+    home:{hip:[100,138],torso:-90,head:-90,wrN:[140,104],wrF:[60,104],anN:[112,182],anF:[88,182]},
+    away:{hip:[100,138],torso:-90,head:-90,wrN:[112,136],wrF:[88,136],anN:[112,182],anF:[88,182]}},
+  'cable-rear-delt':{setup:'Pulleys at shoulder height, cross-grab cables, sweep wide keeping arms soft.',label:'Cable Rear Delt Fly',view:'front',scene:'cableDual',load:'handle',
+    ph:['RETURN','PULL'],pole:{elb:90,knee:0},toe:-14,
+    home:{hip:[100,121],torso:-90,head:-90,wrN:[140,94],wrF:[60,94],anN:[108,181],anF:[92,181]},
+    away:{hip:[100,121],torso:-90,head:-90,wrN:[104,104],wrF:[96,104],anN:[108,181],anF:[92,181]}},
+  'db-curl':{setup:'Stand tall with dumbbells supinated, elbows pinned at sides, curl strict.',label:'Dumbbell Bicep Curl',view:'side',scene:'floor',load:'db',
+    ph:['LOWER','CURL'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[104,96],an:[104,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[102,124],an:[104,182]}},
+  'ez-preacher':{setup:'Armpits snug on preacher pad, hold angled EZ cambers, curl full range.',label:'EZ-Bar Preacher Curl',view:'side',scene:'preacher',load:'bar',
+    ph:['LOWER','CURL'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[92,136],torso:-80,head:-84,wr:[116,96],an:[112,182]},
+    away:{hip:[92,136],torso:-80,head:-84,wr:[128,124],an:[112,182]}},
+  'db-skull':{setup:'Lying flat, neutral dumbbells over forehead, bend elbows cleanly past temples.',label:'Dumbbell Skullcrusher',view:'side',scene:'benchFlat',load:'db',
+    ph:['LOWER','EXTEND'],pole:{elb:-90,knee:0},toe:0,
+    home:{hip:[106,135],torso:180,head:176,wr:[72,92],an:[138,182]},
+    away:{hip:[106,135],torso:180,head:176,wr:[52,120],an:[138,182]}},
+  'cable-skull':{setup:'Flat bench before low pulley, bar overhead, hinge elbows to full lockout.',label:'Cable Skullcrusher',view:'side',scene:'benchFlat',load:'handle',
+    ph:['LOWER','EXTEND'],pole:{elb:-90,knee:0},toe:0,
+    home:{hip:[106,135],torso:180,head:176,wr:[72,92],an:[138,182]},
+    away:{hip:[106,135],torso:180,head:176,wr:[52,120],an:[138,182]}},
+  'bb-oh-ext':{setup:'Stand tall, hold EZ-bar overhead, lower smoothly behind head with elbows tight.',label:'Barbell Overhead Triceps Extension',view:'side',scene:'floor',load:'bar',
+    ph:['LOWER','EXTEND'],pole:{elb:-90,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[98,44],an:[104,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[74,72],an:[104,182]}},
+  'machine-tricep-ext':{setup:'Elbows resting on pad, grasp handles, extend forearms straight to full lockout.',label:'Machine Triceps Extension',view:'side',scene:'benchRow',load:'handle',
+    ph:['RETURN','EXTEND'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[90,140],torso:-86,head:-90,wr:[128,108],an:[114,182]},
+    away:{hip:[90,140],torso:-86,head:-90,wr:[112,118],an:[114,182]}},
+  'bb-wrist-curl':{setup:'Forearms flat on bench, barbell in fingers, roll down then curl wrists up.',label:'Barbell Wrist Curl',view:'side',scene:'benchRow',load:'bar',
+    ph:['LOWER','CURL'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[78,140],torso:-54,head:-60,wr:[118,134],an:[110,182]},
+    away:{hip:[78,140],torso:-54,head:-60,wr:[118,145],an:[110,182]}},
+  'pin-legpress':{setup:'Set pin stack, seat upright with back flat, press platform through mid-foot.',label:'Seated Leg Press (Pin-Loaded)',view:'side',scene:'legPress',load:null,
+    ph:['RETURN','PRESS'],pole:{elb:90,knee:-40},toe:0,
+    home:{hip:[96,140],torso:-152,head:-160,wr:[96,146],an:[142,98]},
+    away:{hip:[96,140],torso:-152,head:-160,wr:[96,146],an:[104,124]}},
+  'smith-rdl':{setup:'Set safety stops below knees, bar close to thighs, hinge hips straight back.',label:'Smith Machine Romanian Deadlift',view:'side',scene:'rack',load:'bar',
+    ph:['HINGE','STAND'],pole:{elb:90,knee:20},toe:0,
+    home:{hip:[100,124],torso:-88,head:-90,wr:[104,129],an:[102,182]},
+    away:{hip:[78,134],torso:-52,head:-60,wr:[104,148],an:[102,182]}},
+  'cable-pullthrough':{setup:'Face away from low pulley with rope, hinge hips back, snap glutes through.',label:'Cable Pull-Through',view:'side',scene:'cableLow',load:'handle',
+    ph:['HINGE','SNAP'],pole:{elb:90,knee:20},toe:0,
+    home:{hip:[96,124],torso:-88,head:-90,wr:[137,94],an:[98,182]},
+    away:{hip:[74,134],torso:-34,head:-40,wr:[92,152],an:[98,182]}},
+  'machine-hipthrust':{setup:'Upper back against pad, buckle lap belt, drive hips up and pause at lockout.',label:'Machine Hip Thrust',view:'side',scene:'benchShoulder',load:'plate',loadAt:'hip',
+    ph:['LOWER','DRIVE'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[106,150],torso:180,head:178,wr:[108,146],an:[140,182]},
+    away:{hip:[102,166],torso:-153,head:178,wr:[104,162],an:[140,182]}},
+  'smith-hipthrust':{setup:'Shoulders across bench under Smith bar, feet planted, drive hips to lockout.',label:'Smith Machine Hip Thrust',view:'side',scene:'benchShoulder',load:'bar',loadAt:'hip',
+    ph:['LOWER','DRIVE'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[106,150],torso:180,head:178,wr:[108,146],an:[140,182]},
+    away:{hip:[102,166],torso:-153,head:178,wr:[104,162],an:[140,182]}},
+  'bb-bulgarian':{setup:'Bar on upper traps, rear foot elevated on bench, drop straight through front.',label:'Barbell Bulgarian Split Squat',view:'side',scene:'benchBehind',load:'bar',
+    ph:['DESCEND','DRIVE'],pole:{elb:120,knee:0},toe:0,
+    poleF:{elb:120,knee:180},
+    home:{hip:[104,128],torso:-88,head:-90,wr:[92,96],anN:[112,182],anF:[62,146]},
+    away:{hip:[104,152],torso:-80,head:-82,wr:[94,120],anN:[112,182],anF:[62,146]}},
+  'machine-crunch':{setup:'Hands lightly on handles, brace ribs, curl sternum smoothly toward hips.',label:'Machine Crunch',view:'side',scene:'benchRow',load:'handle',
+    ph:['RELEASE','CRUNCH'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[84,138],torso:-58,head:-64,wr:[96,104],an:[112,182]},
+    away:{hip:[84,138],torso:-90,head:-92,wr:[90,98],an:[112,182]}}
 };
 
 Object.assign(DEMOS,DEMO_CHEST,DEMO_BACK,DEMO_SHOULDERS,DEMO_ARMS,DEMO_LEGS,DEMO_CORE,DEMO_NEW);
@@ -4787,7 +4937,35 @@ const FORM_GUIDE={
   "sissy-squat":{"breath":"Inhale sitting hips tucked while driving knees far forward, exhale squeezing quads to stand.","mistakes":[["Bending backward at the waist and folding hips instead of staying straight","Hold a crisp straight plank from knees to shoulders"],["Bouncing abruptly at the bottom of knee flexion","Control the deep stretch with a light balance hold and press smoothly"]]},
   "nordic-curl":{"breath":"Take a full abdominal brace tall, hold glutes locked as you lower, exhale pulling smoothly back.","mistakes":[["Folding at the hips so torso drops without extending hamstrings","Squeeze glutes hard so hips stay in one line knees-to-shoulders"],["Letting torso free-fall without resisting on the way down","Brace tightly and lower under steady tension all the way to hands"]]},
   "cable-kickback":{"breath":"Inhale resetting leg softly forward, exhale sweeping heel backward into full glute squeeze.","mistakes":[["Arched lower back swinging heel higher at the expense of spine","Stop kickback the moment the glute reaches peak squeeze cleanly"],["Rotating hips open sideways away from the frame","Keep pelvis square to the cable column throughout the set"]]},
-  "dead-bug":{"breath":"Exhale slowly as opposite arm and leg reach long, inhale returning cleanly with back flat.","mistakes":[["Letting lower back arch off the mat when lowering the heel","Only lower limbs as far as ribs and lumbar spine stay flat"],["Moving both limbs fast on one side without alternating control","Pause a beat at long reach with braced core before switching"]]}
+  "dead-bug":{"breath":"Exhale slowly as opposite arm and leg reach long, inhale returning cleanly with back flat.","mistakes":[["Letting lower back arch off the mat when lowering the heel","Only lower limbs as far as ribs and lumbar spine stay flat"],["Moving both limbs fast on one side without alternating control","Pause a beat at long reach with braced core before switching"]]},
+  "plate-chest-press":{"breath":"Inhale as lever arms return to a deep chest stretch, exhale driving smoothly to lockout.","mistakes":[["Loading uneven plates or flaring elbows high beside the ears","Load both sleeves identically and keep elbows angled slightly below shoulders"],["Lifting hips and upper back off the pad on heavy reps","Keep shoulder blades pinned back and feet planted flat"]]},
+  "incline-machine-press":{"breath":"Inhale lowering handles toward upper chest, exhale pressing strongly up along the lever arc.","mistakes":[["Setting the seat too high so handles track over your chin","Adjust seat height so handles align across the upper sternum"],["Bouncing off the rubber stops between reps","Pause softly near full stretch and reverse under control"]]},
+  "smith-incline-bench":{"breath":"Brace at the top before lowering to upper chest, exhale pressing evenly up the fixed track.","mistakes":[["Placing the bench too far back so the bar drifts toward your neck","Slide bench forward until the bar touches cleanly below the collarbone"],["Letting wrists roll backward behind forearms","Stack knuckles straight over elbows throughout the press"]]},
+  "db-fly":{"breath":"Inhale opening arms wide into a pec stretch, exhale hugging dumbbells back over mid-chest.","mistakes":[["Bending elbows deeply to turn the fly into a press","Keep a soft 15-degree elbow lock fixed from bottom to top"],["Dropping dumbbells too low past shoulder comfort","Stop when upper arms reach roughly bench level with tight pecs"]]},
+  "high-cable-fly":{"breath":"Inhale opening arms high and wide, exhale sweeping hands down together past lower chest.","mistakes":[["Rounding shoulders forward and shrugging traps at the squeeze","Keep sternum lifted and draw elbows down toward hips"],["Swinging torso forward to pull heavy stacks down","Lock into a braced split stance with controlled tempo"]]},
+  "plate-row":{"breath":"Inhale reaching shoulder blades forward on the pad, exhale pulling elbows back behind torso.","mistakes":[["Peeling chest off the support pad to heave plates back","Glue sternum firmly to the pad and row strictly with back muscles"],["Cutting short of a full scapular stretch between reps","Allow blades to glide forward under control before pulling again"]]},
+  "plate-tbar-row":{"breath":"Inhale letting upper back round slightly over the stretch, exhale rowing elbows high and back.","mistakes":[["Heaving with legs and lifting sternum off the pad","Brace chest flat on the pad so only arms and shoulder blades move"],["Cranking traps upward toward ears on every rep","Drive elbows back and slightly down toward your waist"]]},
+  "plate-pulldown":{"breath":"Inhale tall in the full overhead stretch, exhale driving levers smoothly down beside ribs.","mistakes":[["Leaning heavily backward to force momentum into the pull","Keep a steady upright torso with a gentle 10-degree lean"],["Letting sleeves crash down against the stops at top","Control the return until lats reach full stretch"]]},
+  "db-shrug":{"breath":"Inhale tall with long arms, exhale shrugging shoulders straight up to your ears and hold.","mistakes":[["Rolling shoulders in big circles instead of moving straight up","Elevate and lower strictly vertically under control"],["Bending elbows to bounce dumbbells upward","Keep arms straight like cables holding the weight"]]},
+  "cable-shrug":{"breath":"Inhale letting traps stretch slightly forward-down, exhale driving shoulders cleanly up.","mistakes":[["Pulling the bar upward with bent elbows like an upright row","Keep arms locked long so traps perform all the work"],["Jerking hips backward to start each rep","Stand braced with a slight forward lean and smooth tempo"]]},
+  "plate-ohp":{"breath":"Inhale lowering handles to chin height, exhale driving overhead without lower-back arch.","mistakes":[["Sliding hips forward on the seat to turn it into an incline press","Keep lower back and glutes pressed into the pad"],["Slamming the lever arms into full elbow lockout","Stop just shy of harsh snap-out and keep tension on delts"]]},
+  "smith-ohp":{"breath":"Brace core with a deep inhale at chin height, exhale driving bar smoothly up the rails.","mistakes":[["Positioning the bench too close so the bar brushes your nose","Set bench slightly forward of the track for a clean chin-to-overhead line"],["Over-arching the ribcage to finish heavy reps","Squeeze glutes and brace abs flat against the back pad"]]},
+  "machine-lateral":{"breath":"Inhale with elbows resting softly down, exhale raising pads wide to shoulder level.","mistakes":[["Shrugging upper traps before arms start moving outward","Depress shoulders down and lead cleanly with the elbows"],["Swinging torso forward off the seat pad","Keep chest tall and isolate the side delts"]]},
+  "cable-rear-delt":{"breath":"Inhale with arms crossed in front of chest, exhale sweeping knuckles wide behind shoulders.","mistakes":[["Using heavy momentum and leaning backward on every pull","Stay upright with light weight and sweep purely from rear delts"],["Squeezing traps up toward the ears at peak squeeze","Keep shoulders low and reach arms outward wide"]]},
+  "db-curl":{"breath":"Inhale lowering dumbbells smoothly to thighs, exhale curling up while supinating palms.","mistakes":[["Swinging hips and drifting elbows forward to cheat weight","Pin elbows to ribs and lift strictly with the biceps"],["Dropping weights fast after the top squeeze","Lower on a controlled two-second count to full extension"]]},
+  "ez-preacher":{"breath":"Inhale lowering smoothly into the bottom stretch, exhale curling up without lifting elbows.","mistakes":[["Lifting armpits off the top edge of the pad","Keep backs of upper arms glued flat down the pad"],["Cutting reps short before arms straighten comfortably","Use controlled full range with lighter load"]]},
+  "db-skull":{"breath":"Inhale lowering bells beside temples under control, exhale extending straight to lockout.","mistakes":[["Flaring elbows wide outward past shoulder width","Keep elbows pointed toward the ceiling and tucked steady"],["Letting shoulders drift rapidly back and forth","Lock upper arms in place and hinge strictly at the elbows"]]},
+  "cable-skull":{"breath":"Inhale bending elbows back toward forehead, exhale extending straight out against cable tension.","mistakes":[["Allowing upper arms to swing forward toward hips","Anchor upper arms angled slightly back through the full set"],["Bouncing the bar off the stack between reps","Stop just shy of resting the weight stack"]]},
+  "bb-oh-ext":{"breath":"Inhale lowering EZ-bar deeply behind the head, exhale extending tall to full lockout.","mistakes":[["Flaring ribs and arching lower back under overhead load","Squeeze glutes and brace abs flat throughout every rep"],["Letting elbows bow wide outward to the sides","Keep elbows tucked close beside your head"]]},
+  "machine-tricep-ext":{"breath":"Inhale returning forearms smoothly up toward chest, exhale extending down to full squeeze.","mistakes":[["Peeling elbows up off the pad to press with shoulders","Glue elbows and backs of upper arms firmly to the pad"],["Rushing the eccentric return without pausing","Control every inch back up and squeeze cleanly at lockout"]]},
+  "bb-wrist-curl":{"breath":"Inhale letting the bar roll smoothly into fingers, exhale curling wrists upward strongly.","mistakes":[["Lifting forearms off the bench to pull with biceps","Pin forearms flat against the bench edge all set"],["Dropping wrists too quickly at full extension","Roll slowly into fingertips to keep forearm tension"]]},
+  "pin-legpress":{"breath":"Inhale drawing knees smoothly toward chest, exhale driving the platform away through mid-foot.","mistakes":[["Letting hips peel off the back pad at deep knee bend","Stop just before the pelvis tucks or lifts off the seat"],["Snapping knees aggressively into rigid lockout","Stop with a tiny soft bend to keep tension on quads"]]},
+  "smith-rdl":{"breath":"Brace deep before hinging hips straight back, exhale driving hips forward to stand tall.","mistakes":[["Rounding the lumbar spine to chase extra depth","Hinge only as far as hips keep moving backward with a flat back"],["Letting feet drift far forward of the bar track","Stand with shins close to the rails so load stays centered"]]},
+  "cable-pullthrough":{"breath":"Inhale hinging hips back between thighs, exhale snapping glutes forward into tall lockout.","mistakes":[["Pulling the rope upward with shoulders and arms","Keep arms relaxed straight like hooks driven by the hips"],["Hyperextending the lower back at top lockout","Finish upright with tight glutes and neutral ribs"]]},
+  "machine-hipthrust":{"breath":"Brace core at the bottom drop, exhale driving hips straight up into a crisp glute pause.","mistakes":[["Over-arching the lumbar spine above parallel","Keep chin tucked and ribs down so hips finish the lockout"],["Setting feet too far out or too close","Adjust foot placement so shins stand vertical at the top"]]},
+  "smith-hipthrust":{"breath":"Inhale lowering hips smoothly under control, exhale driving up to pause at full extension.","mistakes":[["Letting upper back slide off the bench edge","Anchor lower shoulder blades securely across the bench"],["Rolling pelvis forward instead of tucking under at top","Keep chin tucked and squeeze glutes solidly at lockout"]]},
+  "bb-bulgarian":{"breath":"Inhale lowering straight down over front heel, exhale driving forcefully back up to stand.","mistakes":[["Pushing upward heavily with the back foot on bench","Keep back toes light and load the planted front leg"],["Letting torso collapse forward under the bar","Brace core tall and keep chest proud through every rep"]]},
+  "machine-crunch":{"breath":"Inhale at tall upright stretch, exhale curling sternum smoothly down toward your pelvis.","mistakes":[["Yanking handles down with arms and biceps","Hold handles lightly and flex strictly through the abs"],["Throwing hips backward to rock the weight stack","Glue pelvis firmly into the seat throughout the set"]]}
 };
 
 /* ================= CHARTS ================= */
@@ -7573,9 +7751,9 @@ function renderDayPickList(){
   const r=ROUTINES[__dp.rid];if(!r)return;
   const used=new Set(r.ex.map(p=>p.id));
   const q=(__dp.q||'').trim().toLowerCase();
-  const list=EXS.filter(e=>!used.has(e.id)&&(__dp.cat==='All'||e.cat===__dp.cat)&&(!q||e.n.toLowerCase().includes(q)||e.g.toLowerCase().includes(q)||(e.eq||'').toLowerCase().includes(q)||e.m.concat(e.m2||[]).some(m=>m.toLowerCase().includes(q))));
+  const list=EXS.filter(e=>!used.has(e.id)&&(__dp.cat==='All'||e.cat===__dp.cat)&&exMatchesQuery(e,q));
   host.innerHTML=list.length?list.map(e=>'<button type="button" class="pickrow" onclick="G.editDayAdd(\''+__dp.rid+'\',\''+e.id+'\')"><span><span class="libname">'+esc(e.n)+'</span>'
-    +'<div class="libmeta">'+catChip(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+e.def.s+'×'+e.def.min+'-'+e.def.max+'</div></span><span class="pk-add">+</span></button>').join('')
+    +'<div class="libmeta">'+catChip(e)+loadBadge(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+e.def.s+'×'+e.def.min+'-'+e.def.max+'</div></span><span class="pk-add">+</span></button>').join('')
     :'<div class="empty">No matching exercises left to add.</div>';
 }
 function openDayPicker(rid){
@@ -7600,11 +7778,12 @@ function smartSwapPool(curId,usedIds){
     const em=exMuscles(e.id).p;
     const pOverlap=cm.some(m=>em.indexOf(m)>=0);
     const samePat=!!(cur.pattern&&e.pattern&&cur.pattern===e.pattern&&pOverlap);
+    const sameFamily=!!(cur.family&&e.family&&cur.family===e.family);
     const tier=samePat?1:(pOverlap?2:3);
     const label=tier===1?'SAME PATTERN':(tier===2?'SAME MUSCLE':'SAME GROUP');
-    rows.push({ex:e,id:e.id,tier,label,trained:!!latest(e.id),sameCat:e.cat===cur.cat,idx});
+    rows.push({ex:e,id:e.id,tier,label,sameFamily,trained:!!latest(e.id),sameCat:e.cat===cur.cat,idx});
   });
-  rows.sort((a,b)=>(a.tier-b.tier)||(Number(b.trained)-Number(a.trained))||(Number(b.sameCat)-Number(a.sameCat))||(a.idx-b.idx));
+  rows.sort((a,b)=>(a.tier-b.tier)||(Number(b.sameFamily)-Number(a.sameFamily))||(Number(b.trained)-Number(a.trained))||(Number(b.sameCat)-Number(a.sameCat))||(a.idx-b.idx));
   return rows;
 }
 function swapPool(curId,usedIds){
@@ -7654,7 +7833,7 @@ function renderSwapSheet(cur,pool,sub,onPick,fromW){
         const e=it.ex,tl=translateLoad(cur.id,e.id,refW);
         const hint=tl.src==='history'?('your last · '+loadLbl(e,tl.w)):(tl.src==='est'?('est. start · '+loadLbl(e,tl.w)):('start · '+loadLbl(e,tl.w)));
         return '<button class="pickrow" onclick="'+onPick(e.id)+'"><span><span class="libname"><span class="sw-badge sw-t'+it.tier+'">'+it.label+'</span>'+esc(e.n)+'</span>'
-          +'<div class="libmeta">'+catChip(e)+' · '+esc(e.eq)+' · '+e.def.s+'×'+e.def.min+'-'+e.def.max+' · <span class="'+(tl.src==='est'?'sw-est':'')+'">'+esc(hint)+'</span></div></span><span class="pk-add">→</span></button>';
+          +'<div class="libmeta">'+catChip(e)+loadBadge(e)+' · '+esc(e.eq)+' · '+e.def.s+'×'+e.def.min+'-'+e.def.max+' · <span class="'+(tl.src==='est'?'sw-est':'')+'">'+esc(hint)+'</span></div></span><span class="pk-add">→</span></button>';
       }).join('')
       :'<div class="empty">Every '+esc(cur.g)+' option is already in this list.</div>')
     +'<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="G.closeModal()">Cancel</button>');
@@ -8088,12 +8267,7 @@ function libListHTML(){
       const mx=exMuscles(e.id);
       if(mx.p.indexOf(mus)<0&&mx.s.indexOf(mus)<0)return false;
     }
-    if(q){
-      const hit=e.n.toLowerCase().includes(q)||e.g.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)
-        ||(e.eq||'').toLowerCase().includes(q)||(e.pattern||'').toLowerCase().includes(q)
-        ||(e.m||[]).concat(e.m2||[]).some(m=>m.toLowerCase().includes(q));
-      if(!hit)return false;
-    }
+    if(q&&!exMatchesQuery(e,q))return false;
     return true;
   });
   if(mode==='recent')list=list.slice().sort((a,b)=>(recMap[a.id]<recMap[b.id]?1:(recMap[a.id]>recMap[b.id]?-1:0)));
@@ -8114,7 +8288,7 @@ function libListHTML(){
       +'<span class="lib-catbar cc-'+e.cat.toLowerCase()+'" aria-hidden="true"></span>'
       +'<button class="libcard" style="flex:1" onclick="G.openExSheet(\''+e.id+'\')">'
       +'<span class="libmid"><span class="libname">'+esc(e.n)+(is3d?' <span class="b3d">3D</span>':'')+(e.custom?' <span class="bcustom">Custom</span>':'')+'</span>'
-      +'<div class="libmeta" style="margin-top:4px">'+catChip(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+primTxt+'</div>'
+      +'<div class="libmeta" style="margin-top:4px">'+catChip(e)+loadBadge(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+primTxt+'</div>'
       +'<div class="libmeta">'+e.def.s+'×'+e.def.min+'-'+e.def.max+' · '+(L?'last '+ago(L.sd):'not logged yet')+'</div></span>'
       +'<span class="libright">'+svgSpark(series)+(be.set?'<span class="pbchip">PB '+(isBwEx(e)?loadLbl(e,be.set.w):fw(be.set.w))+'×'+be.set.r+'</span>':'')+'</span></button>'
       +'<div class="lib-acts">'
@@ -8251,6 +8425,26 @@ function closeModal(){
 
 const CATS=['Barbell','Dumbbell','Machine','Cable','Calisthenic'];
 function catChip(e){return '<span class="catchip cc-'+e.cat.toLowerCase()+'">'+e.cat+'</span>'}
+function loadTagText(e){
+  const eq=String((e&&e.eq)||'').toLowerCase();
+  if(eq.includes('plate-loaded'))return 'Plate-Loaded';
+  if(eq.includes('pin-loaded'))return 'Pin-Loaded';
+  if(eq.includes('smith'))return 'Smith';
+  return '';
+}
+function loadBadge(e){
+  const t=loadTagText(e);
+  if(!t)return '';
+  const cls=t==='Plate-Loaded'?'lc-plate':(t==='Pin-Loaded'?'lc-pin':'lc-smith');
+  return ' <span class="loadchip '+cls+'">'+t+'</span>';
+}
+function normQ(s){return String(s||'').toLowerCase().replace(/[-_·/]+/g,' ').replace(/\s+/g,' ').trim()}
+function exMatchesQuery(e,rawQ){
+  const q=normQ(rawQ);
+  if(!q)return true;
+  const hay=normQ([e.n,e.g,e.cat,e.eq||'',e.pattern||'',e.family||''].concat(e.m||[],e.m2||[]).join(' '));
+  return q.split(' ').every(tok=>hay.includes(tok));
+}
 function openPicker(){
   ui.pickQ='';ui.pickG='';ui.pickCat='All';
   openModal('<div class="grab"></div><h2>Add exercise</h2><div class="shsub">'+EXS.length+' movements · loads prefill from the coach\'s recommendation.</div>'
@@ -8272,11 +8466,11 @@ function renderPickList(){
   const list=EXS.filter(e=>
     (ui.pickCat==='All'||e.cat===ui.pickCat)&&
     (!ui.pickG||e.g===ui.pickG)&&
-    (!q||e.n.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)||e.g.toLowerCase().includes(q)||(e.eq||'').toLowerCase().includes(q)||(e.m||[]).concat(e.m2||[]).some(m=>m.toLowerCase().includes(q))));
+    exMatchesQuery(e,q));
   $('#pk-list').innerHTML=list.length?list.map(e=>{
     const L=latest(e.id),fav=isFav(e.id);
     return '<button class="pickrow" onclick="G.pickEx(\''+e.id+'\')"><span><span class="libname">'+(fav?'<span style="color:var(--gold)">★ </span>':'')+esc(e.n)+(e.custom?' <span class="bcustom">Custom</span>':'')+'</span>'
-      +'<div class="libmeta">'+catChip(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+(L?'last '+ago(L.sd):'never trained')+'</div></span>'
+      +'<div class="libmeta">'+catChip(e)+loadBadge(e)+' <span class="gchip">'+esc(e.g)+'</span> · '+(L?'last '+ago(L.sd):'never trained')+'</div></span>'
       +'<span class="pk-add">+</span></button>';
   }).join(''):'<div class="empty">No match. Clear a filter?</div>';
 }
@@ -8375,6 +8569,13 @@ function openExSheet(id){
     +'<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><div class="sect-t" style="margin-bottom:6px">PR TIMELINE</div>'+prTlHtml+'</div>'
     +'<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><div class="sect-t" style="margin-bottom:6px">LAST 5 SESSIONS</div>'+last5Html+'</div>'
   +'</div>';
+  const famVars=e.family?EXS.filter(x=>x.id!==id&&x.family===e.family):[];
+  const varsCard=famVars.length?'<div class="card" style="margin-top:10px">'
+    +'<div class="sect-t" style="margin-bottom:8px">EQUIPMENT VARIANTS</div>'
+    +'<div class="chiprow">'+famVars.map(v=>{
+      const lt=loadTagText(v);
+      return '<button type="button" class="fchip-xs" onclick="G.openExSheet(\''+v.id+'\')">'+esc(v.n)+' <span style="opacity:.7">· '+esc(lt||v.cat)+'</span></button>';
+    }).join('')+'</div></div>':'';
   const alts=smartSwapPool(id,[]).slice(0,4);
   const altsCard=alts.length?'<div class="card" style="margin-top:10px">'
     +'<div class="sect-t" style="margin-bottom:8px">SIMILAR ALTERNATIVES</div>'
@@ -8392,11 +8593,12 @@ function openExSheet(id){
       +demoHUD(id)
       +(has?'<div id="v3d-src" style="font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:8px">'+esc(s3d.provenance(id))+(s3d.phaseAligned(id)?'':' <b>This clip\'s timing is not aligned to the phase HUD.</b>')+'</div>':'')
     :'')
-  +'<div class="chiprow" style="margin-top:12px;margin-bottom:12px">'+catChip(e)+'<span class="gchip" style="padding:4px 8px">'+esc(e.g.toUpperCase())+'</span>'+e.m.concat(e.m2||[]).slice(0,3).map(m=>'<span class="mtag">'+esc(m)+'</span>').join('')+'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 40%,transparent)">'+e.def.s+'×'+e.def.min+'-'+e.def.max+'</span></div>'
+  +'<div class="chiprow" style="margin-top:12px;margin-bottom:12px">'+catChip(e)+loadBadge(e)+'<span class="gchip" style="padding:4px 8px">'+esc(e.g.toUpperCase())+'</span>'+e.m.concat(e.m2||[]).slice(0,3).map(m=>'<span class="mtag">'+esc(m)+'</span>').join('')+'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 40%,transparent)">'+e.def.s+'×'+e.def.min+'-'+e.def.max+'</span></div>'
   +coachCard
   +noteCard
   +'<div class="card" style="margin-top:10px"><div style="font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--mut);margin-bottom:8px">TARGET MUSCLES</div>'+svgBodyMap(exSc,{mode:'target',details:exDet,readout:'Tap any muscle region for target role'})+'</div>'
   +analyticsCard
+  +varsCard
   +altsCard
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'
     +'<button class="btn btn-pri" style="flex:1;min-width:140px" onclick="G.closeModal();G.pickEx(\''+id+'\')">Add to today</button>'
@@ -14643,9 +14845,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-31c';
+const APP_BUILD='2026-12-31d';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-31d",
+    "date": "2026-12-31",
+    "title": "Equipment and Loading Variants (130 Lifts)",
+    "summary": "Adds 28 missing barbell, dumbbell, cable, Smith, pin-loaded, and plate-loaded exercise variants with clear loading badges, linked variant switching, and smarter swap ranking.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "28 new equipment and loading variants (130 total)",
+        "detail": "Adds Plate-Loaded Seated Row, Chest-Supported T-Bar Row, Plate-Loaded Chest Press, Incline Machine Chest Press, Smith Incline Press, Dumbbell Chest Fly, High-to-Low Cable Fly, Plate-Loaded Lat Pulldown, Dumbbell and Cable Shrugs, Plate-Loaded and Smith Shoulder Press, Machine Lateral Raise, Cable Rear Delt Fly, Dumbbell Bicep Curl, EZ-Bar Preacher Curl, Dumbbell and Cable Skullcrushers, Barbell Overhead Triceps Extension, Machine Triceps Extension, Barbell Wrist Curl, Seated Leg Press (Pin-Loaded), Smith RDL, Cable Pull-Through, Machine and Smith Hip Thrusts, Barbell Bulgarian Split Squat, and Machine Crunch."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Pin-Loaded, Plate-Loaded, and Smith badges everywhere",
+        "detail": "All machine and cable lifts now display their loading mechanism across Library, Picker, Day Customizer, Smart Swap, and Exercise sheets, with one-tap switching between sibling variants and hyphen-insensitive search."
+      }
+    ]
+  },
   {
     "build": "2026-12-31c",
     "date": "2026-12-31",
