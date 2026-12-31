@@ -3669,8 +3669,8 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
       'PT buildCoachSession preserves S.dayCfg overrides and keeps entries[0] untouched by stall/bonus inflation');
 
     /* 7. Mid-session live nudges (checkSet -> en._nudge -> .ptnudge -> Apply / Dismiss) */
-    cfgPt.sets[0].w = 80;
-    cfgPt.sets[0].r = 12; /* > max 8 -> beat_max nudge */
+    cfgPt.sets.forEach(s => { s.w = 80; });
+    cfgPt.sets[0].r = 12; /* > max 10 -> beat_max nudge */
     api.G.checkSet(0, 0);
     ok(!!cfgPt._nudge && cfgPt._nudge.kind === 'beat_max' && api.vSession().includes('ptnudge') && api.vSession().includes('G.applyNudge(0)'),
       'G.checkSet evaluates midSessionNudge into en._nudge and renders .ptnudge bar with Apply');
@@ -3900,8 +3900,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-31e' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-31e (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31f' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31f (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4557,6 +4557,100 @@ sect('TOP+BACK SET 2+ BACK-OFF LOADS, MID-SESSION NUDGES, REC CHIP & RECOMMENDAT
     api.G.setSetRirQuick(0, 0, 0);
     ok(ohpEn._nudge && ohpEn._nudge.kind === 'early_failure' && !ohpEn._nudge.quiet && api.vSession().includes('G.applyNudge(0)'),
       '0-RIR on heavy flat sets still surfaces actionable back-off Apply button');
+
+    // 8. Dynamic tapered sets, light-weight back-offs, beat_max guard, and directional applyNudge clamp
+    advance(1000);
+    api.G.discard();
+    api.G.startRoutine('lower-a');
+    const sessDyn = api.sessRef();
+    sessDyn.entries.unshift({
+      id: 'legcurl',
+      style: 'dynamic',
+      _cfg: { min: 10, max: 15, rest: 90 },
+      sets: [
+        { w: 25, r: 15, rir: 1, done: true },
+        { w: 22.5, r: 13, done: false },
+        { w: 20, r: 10, done: false }
+      ]
+    });
+    const dynEn = sessDyn.entries[0];
+    api.G.checkSet(0, 1);
+    api.G.setSetRirQuick(0, 1, 0);
+    const nDynQuiet = api.PTCoach.midSessionNudge(dynEn, dynEn.sets[1], 1, api.EXBY.legcurl);
+    const vsDynQuiet = api.vSession();
+    ok(nDynQuiet && nDynQuiet.quiet === true && nDynQuiet.suggestedW === null && !dynEn._nudge
+      && !vsDynQuiet.includes('switch Set 3 to a 20') && !vsDynQuiet.includes('Zero in reserve early'),
+      'Dynamic Lying Leg Curl with Set 3 already at 20 kg suppresses redundant 0-RIR back-off banner');
+
+    // Actionable case preserved when Set 3 is still flat at 22.5 kg
+    dynEn.sets[2] = { w: 22.5, r: 10, done: false };
+    api.G.setSetRirQuick(0, 1, 0);
+    ok(dynEn._nudge && dynEn._nudge.kind === 'early_failure' && !dynEn._nudge.quiet
+      && dynEn._nudge.suggestedW === 20 && api.vSession().includes('G.applyNudge(0)'),
+      'Dynamic Lying Leg Curl with Set 3 still at 22.5 kg surfaces actionable 20 kg back-off Apply button');
+
+    // Dynamic missed rep floor when Set 3 is already at 20 kg
+    dynEn.sets[1] = { w: 22.5, r: 9, done: false };
+    dynEn.sets[2] = { w: 20, r: 10, done: false };
+    delete dynEn._nudge;
+    delete dynEn.adj;
+    api.G.checkSet(0, 1);
+    api.G.setSetRirQuick(0, 1, 0);
+    const nDynFloor = api.PTCoach.midSessionNudge(dynEn, dynEn.sets[1], 1, api.EXBY.legcurl);
+    ok(dynEn.sets[2].w === 20 && nDynFloor && nDynFloor.kind === 'missed_floor' && nDynFloor.quiet === true && !dynEn._nudge,
+      'Dynamic missed floor keeps Set 3 at 20 kg and suppresses redundant back-off nudge');
+
+    // Light-weight -10% back-off and minimum-increment floor
+    const lightEn12 = {
+      id: 'legcurl',
+      style: 'double',
+      _cfg: { min: 10, max: 15, rest: 90 },
+      sets: [{ w: 12.5, r: 12, rir: 0, done: true }, { w: 12.5, r: 12, done: false }]
+    };
+    const nLight12 = api.PTCoach.midSessionNudge(lightEn12, lightEn12.sets[0], 0, api.EXBY.legcurl);
+    ok(nLight12 && nLight12.kind === 'early_failure' && !nLight12.quiet && nLight12.suggestedW === 10,
+      '12.5 kg (inc 2.5) flat sets at 0 RIR step back-off down to 10 kg instead of staying at 12.5 kg');
+
+    const lightEnMin = {
+      id: 'legcurl',
+      style: 'double',
+      _cfg: { min: 10, max: 15, rest: 90 },
+      sets: [{ w: 2.5, r: 12, rir: 0, done: true }, { w: 2.5, r: 12, done: false }]
+    };
+    const nLightMin = api.PTCoach.midSessionNudge(lightEnMin, lightEnMin.sets[0], 0, api.EXBY.legcurl);
+    ok(nLightMin && nLightMin.kind === 'early_failure' && nLightMin.quiet === true && nLightMin.suggestedW === null,
+      '2.5 kg minimum-increment floor at 0 RIR stays quiet instead of suggesting backing off to 2.5 kg');
+
+    // Already-heavier next set on beat_max never suggests dropping to nextStepW
+    const beatHeavyEn = {
+      id: 'bench',
+      style: 'double',
+      _cfg: { min: 5, max: 8, rest: 180 },
+      sets: [{ w: 60, r: 12, done: true }, { w: 65, r: 8, done: false }]
+    };
+    const nBeatHeavy = api.PTCoach.midSessionNudge(beatHeavyEn, beatHeavyEn.sets[0], 0, api.EXBY.bench);
+    ok(nBeatHeavy && nBeatHeavy.kind === 'beat_max' && nBeatHeavy.suggestedW === null && !nBeatHeavy.message.includes('bump Set 2 to 62.5'),
+      'beat_max with Set 2 already at 65 kg does not suggest bumping Set 2 to 62.5 kg');
+
+    // applyNudge directional clamp preserves an already-lighter Set 3 when dropping Set 2
+    sessDyn.entries.unshift({
+      id: 'legcurl',
+      style: 'double',
+      _cfg: { min: 10, max: 15, rest: 90 },
+      sets: [
+        { w: 25, r: 12, done: false },
+        { w: 25, r: 10, done: false },
+        { w: 20, r: 10, done: false }
+      ]
+    });
+    const mixEn = sessDyn.entries[0];
+    api.G.checkSet(0, 0);
+    api.G.setSetRirQuick(0, 0, 0);
+    ok(mixEn._nudge && mixEn._nudge.kind === 'early_failure' && mixEn._nudge.suggestedW === 22.5,
+      'mixed remaining sets (25 / 20) surface 22.5 kg back-off nudge for Set 2');
+    api.G.applyNudge(0);
+    ok(mixEn.sets[1].w === 22.5 && mixEn.sets[2].w === 20 && mixEn.adj && mixEn.adj.w === 22.5,
+      'applyNudge drops Set 2 to 22.5 kg and never raises already-lighter Set 3 from 20 kg');
   } finally {
     try { api.G.discard(); } catch (e) {}
     live().hist = origHist;

@@ -6957,9 +6957,11 @@ function evalAdjustStep(en,ex,st,k,dd,nl,curAdj){
   if(Math.abs(st.w-fromW)>stepKg(dd)+0.001)return null;   /* dialled their own load */
   const near=(fromR-st.r)<=1;
   const w2=near?fromW:(isBwEx(ex)?stepLoad(fromW,-1,ex):Math.max(stepLoad(fromW,-1,ex),stepKg(dd)));
-  const isTbTop=((en.style||(S.progStyle&&S.progStyle[en.id]))==='topback')&&wk===0;
+  const styleId=en.style||(S.progStyle&&S.progStyle[en.id]);
+  const isTbTop=styleId==='topback'&&wk===0;
+  const isDyn=styleId==='dynamic';
   const backW2=isTbTop?topbackDropW(ex,w2):w2;
-  const adjW=isTbTop?Math.min(styledSetTarget(nl,1),backW2):w2;
+  const adjW=isTbTop?Math.min(styledSetTarget(nl,1),backW2):(isDyn?Math.min(styledSetTarget(nl,wk+1),w2):w2);
   return {adj:{w:adjW,r:st.r,at:k,fromW:fromW,fromR:fromR,near:near},backW2:backW2,isTbTop:isTbTop};
 }
 function adjustAfterSet(en,ex,st,k){
@@ -6968,7 +6970,7 @@ function adjustAfterSet(en,ex,st,k){
   const step=evalAdjustStep(en,ex,st,k,dd,nl,en.adj);
   if(!step)return false;
   en.adj=step.adj;
-  en.sets.forEach((s2,j)=>{if(j>k&&!s2.done&&countsVol(s2)){s2.w=step.isTbTop?Math.min(s2.w,step.backW2):step.adj.w;s2.r=st.r;}});
+  en.sets.forEach((s2,j)=>{if(j>k&&!s2.done&&countsVol(s2)){s2.w=Math.min(s2.w,step.isTbTop?step.backW2:step.adj.w);s2.r=st.r;}});
   return true;
 }
 function recomputeAdj(en,ex){
@@ -7457,7 +7459,8 @@ function vSession(){
         if(!nd||isEntryDone(m.en))return;
         const hasRem=m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
         if(!hasRem&&nd.action!=='add_drop')return;
-        const canApply=nd.action==='add_drop'||((typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR))));
+        const isEaseNd=nd.tone==='ease'||nd.tone==='manage'||nd.suggestedKind==='back';
+        const canApply=nd.action==='add_drop'||((typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&m.en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&(isEaseNd?(s2.w>nd.suggestedW+1e-6):(s2.w<nd.suggestedW-1e-6)))||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR))));
         h+='<div class="ptnudge '+esc(nd.tone||'neutral')+'">'
           +'<div class="ptnudge-body"><div class="ptnudge-t">'+esc(shortExName(m.ex))+' · '+esc(nd.title)+'</div><div class="ptnudge-m">'+esc(nd.message)+'</div></div>'
           +(canApply?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.applyNudge('+m.idx+')">Apply</button>':'')
@@ -7630,7 +7633,8 @@ function vSession(){
       const nd=en._nudge;
       const hasRem=en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
       if(hasRem||nd.action==='add_drop'){
-        const canApply=nd.action==='add_drop'||((typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&Math.abs(s2.w-nd.suggestedW)>1e-6)||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR))));
+        const isEaseNd=nd.tone==='ease'||nd.tone==='manage'||nd.suggestedKind==='back';
+        const canApply=nd.action==='add_drop'||((typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')&&en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2)&&((typeof nd.suggestedW==='number'&&(isEaseNd?(s2.w>nd.suggestedW+1e-6):(s2.w<nd.suggestedW-1e-6)))||(typeof nd.suggestedR==='number'&&s2.r!==nd.suggestedR))));
         h+='<div class="ptnudge '+esc(nd.tone||'neutral')+'">'
           +'<div class="ptnudge-body"><div class="ptnudge-t">'+esc(nd.title)+'</div><div class="ptnudge-m">'+esc(nd.message)+'</div></div>'
           +(canApply?'<button type="button" class="btn btn-xs btn-pri" style="flex:0 0 auto" onclick="G.applyNudge('+i+')">Apply</button>':'')
@@ -11875,15 +11879,17 @@ const PTCoach = (function () {
     }
     var hasMore = remWork.length > 0;
     var nextNum = hasMore ? (remWork[0].idx + 1) : null;
-    var tbAlreadyBack = hasMore && remWork.every(function (x) { return x.set.w <= tbBackW + 1e-6 && x.set.k === 'back'; });
+    var tbAlreadyBack = hasMore && remWork.every(function (x) { return x.set.w <= tbBackW + 1e-6; });
 
     if (st.r < d.min) {
       var near = (d.min - st.r) <= 1 && rir !== 0 && st.k !== 'fail';
       var easeW = near ? st.w : (bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(ctx.stepLoad(st.w, -1, ex), inc));
-      var boW = near ? easeW : (bwf ? easeW : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc)));
+      var boW = near ? easeW : (bwf ? easeW : Math.min(easeW, Math.max(inc, ctx.snapW(st.w * 0.90, d.inc))));
       if (isTbTop && !near && tbBackW < boW) boW = tbBackW;
       var floorTargetW = near ? easeW : boW;
-      var alreadyEased = hasMore && remWork.every(function (x) { return x.set.w <= floorTargetW + 1e-6 && (near || x.set.k === 'back'); });
+      var alreadyEased = hasMore && remWork.every(function (x) { return x.set.w <= floorTargetW + 1e-6; });
+      var firstHeavyFloor = !near ? remWork.find(function (x) { return x.set.w > floorTargetW + 1e-6; }) : null;
+      var floorNum = firstHeavyFloor ? (firstHeavyFloor.idx + 1) : nextNum;
       return {
         kind: 'missed_floor',
         tone: 'ease',
@@ -11891,10 +11897,10 @@ const PTCoach = (function () {
         title: near ? 'Just short of rep floor' : 'Below rep floor — switch to back-offs',
         message: hasMore
           ? (alreadyEased
-              ? ctx.loadLbl(ex, floorTargetW) + (near ? ' target is queued on Set ' + nextNum + '.' : ' back-off sets are already queued from Set ' + nextNum + '.')
+              ? ctx.loadLbl(ex, remWork[0].set.w) + (near ? ' target is queued on Set ' + nextNum + '.' : ' back-off sets are already queued from Set ' + nextNum + '.')
               : (near
                   ? 'Hold ' + ctx.loadLbl(ex, st.w) + ' and match ' + st.r + ' ' + ctx.repWord(ex) + ' on Set ' + nextNum + '.'
-                  : 'Drop to ' + ctx.loadLbl(ex, boW) + ' back-off sets on Set ' + nextNum + ' aiming for ' + Math.max(d.min, st.r) + '+ ' + ctx.repWord(ex) + ' so quality stays high.'))
+                  : 'Drop to ' + ctx.loadLbl(ex, boW) + ' back-off sets on Set ' + floorNum + ' aiming for ' + Math.max(d.min, st.r) + '+ ' + ctx.repWord(ex) + ' so quality stays high.'))
           : 'Short of the ' + d.min + '-' + ctx.repWord(ex) + ' floor today — hold or ease one step next session.',
         setIndex: k,
         suggestedW: near ? easeW : boW,
@@ -11922,18 +11928,20 @@ const PTCoach = (function () {
           suggestedKind: 'back'
         };
       }
-      var canBump = nextStepW > st.w + 1e-9;
+      var firstLightBeat = remWork.find(function (x) { return x.set.w < nextStepW - 1e-6; });
+      var canBump = nextStepW > st.w + 1e-9 && !!firstLightBeat;
+      var beatBumpNum = firstLightBeat ? (firstLightBeat.idx + 1) : nextNum;
       return {
         kind: 'beat_max',
         tone: 'push',
         title: 'Crushed top reps on Set ' + (k + 1),
         message: canBump
-          ? 'You beat the ' + d.max + '-' + ctx.repWord(ex) + ' ceiling cleanly — bump Set ' + nextNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' or push closer to ' + wantRir + ' RIR.'
+          ? 'You beat the ' + d.max + '-' + ctx.repWord(ex) + ' ceiling cleanly — bump Set ' + beatBumpNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' or push closer to ' + wantRir + ' RIR.'
           : (canShortenRest
               ? 'Cleanly past ' + d.max + ' ' + ctx.repWord(ex) + ' — rest shortened to ' + shortRest + 's so Set ' + nextNum + ' pushes closer to ' + wantRir + ' RIR.'
               : 'Cleanly past ' + d.max + ' ' + ctx.repWord(ex) + ' — push Set ' + nextNum + ' closer to ' + wantRir + ' RIR.'),
         setIndex: k,
-        suggestedW: canBump ? nextStepW : st.w,
+        suggestedW: canBump ? nextStepW : null,
         suggestedR: canBump ? d.min : Math.max(d.max, st.r),
         suggestedRest: (!canBump && canShortenRest) ? shortRest : null
       };
@@ -11941,26 +11949,36 @@ const PTCoach = (function () {
 
     if ((rir === 0 || st.k === 'fail') && hasMore) {
       var dropOne = bwf ? ctx.stepLoad(st.w, -1, ex) : Math.max(inc, ctx.snapW(st.w * 0.90, d.inc));
+      if (!bwf && dropOne >= st.w && st.w > inc) dropOne = Math.max(inc, ctx.stepLoad(st.w, -1, ex));
       if (isTbTop && tbBackW < dropOne) dropOne = tbBackW;
       var restSec = (en._cfg && en._cfg.rest) || d.rest;
-      var alreadyBacked = remWork.every(function (x) { return x.set.w <= dropOne + 1e-6 && x.set.k === 'back'; });
+      var alreadyBacked = remWork.every(function (x) { return x.set.w <= dropOne + 1e-6; });
       if (alreadyBacked) {
+        var allBackTag = remWork.every(function (x) { return x.set.k === 'back'; });
+        var nextW = remWork[0].set.w;
+        var quietMsg = (!bwf && dropOne >= st.w - 1e-6)
+          ? ('Set ' + (k + 1) + ' went to 0 RIR — take your full ' + restSec + 's rest before Set ' + nextNum + '.')
+          : (allBackTag
+              ? ('Remaining sets are already set to ' + ctx.loadLbl(ex, nextW) + ' back-offs — take your full ' + restSec + 's rest.')
+              : ('Set ' + nextNum + ' is already stepped down to ' + ctx.loadLbl(ex, nextW) + ' — take your full ' + restSec + 's rest.'));
         return {
           kind: 'early_failure',
           tone: 'manage',
           quiet: true,
           title: 'Max-effort set logged',
-          message: 'Remaining sets are already set to ' + ctx.loadLbl(ex, dropOne) + ' back-offs — take your full ' + restSec + 's rest.',
+          message: quietMsg,
           setIndex: k,
           suggestedW: null,
           suggestedR: null
         };
       }
+      var firstHeavyFail = remWork.find(function (x) { return x.set.w > dropOne + 1e-6; });
+      var failNum = firstHeavyFail ? (firstHeavyFail.idx + 1) : nextNum;
       return {
         kind: 'early_failure',
         tone: 'manage',
         title: 'Zero in reserve early',
-        message: 'Set ' + (k + 1) + ' went to 0 RIR — rest full ' + restSec + 's or switch Set ' + nextNum + ' to a ' + ctx.loadLbl(ex, dropOne) + ' back-off set.',
+        message: 'Set ' + (k + 1) + ' went to 0 RIR — rest full ' + restSec + 's or switch Set ' + failNum + ' to a ' + ctx.loadLbl(ex, dropOne) + ' back-off set.',
         setIndex: k,
         suggestedW: dropOne,
         suggestedR: isTbTop ? tbBackR : d.min,
@@ -11982,18 +12000,20 @@ const PTCoach = (function () {
           suggestedKind: 'back'
         };
       }
-      var canBumpHigh = nextStepW > st.w + 1e-9;
+      var firstLightHigh = remWork.find(function (x) { return x.set.w < nextStepW - 1e-6; });
+      var canBumpHigh = nextStepW > st.w + 1e-9 && !!firstLightHigh;
+      var highBumpNum = firstLightHigh ? (firstLightHigh.idx + 1) : nextNum;
       return {
         kind: 'reserve_high',
         tone: 'push',
         title: 'Plenty left in the tank',
         message: canBumpHigh
-          ? (rir + ' RIR leaves room to push — add ' + ctx.fw(inc) + ' ' + ctx.wl() + ' on Set ' + nextNum + ' (' + ctx.loadLbl(ex, nextStepW) + ') or drive deeper toward ' + wantRir + ' RIR.')
+          ? (rir + ' RIR leaves room to push — add ' + ctx.fw(inc) + ' ' + ctx.wl() + ' on Set ' + highBumpNum + ' (' + ctx.loadLbl(ex, nextStepW) + ') or drive deeper toward ' + wantRir + ' RIR.')
           : (canShortenRest
               ? (rir + ' RIR leaves room to push — rest shortened to ' + shortRest + 's so Set ' + nextNum + ' drives deeper toward ' + wantRir + ' RIR.')
               : (rir + ' RIR leaves room to push — drive Set ' + nextNum + ' deeper toward ' + wantRir + ' RIR.')),
         setIndex: k,
-        suggestedW: nextStepW,
+        suggestedW: canBumpHigh ? nextStepW : null,
         suggestedR: d.max,
         suggestedRest: (!canBumpHigh && canShortenRest) ? shortRest : null
       };
@@ -12005,7 +12025,9 @@ const PTCoach = (function () {
     var earlyCount = Number(en._earlyCount) || (earlyRest ? 1 : 0);
     var inDeload = !!((ctx.sess && ctx.sess.deload) || (typeof sess !== 'undefined' && sess && sess.deload));
     if (earlyRest && !inDeload && st.r >= d.min && (rir === null || rir >= wantRir) && hasMore) {
-      var canBumpFast = nextStepW > st.w + 1e-9;
+      var firstLightFast = remWork.find(function (x) { return x.set.w < nextStepW - 1e-6; });
+      var canBumpFast = nextStepW > st.w + 1e-9 && !!firstLightFast;
+      var fastBumpNum = firstLightFast ? (firstLightFast.idx + 1) : nextNum;
       var skippedRest = earlyRest.skipped !== false;
       var autoShortFast = (!canBumpFast || earlyCount >= 2) && canShortenRest;
       var restNote = autoShortFast ? (' Rest shortened to ' + shortRest + 's.') : '';
@@ -12027,12 +12049,12 @@ const PTCoach = (function () {
       return {
         kind: 'fast_recovery',
         tone: 'push',
-        title: canBumpFast ? ('Fast recovery · push Set ' + nextNum) : ('Fast recovery · raise intensity'),
+        title: canBumpFast ? ('Fast recovery · push Set ' + fastBumpNum) : ('Fast recovery · raise intensity'),
         message: canBumpFast
-          ? ((skippedRest ? ('Skipped rest with ' + earlyRest.left + 's left') : ('Started early after ' + earlyRest.used + 's rest')) + ' and handled ' + ctx.loadLbl(ex, st.w) + ' cleanly — bump Set ' + nextNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' to keep effort near ' + wantRir + ' RIR.' + restNote)
+          ? ((skippedRest ? ('Skipped rest with ' + earlyRest.left + 's left') : ('Started early after ' + earlyRest.used + 's rest')) + ' and handled ' + ctx.loadLbl(ex, st.w) + ' cleanly — bump Set ' + fastBumpNum + ' to ' + ctx.loadLbl(ex, nextStepW) + ' to keep effort near ' + wantRir + ' RIR.' + restNote)
           : ((skippedRest ? ('Skipped rest with ' + earlyRest.left + 's left') : ('Started early after ' + earlyRest.used + 's rest')) + ' — push Set ' + nextNum + ' to ' + targetFastR + ' ' + ctx.repWord(ex) + ' (or slow the lowering to 3s) to raise intensity.' + restNote),
         setIndex: k,
-        suggestedW: canBumpFast ? nextStepW : st.w,
+        suggestedW: canBumpFast ? nextStepW : null,
         suggestedR: targetFastR,
         suggestedRest: autoShortFast ? shortRest : null
       };
@@ -14443,9 +14465,12 @@ const G={
       toast('Added drop set finisher'+(ex&&typeof nd.suggestedW==='number'?' · '+loadLbl(ex,nd.suggestedW):''));
       return;
     }
+    const isEase=nd.tone==='ease'||nd.tone==='manage'||nd.suggestedKind==='back';
     en.sets.forEach((s2,j)=>{
       if(j>nd.setIndex&&!s2.done&&countsVol(s2)){
-        if(typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW))s2.w=nd.suggestedW;
+        if(typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW)){
+          s2.w=isEase?Math.min(s2.w,nd.suggestedW):Math.max(s2.w,nd.suggestedW);
+        }
         if(typeof nd.suggestedR==='number'&&isFinite(nd.suggestedR)&&nd.suggestedR>0)s2.r=nd.suggestedR;
         if(nd.suggestedKind)s2.k=nd.suggestedKind;
         changed++;
@@ -14453,7 +14478,7 @@ const G={
     });
     if(changed>0&&(typeof nd.suggestedW==='number'||typeof nd.suggestedR==='number')){
       const firstRem=en.sets.find((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
-      const newW=(typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW))?nd.suggestedW:(firstRem?firstRem.w:(en.adj?en.adj.w:0));
+      const newW=firstRem?firstRem.w:((typeof nd.suggestedW==='number'&&isFinite(nd.suggestedW))?nd.suggestedW:(en.adj?en.adj.w:0));
       const newR=(typeof nd.suggestedR==='number'&&isFinite(nd.suggestedR)&&nd.suggestedR>0)?nd.suggestedR:(firstRem?firstRem.r:(en.adj?en.adj.r:8));
       en.adj={
         w:newW,
@@ -14890,9 +14915,22 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-31e';
+const APP_BUILD='2026-12-31f';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-31f",
+    "date": "2026-12-31",
+    "title": "Smarter Mid-Session Back-Off Coaching",
+    "summary": "Mid-session back-off and bump nudges now recognize pre-tapered Dynamic and manually adjusted sets instead of recommending loads already queued.",
+    "highlights": [
+      {
+        "tag": "FIXED",
+        "title": "No redundant back-off banners on tapered sets",
+        "detail": "When Set 3 is already dropped (for example on Dynamic progression or manual edits), hitting 0 RIR or missing the rep floor stays quiet instead of telling you to switch to the same weight. Light-load back-offs also step down properly, and Apply buttons only adjust loads in the intended direction."
+      }
+    ]
+  },
   {
     "build": "2026-12-31e",
     "date": "2026-12-31",
