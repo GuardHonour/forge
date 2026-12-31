@@ -3041,8 +3041,8 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
     const demoIds = Object.keys(api.DEMOS);
     const tagsOf = id => (api.demoHUD(id).match(/<[^>]+>/g) || []).join('');
     const diffHud = demoIds.filter(id => tagsOf(id) !== tagsOf(demoIds[0]));
-    ok(demoIds.length === 130 && diffHud.length === 0,
-      'demoHUD tag skeleton is 100% uniform across all 130 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
+    ok(demoIds.length === 141 && diffHud.length === 0,
+      'demoHUD tag skeleton is 100% uniform across all 141 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
     const sampleHud = api.demoHUD('bench');
     ok(sampleHud.includes('id="demo-scrub"') && sampleHud.includes('G.demoScrub(this.value)')
       && sampleHud.includes('id="demo-spd"') && sampleHud.includes('G.demoSpeedCycle()')
@@ -3116,7 +3116,7 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
         || !Array.isArray(g.mistakes) || g.mistakes.length < 2
         || g.mistakes.some(pair => !Array.isArray(pair) || !pair[0] || !pair[1]);
     });
-    ok(all85Ids.length === 130 && fgBad.length === 0, 'FORM_GUIDE covers all 130 exercises with breath and >=2 [dont, do] pairs'
+    ok(all85Ids.length === 141 && fgBad.length === 0, 'FORM_GUIDE covers all 141 exercises with breath and >=2 [dont, do] pairs'
       + (fgBad.length ? ' BAD: ' + fgBad.join(',') : ''));
 
     const tabExec = makeEl(), tabForm = makeEl(), paneExec = makeEl(), paneForm = makeEl();
@@ -3236,8 +3236,8 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   live().unit = 'kg';
 
   /* 1. 100 built-in exercises with pattern tags + 8 built-in splits */
-  ok(api.BASE_EXS.length === 130 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
-    'all 130 built-in exercises define canonical pattern tags');
+  ok(api.BASE_EXS.length === 141 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
+    'all 141 built-in exercises define canonical pattern tags');
   ok(Object.keys(api.BASE_SPLITS).length === 8 && api.BASE_SPLITS.fb3 && api.BASE_SPLITS.pb4,
     'BASE_SPLITS defines all 8 built-in splits including Full Body (fb3) and Powerbuilding (pb4)');
   ok(api.BASE_SPLITS.fb3.days.length === 3 && api.BASE_SPLITS.pb4.days.length === 4,
@@ -3322,7 +3322,7 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('New custom exercise'),
     'openCustomEx() renders balanced creator sheet');
   const cx = api.G.saveCustomEx(null, { n: 'Neck Harness Extension', g: 'Back', cat: 'Barbell', mode: 'std', m: ['midback'], m2: ['erectors'], s: 3, min: 12, max: 15, rest: 90, inc: 2.5, start: 10, cue: 'Control extension slowly.' });
-  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 131,
+  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 142,
     'saveCustomEx creates unique cx_<slug>_<hash> exercise and hydrates EXS/EXBY');
   ok(api.exMuscles(cx.id).p[0] === 'midback', 'exMuscles resolves custom exercise primary muscle cleanly');
   api.G.libMode('custom');
@@ -3402,7 +3402,7 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   api.G.delCustomSplit(cs.id);
   ok(!api.SPLITS[cs.id] && live().split === 'ul4', 'delCustomSplit removes custom split and restores ul4');
   api.G.delCustomEx(cx.id);
-  ok(!api.EXBY[cx.id] && api.EXS.length === 130, 'delCustomEx removes custom exercise cleanly');
+  ok(!api.EXBY[cx.id] && api.EXS.length === 141, 'delCustomEx removes custom exercise cleanly');
 }
 
 /* ---------- 41. PHASE 4 · PERSONAL TRAINER COACH ---------- */
@@ -3900,8 +3900,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-31f' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-31f (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31g' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31g (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4931,6 +4931,59 @@ sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft aut
     'vSession on bbl-pump renders Walking Lunge per-leg rep labels and balanced divs');
   advance(1000);
   api.G.discard();
+
+  // Smith machine variants (11 new -> 17 Smith lifts, 141 total)
+  const newSmithIds = [
+    'smith-decline-bench', 'smith-row', 'smith-single-arm-row', 'smith-shrug',
+    'smith-upright-row', 'smith-close-grip-bench', 'smith-deadlift',
+    'smith-bulgarian', 'smith-lunge', 'smith-calf', 'smith-good-morning'
+  ];
+  ok(newSmithIds.length === 11 && newSmithIds.every(id => {
+    const e = api.EXBY[id];
+    const fg = api.FORM_GUIDE[id];
+    return e && e.cat === 'Machine' && e.eq === 'Smith machine' && api.ANIMS[id] && api.DEMOS[id] && fg && fg.breath && fg.mistakes && fg.mistakes.length >= 2;
+  }), 'all 11 new Smith machine variants exist in EXBY, ANIMS, DEMOS, and FORM_GUIDE with cat=Machine and eq=Smith machine');
+  const allSmiths = api.EXS.filter(e => e.eq === 'Smith machine');
+  ok(allSmiths.length === 17, 'catalog contains 17 Smith machine exercises total (got ' + allSmiths.length + ')');
+  ok(api.EXBY['smith-single-arm-row'].uni === 'arm' && api.repWord(api.EXBY['smith-single-arm-row']) === '/ARM'
+    && api.EXBY['smith-bulgarian'].uni === 'leg' && api.repWord(api.EXBY['smith-bulgarian']) === '/LEG'
+    && api.EXBY['smith-lunge'].uni === 'leg' && api.repWord(api.EXBY['smith-lunge']) === '/LEG',
+    'unilateral Smith machine variants carry expected uni tags and repWord labels');
+  advance(1000);
+  api.G.openExSheet('row');
+  const rowSheet = els['#ovl'].innerHTML;
+  ok(rowSheet.includes('EQUIPMENT VARIANTS') && rowSheet.includes("G.openExSheet('smith-row')") && rowSheet.includes("G.openExSheet('smith-single-arm-row')") && rowSheet.includes('Smith') && divBalance(rowSheet) === 0,
+    'openExSheet("row") renders balanced EQUIPMENT VARIANTS card linking smith-row and smith-single-arm-row');
+  advance(1000);
+  api.G.openExSheet('deadlift');
+  const dlSheet = els['#ovl'].innerHTML;
+  ok(dlSheet.includes("G.openExSheet('smith-deadlift')") && divBalance(dlSheet) === 0,
+    'openExSheet("deadlift") links smith-deadlift in EQUIPMENT VARIANTS');
+  advance(1000);
+  api.G.openExSheet('upright-row');
+  const urSheet = els['#ovl'].innerHTML;
+  ok(urSheet.includes("G.openExSheet('smith-upright-row')") && divBalance(urSheet) === 0,
+    'openExSheet("upright-row") links smith-upright-row in EQUIPMENT VARIANTS');
+  advance(1000);
+  api.G.openExSheet('decline-bench');
+  const decSheet = els['#ovl'].innerHTML;
+  ok(decSheet.includes("G.openExSheet('smith-decline-bench')") && divBalance(decSheet) === 0,
+    'openExSheet("decline-bench") links smith-decline-bench in EQUIPMENT VARIANTS');
+  advance(1000);
+  api.G.openExSheet('close-grip-bench');
+  const cgSheet = els['#ovl'].innerHTML;
+  ok(cgSheet.includes("G.openExSheet('smith-close-grip-bench')") && divBalance(cgSheet) === 0,
+    'openExSheet("close-grip-bench") links smith-close-grip-bench in EQUIPMENT VARIANTS');
+  api.G.closeModal();
+  const prevLibQSmith = api.ui.libQ;
+  api.ui.libQ = 'smith';
+  const smHtml = api.libListHTML();
+  ok(allSmiths.every(e => smHtml.includes(e.n)) && smHtml.includes('loadchip lc-smith'),
+    'vLib() search for "smith" surfaces all 17 Smith machine lifts with loadchip lc-smith badges');
+  api.ui.libQ = prevLibQSmith;
+  const rowSwap = api.smartSwapPool('row', []);
+  ok(rowSwap.some(x => x.id === 'smith-row' && x.tier === 1) && rowSwap.some(x => x.id === 'smith-single-arm-row' && x.tier === 1),
+    'smartSwapPool("row") surfaces smith-row and smith-single-arm-row in Tier 1');
 }
 
 /* ---------- 52. FORGE BACKDROP STUDIO · PRESETS, GRADED CUSTOM PHOTO ISOLATION & FALLBACK ---------- */

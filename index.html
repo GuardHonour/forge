@@ -1401,7 +1401,7 @@ const EXS=[
  {id:'bw-calf',n:'Single-Leg Calf Raise',g:'Legs',cat:'Calisthenic',m:['Calves'],m2:['Balance'],eq:'Step edge',db:0,bw:1,uni:'leg',pattern:'calf',family:'calf-raise',cue:'One leg, full stretch at the bottom, up onto the big toe. Hold the rail lightly for balance only.',def:{s:3,min:12,max:20,rest:45,inc:2,start:0}},
  /* ---------- PHASE 3 EXPANSION (37) ---------- */
  {id:'incline-bench',n:'Incline Barbell Press',g:'Chest',cat:'Barbell',m:['Upper chest'],m2:['Front delts','Triceps'],eq:'Barbell + bench',db:0,pattern:'incline-push',family:'incline-press',cue:'Set bench to 30 degrees, eyes under the bar, lower with control to the upper chest and press smoothly to lockout.',def:{s:3,min:6,max:10,rest:180,inc:2.5,start:55}},
- {id:'decline-bench',n:'Decline Barbell Press',g:'Chest',cat:'Barbell',m:['Lower chest'],m2:['Triceps','Front delts'],eq:'Barbell + decline bench',db:0,pattern:'horiz-push',cue:'Hook ankles securely, retract shoulder blades, touch the lower chest line and drive up along a steady path.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:65}},
+ {id:'decline-bench',n:'Decline Barbell Press',g:'Chest',cat:'Barbell',m:['Lower chest'],m2:['Triceps','Front delts'],eq:'Barbell + decline bench',db:0,pattern:'horiz-push',family:'decline-press',cue:'Hook ankles securely, retract shoulder blades, touch the lower chest line and drive up along a steady path.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:65}},
  {id:'smith-bench',n:'Smith Machine Bench Press',g:'Chest',cat:'Machine',m:['Chest'],m2:['Triceps','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',family:'chest-press',cue:'Center a flat bench under the bar so it touches mid-chest. Lock wrists over elbows and press evenly along the rails.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
  {id:'chest-supported-row',n:'Chest-Supported Row',g:'Back',cat:'Dumbbell',m:['Mid-back','Lats'],m2:['Biceps','Rear delts'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'horiz-pull',family:'seated-row',cue:'Lie prone on a 30-45 degree bench, keep chest glued to the pad, and drive elbows back toward your hips without jerking.',def:{s:3,min:8,max:12,rest:120,inc:2,start:22}},
  {id:'tbar-row',n:'T-Bar Row',g:'Back',cat:'Barbell',m:['Mid-back','Lats'],m2:['Biceps','Lower back'],eq:'Barbell + landmine',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Straddle the bar with a neutral V-handle, hinge to 45 degrees with a flat spine, and pull until plates kiss the torso.',def:{s:3,min:8,max:12,rest:150,inc:2.5,start:45}},
@@ -1412,7 +1412,7 @@ const EXS=[
  {id:'reverse-pecdec',n:'Reverse Pec Deck',g:'Shoulders',cat:'Machine',m:['Rear delts'],m2:['Mid-back'],eq:'Machine · pin-loaded',db:0,pattern:'rear-delt',family:'rear-delt',cue:'Chest flat against the pad, handles aligned with shoulders, sweep arms out wide with soft elbows without pinching traps up.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:35}},
  {id:'cable-lateral',n:'Cable Lateral Raise',g:'Shoulders',cat:'Cable',m:['Side delts'],m2:[],eq:'Cable · pin-loaded',db:0,pattern:'lat-raise',family:'lat-raise',cue:'Set pulleys low, maintain constant tension at the bottom, and lead with the wrists and elbows out to shoulder height.',def:{s:4,min:12,max:15,rest:75,inc:2.5,start:7.5}},
  {id:'arnold-press',n:'Dumbbell Arnold Press',g:'Shoulders',cat:'Dumbbell',m:['Front + side delts'],m2:['Triceps'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'vert-push',family:'shoulder-press',cue:'Start seated with palms facing you at chin height, rotate smoothly outward as you press overhead, and reverse cleanly down.',def:{s:3,min:8,max:12,rest:120,inc:2,start:16}},
- {id:'close-grip-bench',n:'Close-Grip Bench Press',g:'Arms',cat:'Barbell',m:['Triceps'],m2:['Chest','Front delts'],eq:'Barbell + bench',db:0,pattern:'horiz-push',family:'tricep-pushdown',cue:'Grip roughly shoulder-width, keep elbows tucked close to the torso, lower to the lower chest and drive straight to lockout.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:60}},
+ {id:'close-grip-bench',n:'Close-Grip Bench Press',g:'Arms',cat:'Barbell',m:['Triceps'],m2:['Chest','Front delts'],eq:'Barbell + bench',db:0,pattern:'horiz-push',family:'close-grip-bench',cue:'Grip roughly shoulder-width, keep elbows tucked close to the torso, lower to the lower chest and drive straight to lockout.',def:{s:3,min:6,max:10,rest:150,inc:2.5,start:60}},
  {id:'ez-curl',n:'EZ-Bar Curl',g:'Arms',cat:'Barbell',m:['Biceps'],m2:['Forearms'],eq:'EZ curl bar',db:0,pattern:'bicep-curl',family:'bicep-curl',cue:'Hold the inner angled cambers for wrist comfort, keep elbows pinned at your sides, and control the lowering with zero body English.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
  {id:'incline-curl',n:'Incline Dumbbell Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:['Forearms'],eq:'Dumbbells (ea)',db:1,imp:2,pattern:'bicep-curl',family:'bicep-curl',cue:'Set bench to 45 degrees and let arms hang straight behind the torso. Keep elbows back as you curl for a full long-head stretch.',def:{s:3,min:10,max:12,rest:90,inc:2,start:12}},
  {id:'conc-curl',n:'Concentration Curl',g:'Arms',cat:'Dumbbell',m:['Biceps'],m2:[],eq:'Dumbbell (ea)',db:1,uni:'arm',pattern:'bicep-curl',family:'bicep-curl',cue:'Sit tall at the bench end, brace the working triceps firmly against the inner thigh, and curl strictly without shoulder swing.',def:{s:3,min:10,max:15,rest:60,inc:2,start:12}},
@@ -1484,6 +1484,18 @@ const EXS=[
  {id:'smith-hipthrust',n:'Smith Machine Hip Thrust',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Hamstrings'],eq:'Smith machine',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Center a flat bench perpendicular to the Smith track, pad across hips, feet stacked under knees at top, and lock hips out without arching.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:70}},
  {id:'bb-bulgarian',n:'Barbell Bulgarian Split Squat',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Core'],eq:'Barbell + bench',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Bar pinned securely on upper traps, rear laces resting on bench, drop straight down over a planted front heel, and drive smoothly up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
  {id:'machine-crunch',n:'Machine Crunch',g:'Core',cat:'Machine',m:['Abs'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'core-flex',family:'ab-crunch',cue:'Brace pelvis flat into the seat, hold handles lightly without pulling with arms, and flex ribcage down toward hips under steady control.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:35}},
+ /* ---------- SMITH MACHINE VARIANTS (11 -> 141 TOTAL) ---------- */
+ {id:'smith-decline-bench',n:'Smith Machine Decline Press',g:'Chest',cat:'Machine',m:['Lower chest','Chest'],m2:['Triceps','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',family:'decline-press',cue:'Set a decline bench centered under the Smith rails, hook ankles firmly, lower bar smoothly to lower chest, and press to lockout.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
+ {id:'smith-row',n:'Smith Machine Row',g:'Back',cat:'Machine',m:['Mid-back','Lats'],m2:['Biceps','Rear delts'],eq:'Smith machine',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Stand centered at the Smith bar, hinge to about 45 degrees with a flat back, and pull straight up along the rails to your lower ribs.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
+ {id:'smith-single-arm-row',n:'Smith Machine Single-Arm Row',g:'Back',cat:'Machine',m:['Lats','Mid-back'],m2:['Biceps','Core'],eq:'Smith machine',db:0,uni:'arm',pattern:'horiz-pull',family:'seated-row',cue:'Stand sideways beside the Smith track in a staggered stance, brace core square, grip center bar, and drive your elbow cleanly past your hip.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
+ {id:'smith-shrug',n:'Smith Machine Shrug',g:'Back',cat:'Machine',m:['Traps'],m2:['Forearms'],eq:'Smith machine',db:0,pattern:'shrug',family:'shrug',cue:'Stand tall gripping the bar outside thighs with straight arms, elevate shoulders straight toward your ears, pause briefly, and lower slow.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:60}},
+ {id:'smith-upright-row',n:'Smith Machine Upright Row',g:'Shoulders',cat:'Machine',m:['Side delts','Traps'],m2:['Front delts','Biceps'],eq:'Smith machine',db:0,pattern:'lat-raise',family:'upright-row',cue:'Take a shoulder-width grip on the Smith bar, keep knuckles close to your torso along the rails, and lead elbows up to lower-chest height.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:30}},
+ {id:'smith-close-grip-bench',n:'Smith Machine Close-Grip Bench Press',g:'Arms',cat:'Machine',m:['Triceps'],m2:['Chest','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',family:'close-grip-bench',cue:'Center a flat bench under the rails, grip roughly shoulder-width, keep elbows tucked beside ribs, lower to lower chest, and press cleanly up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'smith-deadlift',n:'Smith Machine Deadlift',g:'Legs',cat:'Machine',m:['Hamstrings','Glutes'],m2:['Lower back','Quads','Traps'],eq:'Smith machine',db:0,pattern:'hinge',family:'deadlift',cue:'Set safety pins or stand on a low platform so bar starts mid-shin, brace spine flat, and drive straight up through mid-foot to full lockout.',def:{s:3,min:5,max:8,rest:180,inc:5,start:90}},
+ {id:'smith-bulgarian',n:'Smith Machine Bulgarian Split Squat',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Core'],eq:'Smith machine',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Place a bench behind the Smith rails, rear laces resting lightly on top, front foot slightly ahead of bar line, and drive up through mid-foot.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:45}},
+ {id:'smith-lunge',n:'Smith Machine Reverse Lunge',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Hamstrings','Core'],eq:'Smith machine',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Stand with bar on upper traps under the rails, step smoothly back dropping the rear knee low, and drive up solidly through the planted front foot.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:40}},
+ {id:'smith-calf',n:'Smith Machine Standing Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Smith machine',db:0,pattern:'calf',family:'calf-raise',cue:'Set a flat plate or calf block centered under the rails, bar across upper traps, drop heels for a deep stretch, and pause high on the toes.',def:{s:4,min:12,max:15,rest:60,inc:5,start:60}},
+ {id:'smith-good-morning',n:'Smith Machine Good Morning',g:'Legs',cat:'Machine',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Smith machine',db:0,pattern:'hinge',family:'rdl',cue:'Rest bar firmly on upper back inside the track, soften knees slightly, push hips straight back with a flat spine, and stand tall to finish.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:45}},
 ];
 const BASE_EXS=EXS.slice();
 const EXBY={};
@@ -4872,7 +4884,54 @@ const DEMO_NEW={
   'machine-crunch':{setup:'Hands lightly on handles, brace ribs, curl sternum smoothly toward hips.',label:'Machine Crunch',view:'side',scene:'benchRow',load:'handle',
     ph:['RELEASE','CRUNCH'],pole:{elb:90,knee:0},toe:0,
     home:{hip:[84,138],torso:-58,head:-64,wr:[96,104],an:[112,182]},
-    away:{hip:[84,138],torso:-90,head:-92,wr:[90,98],an:[112,182]}}
+    away:{hip:[84,138],torso:-90,head:-92,wr:[90,98],an:[112,182]}},
+  /* ---------- SMITH MACHINE VARIANT DEMOS (11 -> 141 TOTAL) ---------- */
+  'smith-decline-bench':{setup:'Decline bench under Smith rails, lower bar to lower chest, press evenly.',label:'Smith Machine Decline Press',view:'side',scene:'benchIncline',load:'bar',
+    ph:['LOWER','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[112,134],torso:162,head:160,wr:[84,104],an:[142,182]},
+    away:{hip:[112,134],torso:162,head:160,wr:[84,132],an:[142,182]}},
+  'smith-row':{setup:'Hinge 45 degrees inside the Smith track, flat back, pull bar to lower ribs.',label:'Smith Machine Row',view:'side',scene:'rack',load:'bar',
+    ph:['LOWER','ROW'],pole:{elb:200,knee:0},toe:0,
+    home:{hip:[76,134],torso:-45,head:-45,wr:[108,122],an:[72,182]},
+    away:{hip:[76,134],torso:-45,head:-45,wr:[108,150],an:[72,182]}},
+  'smith-single-arm-row':{setup:'Sideways staggered stance beside Smith bar, core braced, drive elbow past hip.',label:'Smith Machine Single-Arm Row',view:'side',scene:'rack',load:'bar',
+    ph:['LOWER','PULL'],pole:{elb:90,knee:20},toe:0,
+    home:{hip:[84,124],torso:-38,head:-44,wr:[120,122],an:[102,182]},
+    away:{hip:[84,124],torso:-38,head:-44,wr:[120,142],an:[102,182]}},
+  'smith-shrug':{setup:'Stand tall in the Smith track, arms straight, shrug shoulders straight to ears.',label:'Smith Machine Shrug',view:'side',scene:'rack',load:'bar',
+    ph:['LOWER','SHRUG'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[104,119],an:[102,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[104,127],an:[102,182]}},
+  'smith-upright-row':{setup:'Shoulder-width grip on Smith bar, slide close to torso, lead high elbows.',label:'Smith Machine Upright Row',view:'side',scene:'rack',load:'bar',
+    ph:['LOWER','ROW'],pole:{elb:-120,knee:0},toe:0,
+    home:{hip:[96,121],torso:-88,head:-92,wr:[106,93],an:[104,182]},
+    away:{hip:[96,121],torso:-88,head:-92,wr:[106,124],an:[104,182]}},
+  'smith-close-grip-bench':{setup:'Flat bench under Smith rails, shoulder-width grip, elbows tucked, press up.',label:'Smith Machine Close-Grip Bench Press',view:'side',scene:'benchFlat',load:'bar',
+    ph:['LOWER','PRESS'],pole:{elb:90,knee:0},toe:0,
+    home:{hip:[106,135],torso:180,head:178,wr:[84,95],an:[138,182]},
+    away:{hip:[106,135],torso:180,head:178,wr:[84,127],an:[138,182]}},
+  'smith-deadlift':{setup:'Shins near the Smith track, brace flat back, drive straight up to lockout.',label:'Smith Machine Deadlift',view:'side',scene:'rack',load:'bar',
+    ph:['SET','LIFT'],pole:{elb:90,knee:20},toe:0,
+    home:{hip:[100,126],torso:-86,head:-88,wr:[104,131],an:[102,182]},
+    away:{hip:[84,162],torso:-54,head:-62,wr:[104,175],an:[102,182]}},
+  'smith-bulgarian':{setup:'Bench behind Smith track, rear laces resting lightly, drive up on front heel.',label:'Smith Machine Bulgarian Split Squat',view:'side',scene:'benchBehind',load:'bar',
+    ph:['DESCEND','DRIVE'],pole:{elb:120,knee:0},toe:0,
+    poleF:{elb:120,knee:180},
+    home:{hip:[104,128],torso:-88,head:-90,wr:[92,96],anN:[112,182],anF:[62,146]},
+    away:{hip:[104,152],torso:-80,head:-82,wr:[92,120],anN:[112,182],anF:[62,146]}},
+  'smith-lunge':{setup:'Bar on upper traps in Smith rails, step back smoothly, drive through front foot.',label:'Smith Machine Reverse Lunge',view:'side',scene:'rack',load:'bar',
+    ph:['DESCEND','DRIVE'],pole:{elb:120,knee:0},toe:0,
+    poleF:{elb:120,knee:180},
+    home:{hip:[96,126],torso:-88,head:-90,wr:[86,94],anN:[122,182],anF:[62,178]},
+    away:{hip:[96,152],torso:-84,head:-86,wr:[86,120],anN:[122,182],anF:[62,178]}},
+  'smith-calf':{setup:'Balls of feet on a block under Smith rails, stretch heels low, rise tall.',label:'Smith Machine Standing Calf Raise',view:'side',scene:'rack',load:'bar',
+    ph:['LOWER','RAISE'],pole:{elb:120,knee:0},toe:0,
+    home:{hip:[96,116],torso:-88,head:-92,wr:[88,84],an:[104,174],toeN:-25},
+    away:{hip:[96,105],torso:-88,head:-92,wr:[88,73],an:[104,163],toeN:25}},
+  'smith-good-morning':{setup:'Bar on upper traps inside Smith track, soft knees, hinge hips straight back.',label:'Smith Machine Good Morning',view:'side',scene:'rack',load:'bar',
+    ph:['HINGE','STAND'],pole:{elb:120,knee:20},toe:0,
+    home:{hip:[100,124],torso:-88,head:-90,wr:[88,90],an:[102,182]},
+    away:{hip:[76,128],torso:-16,head:-20,wr:[104,114],an:[102,182]}}
 };
 
 Object.assign(DEMOS,DEMO_CHEST,DEMO_BACK,DEMO_SHOULDERS,DEMO_ARMS,DEMO_LEGS,DEMO_CORE,DEMO_NEW);
@@ -5008,7 +5067,18 @@ const FORM_GUIDE={
   "machine-hipthrust":{"breath":"Brace core at the bottom drop, exhale driving hips straight up into a crisp glute pause.","mistakes":[["Over-arching the lumbar spine above parallel","Keep chin tucked and ribs down so hips finish the lockout"],["Setting feet too far out or too close","Adjust foot placement so shins stand vertical at the top"]]},
   "smith-hipthrust":{"breath":"Inhale lowering hips smoothly under control, exhale driving up to pause at full extension.","mistakes":[["Letting upper back slide off the bench edge","Anchor lower shoulder blades securely across the bench"],["Rolling pelvis forward instead of tucking under at top","Keep chin tucked and squeeze glutes solidly at lockout"]]},
   "bb-bulgarian":{"breath":"Inhale lowering straight down over front heel, exhale driving forcefully back up to stand.","mistakes":[["Pushing upward heavily with the back foot on bench","Keep back toes light and load the planted front leg"],["Letting torso collapse forward under the bar","Brace core tall and keep chest proud through every rep"]]},
-  "machine-crunch":{"breath":"Inhale at tall upright stretch, exhale curling sternum smoothly down toward your pelvis.","mistakes":[["Yanking handles down with arms and biceps","Hold handles lightly and flex strictly through the abs"],["Throwing hips backward to rock the weight stack","Glue pelvis firmly into the seat throughout the set"]]}
+  "machine-crunch":{"breath":"Inhale at tall upright stretch, exhale curling sternum smoothly down toward your pelvis.","mistakes":[["Yanking handles down with arms and biceps","Hold handles lightly and flex strictly through the abs"],["Throwing hips backward to rock the weight stack","Glue pelvis firmly into the seat throughout the set"]]},
+  "smith-decline-bench":{"breath":"Inhale lowering smoothly to lower chest along the fixed track, exhale pressing steadily up.","mistakes":[["Setting bench so far back the bar drifts toward your neck","Center the decline bench so the rail hits cleanly across lower chest"],["Flaring elbows straight out sideways on heavy sets","Keep elbows angled about 45 degrees with stacked wrists"]]},
+  "smith-row":{"breath":"Brace deep before each pull, exhale driving elbows back toward your ribs, inhale lowering slow.","mistakes":[["Standing too upright and shrugging traps instead of rowing","Hinge torso near 45 degrees with a flat back and pull to lower ribs"],["Yanking hips upward to clear the top of each rep","Keep torso angle steady and let shoulder blades protract cleanly at bottom"]]},
+  "smith-single-arm-row":{"breath":"Brace core before initiating each pull, exhale driving elbow past your hip, inhale on the lower.","mistakes":[["Twisting shoulders open sideways to yank extra weight","Keep hips and chest square while the working arm moves along the rails"],["Standing too far away from the center grip line","Align working shoulder directly beside the bar center for a smooth vertical pull"]]},
+  "smith-shrug":{"breath":"Inhale standing tall with straight arms, exhale shrugging straight toward your ears and pause.","mistakes":[["Rolling shoulders in big circles instead of moving straight up","Elevate and lower strictly vertically along the fixed track"],["Bending elbows to bounce the bar upward","Keep arms straight like hooks so traps do the work"]]},
+  "smith-upright-row":{"breath":"Inhale with bar steady at upper thighs, exhale leading elbows upward smoothly, inhale lowering.","mistakes":[["Pulling bar too high toward chin with pinched wrists","Stop around lower-chest height keeping elbows above knuckles"],["Leaning backward and using hip thrust to start the rep","Stay tall with braced abs and smooth strict tempo"]]},
+  "smith-close-grip-bench":{"breath":"Inhale lowering steadily to lower sternum, exhale locking elbows tall through the fixed rail.","mistakes":[["Using an overly narrow hand spacing that tweaks the wrists","Set hands about shoulder-width with forearms stacked vertically"],["Letting elbows flare wide midway through the press","Keep elbows tucked snugly beside your torso all the way up"]]},
+  "smith-deadlift":{"breath":"Take a big belly brace before breaking pins, exhale driving through mid-foot to full lockout.","mistakes":[["Standing with toes far ahead of the fixed bar track","Keep shins close to the rails so load stays centered over mid-foot"],["Rounding lower back to chase deeper starting position","Set safety stops or stand on a low platform so the back stays flat from rep one"]]},
+  "smith-bulgarian":{"breath":"Inhale dropping straight down over the front heel, exhale driving cleanly up along the rail.","mistakes":[["Leaning heavily onto the rear foot propped on the bench","Keep back laces light and drive through the planted front mid-foot"],["Standing straight beneath the bar line without slight forward foot offset","Step front foot slightly ahead of the rails so your knee and torso track comfortably"]]},
+  "smith-lunge":{"breath":"Inhale stepping back and lowering rear knee smoothly, exhale driving forward foot up to stand.","mistakes":[["Dropping the back knee hard into the floor on fatigue","Lower under steady control stopping just shy of floor contact"],["Letting torso fold sharply forward under the bar","Brace core tall and keep chest upright throughout each rep"]]},
+  "smith-calf":{"breath":"Inhale sinking heels low into the bottom stretch, exhale rising high onto the balls of feet.","mistakes":[["Bouncing rapidly at the bottom without pausing the stretch","Hold one full second at the bottom and peak squeeze at top"],["Placing the block too far off-center from the fixed rails","Line balls of your feet straight below the bar track before unracking"]]},
+  "smith-good-morning":{"breath":"Brace deep into core tall before hinging hips backward, exhale driving hips forward to stand.","mistakes":[["Rounding the lumbar spine to sink lower","Hinge only as far as hips keep moving backward with a rigid flat back"],["Locking knees stiffly instead of holding a slight bend","Maintain a soft knee unlock and load hamstrings along the fixed track"]]}
 };
 
 /* ================= CHARTS ================= */
@@ -14915,9 +14985,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-31f';
+const APP_BUILD='2026-12-31g';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-31g",
+    "date": "2026-12-31",
+    "title": "Smith Machine Exercise Variants (141 Lifts)",
+    "summary": "Adds 11 Smith machine exercise variants covering rows, single-arm rows, deadlifts, upright rows, decline and close-grip presses, shrugs, lunges, Bulgarian split squats, calf raises, and good mornings (17 Smith lifts total).",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "11 new Smith machine variants (141 total exercises)",
+        "detail": "Adds Smith Machine Decline Press, Row, Single-Arm Row, Shrug, Upright Row, Close-Grip Bench Press, Deadlift, Bulgarian Split Squat, Reverse Lunge, Standing Calf Raise, and Good Morning alongside existing bench, incline press, shoulder press, squat, RDL, and hip thrust variants."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Linked equipment variants and unilateral rep labels",
+        "detail": "All 17 Smith lifts display Smith badges, link directly from parent exercise Equipment Variants cards (including Decline Barbell Press and Close-Grip Bench Press), rank in Tier 1 Smart Swap suggestions, and label single-arm and single-leg Smith lifts clearly."
+      }
+    ]
+  },
   {
     "build": "2026-12-31f",
     "date": "2026-12-31",
