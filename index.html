@@ -4848,21 +4848,22 @@ function svgSpark(vals,w,hh){
 /* ================= BODY MAP ================= */
 const BM_IDS=['chest','frontdelts','sidedelts','reardelts','biceps','triceps','lats','midback','quads','hams','glutes','calves','abs','forearms','erectors'];
 const BM_SHAPES={
-  chest:'<path d="M56,47 Q66,44 76,48 L76,62 Q65,64 56,59 Z"/><path d="M98,47 Q88,44 78,48 L78,62 Q89,64 98,59 Z"/>',
-  frontdelts:'<path d="M47,45 Q52,42 56,46 L54,57 Q49,56 46,51 Z"/><path d="M107,45 Q102,42 98,46 L100,57 Q105,56 108,51 Z"/>',
-  sidedelts:'<path d="M41,50 L46,45 L46,57 L40,58 Z"/><path d="M113,50 L108,45 L108,57 L114,58 Z"/><path d="M204,50 L209,45 L209,57 L203,58 Z"/><path d="M276,50 L271,45 L271,57 L277,58 Z"/>',
-  reardelts:'<path d="M210,45 Q216,42 221,47 L218,57 Q212,56 209,51 Z"/><path d="M270,45 Q264,42 259,47 L262,57 Q268,56 271,51 Z"/>',
-  biceps:'<path d="M42,59 L49,60 L44,78 L37,77 Z"/><path d="M112,59 L105,60 L110,78 L117,77 Z"/>',
-  triceps:'<path d="M205,59 L212,60 L207,78 L200,77 Z"/><path d="M275,59 L268,60 L273,78 L280,77 Z"/>',
-  forearms:'<path d="M36,80 L43,81 L37,104 L30,102 Z"/><path d="M118,80 L111,81 L117,104 L124,102 Z"/><path d="M199,80 L206,81 L200,104 L193,102 Z"/><path d="M281,80 L274,81 L280,104 L287,102 Z"/>',
-  abs:'<rect x="66" y="65" width="10" height="9" rx="2"/><rect x="78" y="65" width="10" height="9" rx="2"/><rect x="66" y="76" width="10" height="9" rx="2"/><rect x="78" y="76" width="10" height="9" rx="2"/><rect x="67" y="87" width="9" height="10" rx="2"/><rect x="78" y="87" width="9" height="10" rx="2"/>',
-  quads:'<path d="M55,103 L73,107 L72,140 L57,140 Z"/><path d="M99,103 L81,107 L82,140 L97,140 Z"/>',
-  midback:'<path d="M232,39 L248,39 L258,47 L249,68 L240,71 L231,68 L222,47 Z"/>',
-  lats:'<path d="M217,57 L231,69 L227,84 L218,74 Z"/><path d="M263,57 L249,69 L253,84 L262,74 Z"/>',
-  erectors:'<rect x="230" y="73" width="8" height="18" rx="2"/><rect x="242" y="73" width="8" height="18" rx="2"/>',
-  glutes:'<path d="M220,94 Q230,92 239,96 L239,112 Q226,115 218,108 Z"/><path d="M260,94 Q250,92 241,96 L241,112 Q254,115 262,108 Z"/>',
-  hams:'<path d="M219,115 L236,116 L234,142 L221,142 Z"/><path d="M261,115 L244,116 L246,142 L259,142 Z"/>',
-  calves:'<path d="M221,147 Q227,144 233,147 L232,172 Q227,175 223,172 Z"/><path d="M259,147 Q253,144 247,147 L248,172 Q253,175 257,172 Z"/>'
+  /* Sculpted bodybuilder anatomy (Front cx=77, Back cx=240, viewBox 320x200) */
+  chest:'<path d="M55,49 C62,45 71,46 76,50 L76,63 C69,66 60,65 55,60 C53,57 53,52 55,49 Z"/><path d="M99,49 C92,45 83,46 78,50 L78,63 C85,66 94,65 99,60 C101,57 101,52 99,49 Z"/>',
+  frontdelts:'<path d="M46,47 C50,43 55,44 57,48 C56,54 53,59 48,60 C44,58 44,52 46,47 Z"/><path d="M108,47 C104,43 99,44 97,48 C98,54 101,59 106,60 C110,58 110,52 108,47 Z"/>',
+  sidedelts:'<path d="M38,57 C39,49 43,45 48,45 C46,50 45,56 47,61 C42,62 39,60 38,57 Z"/><path d="M116,57 C115,49 111,45 106,45 C108,50 109,56 107,61 C112,62 115,60 116,57 Z"/><path d="M201,57 C202,49 206,45 211,45 C209,50 208,56 210,61 C205,62 202,60 201,57 Z"/><path d="M279,57 C278,49 274,45 269,45 C271,50 272,56 270,61 C275,62 278,60 279,57 Z"/>',
+  reardelts:'<path d="M210,46 C215,43 221,45 223,49 C222,55 217,59 211,60 C208,56 208,50 210,46 Z"/><path d="M270,46 C265,43 259,45 257,49 C258,55 263,59 269,60 C272,56 272,50 270,46 Z"/>',
+  biceps:'<path d="M40,62 C44,61 48,62 50,65 C49,71 47,77 44,82 C39,82 36,78 37,71 C37,67 38,64 40,62 Z"/><path d="M114,62 C110,61 106,62 104,65 C105,71 107,77 110,82 C115,82 118,78 117,71 C117,67 116,64 114,62 Z"/>',
+  triceps:'<path d="M203,62 C207,61 212,62 213,66 C212,73 209,79 206,83 C201,82 199,76 200,69 C200,66 201,63 203,62 Z"/><path d="M277,62 C273,61 268,62 267,66 C268,73 271,79 274,83 C279,82 281,76 280,69 C280,66 279,63 277,62 Z"/>',
+  forearms:'<path d="M36,83 C40,83 43,85 44,88 C42,97 40,105 37,111 L30,110 C28,103 29,94 33,86 Z"/><path d="M118,83 C114,83 111,85 110,88 C112,97 114,105 117,111 L124,110 C126,103 125,94 121,86 Z"/><path d="M199,83 C203,83 206,85 207,88 C205,97 203,105 200,111 L193,110 C191,103 192,94 196,86 Z"/><path d="M281,83 C277,83 274,85 273,88 C275,97 277,105 280,111 L287,110 C289,103 288,94 284,86 Z"/>',
+  abs:'<path d="M67,67 C70,66 74,66 76,68 L76,75 C73,76 69,76 67,74 Z"/><path d="M87,67 C84,66 80,66 78,68 L78,75 C81,76 85,76 87,74 Z"/><path d="M67,77 C70,76 74,76 76,78 L76,85 C73,86 69,86 67,84 Z"/><path d="M87,77 C84,76 80,76 78,78 L78,85 C81,86 85,86 87,84 Z"/><path d="M68,87 C71,86 74,86 76,88 L76,97 C72,97 69,95 68,92 Z"/><path d="M86,87 C83,86 80,86 78,88 L78,97 C82,97 85,95 86,92 Z"/><path d="M69,99 L76,99 L76,108 C72,107 70,104 69,99 Z"/><path d="M85,99 L78,99 L78,108 C82,107 84,104 85,99 Z"/>',
+  quads:'<path d="M58,105 C65,107 71,111 74,116 C75,126 73,136 70,143 C66,144 61,143 58,139 C53,129 53,116 58,105 Z"/><path d="M96,105 C89,107 83,111 80,116 C79,126 81,136 84,143 C88,144 93,143 96,139 C101,129 101,116 96,105 Z"/>',
+  midback:'<path d="M233,38 C237,37 243,37 247,38 C252,42 258,44 261,48 C258,56 252,65 246,72 C243,75 237,75 234,72 C228,65 222,56 219,48 C222,44 228,42 233,38 Z"/>',
+  lats:'<path d="M214,61 C219,59 225,65 231,73 C231,81 229,88 225,93 C220,86 216,76 214,66 Z"/><path d="M266,61 C261,59 255,65 249,73 C249,81 251,88 255,93 C260,86 264,76 266,66 Z"/>',
+  erectors:'<path d="M232,76 C235,75 238,76 239,79 L238,94 C235,95 232,94 230,92 C230,86 231,80 232,76 Z"/><path d="M248,76 C245,75 242,76 241,79 L242,94 C245,95 248,94 250,92 C250,86 249,80 248,76 Z"/>',
+  glutes:'<path d="M222,96 C228,94 235,95 239,99 L239,113 C232,116 222,115 218,109 C217,104 218,99 222,96 Z"/><path d="M258,96 C252,94 245,95 241,99 L241,113 C248,116 258,115 262,109 C263,104 262,99 258,96 Z"/>',
+  hams:'<path d="M219,115 C226,117 233,117 237,116 C237,127 235,137 232,144 C227,145 222,144 219,140 C216,132 216,122 219,115 Z"/><path d="M261,115 C254,117 247,117 243,116 C243,127 245,137 248,144 C253,145 258,144 261,140 C264,132 264,122 261,115 Z"/>',
+  calves:'<path d="M221,149 C225,146 231,146 234,150 C236,158 234,167 231,175 C228,176 225,176 223,174 C219,166 219,156 221,149 Z"/><path d="M259,149 C255,146 249,146 246,150 C244,158 246,167 249,175 C252,176 255,176 257,174 C261,166 261,156 259,149 Z"/>'
 };
 function svgBodyMap(scores,opts){
   scores=scores||{};opts=opts||{};
@@ -4901,11 +4902,12 @@ function svgBodyMap(scores,opts){
     +'<svg viewBox="0 0 320 200" class="bm-svg" role="img" aria-label="Anatomical front and back muscle map">'
     +'<text x="77" y="13" text-anchor="middle" fill="var(--dim)" font-size="9" font-weight="800" letter-spacing="1.8">FRONT</text>'
     +'<text x="240" y="13" text-anchor="middle" fill="var(--dim)" font-size="9" font-weight="800" letter-spacing="1.8">BACK</text>'
-    +'<line x1="159" y1="18" x2="159" y2="188" stroke="var(--line)" stroke-width="0.8" stroke-dasharray="3 3" pointer-events="none"/>'
-    +'<circle cx="77" cy="28" r="9.5" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" pointer-events="none"/>'
-    +'<path d="M69,38 L85,38 L88,43 L106,45 L112,51 L126,105 L118,108 L104,64 L99,86 L101,105 L101,142 L95,186 L83,186 L81,134 L77,114 L73,134 L71,186 L59,186 L53,142 L53,105 L55,86 L50,64 L36,108 L28,105 L42,51 L48,45 L66,43 Z" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" stroke-linejoin="round" pointer-events="none"/>'
-    +'<circle cx="240" cy="28" r="9.5" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" pointer-events="none"/>'
-    +'<path d="M232,38 L248,38 L251,43 L269,45 L275,51 L289,105 L281,108 L267,64 L262,86 L264,105 L264,142 L258,186 L246,186 L244,134 L240,114 L236,134 L234,186 L222,186 L216,142 L216,105 L218,86 L213,64 L199,108 L191,105 L205,51 L211,45 L229,43 Z" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" stroke-linejoin="round" pointer-events="none"/>'
+    +'<line x1="159" y1="18" x2="159" y2="190" stroke="var(--line)" stroke-width="0.8" stroke-dasharray="3 3" pointer-events="none"/>'
+    +'<path d="M77,17 C83,17 86,21 86,26 C86,31 83,35 79.5,36 L74.5,36 C71,35 68,31 68,26 C68,21 71,17 77,17 Z" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" pointer-events="none"/>'
+    +'<path d="M71,35 L83,35 C85,39 92,41 101,43 C110,44 116,49 117,57 C118,64 119,70 118,77 C122,84 126,91 127,98 C128,103 127,108 125,112 C126,115 124,119 120,119 C117,119 115,116 116,112 C114,104 111,94 109,83 C108,77 105,71 103,65 C103,72 100,80 96,88 C94,93 94,98 96,103 C101,111 103,121 101,132 C99,138 97,142 96,146 C98,153 99,161 96,170 C94,175 92,180 92,185 C94,187 95,189 93,191 L83,191 C81,190 81,187 82,185 C82,179 81,173 80,166 C79,159 80,152 82,146 C81,141 79,135 79,127 C78,120 77.5,114 77,111 C76.5,114 76,120 75,127 C75,135 73,141 72,146 C74,152 75,159 74,166 C73,173 72,179 72,185 C73,187 73,190 71,191 L61,191 C59,189 60,187 62,185 C62,180 60,175 58,170 C55,161 56,153 58,146 C57,142 55,138 53,132 C51,121 53,111 58,103 C60,98 60,93 58,88 C54,80 51,72 51,65 C49,71 46,77 45,83 C43,94 40,104 38,112 C39,116 37,119 34,119 C30,119 28,115 29,112 C27,108 26,103 27,98 C28,91 32,84 36,77 C35,70 36,64 37,57 C38,49 44,44 53,43 C62,41 69,39 71,35 Z" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" stroke-linejoin="round" pointer-events="none"/>'
+    +'<path d="M240,17 C246,17 249,21 249,26 C249,31 246,35 242.5,36 L237.5,36 C234,35 231,31 231,26 C231,21 234,17 240,17 Z" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" pointer-events="none"/>'
+    +'<path d="M234,35 L246,35 C248,39 255,41 264,43 C273,44 279,49 280,57 C281,64 282,70 281,77 C285,84 289,91 290,98 C291,103 290,108 288,112 C289,115 287,119 283,119 C280,119 278,116 279,112 C277,104 274,94 272,83 C271,77 268,71 266,65 C266,72 263,80 259,88 C257,93 257,98 259,103 C264,111 266,121 264,132 C262,138 260,142 259,146 C261,153 262,161 259,170 C257,175 255,180 255,185 C257,187 258,189 256,191 L246,191 C244,190 244,187 245,185 C245,179 244,173 243,166 C242,159 243,152 245,146 C244,141 242,135 242,127 C241,120 240.5,114 240,111 C239.5,114 239,120 238,127 C238,135 236,141 235,146 C237,152 238,159 237,166 C236,173 235,179 235,185 C236,187 236,190 234,191 L224,191 C222,189 223,187 225,185 C225,180 223,175 221,170 C218,161 219,153 221,146 C220,142 218,138 216,132 C214,121 216,111 221,103 C223,98 223,93 221,88 C217,80 214,72 214,65 C212,71 209,77 208,83 C206,94 203,104 201,112 C202,116 200,119 197,119 C193,119 191,115 192,112 C190,108 189,103 190,98 C191,91 195,84 199,77 C198,70 199,64 200,57 C201,49 207,44 216,43 C225,41 232,39 234,35 Z" fill="var(--card2)" stroke="var(--line2)" stroke-width="1.1" stroke-linejoin="round" pointer-events="none"/>'
+    +'<path d="M62,44 Q77,48 92,44 M62,146 Q66,149 70,146 M84,146 Q88,149 92,146 M240,42 L240,97" fill="none" stroke="var(--line2)" stroke-width="0.65" opacity="0.55" pointer-events="none"/>'
     +regions
     +'</svg>'+legend+readout+'</div>';
 }
@@ -6450,10 +6452,10 @@ function coachWorkoutPickHTML(){
   if(!rec||(rec.mode!=='cross_split'&&rec.mode!=='split_reorder'))return '';
   const isReorder=rec.mode==='split_reorder';
   const chips=(rec.lagging||[]).slice(0,4).map(n=>'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 42%,transparent)">'+esc(n)+'</span>').join('');
-  return '<div class="card" style="margin-top:10px;border-color:color-mix(in srgb,var(--volt) 42%,var(--line2));background:linear-gradient(180deg,color-mix(in srgb,var(--volt) 8%,var(--card)),var(--card))">'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">'
-      +'<span style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--volt)">COACH VOLUME PICK · '+esc(rec.splitName)+(isReorder?' (SWAP DAY)':'')+'</span>'
-      +'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 38%,transparent)">GOAL FIT</span>'
+  return '<div class="card" style="margin:12px 0;border-color:color-mix(in srgb,var(--volt) 42%,var(--line2));background:linear-gradient(180deg,color-mix(in srgb,var(--volt) 8%,var(--card)),var(--card))">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'
+      +'<span style="min-width:0;flex:1;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--volt);line-height:1.35">COACH VOLUME PICK · '+esc(rec.splitName)+(isReorder?' (SWAP DAY)':'')+'</span>'
+      +'<span class="mtag" style="flex:0 0 auto;white-space:nowrap;color:var(--volt);border-color:color-mix(in srgb,var(--volt) 38%,transparent)">GOAL FIT</span>'
     +'</div>'
     +'<div style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px">'+esc(rec.name)+'</div>'
     +'<div style="font-size:12.5px;line-height:1.5;color:var(--mut);margin-bottom:8px">'+esc(rec.reason)+'</div>'
@@ -14591,9 +14593,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-31a';
+const APP_BUILD='2026-12-31b';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-31b",
+    "date": "2026-12-31",
+    "title": "Sculpted Anatomy Map & Card Polish",
+    "summary": "Upgrades the Front and Back muscle map to an athletic, sculpted bodybuilder silhouette and fixes Coach Volume Pick badge wrapping and card spacing.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Bodybuilder-proportion anatomical SVG map",
+        "detail": "Replaced the boxy geometric figure with curved, sculpted V-taper proportions, rounded deltoid caps, tapered abs, sweeping quads, diamond calves, and clean muscle separation across all 15 clickable groups."
+      },
+      {
+        "tag": "FIXED",
+        "title": "Coach Volume Pick pill wrapping & card spacing",
+        "detail": "Locked the GOAL FIT pill to a single line and added clean vertical separation between the Coach Volume Pick and Pre-Session Check-In cards."
+      }
+    ]
+  },
   {
     "build": "2026-12-31a",
     "date": "2026-12-31",
