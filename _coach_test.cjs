@@ -3900,8 +3900,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-31d' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-31d (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31e' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31e (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4806,6 +4806,37 @@ sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft aut
   const crSwap = api.smartSwapPool('cablerow', []);
   ok(crSwap.some(x => x.id === 'plate-row' && x.tier === 1) && crSwap.some(x => x.id === 'machine-row' && x.tier === 1),
     'smartSwapPool("cablerow") surfaces plate-row and machine-row in Tier 1');
+
+  // Unilateral / alternating rep labels (15 lifts)
+  const uniLegs = ['bulgarian', 'lunge', 'bw-split', 'bw-calf', 'step-up', 'cable-kickback', 'bb-bulgarian'];
+  const uniArms = ['db-row', 'conc-curl', 'meadows-row', 'landmine-press', 'bayesian-curl'];
+  const uniSides = ['pallof-press', 'woodchop'];
+  const uniAlts = ['dead-bug'];
+  ok(uniLegs.every(id => api.EXBY[id] && api.EXBY[id].uni === 'leg')
+    && uniArms.every(id => api.EXBY[id] && api.EXBY[id].uni === 'arm')
+    && uniSides.every(id => api.EXBY[id] && api.EXBY[id].uni === 'side')
+    && uniAlts.every(id => api.EXBY[id] && api.EXBY[id].uni === 'alt'),
+    'all 15 unilateral and alternating lifts carry expected uni tags');
+  ok(api.repWord(api.EXBY.lunge) === '/LEG'
+    && api.repWord(api.EXBY['db-row']) === '/ARM'
+    && api.repWord(api.EXBY['pallof-press']) === '/SIDE'
+    && api.repWord(api.EXBY['dead-bug']) === 'TOTAL'
+    && api.repWord(api.EXBY.bench) === 'REPS'
+    && api.repWord(api.EXBY.plank) === 'SEC',
+    'repWord formats /LEG, /ARM, /SIDE, TOTAL, REPS, and SEC cleanly');
+  ok(api.entryVol({ id: 'db-row', sets: [{ w: 30, r: 10 }] }) === 300,
+    'unilateral rep labels preserve entryVol math (db-row 30x10 = 300)');
+  advance(1000);
+  api.G.startRoutine('bbl-pump');
+  const lungeSessHtml = api.vSession();
+  ok(lungeSessHtml.includes('reps/leg')
+    && lungeSessHtml.includes('Reps / leg')
+    && lungeSessHtml.includes('10–12 per leg (20–24 total). Log the per-leg count.')
+    && lungeSessHtml.includes('<small>/LEG</small>')
+    && divBalance(lungeSessHtml) === 0,
+    'vSession on bbl-pump renders Walking Lunge per-leg rep labels and balanced divs');
+  advance(1000);
+  api.G.discard();
 }
 
 /* ---------- 52. FORGE BACKDROP STUDIO · PRESETS, GRADED CUSTOM PHOTO ISOLATION & FALLBACK ---------- */
