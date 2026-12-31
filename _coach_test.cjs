@@ -87,7 +87,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'ui','splitPickerHTML','splitSessCount',
   'vGlory','ACHIEVEMENTS','evalAchievements','syncAchievements','leaderboardPanelHTML',
   'mkEntry','styledSetTarget','topbackDropW','progStyleRec',
-  'recomputeAdj','restAlertsOn'];
+  'recomputeAdj','restAlertsOn',
+  'canSplitUni','isSideSet','setVolWeight','workSetEquiv','isSplitEntry','shouldSplitUni','roundIdxOf','setBadgeLabel','isAwaitingOppositeSide','sideSwitchRestSec','compareEntryVol','uniNote'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -3041,8 +3042,8 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
     const demoIds = Object.keys(api.DEMOS);
     const tagsOf = id => (api.demoHUD(id).match(/<[^>]+>/g) || []).join('');
     const diffHud = demoIds.filter(id => tagsOf(id) !== tagsOf(demoIds[0]));
-    ok(demoIds.length === 141 && diffHud.length === 0,
-      'demoHUD tag skeleton is 100% uniform across all 141 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
+    ok(demoIds.length === 145 && diffHud.length === 0,
+      'demoHUD tag skeleton is 100% uniform across all 145 exercises' + (diffHud.length ? ' DIFF: ' + diffHud.join(',') : ''));
     const sampleHud = api.demoHUD('bench');
     ok(sampleHud.includes('id="demo-scrub"') && sampleHud.includes('G.demoScrub(this.value)')
       && sampleHud.includes('id="demo-spd"') && sampleHud.includes('G.demoSpeedCycle()')
@@ -3116,7 +3117,7 @@ sect('PHASE 2 3D ENGINE & TUTORIAL CONTROLS');
         || !Array.isArray(g.mistakes) || g.mistakes.length < 2
         || g.mistakes.some(pair => !Array.isArray(pair) || !pair[0] || !pair[1]);
     });
-    ok(all85Ids.length === 141 && fgBad.length === 0, 'FORM_GUIDE covers all 141 exercises with breath and >=2 [dont, do] pairs'
+    ok(all85Ids.length === 145 && fgBad.length === 0, 'FORM_GUIDE covers all 145 exercises with breath and >=2 [dont, do] pairs'
       + (fgBad.length ? ' BAD: ' + fgBad.join(',') : ''));
 
     const tabExec = makeEl(), tabForm = makeEl(), paneExec = makeEl(), paneForm = makeEl();
@@ -3236,8 +3237,8 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   live().unit = 'kg';
 
   /* 1. 100 built-in exercises with pattern tags + 8 built-in splits */
-  ok(api.BASE_EXS.length === 141 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
-    'all 141 built-in exercises define canonical pattern tags');
+  ok(api.BASE_EXS.length === 145 && api.BASE_EXS.every(e => typeof e.pattern === 'string' && e.pattern.length > 0),
+    'all 145 built-in exercises define canonical pattern tags');
   ok(Object.keys(api.BASE_SPLITS).length === 8 && api.BASE_SPLITS.fb3 && api.BASE_SPLITS.pb4,
     'BASE_SPLITS defines all 8 built-in splits including Full Body (fb3) and Powerbuilding (pb4)');
   ok(api.BASE_SPLITS.fb3.days.length === 3 && api.BASE_SPLITS.pb4.days.length === 4,
@@ -3322,7 +3323,7 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   ok(divBalance(els['#ovl'].innerHTML) === 0 && els['#ovl'].innerHTML.includes('New custom exercise'),
     'openCustomEx() renders balanced creator sheet');
   const cx = api.G.saveCustomEx(null, { n: 'Neck Harness Extension', g: 'Back', cat: 'Barbell', mode: 'std', m: ['midback'], m2: ['erectors'], s: 3, min: 12, max: 15, rest: 90, inc: 2.5, start: 10, cue: 'Control extension slowly.' });
-  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 142,
+  ok(cx && /^cx_neck-harness-extension_[a-z0-9]+$/.test(cx.id) && api.EXBY[cx.id] && api.EXS.length === 146,
     'saveCustomEx creates unique cx_<slug>_<hash> exercise and hydrates EXS/EXBY');
   ok(api.exMuscles(cx.id).p[0] === 'midback', 'exMuscles resolves custom exercise primary muscle cleanly');
   api.G.libMode('custom');
@@ -3402,7 +3403,7 @@ sect('PHASE 3 · 100 exercises, 8 splits, library discovery, custom builders, sm
   api.G.delCustomSplit(cs.id);
   ok(!api.SPLITS[cs.id] && live().split === 'ul4', 'delCustomSplit removes custom split and restores ul4');
   api.G.delCustomEx(cx.id);
-  ok(!api.EXBY[cx.id] && api.EXS.length === 141, 'delCustomEx removes custom exercise cleanly');
+  ok(!api.EXBY[cx.id] && api.EXS.length === 145, 'delCustomEx removes custom exercise cleanly');
 }
 
 /* ---------- 41. PHASE 4 · PERSONAL TRAINER COACH ---------- */
@@ -3900,8 +3901,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-31g' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-31g (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31h' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31h (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -4944,7 +4945,7 @@ sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft aut
     return e && e.cat === 'Machine' && e.eq === 'Smith machine' && api.ANIMS[id] && api.DEMOS[id] && fg && fg.breath && fg.mistakes && fg.mistakes.length >= 2;
   }), 'all 11 new Smith machine variants exist in EXBY, ANIMS, DEMOS, and FORM_GUIDE with cat=Machine and eq=Smith machine');
   const allSmiths = api.EXS.filter(e => e.eq === 'Smith machine');
-  ok(allSmiths.length === 17, 'catalog contains 17 Smith machine exercises total (got ' + allSmiths.length + ')');
+  ok(allSmiths.length === 18, 'catalog contains 18 Smith machine exercises total (got ' + allSmiths.length + ')');
   ok(api.EXBY['smith-single-arm-row'].uni === 'arm' && api.repWord(api.EXBY['smith-single-arm-row']) === '/ARM'
     && api.EXBY['smith-bulgarian'].uni === 'leg' && api.repWord(api.EXBY['smith-bulgarian']) === '/LEG'
     && api.EXBY['smith-lunge'].uni === 'leg' && api.repWord(api.EXBY['smith-lunge']) === '/LEG',
@@ -4979,11 +4980,162 @@ sect('CUSTOM SPLIT BUILDER · modal toast layering, inline validation, draft aut
   api.ui.libQ = 'smith';
   const smHtml = api.libListHTML();
   ok(allSmiths.every(e => smHtml.includes(e.n)) && smHtml.includes('loadchip lc-smith'),
-    'vLib() search for "smith" surfaces all 17 Smith machine lifts with loadchip lc-smith badges');
+    'vLib() search for "smith" surfaces all 18 Smith machine lifts with loadchip lc-smith badges');
   api.ui.libQ = prevLibQSmith;
   const rowSwap = api.smartSwapPool('row', []);
   ok(rowSwap.some(x => x.id === 'smith-row' && x.tier === 1) && rowSwap.some(x => x.id === 'smith-single-arm-row' && x.tier === 1),
     'smartSwapPool("row") surfaces smith-row and smith-single-arm-row in Tier 1');
+
+  // Lunge & split-squat variants (4 new -> 145 total, 18 Smith) + L/R single-side-per-set logging
+  const newLungeIds = ['bb-lunge', 'smith-split-squat', 'db-reverse-lunge', 'bb-reverse-lunge'];
+  ok(newLungeIds.every(id => {
+    const e = api.EXBY[id], fg = api.FORM_GUIDE[id];
+    return e && e.uni === 'leg' && e.family === 'split-squat' && api.ANIMS[id] && api.DEMOS[id] && fg && fg.breath && fg.mistakes && fg.mistakes.length >= 2;
+  }), 'all 4 new lunge/split-squat variants exist in EXBY, ANIMS, DEMOS, and FORM_GUIDE with uni=leg');
+  ok(api.EXBY['bb-lunge'].cat === 'Barbell' && !api.EXBY['bb-lunge'].uniSplit
+    && api.EXBY['smith-split-squat'].eq === 'Smith machine' && api.EXBY['smith-split-squat'].uniSplit === 1
+    && api.EXBY['db-reverse-lunge'].cat === 'Dumbbell' && api.EXBY['db-reverse-lunge'].uniSplit === 1
+    && api.EXBY['bb-reverse-lunge'].cat === 'Barbell' && api.EXBY['bb-reverse-lunge'].uniSplit === 1,
+    'new lunge variants carry expected categories and uniSplit defaults');
+  advance(1000);
+  api.G.openExSheet('lunge');
+  const lgSheet = els['#ovl'].innerHTML;
+  ok(lgSheet.includes("G.openExSheet('bb-lunge')") && lgSheet.includes("G.openExSheet('smith-split-squat')")
+    && lgSheet.includes("G.openExSheet('db-reverse-lunge')") && lgSheet.includes("G.openExSheet('bb-reverse-lunge')")
+    && divBalance(lgSheet) === 0,
+    'openExSheet("lunge") links all 4 new lunge/split-squat variants in EQUIPMENT VARIANTS');
+  advance(1000);
+  api.G.openExSheet('smith-lunge');
+  const slSheet = els['#ovl'].innerHTML;
+  ok(slSheet.includes("G.openExSheet('smith-split-squat')") && slSheet.includes("G.openExSheet('bb-lunge')") && divBalance(slSheet) === 0,
+    'openExSheet("smith-lunge") links smith-split-squat and bb-lunge');
+  api.G.closeModal();
+  const lungeSwap = api.smartSwapPool('lunge', []);
+  ok(newLungeIds.every(id => lungeSwap.some(x => x.id === id && x.tier === 1)),
+    'smartSwapPool("lunge") surfaces all 4 new lunge variants in Tier 1');
+
+  // Split vs paired defaults + toggle round-trip + backup preservation
+  const liveUni = api.__S;
+  const origHistUni = JSON.parse(JSON.stringify(liveUni().hist || []));
+  const origUniMode = liveUni().uniMode ? JSON.parse(JSON.stringify(liveUni().uniMode)) : undefined;
+  try {
+    liveUni().hist = [];
+    delete liveUni().uniMode;
+    const eSmithSplit = api.mkEntry('smith-split-squat');
+    const eSmithRev = api.mkEntry('smith-lunge');
+    const eDbWalk = api.mkEntry('lunge');
+    const eBbWalk = api.mkEntry('bb-lunge');
+    ok(eSmithSplit.sets.length === 6 && eSmithSplit.uniMode === 'split'
+      && eSmithSplit.sets.map(s => s.side).join('') === 'LRLRLR'
+      && eSmithRev.sets.length === 6 && eSmithRev.uniMode === 'split',
+      'stationary Smith lunges default to 6 L/R split rows');
+    ok(eDbWalk.sets.length === 3 && !eDbWalk.uniMode && eDbWalk.sets.every(s => !s.side)
+      && eBbWalk.sets.length === 3 && !eBbWalk.uniMode,
+      'walking lunges (DB and Barbell) default to 3 paired rows');
+
+    ok(api.BAK_KEEP.indexOf('uniMode') >= 0, 'BAK_KEEP includes uniMode');
+    const bakU = api.adoptBackup({ v: 2, hist: [], uniMode: { 'smith-lunge': 'pair', lunge: 'split' } });
+    ok(bakU.uniMode && bakU.uniMode['smith-lunge'] === 'pair' && bakU.uniMode.lunge === 'split',
+      'adoptBackup preserves uniMode preferences');
+
+    // Toggle round-trip 3 -> 6 -> 3 in live session
+    advance(1000);
+    api.G.pickEx('bb-lunge');
+    ok(api.sessRef().entries[0].sets.length === 3, 'bb-lunge added with 3 paired rows');
+    api.G.toggleUniMode(0);
+    ok(api.sessRef().entries[0].sets.length === 6 && api.sessRef().entries[0].uniMode === 'split' && liveUni().uniMode['bb-lunge'] === 'split',
+      'toggleUniMode expands 3 paired rows -> 6 L/R rows and persists S.uniMode');
+    api.G.toggleUniMode(0);
+    ok(api.sessRef().entries[0].sets.length === 3 && api.sessRef().entries[0].uniMode === 'pair' && liveUni().uniMode['bb-lunge'] === 'pair',
+      'toggleUniMode collapses 6 L/R rows -> 3 paired rows cleanly');
+    delete liveUni().uniMode['bb-lunge'];
+    advance(1000);
+    api.G.discard();
+
+    // Non-double-counting volume, muscleVolume, gradeSession, side-switch rest, and cross-mode PR parity
+    const dPrev = api.addDays(api.todayISO(), -7);
+    const dCur = api.todayISO();
+    const pairEntry = { id: 'smith-lunge', sets: [{ w: 40, r: 10 }, { w: 40, r: 10 }, { w: 40, r: 10 }] };
+    const splitEntry = {
+      id: 'smith-lunge', uniMode: 'split',
+      sets: [
+        { w: 40, r: 10, side: 'L' }, { w: 40, r: 10, side: 'R' },
+        { w: 40, r: 10, side: 'L' }, { w: 40, r: 10, side: 'R' },
+        { w: 40, r: 10, side: 'L' }, { w: 40, r: 10, side: 'R' }
+      ]
+    };
+    const splitEntryBetter = {
+      id: 'smith-lunge', uniMode: 'split',
+      sets: [
+        { w: 40, r: 11, side: 'L' }, { w: 40, r: 11, side: 'R' },
+        { w: 40, r: 10, side: 'L' }, { w: 40, r: 10, side: 'R' },
+        { w: 40, r: 10, side: 'L' }, { w: 40, r: 10, side: 'R' }
+      ]
+    };
+    ok(api.setStats(splitEntry).n === 3 && api.workSetEquiv(splitEntry.sets) === 3,
+      '6 L/R rows count as exactly 3.0 hard sets (no double counting)');
+    const eqCmp = api.compareEntryVol(api.entryVol(splitEntry, dCur), true, api.entryVol(pairEntry, dPrev), false);
+    const upCmp = api.compareEntryVol(api.entryVol(splitEntryBetter, dCur), true, api.entryVol(pairEntry, dPrev), false);
+    ok(eqCmp.cur === eqCmp.prev && eqCmp.diff === 0 && upCmp.cur > upCmp.prev,
+      'compareEntryVol blocks fake PRs across paired vs L/R modes while allowing real gains');
+
+    liveUni().hist = [
+      { id: 'u1', date: dPrev, name: 'Prev Pair', routineId: null, dur: 1800, entries: [pairEntry] }
+    ];
+    // Existing history logged in paired mode stays paired by default even if uniSplit:1
+    ok(!api.shouldSplitUni('smith-lunge'), 'shouldSplitUni preserves paired default for users with prior paired history');
+
+    // Add a live split session, verify side-switch timer, restSkip guard, full rest after R1, save, vHist, edit, repeat
+    liveUni().uniMode = { 'smith-lunge': 'split' };
+    advance(1000);
+    api.G.pickEx('smith-lunge');
+    const enU = api.sessRef().entries[0];
+    ok(enU.sets.length === 6 && enU.uniMode === 'split', 'live smith-lunge starts with 6 L/R rows when uniMode=split');
+    const slSessHtml = api.vSession();
+    ok(slSessHtml.includes('L / R sets') && slSessHtml.includes('L1') && slSessHtml.includes('R1') && slSessHtml.includes('side-pair-r') && slSessHtml.includes('One leg per set (L then R)') && divBalance(slSessHtml) === 0,
+      'vSession renders balanced L/R split card with L/R toggle, L1/R1 badges, and split hint');
+    api.G.checkSet(0, 0); // L1
+    ok(api.T.sideSwitch === true && String(api.T.label).includes('SWITCH TO RIGHT') && api.T.total === api.sideSwitchRestSec(api.EXBY['smith-lunge'].def.rest),
+      'checking L1 starts short SWITCH TO RIGHT timer with sideSwitch=true (' + api.T.total + 's)');
+    api.G.restSkip();
+    ok(!enU._nudge || enU._nudge.kind !== 'fast_recovery',
+      'skipping side-switch rest between L1 and R1 does NOT trigger false fast_recovery nudge');
+    api.G.checkSet(0, 1); // R1
+    ok(api.T.sideSwitch === false && api.T.total === api.EXBY['smith-lunge'].def.rest,
+      'checking R1 starts full working rest (' + api.T.total + 's) with sideSwitch=false');
+    for (let kk = 2; kk < 6; kk++) api.G.checkSet(0, kk);
+    advance(1000);
+    api.G.save();
+
+    const savedSplit = liveUni().hist[liveUni().hist.length - 1];
+    ok(savedSplit.entries[0].uniMode === 'split' && savedSplit.entries[0].sets.length === 6 && savedSplit.entries[0].sets.map(s => s.side).join('') === 'LRLRLR',
+      'G.save persists uniMode and side tags on every L/R set row');
+    const mvU = api.muscleVolume(dCur, dCur);
+    ok(mvU.quads.sets === 3 && mvU.glutes.sets === 3,
+      'muscleVolume counts 6 L/R smith-lunge rows as 3.0 sets for quads and glutes');
+    const gsU = api.PTCoach.gradeSession(savedSplit);
+    ok(gsU.workingSets === 3, 'gradeSession counts 6 L/R rows as 3 working sets (got ' + gsU.workingSets + ')');
+    api.ui.histOpen = savedSplit.id;
+    const hHtmlU = api.vHist();
+    ok(hHtmlU.includes('3 sets') && hHtmlU.includes('>L1<') && hHtmlU.includes('>R1<') && divBalance(hHtmlU) === 0,
+      'vHist renders 3 sets and L1/R1 labels for saved split session');
+    api.G.openSessionEdit(savedSplit.id);
+    const edHtmlU = els['#ovl'].innerHTML;
+    ok(edHtmlU.includes('G.editSide(0,0)') && edHtmlU.includes('>L1<') && divBalance(edHtmlU) === 0,
+      'sessionEditHTML exposes editable side badges for unilateral lifts');
+    api.G.closeModal();
+    advance(1000);
+    api.G.startFromHist(savedSplit.id);
+    ok(api.sessRef().entries[0].sets.length === 6 && api.sessRef().entries[0].uniMode === 'split',
+      'startFromHist repeats a 6-row split session as 6 rows (3 rounds), not 12');
+    advance(1000);
+    api.G.discard();
+  } finally {
+    liveUni().hist = origHistUni;
+    if (origUniMode === undefined) delete liveUni().uniMode; else liveUni().uniMode = origUniMode;
+    api.ui.histOpen = null;
+    api.restStop(false);
+  }
 }
 
 /* ---------- 52. FORGE BACKDROP STUDIO · PRESETS, GRADED CUSTOM PHOTO ISOLATION & FALLBACK ---------- */

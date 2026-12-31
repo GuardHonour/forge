@@ -418,6 +418,12 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 .setidx.kind-drop{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 36%,transparent)}
 .setidx.kind-back{color:var(--mut);background:color-mix(in srgb,var(--mut) 16%,transparent);border-color:color-mix(in srgb,var(--mut) 36%,transparent)}
 .setidx.kind-fail{color:var(--hot);background:color-mix(in srgb,var(--hot) 16%,transparent);border-color:color-mix(in srgb,var(--hot) 40%,transparent)}
+.setidx.side-l{color:var(--volt);background:color-mix(in srgb,var(--volt) 14%,transparent);border-color:color-mix(in srgb,var(--volt) 42%,transparent)}
+.setidx.side-r{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 44%,transparent)}
+[data-theme="paper"] .setidx.side-l{color:var(--ink);background:color-mix(in srgb,var(--volt) 18%,transparent);border-color:color-mix(in srgb,var(--volt) 55%,var(--line2))}
+[data-theme="paper"] .setidx.side-r{color:var(--ink);background:color-mix(in srgb,var(--gold) 20%,transparent);border-color:color-mix(in srgb,var(--gold) 55%,var(--line2))}
+.setrow.side-pair-r{margin-top:2px;border-top-style:dashed;border-top-color:color-mix(in srgb,var(--gold) 32%,var(--line))}
+.sess-deck .setrow.side-pair-r{margin-top:2px}
 .setdelta{grid-area:delta;justify-self:end;display:inline-flex;justify-content:flex-end}
 .deltachip{grid-area:delta;justify-self:end;font-size:10.5px;font-weight:800;text-align:center;border-radius:7px;padding:3px 8px;letter-spacing:.02em;white-space:nowrap}
 .deltachip.up{color:var(--volt);background:color-mix(in srgb,var(--volt) 12%,transparent)}
@@ -449,12 +455,16 @@ body.resting #rir-pop{bottom:calc(148px + var(--sab))}
 .ehead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .ename{font-weight:700;font-size:13.5px}
 .evol{margin-left:auto;font-size:11.5px;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}
-.ecols{display:grid;grid-template-columns:18px minmax(0,1.15fr) minmax(0,1fr) 26px 26px 24px;gap:5px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-bottom:2px}
-.erow{display:grid;grid-template-columns:18px minmax(0,1.15fr) minmax(0,1fr) 26px 26px 24px;gap:5px;align-items:center;margin-top:6px}
+.ecols{display:grid;grid-template-columns:26px minmax(0,1.15fr) minmax(0,1fr) 26px 26px 24px;gap:5px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-bottom:2px}
+.erow{display:grid;grid-template-columns:26px minmax(0,1.15fr) minmax(0,1fr) 26px 26px 24px;gap:5px;align-items:center;margin-top:6px}
 .erow .stepbox{height:38px}
 .erow .stepbtn{width:26px;font-size:15px}
 .erow .stepval{font-size:14px}
 .eidx{font-size:11px;color:var(--dim);font-weight:700;text-align:center}
+button.eidx{background:none;border:0;padding:4px 0;cursor:pointer;border-radius:6px;font-weight:800}
+button.eidx.side-l{color:var(--volt);background:color-mix(in srgb,var(--volt) 14%,transparent)}
+button.eidx.side-r{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+[data-theme="paper"] button.eidx.side-l,[data-theme="paper"] button.eidx.side-r{color:var(--ink)}
 .ekind{font-size:10.5px;font-weight:800;text-align:center;cursor:pointer;border-radius:6px;padding:5px 0;color:var(--dim);border:1px solid var(--line);background:var(--card2)}
 .erir{font-size:11px;font-weight:800;text-align:center;cursor:pointer;border-radius:6px;padding:5px 0;color:var(--dim);border:1px solid var(--line);background:var(--card2);font-variant-numeric:tabular-nums}
 .erir.on{color:var(--volt);border-color:color-mix(in srgb,var(--volt) 45%,transparent);background:color-mix(in srgb,var(--volt) 12%,transparent)}
@@ -1028,6 +1038,10 @@ body.has-bg .split-menu{background:color-mix(in srgb,var(--card) 94%,transparent
 }
 .rxstyle.has-rec{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 16%,var(--card2));color:var(--ink);animation:rxStyleGlow 2.4s ease-in-out infinite}
 [data-theme="paper"] .rxstyle.has-rec{background:color-mix(in srgb,var(--volt) 14%,var(--card));color:var(--ink)}
+.rxuni{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--mut);vertical-align:middle;white-space:nowrap;cursor:pointer}
+.rxuni:hover{border-color:var(--volt);color:var(--ink)}
+.rxuni.on{border-color:color-mix(in srgb,var(--volt) 55%,var(--line2));background:color-mix(in srgb,var(--volt) 14%,var(--card2));color:var(--volt)}
+[data-theme="paper"] .rxuni.on{background:color-mix(in srgb,var(--volt) 18%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--volt) 55%,var(--line2))}
 .rxstyle-dot{width:6px;height:6px;border-radius:50%;background:var(--volt);box-shadow:0 0 6px var(--volt);flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){.rxstyle.has-rec{animation:none}}
 .ptdiff{background:var(--card);border:1.5px solid color-mix(in srgb,var(--volt) 55%,var(--line));box-shadow:inset 4px 0 0 var(--volt),var(--shadow-card);border-radius:var(--r);padding:5px 11px;margin-bottom:6px}
@@ -1382,7 +1396,7 @@ const EXS=[
  {id:'rdl',n:'Romanian Deadlift',g:'Legs',cat:'Barbell',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Barbell',db:0,pattern:'hinge',family:'rdl',cue:'Soft knees, push hips back until you feel the hamstrings load, stand up by driving the hips forward.',def:{s:3,min:8,max:10,rest:150,inc:2.5,start:90}},
  {id:'hipthrust',n:'Hip Thrust',g:'Legs',cat:'Barbell',m:['Glutes'],m2:['Hamstrings'],eq:'Barbell + bench',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Shoulders on the bench, chin tucked, drive hips to full lockout and squeeze. Pause each rep.',def:{s:3,min:8,max:12,rest:120,inc:5,start:80}},
  {id:'legpress',n:'Leg Press',g:'Legs',cat:'Machine',m:['Quads'],m2:['Glutes'],eq:'Machine · plate-loaded',db:0,pattern:'squat',family:'leg-press',cue:'Feet mid-platform, lower until knees reach 90 degrees, never bounce out of the hole.',def:{s:3,min:10,max:12,rest:150,inc:5,start:160}},
- {id:'bulgarian',n:'Bulgarian Split Squat',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Rear foot on the bench, drop straight down. Front heel stays planted the whole set.',def:{s:3,min:8,max:12,rest:120,inc:2,start:14}},
+ {id:'bulgarian',n:'Bulgarian Split Squat',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Rear foot on the bench, drop straight down. Front heel stays planted the whole set.',def:{s:3,min:8,max:12,rest:120,inc:2,start:14}},
  {id:'lunge',n:'Walking Lunge',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Balance'],eq:'Dumbbells (ea)',db:1,imp:2,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Long stride, back knee kisses the ground, torso tall, push through the front heel.',def:{s:3,min:10,max:12,rest:120,inc:2,start:18}},
  {id:'legcurl',n:'Lying Leg Curl',g:'Legs',cat:'Machine',m:['Hamstrings'],m2:['Calves'],eq:'Machine · pin-loaded',db:0,pattern:'leg-curl',family:'leg-curl',cue:'Hips glued down, curl to full contraction, 2-second lowering on every rep.',def:{s:3,min:10,max:15,rest:90,inc:2.5,start:45}},
  {id:'legext',n:'Leg Extension',g:'Legs',cat:'Machine',m:['Quads'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'knee-ext',cue:'Pause one second at full extension, lower slow. Finish the quad, do not rush it.',def:{s:3,min:12,max:15,rest:90,inc:2.5,start:55}},
@@ -1482,20 +1496,25 @@ const EXS=[
  {id:'cable-pullthrough',n:'Cable Pull-Through',g:'Legs',cat:'Cable',m:['Glutes','Hamstrings'],m2:['Lower back'],eq:'Cable · pin-loaded + rope',db:0,pattern:'hinge',family:'rdl',cue:'Straddle a low rope pulley facing away, hinge hips far back with flat back and soft knees, then drive glutes forward to tall lockout.',def:{s:3,min:12,max:15,rest:75,inc:2.5,start:30}},
  {id:'machine-hipthrust',n:'Machine Hip Thrust',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Hamstrings'],eq:'Machine · plate-loaded',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Buckle the padded lap belt snug across the hip crease, upper back on the pad, chin tucked, and drive hips to full lockout with a pause.',def:{s:3,min:8,max:12,rest:120,inc:5,start:80}},
  {id:'smith-hipthrust',n:'Smith Machine Hip Thrust',g:'Legs',cat:'Machine',m:['Glutes'],m2:['Hamstrings'],eq:'Smith machine',db:0,pattern:'hip-thrust',family:'hip-thrust',cue:'Center a flat bench perpendicular to the Smith track, pad across hips, feet stacked under knees at top, and lock hips out without arching.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:70}},
- {id:'bb-bulgarian',n:'Barbell Bulgarian Split Squat',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Core'],eq:'Barbell + bench',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Bar pinned securely on upper traps, rear laces resting on bench, drop straight down over a planted front heel, and drive smoothly up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
+ {id:'bb-bulgarian',n:'Barbell Bulgarian Split Squat',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Core'],eq:'Barbell + bench',db:0,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Bar pinned securely on upper traps, rear laces resting on bench, drop straight down over a planted front heel, and drive smoothly up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
  {id:'machine-crunch',n:'Machine Crunch',g:'Core',cat:'Machine',m:['Abs'],m2:[],eq:'Machine · pin-loaded',db:0,pattern:'core-flex',family:'ab-crunch',cue:'Brace pelvis flat into the seat, hold handles lightly without pulling with arms, and flex ribcage down toward hips under steady control.',def:{s:3,min:12,max:15,rest:60,inc:2.5,start:35}},
  /* ---------- SMITH MACHINE VARIANTS (11 -> 141 TOTAL) ---------- */
  {id:'smith-decline-bench',n:'Smith Machine Decline Press',g:'Chest',cat:'Machine',m:['Lower chest','Chest'],m2:['Triceps','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',family:'decline-press',cue:'Set a decline bench centered under the Smith rails, hook ankles firmly, lower bar smoothly to lower chest, and press to lockout.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
  {id:'smith-row',n:'Smith Machine Row',g:'Back',cat:'Machine',m:['Mid-back','Lats'],m2:['Biceps','Rear delts'],eq:'Smith machine',db:0,pattern:'horiz-pull',family:'seated-row',cue:'Stand centered at the Smith bar, hinge to about 45 degrees with a flat back, and pull straight up along the rails to your lower ribs.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:55}},
- {id:'smith-single-arm-row',n:'Smith Machine Single-Arm Row',g:'Back',cat:'Machine',m:['Lats','Mid-back'],m2:['Biceps','Core'],eq:'Smith machine',db:0,uni:'arm',pattern:'horiz-pull',family:'seated-row',cue:'Stand sideways beside the Smith track in a staggered stance, brace core square, grip center bar, and drive your elbow cleanly past your hip.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
+ {id:'smith-single-arm-row',n:'Smith Machine Single-Arm Row',g:'Back',cat:'Machine',m:['Lats','Mid-back'],m2:['Biceps','Core'],eq:'Smith machine',db:0,uni:'arm',uniSplit:1,pattern:'horiz-pull',family:'seated-row',cue:'Stand sideways beside the Smith track in a staggered stance, brace core square, grip center bar, and drive your elbow cleanly past your hip.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:25}},
  {id:'smith-shrug',n:'Smith Machine Shrug',g:'Back',cat:'Machine',m:['Traps'],m2:['Forearms'],eq:'Smith machine',db:0,pattern:'shrug',family:'shrug',cue:'Stand tall gripping the bar outside thighs with straight arms, elevate shoulders straight toward your ears, pause briefly, and lower slow.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:60}},
  {id:'smith-upright-row',n:'Smith Machine Upright Row',g:'Shoulders',cat:'Machine',m:['Side delts','Traps'],m2:['Front delts','Biceps'],eq:'Smith machine',db:0,pattern:'lat-raise',family:'upright-row',cue:'Take a shoulder-width grip on the Smith bar, keep knuckles close to your torso along the rails, and lead elbows up to lower-chest height.',def:{s:3,min:10,max:15,rest:75,inc:2.5,start:30}},
  {id:'smith-close-grip-bench',n:'Smith Machine Close-Grip Bench Press',g:'Arms',cat:'Machine',m:['Triceps'],m2:['Chest','Front delts'],eq:'Smith machine',db:0,pattern:'horiz-push',family:'close-grip-bench',cue:'Center a flat bench under the rails, grip roughly shoulder-width, keep elbows tucked beside ribs, lower to lower chest, and press cleanly up.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:50}},
  {id:'smith-deadlift',n:'Smith Machine Deadlift',g:'Legs',cat:'Machine',m:['Hamstrings','Glutes'],m2:['Lower back','Quads','Traps'],eq:'Smith machine',db:0,pattern:'hinge',family:'deadlift',cue:'Set safety pins or stand on a low platform so bar starts mid-shin, brace spine flat, and drive straight up through mid-foot to full lockout.',def:{s:3,min:5,max:8,rest:180,inc:5,start:90}},
- {id:'smith-bulgarian',n:'Smith Machine Bulgarian Split Squat',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Core'],eq:'Smith machine',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Place a bench behind the Smith rails, rear laces resting lightly on top, front foot slightly ahead of bar line, and drive up through mid-foot.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:45}},
- {id:'smith-lunge',n:'Smith Machine Reverse Lunge',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Hamstrings','Core'],eq:'Smith machine',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Stand with bar on upper traps under the rails, step smoothly back dropping the rear knee low, and drive up solidly through the planted front foot.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:40}},
+ {id:'smith-bulgarian',n:'Smith Machine Bulgarian Split Squat',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Core'],eq:'Smith machine',db:0,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Place a bench behind the Smith rails, rear laces resting lightly on top, front foot slightly ahead of bar line, and drive up through mid-foot.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:45}},
+ {id:'smith-lunge',n:'Smith Machine Reverse Lunge',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Hamstrings','Core'],eq:'Smith machine',db:0,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Stand with bar on upper traps under the rails, step smoothly back dropping the rear knee low, and drive up solidly through the planted front foot.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:40}},
  {id:'smith-calf',n:'Smith Machine Standing Calf Raise',g:'Legs',cat:'Machine',m:['Calves'],m2:[],eq:'Smith machine',db:0,pattern:'calf',family:'calf-raise',cue:'Set a flat plate or calf block centered under the rails, bar across upper traps, drop heels for a deep stretch, and pause high on the toes.',def:{s:4,min:12,max:15,rest:60,inc:5,start:60}},
  {id:'smith-good-morning',n:'Smith Machine Good Morning',g:'Legs',cat:'Machine',m:['Hamstrings','Glutes'],m2:['Lower back'],eq:'Smith machine',db:0,pattern:'hinge',family:'rdl',cue:'Rest bar firmly on upper back inside the track, soften knees slightly, push hips straight back with a flat spine, and stand tall to finish.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:45}},
+ /* ---------- LUNGE & SPLIT-SQUAT VARIANTS (4 -> 145 TOTAL) ---------- */
+ {id:'bb-lunge',n:'Barbell Walking Lunge',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Hamstrings','Core'],eq:'Barbell',db:0,uni:'leg',pattern:'lunge',family:'split-squat',cue:'Bar pinned on upper traps, stride long with a tall torso, kiss back knee low, and drive forward cleanly through the front heel.',def:{s:3,min:10,max:12,rest:120,inc:2.5,start:40}},
+ {id:'smith-split-squat',n:'Smith Machine Static Lunge',g:'Legs',cat:'Machine',m:['Quads','Glutes'],m2:['Core'],eq:'Smith machine',db:0,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Set both feet in a fixed lunge stance under the Smith rails, drop straight down on one leg for the full set, then switch sides.',def:{s:3,min:8,max:12,rest:90,inc:2.5,start:40}},
+ {id:'db-reverse-lunge',n:'Dumbbell Reverse Lunge',g:'Legs',cat:'Dumbbell',m:['Quads','Glutes'],m2:['Hamstrings','Balance'],eq:'Dumbbells (ea)',db:1,imp:2,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Hold dumbbells at your sides, step straight back into a controlled drop, and drive up through the front heel without wobbling.',def:{s:3,min:8,max:12,rest:90,inc:2,start:16}},
+ {id:'bb-reverse-lunge',n:'Barbell Reverse Lunge',g:'Legs',cat:'Barbell',m:['Quads','Glutes'],m2:['Hamstrings','Core'],eq:'Barbell + rack',db:0,uni:'leg',uniSplit:1,pattern:'lunge',family:'split-squat',cue:'Unrack barbell across upper traps, step back cleanly with ribs stacked over hips, and drive straight up through the planted front foot.',def:{s:3,min:8,max:12,rest:120,inc:2.5,start:40}},
 ];
 const BASE_EXS=EXS.slice();
 const EXBY={};
@@ -2055,6 +2074,60 @@ const countsE1=s=>{const k=setKind(s);return k!=='wu'&&k!=='drop'&&k!=='back'};
 const volSets=sets=>(sets||[]).filter(countsVol);
 const e1Sets=sets=>(sets||[]).filter(countsE1);
 const warmCount=sets=>(sets||[]).filter(isWarm).length;
+const canSplitUni=ex=>!!(ex&&(ex.uni==='leg'||ex.uni==='arm'||ex.uni==='side'));
+const uniSideWord=ex=>ex&&ex.uni==='leg'?'leg':ex&&ex.uni==='arm'?'arm':'side';
+const isSideSet=s=>!!(s&&(s.side==='L'||s.side==='R'));
+const setVolWeight=s=>isSideSet(s)?0.5:1;
+const workSetEquiv=sets=>volSets(sets).reduce((a,s)=>a+setVolWeight(s),0);
+const isSplitEntry=en=>!!(en&&(en.uniMode==='split'||(en.sets||[]).some(isSideSet)));
+function shouldSplitUni(exId){
+  const ex=EXBY[exId];
+  if(!canSplitUni(ex))return false;
+  if(S&&S.uniMode&&(S.uniMode[exId]==='split'||S.uniMode[exId]==='pair'))return S.uniMode[exId]==='split';
+  const L=latest(exId);
+  if(L&&L.e)return isSplitEntry(L.e);
+  return !!ex.uniSplit;
+}
+function roundIdxOf(en,k){
+  const sets=(en&&en.sets)||[],st=sets[k];
+  if(!st||isWarm(st))return 0;
+  let r=0;
+  if(isSideSet(st)){
+    for(let j=0;j<k;j++)if(countsVol(sets[j])&&sets[j].side===st.side)r++;
+  }else{
+    for(let j=0;j<k;j++)if(countsVol(sets[j]))r++;
+  }
+  return r;
+}
+function setBadgeLabel(en,k){
+  const st=(en&&en.sets&&en.sets[k])||null;
+  const kd=kindOf(st);
+  if(st&&isSideSet(st)&&!isWarm(st))return st.side+(roundIdxOf(en,k)+1)+(kd?'·'+kd.s:'');
+  return kd?kd.s:'S'+(k+1);
+}
+function isAwaitingOppositeSide(en,k){
+  const st=en&&en.sets&&en.sets[k],nx=en&&en.sets&&en.sets[k+1];
+  return !!(st&&nx&&!nx.done&&countsVol(st)&&countsVol(nx)&&isSideSet(st)&&isSideSet(nx)&&nx.side!==st.side&&roundIdxOf(en,k)===roundIdxOf(en,k+1));
+}
+function sideSwitchRestSec(baseRest){
+  return Math.max(15,Math.min(30,Math.round((Number(baseRest)||90)/3/5)*5));
+}
+function prevSetForRow(prevWork,st,rIdx){
+  if(!prevWork||!prevWork.length)return null;
+  if(isSideSet(st)&&prevWork.some(isSideSet)){
+    let seen=0;
+    for(let j=0;j<prevWork.length;j++){
+      if(prevWork[j].side===st.side){if(seen===rIdx)return prevWork[j];seen++;}
+    }
+    return null;
+  }
+  return prevWork[rIdx]||null;
+}
+function compareEntryVol(curVol,curSplit,prevVol,prevSplit){
+  const c=(curSplit&&!prevSplit)?curVol*0.5:curVol;
+  const p=(!curSplit&&prevSplit)?prevVol*0.5:prevVol;
+  return {cur:c,prev:p,diff:c-p};
+}
 
 /* ---- effort (RIR), recorded PER SET ----
    Effort belongs to the set, not to the exercise. Three sets at 5, 2 and 0 reps
@@ -2087,7 +2160,7 @@ const RIR_HARD=4;
 function setHardW(st,en){const r=setRirOf(st,en);return r===null?1:(r>RIR_HARD?0.5:1)}
 function setStats(en){
   let n=0,v=0;
-  volSets((en&&en.sets)||[]).forEach(st=>{const w=setHardW(st,en);n+=w;if(setRirOf(st,en)!==null)v+=w});
+  volSets((en&&en.sets)||[]).forEach(st=>{const w=setHardW(st,en)*setVolWeight(st);n+=w;if(setRirOf(st,en)!==null)v+=w});
   return {n:n,verified:v};
 }
 const setCount=en=>setStats(en).n;
@@ -2157,10 +2230,16 @@ const repColHead=ex=>{
   if(u==='alt')return 'Total reps';
   return 'Reps';
 };
-const uniNote=ex=>{
+const uniNote=(ex,isSplit)=>{
   const u=ex&&ex.uni;
   if(!u)return '';
   const d=(ex&&ex.def)||{};
+  if(isSplit&&canSplitUni(ex)){
+    const sw=uniSideWord(ex);
+    return d.min&&d.max
+      ?('One '+sw+' per set (L then R) — '+d.min+'–'+d.max+' reps/'+sw+' each side. Brief switch between sides, full rest after both.')
+      :('One '+sw+' per set (L then R) — log each '+sw+' separately.');
+  }
   if(u==='leg')return d.min&&d.max?(d.min+'–'+d.max+' per leg ('+(d.min*2)+'–'+(d.max*2)+' total). Log the per-leg count.'):'Count reps per leg — log the per-leg count.';
   if(u==='arm')return d.min&&d.max?(d.min+'–'+d.max+' per arm ('+(d.min*2)+'–'+(d.max*2)+' total). Log the per-arm count.'):'Count reps per arm — log the per-arm count.';
   if(u==='side')return d.min&&d.max?(d.min+'–'+d.max+' per side ('+(d.min*2)+'–'+(d.max*2)+' total). Log the per-side count.'):'Count reps per side — log the per-side count.';
@@ -2418,9 +2497,10 @@ function exHistory(exId){
     const sets=volSets(en.sets);
     if(!sets.length)return;
     const top=sets.reduce((a,b)=>(b.w*b.r>a.w*a.r?b:a),sets[0]);
+    const eqSets=Math.round(workSetEquiv(sets)*10)/10;
     out.push({date:s.date,sid:s.id,idx:s.id,
-      e1:bw?sets.reduce((a,x)=>a+x.r,0):bestE1(en),
-      top:top,reps:sets.reduce((a,x)=>a+x.r,0),sets:sets.length,
+      e1:bw?Math.round(sets.reduce((a,x)=>a+x.r*setVolWeight(x),0)*10)/10:bestE1(en),
+      top:top,reps:Math.round(sets.reduce((a,x)=>a+x.r*setVolWeight(x),0)*10)/10,sets:eqSets,
       vol:entryVol(en,s.date),rir:entryRir(en),rirSets:loggedRir(en)});
   });
   return out;
@@ -4931,7 +5011,28 @@ const DEMO_NEW={
   'smith-good-morning':{setup:'Bar on upper traps inside Smith track, soft knees, hinge hips straight back.',label:'Smith Machine Good Morning',view:'side',scene:'rack',load:'bar',
     ph:['HINGE','STAND'],pole:{elb:120,knee:20},toe:0,
     home:{hip:[100,124],torso:-88,head:-90,wr:[88,90],an:[102,182]},
-    away:{hip:[76,128],torso:-16,head:-20,wr:[104,114],an:[102,182]}}
+    away:{hip:[76,128],torso:-16,head:-20,wr:[104,114],an:[102,182]}},
+  /* ---------- LUNGE & SPLIT-SQUAT VARIANT DEMOS (4 -> 145 TOTAL) ---------- */
+  'bb-lunge':{setup:'Bar on upper traps, long stride forward, back knee tracking toward the floor.',label:'Barbell Walking Lunge',view:'side',scene:'floor',load:'bar',
+    ph:['DESCEND','DRIVE'],pole:{elb:120,knee:0},toe:0,
+    poleF:{elb:120,knee:180},
+    home:{hip:[96,126],torso:-88,head:-90,wr:[86,94],anN:[122,182],anF:[62,178]},
+    away:{hip:[96,152],torso:-84,head:-86,wr:[86,120],anN:[122,182],anF:[62,178]}},
+  'smith-split-squat':{setup:'Fixed split stance under Smith rails, drop rear knee straight down, drive up.',label:'Smith Machine Static Lunge',view:'side',scene:'rack',load:'bar',
+    ph:['DESCEND','DRIVE'],pole:{elb:120,knee:0},toe:0,
+    poleF:{elb:120,knee:180},
+    home:{hip:[98,128],torso:-88,head:-90,wr:[88,96],anN:[120,182],anF:[66,180]},
+    away:{hip:[98,153],torso:-85,head:-87,wr:[88,121],anN:[120,182],anF:[66,180]}},
+  'db-reverse-lunge':{setup:'Dumbbells at sides, step back under control, kiss back knee low and drive up.',label:'Dumbbell Reverse Lunge',view:'side',scene:'floor',load:'db',
+    ph:['DESCEND','DRIVE'],pole:{elb:90,knee:0},toe:0,
+    poleF:{elb:90,knee:180},
+    home:{hip:[96,126],torso:-88,head:-90,wr:[102,128],anN:[120,182],anF:[64,178]},
+    away:{hip:[96,152],torso:-82,head:-84,wr:[104,154],anN:[120,182],anF:[64,178]}},
+  'bb-reverse-lunge':{setup:'Bar across upper traps, step straight back into a deep lunge, drive up tall.',label:'Barbell Reverse Lunge',view:'side',scene:'rack',load:'bar',
+    ph:['DESCEND','DRIVE'],pole:{elb:120,knee:0},toe:0,
+    poleF:{elb:120,knee:180},
+    home:{hip:[96,126],torso:-88,head:-90,wr:[86,94],anN:[120,182],anF:[64,178]},
+    away:{hip:[96,152],torso:-82,head:-84,wr:[86,120],anN:[120,182],anF:[64,178]}}
 };
 
 Object.assign(DEMOS,DEMO_CHEST,DEMO_BACK,DEMO_SHOULDERS,DEMO_ARMS,DEMO_LEGS,DEMO_CORE,DEMO_NEW);
@@ -5078,7 +5179,11 @@ const FORM_GUIDE={
   "smith-bulgarian":{"breath":"Inhale dropping straight down over the front heel, exhale driving cleanly up along the rail.","mistakes":[["Leaning heavily onto the rear foot propped on the bench","Keep back laces light and drive through the planted front mid-foot"],["Standing straight beneath the bar line without slight forward foot offset","Step front foot slightly ahead of the rails so your knee and torso track comfortably"]]},
   "smith-lunge":{"breath":"Inhale stepping back and lowering rear knee smoothly, exhale driving forward foot up to stand.","mistakes":[["Dropping the back knee hard into the floor on fatigue","Lower under steady control stopping just shy of floor contact"],["Letting torso fold sharply forward under the bar","Brace core tall and keep chest upright throughout each rep"]]},
   "smith-calf":{"breath":"Inhale sinking heels low into the bottom stretch, exhale rising high onto the balls of feet.","mistakes":[["Bouncing rapidly at the bottom without pausing the stretch","Hold one full second at the bottom and peak squeeze at top"],["Placing the block too far off-center from the fixed rails","Line balls of your feet straight below the bar track before unracking"]]},
-  "smith-good-morning":{"breath":"Brace deep into core tall before hinging hips backward, exhale driving hips forward to stand.","mistakes":[["Rounding the lumbar spine to sink lower","Hinge only as far as hips keep moving backward with a rigid flat back"],["Locking knees stiffly instead of holding a slight bend","Maintain a soft knee unlock and load hamstrings along the fixed track"]]}
+  "smith-good-morning":{"breath":"Brace deep into core tall before hinging hips backward, exhale driving hips forward to stand.","mistakes":[["Rounding the lumbar spine to sink lower","Hinge only as far as hips keep moving backward with a rigid flat back"],["Locking knees stiffly instead of holding a slight bend","Maintain a soft knee unlock and load hamstrings along the fixed track"]]},
+  "bb-lunge":{"breath":"Inhale as you step forward and lower the back knee, exhale driving through the front heel into the next stride.","mistakes":[["Taking short choppy steps that jam the front knee forward","Stride long enough that the front shin stays stacked over midfoot at the bottom"],["Letting the upper back round forward under the bar","Keep elbows tucked and ribs braced upright across every step"]]},
+  "smith-split-squat":{"breath":"Inhale dropping straight down along the rails, exhale driving up strongly through the planted front foot.","mistakes":[["Standing too narrow side-to-side like a tightrope","Keep feet hip-width apart laterally so your hips stay square and steady"],["Shifting all weight onto the rear toes during the ascent","Drive primarily through the front heel and midfoot for all reps before switching legs"]]},
+  "db-reverse-lunge":{"breath":"Inhale stepping back and descending smoothly, exhale driving the front heel down to return standing.","mistakes":[["Slamming the rear knee straight into the ground","Control the last few inches and hover or kiss the knee gently"],["Swinging the dumbbells forward for momentum","Let arms hang quietly straight down beside your hips throughout the set"]]},
+  "bb-reverse-lunge":{"breath":"Brace with a deep inhale before stepping backward, exhale forcefully standing back up onto the front foot.","mistakes":[["Stepping too narrow behind yourself and losing balance","Step back along your hip track so both feet maintain a solid base"],["Collapsing the torso forward as the back leg extends","Hold chest proud under the bar and hinge slightly at the hip without rounding"]]}
 };
 
 /* ================= CHARTS ================= */
@@ -6543,6 +6648,7 @@ function restStart(sec,label,meta){
   T.entryIdx=(meta&&typeof meta.entryIdx==='number')?meta.entryIdx:null;
   T.setIdx=(meta&&typeof meta.setIdx==='number')?meta.setIdx:null;
   T.ss=(meta&&meta.ss)||null;
+  T.sideSwitch=!!(meta&&meta.sideSwitch);
   if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}
   scheduleRestPush(T.total,T.label);
   if(T.int)clearInterval(T.int);T.int=setInterval(tickT,250);tickT(true);
@@ -7020,7 +7126,7 @@ function rirNote(nl){
    already did. */
 function evalAdjustStep(en,ex,st,k,dd,nl,curAdj){
   if(!countsVol(st))return null;                     /* working sets only */
-  let wk=0;for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;
+  const wk=roundIdxOf(en,k);
   const defW=styledSetTarget(nl,wk);
   const fromR=curAdj?curAdj.r:dd.min,fromW=curAdj?curAdj.w:defW;
   if(st.r>=fromR)return null;                        /* met the target — nothing to fix */
@@ -7057,13 +7163,15 @@ function recomputeAdj(en,ex){
   else delete en.adj;
 }
 function syncEntryPr(en){
-  const pv=prevSum(en.id,(sess&&sess.date)||todayISO());
+  const sDate=(sess&&sess.date)||todayISO();
+  const pv=prevSum(en.id,sDate);
   if(!pv){en._pr=false;return 0;}
   const prevV=entryVol(pv.e,pv.sd);
   if(!(prevV>0)){en._pr=false;return 0;}
-  const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sess&&sess.date)*s.r,0);
-  en._pr=v>prevV;
-  return en._pr?(v-prevV):0;
+  const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sDate)*s.r,0);
+  const cmp=compareEntryVol(v,isSplitEntry(en),prevV,isSplitEntry(pv.e));
+  en._pr=cmp.cur>cmp.prev;
+  return en._pr?cmp.diff:0;
 }
 function setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,nw,pvDate){
   if(isWarm(st))return '';
@@ -7098,10 +7206,10 @@ function patchSetUI(i,k,opts){
   if(opts.bump==='r'&&rv)FX.val(rv);
   if(dv){
     const sDate=(sess&&sess.date)||todayISO(),pv=prevSum(en.id,sDate),prevWork=pv?volSets(pv.e.sets):[];
-    let prevSet=null,wk=0;
-    if(!isWarm(st)){for(let j=0;j<k;j++)if(!isWarm(en.sets[j]))wk++;prevSet=prevWork[wk]||null;}
+    const rIdx=isWarm(st)?0:roundIdxOf(en,k);
+    const prevSet=isWarm(st)?null:prevSetForRow(prevWork,st,rIdx);
     const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,en.style||null):nextLoad(en.id);
-    const setTgtW=(!isWarm(st))?styledSetTarget(nl,wk):nl.w;
+    const setTgtW=(!isWarm(st))?styledSetTarget(nl,rIdx):nl.w;
     dv.innerHTML=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,setTgtW,pv?pv.sd:null);
   }
   if(opts.fromCheck){
@@ -7554,7 +7662,7 @@ function vSession(){
           +'<div class="ss-rhead"><span class="ss-rtag'+(solo?' ss-solo':'')+'">'+rLabel+(rDone?' ✓':'')+'</span><span class="ss-reffs">'+effChips+'</span></div>';
         ssMeta.forEach((m,mi)=>{
           const st=m.en.sets[r];if(!st)return;
-          const code=grp+(mi+1),isWu=isWarm(st),kd=kindOf(st);
+          const code=grp+(mi+1)+(isSideSet(st)?'·'+st.side:''),isWu=isWarm(st),kd=kindOf(st);
           h+='<div class="setrow ss-subrow'+(st.done?' done':'')+(isWu?' wu':'')+'" data-row="'+m.idx+'-'+r+'">'
             +'<button type="button" class="ss-rowtag'+(kd?' kind-'+st.k:'')+'" onclick="G.setKindMenu('+m.idx+','+r+')" aria-label="Change '+escA(code)+' set '+(r+1)+' type or delete">'+(kd?kd.s:esc(code))+'</button>'
             +'<div class="stepbox step-w"><button class="stepbtn" data-hold=\'G.bump('+m.idx+','+r+',\"w\",-1)\' aria-label="less weight">-</button>'
@@ -7591,20 +7699,26 @@ function vSession(){
        uses, so the load in Train and the load in the Coach cannot drift apart. */
     const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,stId):nextLoad(en.id),nw=nl.w,db=exDb(en.id);
     const curWork=volSets(en.sets);
+    const isSplit=isSplitEntry(en);
     const workN=curWork.length||dd.s;
+    const roundN=isSplit?Math.max(1,Math.round(workSetEquiv(curWork)*10)/10):workN;
     const prevWork=pv?volSets(pv.e.sets):[];
+    const prevIsSplit=!!(pv&&prevWork.some(isSideSet));
     const bwf=isBwEx(ex);
     const fromW=(typeof nl.from==='number'&&(bwf||nl.from>0))?nl.from:null;
+    const setsLabel=isSplit
+      ?('All '+roundN+' set'+(roundN===1?'':'s')+' per '+uniSideWord(ex)+' (L + R)')
+      :('All '+workN+' working set'+(workN===1?'':'s'));
     let progLine='';
     if(stId==='topback'&&nl.topW!==undefined&&nl.backW!==undefined&&Math.abs(nl.topW-nl.backW)>1e-9){
       progLine='Set 1 top set at <b>'+loadLbl(ex,nl.topW)+'</b> · back-off sets at <b>'+loadLbl(ex,nl.backW)+'</b> (-12%).';
     }else if(stId==='dynamic'&&Array.isArray(nl.perSet)&&nl.perSet.some(w=>Math.abs(w-nw)>1e-9)){
       progLine='Per-set loads: '+nl.perSet.map((w,idx)=>'S'+(idx+1)+' <b>'+loadLbl(ex,w)+'</b>').join(' · ')+'.';
     }else if(stId==='repgoal'&&nl.repGoal){
-      progLine='All '+workN+' working set'+(workN===1?'':'s')+' at <b>'+loadLbl(ex,nw)+'</b> — chase <b>'+nl.repGoal+' total '+repLower(ex)+'</b> across sets.';
+      progLine=setsLabel+' at <b>'+loadLbl(ex,nw)+'</b> — chase <b>'+nl.repGoal+' total '+repLower(ex)+'</b> across sets.';
     }else if(bwf||nw>0){
       const now='<b>'+loadLbl(ex,nw)+'</b>';
-      const setsTxt='All '+workN+' working set'+(workN===1?'':'s')+' at '+now;
+      const setsTxt=setsLabel+' at '+now;
       if(fromW===null)progLine=setsTxt+' — first time with this lift.';
       else{
         const d=nw-fromW;
@@ -7650,9 +7764,16 @@ function vSession(){
     let lastLine='No history · new lift';
     if(pv&&prevWork.length){
       const flat=prevWork.every(s=>Math.abs(s.w-prevWork[0].w)<1e-9&&s.r===prevWork[0].r);
-      lastLine=flat
-        ?prevWork.length+' × '+prevWork[0].r+' @ '+loadLbl(ex,prevWork[0].w)
-        :curWork.map((_,wk)=>prevWork[wk]?'S'+(wk+1)+' '+compactW(ex,prevWork[wk].w)+'×'+prevWork[wk].r:'S'+(wk+1)+' new').join(' · ');
+      if(prevIsSplit){
+        const prevRounds=Math.max(1,Math.round(workSetEquiv(prevWork)*10)/10);
+        lastLine=flat
+          ?prevRounds+' × '+prevWork[0].r+'/'+uniSideWord(ex)+' @ '+loadLbl(ex,prevWork[0].w)+' (L/R)'
+          :prevWork.map((ps,pi)=>setBadgeLabel(pv.e,pv.e.sets.indexOf(ps))+' '+compactW(ex,ps.w)+'×'+ps.r).join(' · ');
+      }else{
+        lastLine=flat
+          ?prevWork.length+' × '+prevWork[0].r+' @ '+loadLbl(ex,prevWork[0].w)
+          :curWork.map((_,wk)=>prevWork[wk]?'S'+(wk+1)+' '+compactW(ex,prevWork[wk].w)+'×'+prevWork[wk].r:'S'+(wk+1)+' new').join(' · ');
+      }
     }
     const exDone=isEntryDone(en);
     const isAdj=Math.abs(pIdx-pageIdx)<=1;
@@ -7683,22 +7804,26 @@ function vSession(){
     h+=(fn?'<div class="xnote xnote-form" title="Personal form note"><b>FORM CUE</b><span>'+esc(fn)+'</span></div>':'');
     h+=(pn?'<div class="xnote xnote-prev" title="Note from '+escA(dShort(pn.date))+'"><b>LAST NOTE'+(pv&&pn.date===pv.sd?'':' · '+dShort(pn.date))+'</b><span>'+esc(pn.note)+'</span></div>':'');
     h+='<div class="rxbar">'
-      +'<span class="rxpill rxtgt" title="'+(adj?(adj.fromNudge?'Adjusted by Coach after set '+(adj.at+1):'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor'):'Prescribed rep range for '+esc(ex.n))+(ex.uni?' · '+esc(uniNote(Object.assign({},ex,{def:dd}))):'')+'">'
-        +(adj?'<b>'+dd.s+'×'+adj.r+'</b>':'<b>'+dd.s+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
+      +'<span class="rxpill rxtgt" title="'+(adj?(adj.fromNudge?'Adjusted by Coach after set '+(adj.at+1):'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor'):'Prescribed rep range for '+esc(ex.n))+(ex.uni?' · '+esc(uniNote(Object.assign({},ex,{def:dd}),isSplit)):'')+'">'
+        +(adj?'<b>'+roundN+'×'+adj.r+'</b>':'<b>'+roundN+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
       +progStyleBtnHTML(en.id,stId,'rxpill rxstyle','')
+      +(canSplitUni(ex)?'<button type="button" class="rxpill rxuni'+(isSplit?' on':'')+'" onclick="G.toggleUniMode('+i+')" title="Switch between one '+uniSideWord(ex)+' per set (L/R) and both in one row">'+(isSplit?'L / R sets':'Both / set')+'</button>':'')
       +(bwf
         ?'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+loadLbl(ex,tgtW)+'</b></span>'
         :'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+fw(tgtW)+'</b> '+wl()+(db?' ea':'')+'</span>')
       +'</div>'
       +(progLine?'<div class="rxwhy rxprog">'+progLine+'</div>':'')
-      +(ex.uni?'<div class="rxwhy" style="color:var(--mut);margin-top:2px">'+esc(uniNote(Object.assign({},ex,{def:dd})))+'</div>':'')
+      +(ex.uni?'<div class="rxwhy" style="color:var(--mut);margin-top:2px">'+esc(uniNote(Object.assign({},ex,{def:dd}),isSplit))+'</div>':'')
       +'<div class="rxmeta">'
         +(bp&&bp.text&&bp.status!=='empty'?'<button type="button" class="rxplates" onclick="G.openPlateCalc('+tgtW+',\''+escJsAttr(ex.n)+'\')" aria-label="Open visual plate calculator for '+escA(ex.n)+'">'+esc(bp.text)+'</button>':'')
         +'<details class="rxdetails"><summary>Coach note</summary><div class="rxwhy">'+esc(nl.note)+'</div>'
         +(rirNote(nl)?'<div class="rxwhy" style="color:var(--dim)">'+esc(rirNote(nl))+'</div>':'')
         +'</details>'
       +'</div>';
-    if(en._pr&&pv)h+='<div class="prbanner">VOLUME PR · beat '+dShort(pv.sd)+' by +'+compW(doneV-entryVol(pv.e,pv.sd))+'</div>';
+    if(en._pr&&pv){
+      const prCmp=compareEntryVol(doneV,isSplit,entryVol(pv.e,pv.sd),isSplitEntry(pv.e));
+      h+='<div class="prbanner">VOLUME PR · beat '+dShort(pv.sd)+' by +'+compW(prCmp.diff)+'</div>';
+    }
     if(en._nudge&&!exDone){
       const nd=en._nudge;
       const hasRem=en.sets.some((s2,j)=>j>nd.setIndex&&!s2.done&&countsVol(s2));
@@ -7713,19 +7838,21 @@ function vSession(){
       }
     }
     h+='<div class="setcols" aria-hidden="true"><span>Weight</span><span>'+repColHead(ex)+'</span><span>Done</span></div>';
-    let wkIdx=0;
     en.sets.forEach((st,k)=>{
       const isWu=isWarm(st);
-      const wIdx=isWu?0:wkIdx;
-      const prevSet=isWu?null:(prevWork[wkIdx++]||null);
-      const rowTgtW=(!isWu&&!adj)?styledSetTarget(nl,wIdx):nw;
+      const rIdx=isWu?0:roundIdxOf(en,k);
+      const prevSet=isWu?null:prevSetForRow(prevWork,st,rIdx);
+      const rowTgtW=(!isWu&&!adj)?styledSetTarget(nl,rIdx):nw;
       const chip=setRowDeltaHTML(en,ex,st,i,k,prevSet,nl,rowTgtW,pv?pv.sd:null);
       const kd=kindOf(st),rv=hasRir(st)?st.rir:null,em=rv!==null?effortMeta(rv):null;
-      h+='<div class="setrow'+(st.done?' done':'')+(isWu?' wu':'')+'" data-row="'+i+'-'+k+'">'
-        +'<button class="chk'+(st.done?' on':'')+'" data-i="'+i+'" data-k="'+k+'" aria-label="Complete set '+(k+1)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>'
+      const sideCls=(!isWu&&isSideSet(st))?(st.side==='L'?' side-l':' side-r'):'';
+      const pairR=(!isWu&&st.side==='R'&&k>0&&en.sets[k-1]&&!isWarm(en.sets[k-1])&&en.sets[k-1].side==='L'&&roundIdxOf(en,k-1)===rIdx);
+      const badgeLbl=setBadgeLabel(en,k);
+      h+='<div class="setrow'+(st.done?' done':'')+(isWu?' wu':'')+(pairR?' side-pair-r':'')+'" data-row="'+i+'-'+k+'">'
+        +'<button class="chk'+(st.done?' on':'')+'" data-i="'+i+'" data-k="'+k+'" aria-label="Complete '+escA(badgeLbl)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>'
         +'<span class="sethead-l">'
-          +'<button class="setidx'+(kd?' kind kind-'+st.k:'')+'" onclick="G.setKindMenu('+i+','+k+')" aria-label="Set '+(k+1)+(kd?' marked '+kd.n:' working set')+'. Change set type, effort or delete it">'+(kd?kd.s:'S'+(k+1))+'</button>'
-          +'<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+'" data-rir-btn="'+i+'-'+k+'" onclick="G.rirMenu('+i+','+k+')" aria-label="Effort for set '+(k+1)+' of '+esc(ex.n)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'. Change">'+(em?em.short:'Effort')+'</button>'
+          +'<button class="setidx'+(kd?' kind kind-'+st.k:'')+sideCls+'" onclick="G.setKindMenu('+i+','+k+')" aria-label="Set '+escA(badgeLbl)+(kd?' marked '+kd.n:' working set')+'. Change set type, side, effort or delete it">'+esc(badgeLbl)+'</button>'
+          +'<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+'" data-rir-btn="'+i+'-'+k+'" onclick="G.rirMenu('+i+','+k+')" aria-label="Effort for '+escA(badgeLbl)+' of '+esc(ex.n)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'. Change">'+(em?em.short:'Effort')+'</button>'
         +'</span>'
         +'<div class="stepbox step-w"><button class="stepbtn" data-hold=\'G.bump('+i+','+k+',\"w\",-1)\' aria-label="less weight">-</button>'
         +'<span class="stepval" data-w data-wedit="'+i+'-'+k+'" role="button" tabindex="0" aria-label="Weight for set '+(k+1)+'. Tap to type a weight">'+wCell(ex,st.w)+'</span>'
@@ -8216,7 +8343,7 @@ function histListHTML(){
     out+='<div class="card histcard" data-hist-id="'+escA(s.id)+'"><div class="hrow" role="button" tabindex="0" onclick="G.openHist(\''+s.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();G.openHist(\''+s.id+'\')}" aria-expanded="'+open+'">'
       +'<div class="hdate"><div class="hd-dot">'+new Date(s.date+'T00:00:00').getDate()+'</div><div style="font-size:9.5px;color:var(--dim);font-weight:700;margin-top:3px">'+new Date(s.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'}).toUpperCase()+'</div></div>'
       +'<div style="flex:1;min-width:0"><div class="hname">'+esc(s.name)+hgBadge+'</div>'
-      +'<div class="hmeta">'+dShort(s.date)+' · '+s.entries.reduce((a,e)=>a+volSets(e.sets).length,0)+' sets · '+hhmm(s.dur||0)+(prs.length?' · <span style="color:var(--gold);font-weight:800">'+prs.length+' PR</span>':'')+'</div></div>'
+      +'<div class="hmeta">'+dShort(s.date)+' · '+(Math.round(s.entries.reduce((a,e)=>a+workSetEquiv(e.sets),0)*10)/10)+' sets · '+hhmm(s.dur||0)+(prs.length?' · <span style="color:var(--gold);font-weight:800">'+prs.length+' PR</span>':'')+'</div></div>'
       +'<div class="hvol"><div class="hv">'+comp(dw(sessVol(s)))+'</div><div class="hu">'+wl()+' VOL</div></div></div>';
     if(open){
       out+='<div class="hdetail">';
@@ -8226,11 +8353,13 @@ function histListHTML(){
            session — the badge sits on the exercise, and its tooltip names what was
            beaten and by how much, the same claim the live Train card's banner makes */
         const pr=prs.includes(en),pv=pr?prevSum(en.id,s.date):null;
+        const prCmp=pr?compareEntryVol(entryVol(en,s.date),isSplitEntry(en),pv.v,isSplitEntry(pv.e)):null;
         out+='<table class="htable"><tr><th colspan="2" style="color:var(--ink);font-size:12px">'+esc(ex.n)
-          +(pr?'<span class="prtag" title="Volume PR · beat '+dShort(pv.sd)+' by +'+compW(entryVol(en,s.date)-pv.v)+'">PR</span>':'')
+          +(pr?'<span class="prtag" title="Volume PR · beat '+dShort(pv.sd)+' by +'+compW(prCmp.diff)+'">PR</span>':'')
           +'</th><th style="text-align:right">RIR</th><th style="text-align:right">VOL</th></tr>';
         en.sets.forEach((st,k)=>{const kd=kindOf(st),rv=setRirOf(st,en),vg=countsVol(st);
-          out+='<tr><td style="color:var(--dim)">'+(kd?kd.s+' ':'')+'Set '+(k+1)+'</td>'
+          const lbl=(isSideSet(st)&&!isWarm(st))?setBadgeLabel(en,k):((kd?kd.s+' ':'')+'Set '+(k+1));
+          out+='<tr><td style="color:var(--dim)">'+esc(lbl)+'</td>'
             +'<td>'+loadLbl(ex,st.w)+' × '+st.r+'</td>'
             /* the effort you logged per set, not one number for the exercise */
             +'<td class="num" style="color:var(--dim)">'+(rv===null?'–':rv)+'</td>'
@@ -9131,7 +9260,7 @@ function finishFlow(){
   const dwarm=sess.entries.reduce((a,en)=>a+warmCount(en.sets.filter(s=>s.done)),0);
   const prs=[];
   sess.entries.forEach(en=>{const pv=prevSum(en.id,sDate);const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sDate)*s.r,0);
-    if(pv&&v>entryVol(pv.e,pv.sd))prs.push({n:(EXBY[en.id]?EXBY[en.id].n:en.id),d:v-entryVol(pv.e,pv.sd)})});
+    if(pv){const cmp=compareEntryVol(v,isSplitEntry(en),entryVol(pv.e,pv.sd),isSplitEntry(pv.e));if(cmp.prev>0&&cmp.cur>cmp.prev)prs.push({n:(EXBY[en.id]?EXBY[en.id].n:en.id),d:cmp.diff});}});
   const prevSame=S.hist.slice().reverse().find(s=>sess.routineId&&s.routineId===sess.routineId);
   const dpct=prevSame?Math.round((tv/sessVol(prevSame)-1)*100):null;
   const previewSess={
@@ -9224,7 +9353,7 @@ function accHex(){
    is recoverable rather than fatal. */
 const BAK_META='_forge';
 let __imp=null;   /* parsed backup awaiting a merge/replace decision */
-const BAK_KEEP=['unit','theme','accent','bg','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','hist','prog','profile','over','pain','bwLog','lastExport','restChime','restPush','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
+const BAK_KEEP=['unit','theme','accent','bg','split','dayEx','dayCfg','customEx','customSplits','favs','exNotes','uniMode','hist','prog','profile','over','pain','bwLog','lastExport','restChime','restPush','wakeLock','barKg','sfx','meso','progStyle','checkin','lb','ach'];
 function parseBackup(text){
   let o;try{o=JSON.parse(String(text==null?'':text).trim())}catch(e){return{ok:false,err:'that is not valid JSON'}}
   if(!o||typeof o!=='object'||Array.isArray(o))return{ok:false,err:'expected a JSON object'};
@@ -9253,6 +9382,7 @@ function adoptBackup(d){
   out.customSplits=Array.isArray(out.customSplits)?out.customSplits:[];
   out.favs=Array.isArray(out.favs)?out.favs:[];
   out.exNotes=(out.exNotes&&typeof out.exNotes==='object'&&!Array.isArray(out.exNotes))?out.exNotes:{};
+  out.uniMode=(out.uniMode&&typeof out.uniMode==='object'&&!Array.isArray(out.uniMode))?out.uniMode:{};
   out.progStyle=(out.progStyle&&typeof out.progStyle==='object'&&!Array.isArray(out.progStyle))?out.progStyle:{};
   if(!out.meso||typeof out.meso!=='object'||Array.isArray(out.meso))out.meso=null;
   if(!out.checkin||typeof out.checkin!=='object'||Array.isArray(out.checkin))out.checkin=null;
@@ -9302,7 +9432,9 @@ function curEditSession(){return __edit?__edit.work:null}
 function sessPrs(s){
   return (s.entries||[]).filter(en=>{
     const p=prevSum(en.id,s.date);
-    return !!(p&&p.v>0&&entryVol(en,s.date)>p.v);
+    if(!p||!(p.v>0))return false;
+    const cmp=compareEntryVol(entryVol(en,s.date),isSplitEntry(en),p.v,isSplitEntry(p.e));
+    return cmp.prev>0&&cmp.cur>cmp.prev;
   });
 }
 /* Re-derives the claims a record makes about itself after an edit: the PR count,
@@ -9340,8 +9472,13 @@ function sessionEditHTML(){
       /* effort is editable too: the log is yours to correct, and an effort value
          only an in-session tap could ever write would be a one-way door */
       const rv=(typeof st.rir==='number')?(''+st.rir):((typeof en.rir==='number')?'·':'–');
+      const sideBadge=(isSideSet(st)&&!isWarm(st))?setBadgeLabel(en,si):String(si+1);
+      const sideCls=(isSideSet(st)&&!isWarm(st))?(st.side==='L'?' side-l':' side-r'):'';
+      const idxEl=canSplitUni(ex)
+        ?'<button type="button" class="eidx'+sideCls+'" onclick="G.editSide('+ei+','+si+')" title="Tap to cycle side (L / R / both)">'+esc(sideBadge)+'</button>'
+        :'<span class="eidx">'+(si+1)+'</span>';
       h+='<div class="erow">'
-        +'<span class="eidx">'+(si+1)+'</span>'
+        +idxEl
         +'<div class="stepbox"><button class="stepbtn" onclick="G.editBump('+ei+','+si+',\'w\',-1)" aria-label="less weight">-</button><span class="stepval" role="button" tabindex="0" onclick="G.editWeightEntry('+ei+','+si+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();G.editWeightEntry('+ei+','+si+')}" aria-label="Weight for set '+(si+1)+'. Tap to type">'+wCell(ex,st.w)+'</span><button class="stepbtn" onclick="G.editBump('+ei+','+si+',\'w\',1)" aria-label="more weight">+</button></div>'
         +'<div class="stepbox"><button class="stepbtn" onclick="G.editBump('+ei+','+si+',\'r\',-1)" aria-label="fewer reps">-</button><span class="stepval">'+st.r+'<small>'+repWord(ex)+'</small></span><button class="stepbtn" onclick="G.editBump('+ei+','+si+',\'r\',1)" aria-label="more reps">+</button></div>'
         +'<button class="ekind'+(kd?' kind kind-'+st.k:'')+'" onclick="G.editKind('+ei+','+si+')" aria-label="Change set type">'+(kd?kd.s:'S')+'</button>'
@@ -9803,6 +9940,37 @@ const PTCoach = (function () {
     });
     var _volSets = c.volSets || (typeof volSets === 'function' ? volSets : function (sets) { return (sets || []).filter(_countsVol); });
     var _e1Sets = c.e1Sets || (typeof e1Sets === 'function' ? e1Sets : function (sets) { return (sets || []).filter(_countsE1); });
+    var _canSplitUni = c.canSplitUni || (typeof canSplitUni === 'function' ? canSplitUni : function (ex) { return !!(ex && (ex.uni === 'leg' || ex.uni === 'arm' || ex.uni === 'side')); });
+    var _uniSideWord = c.uniSideWord || (typeof uniSideWord === 'function' ? uniSideWord : function (ex) { return ex && ex.uni === 'leg' ? 'leg' : ex && ex.uni === 'arm' ? 'arm' : 'side'; });
+    var _isSideSet = c.isSideSet || (typeof isSideSet === 'function' ? isSideSet : function (s) { return !!(s && (s.side === 'L' || s.side === 'R')); });
+    var _setVolWeight = c.setVolWeight || (typeof setVolWeight === 'function' ? setVolWeight : function (s) { return _isSideSet(s) ? 0.5 : 1; });
+    var _workSetEquiv = c.workSetEquiv || (typeof workSetEquiv === 'function' ? workSetEquiv : function (sets) { return _volSets(sets).reduce(function (a, s) { return a + _setVolWeight(s); }, 0); });
+    var _isSplitEntry = c.isSplitEntry || (typeof isSplitEntry === 'function' ? isSplitEntry : function (en) { return !!(en && (en.uniMode === 'split' || (en.sets || []).some(_isSideSet))); });
+    var _roundIdxOf = c.roundIdxOf || (typeof roundIdxOf === 'function' ? roundIdxOf : function (en, k) {
+      var sets = (en && en.sets) || [], st = sets[k];
+      if (!st || _isWarm(st)) return 0;
+      var r = 0;
+      if (_isSideSet(st)) { for (var j = 0; j < k; j++) if (_countsVol(sets[j]) && sets[j].side === st.side) r++; }
+      else { for (var j2 = 0; j2 < k; j2++) if (_countsVol(sets[j2])) r++; }
+      return r;
+    });
+    var _isAwaitingOppositeSide = c.isAwaitingOppositeSide || (typeof isAwaitingOppositeSide === 'function' ? isAwaitingOppositeSide : function (en, k) {
+      var st = en && en.sets && en.sets[k], nx = en && en.sets && en.sets[k + 1];
+      return !!(st && nx && !nx.done && _countsVol(st) && _countsVol(nx) && _isSideSet(st) && _isSideSet(nx) && nx.side !== st.side && _roundIdxOf(en, k) === _roundIdxOf(en, k + 1));
+    });
+    var _compareEntryVol = c.compareEntryVol || (typeof compareEntryVol === 'function' ? compareEntryVol : function (curVol, curSplit, prevVol, prevSplit) {
+      var cv = (curSplit && !prevSplit) ? curVol * 0.5 : curVol;
+      var pv = (!curSplit && prevSplit) ? prevVol * 0.5 : prevVol;
+      return { cur: cv, prev: pv, diff: cv - pv };
+    });
+    var _shouldSplitUni = function (exId) {
+      var ex = _EXBY[exId];
+      if (!_canSplitUni(ex)) return false;
+      if (_S && _S.uniMode && (_S.uniMode[exId] === 'split' || _S.uniMode[exId] === 'pair')) return _S.uniMode[exId] === 'split';
+      var L = _latest(exId);
+      if (L && L.e) return _isSplitEntry(L.e);
+      return !!ex.uniSplit;
+    };
 
     var _hasRir = function (st) { return !!(st && typeof st.rir === 'number'); };
     var _setRirOf = c.setRirOf || (typeof setRirOf === 'function' ? setRirOf : function (st, en) {
@@ -9908,11 +10076,13 @@ const PTCoach = (function () {
         var sets = _volSets(en.sets);
         if (!sets.length) return;
         var top = sets.reduce(function (a, b) { return (b.w * b.r > a.w * a.r ? b : a); }, sets[0]);
+        var eqReps = Math.round(sets.reduce(function (a, x) { return a + x.r * _setVolWeight(x); }, 0) * 10) / 10;
+        var eqSets = Math.round(_workSetEquiv(sets) * 10) / 10;
         out.push({
           date: s.date, sid: s.id,
-          e1: bw ? sets.reduce(function (a, x) { return a + x.r; }, 0) : _bestE1(en),
-          top: top, reps: sets.reduce(function (a, x) { return a + x.r; }, 0),
-          sets: sets.length, vol: _entryVol(en, s.date), rir: _entryRir(en)
+          e1: bw ? eqReps : _bestE1(en),
+          top: top, reps: eqReps,
+          sets: eqSets, vol: _entryVol(en, s.date), rir: _entryRir(en)
         });
       });
       return out;
@@ -9922,7 +10092,7 @@ const PTCoach = (function () {
       var n = 0, v = 0;
       _volSets((en && en.sets) || []).forEach(function (st) {
         var r = _setRirOf(st, en);
-        var w = r === null ? 1 : (r > RIR_HARD ? 0.5 : 1);
+        var w = (r === null ? 1 : (r > RIR_HARD ? 0.5 : 1)) * _setVolWeight(st);
         n += w;
         if (r !== null) v += w;
       });
@@ -10247,6 +10417,16 @@ const PTCoach = (function () {
       countsE1: _countsE1,
       volSets: _volSets,
       e1Sets: _e1Sets,
+      canSplitUni: _canSplitUni,
+      uniSideWord: _uniSideWord,
+      isSideSet: _isSideSet,
+      setVolWeight: _setVolWeight,
+      workSetEquiv: _workSetEquiv,
+      isSplitEntry: _isSplitEntry,
+      shouldSplitUni: _shouldSplitUni,
+      roundIdxOf: _roundIdxOf,
+      isAwaitingOppositeSide: _isAwaitingOppositeSide,
+      compareEntryVol: _compareEntryVol,
       hasRir: _hasRir,
       setRirOf: _setRirOf,
       entryRir: _entryRir,
@@ -10367,13 +10547,14 @@ const PTCoach = (function () {
       if (!ex) return;
       var wSets = ctx.volSets(en.sets);
       if (!wSets.length) return;
+      var wEq = ctx.workSetEquiv(wSets);
 
-      workTotal += wSets.length;
+      workTotal += wEq;
       var mx = ctx.exMuscles(en.id);
       mx.p.forEach(function (m) {
-        musclesHit[m] = (musclesHit[m] || 0) + wSets.length;
-        if (m === 'chest' || m === 'frontdelts' || m === 'triceps') pushSets += wSets.length;
-        if (m === 'lats' || m === 'midback' || m === 'reardelts' || m === 'biceps') pullSets += wSets.length;
+        musclesHit[m] = (musclesHit[m] || 0) + wEq;
+        if (m === 'chest' || m === 'frontdelts' || m === 'triceps') pushSets += wEq;
+        if (m === 'lats' || m === 'midback' || m === 'reardelts' || m === 'biceps') pullSets += wEq;
       });
 
       var topRepsHits = 0;
@@ -10396,15 +10577,16 @@ const PTCoach = (function () {
       } else {
         var curVol = ctx.entryVol(en, sDate);
         var prevVol = ctx.entryVol(prev.e, prev.sd);
-        if (prevVol > 0 && curVol > prevVol) prs++;
+        var cmpVol = ctx.compareEntryVol(curVol, ctx.isSplitEntry(en), prevVol, ctx.isSplitEntry(prev.e));
+        if (cmpVol.prev > 0 && cmpVol.cur > cmpVol.prev) prs++;
 
         var byReps = ctx.scoreByReps(en.id);
         if (byReps) {
           var curMaxW = Math.max.apply(null, wSets.map(function (x) { return x.w; }));
           var prevW = ctx.volSets(prev.e.sets);
           var prevMaxW = prevW.length ? Math.max.apply(null, prevW.map(function (x) { return x.w; })) : 0;
-          var curReps = wSets.reduce(function (a, x) { return a + x.r; }, 0);
-          var prevReps = prevW.reduce(function (a, x) { return a + x.r; }, 0);
+          var curReps = Math.round(wSets.reduce(function (a, x) { return a + x.r * ctx.setVolWeight(x); }, 0) * 10) / 10;
+          var prevReps = Math.round(prevW.reduce(function (a, x) { return a + x.r * ctx.setVolWeight(x); }, 0) * 10) / 10;
           if (curMaxW > prevMaxW + 0.001 || (Math.abs(curMaxW - prevMaxW) < 0.001 && curReps > prevReps)) {
             progressed++;
             overloadSum += 96;
@@ -10420,7 +10602,7 @@ const PTCoach = (function () {
           var curE1 = ctx.bestE1(en);
           var prevE1 = ctx.bestE1(prev.e);
           var e1Ratio = prevE1 > 0 ? curE1 / prevE1 : 1;
-          var volRatio = prevVol > 0 ? curVol / prevVol : 1;
+          var volRatio = cmpVol.prev > 0 ? cmpVol.cur / cmpVol.prev : 1;
           if (s.deload) {
             overloadSum += (e1Ratio >= 0.90) ? 88 : 65;
           } else if (e1Ratio >= 1.005 || (volRatio > 1.01 && e1Ratio >= 0.995)) {
@@ -11167,9 +11349,19 @@ const PTCoach = (function () {
         });
       }
       var rirDyn = ctx.entryRir(L.e);
+      var dynSrc = prevWork;
+      if (prevWork.some(ctx.isSideSet)) {
+        var rMap = {};
+        prevWork.forEach(function (ps0, idx0) {
+          var ri0 = ctx.roundIdxOf(L.e, L.e.sets.indexOf(ps0));
+          if (!rMap[ri0]) rMap[ri0] = { w: ps0.w, r: ps0.r };
+          else { rMap[ri0].w = Math.max(rMap[ri0].w, ps0.w); rMap[ri0].r = Math.min(rMap[ri0].r, ps0.r); }
+        });
+        dynSrc = Object.keys(rMap).sort(function (a, b) { return (+a) - (+b); }).map(function (rk) { return rMap[rk]; });
+      }
       var dynPerSet = [], dynPlan = [], upSlots = 0;
       for (var k = 0; k < nSets; k++) {
-        var ps = prevWork[k] || prevWork[prevWork.length - 1];
+        var ps = dynSrc[k] || dynSrc[dynSrc.length - 1];
         var sw = ps.w, nextW = snapProposed(sw), nextR = d.max;
         if (ps.r >= d.max) {
           if (bwf) {
@@ -11226,8 +11418,9 @@ const PTCoach = (function () {
           setPlan: rgNone.map(function (w) { return { w: w, r: d.max }; })
         });
       }
-      var goalScaled = repGoalThreshold(ex, rgWork.length);
-      var totReps = rgWork.reduce(function (a, s) { return a + s.r; }, 0);
+      var equivN = Math.max(1, Math.round(ctx.workSetEquiv(rgWork)));
+      var goalScaled = repGoalThreshold(ex, equivN);
+      var totReps = Math.round(rgWork.reduce(function (a, s) { return a + s.r * ctx.setVolWeight(s); }, 0));
       var mxRG = Math.max.apply(null, rgWork.map(function (s) { return s.w; }));
       var rirRG = ctx.entryRir(L.e);
       var wRG = snapProposed(mxRG), jumpRG = 0, noteRG = '', whyRG = '';
@@ -11244,7 +11437,7 @@ const PTCoach = (function () {
         jumpRG = wRG > mxRG + 1e-9 ? 1 : 0;
         noteRG = 'Cleared ' + totReps + '/' + goalScaled + ' total ' + ctx.repWord(ex) + ' — bump load to ' + ctx.loadLbl(ex, wRG) + '.';
         whyRG = 'Total working reps met the rep-goal threshold (' + goalScaled + '), earning the next weight.';
-      } else if (totReps < rgWork.length * d.min && ((rirRG !== null && rirRG <= 0) || (bwf && mxRG !== 0))) {
+      } else if (totReps < equivN * d.min && ((rirRG !== null && rirRG <= 0) || (bwf && mxRG !== 0))) {
         wRG = bwf ? snapProposed(ctx.stepLoad(mxRG, -1, ex)) : Math.max(inc, snapProposed(ctx.stepLoad(mxRG, -1, ex)));
         jumpRG = wRG < mxRG - 1e-9 ? -1 : 0;
         noteRG = 'Fell short (' + totReps + '/' + goalScaled + ' ' + ctx.repWord(ex) + ') — ease to ' + ctx.loadLbl(ex, wRG) + ' and rebuild volume.';
@@ -11291,6 +11484,7 @@ const PTCoach = (function () {
     var dd = ctx.effDef ? ctx.effDef(ex, cfg) : ex.def;
     var n = (dd && dd.s) || 3;
     var sets = [];
+    var split = ctx.shouldSplitUni(exId);
     for (var i = 0; i < n; i++) {
       var sp = nl.setPlan && (nl.setPlan[i] || nl.setPlan[nl.setPlan.length - 1]);
       var w = nl.style === 'topback'
@@ -11300,13 +11494,20 @@ const PTCoach = (function () {
       if (sp && (nl.style === 'topback' || nl.style === 'dynamic')) {
         r = (cfg && (cfg.min || cfg.max)) ? clamp(sp.r, dd.min, dd.max) : sp.r;
       }
-      var stRow = { w: w, r: r, done: false };
-      if (nl.style === 'topback' && i >= 1 && nl.topW !== undefined && Math.abs(w - nl.topW) > 1e-9) {
-        stRow.k = 'back';
+      var isBack = nl.style === 'topback' && i >= 1 && nl.topW !== undefined && Math.abs(w - nl.topW) > 1e-9;
+      if (split) {
+        var rowL = { w: w, r: r, done: false, side: 'L' };
+        var rowR = { w: w, r: r, done: false, side: 'R' };
+        if (isBack) { rowL.k = 'back'; rowR.k = 'back'; }
+        sets.push(rowL, rowR);
+      } else {
+        var stRow = { w: w, r: r, done: false };
+        if (isBack) stRow.k = 'back';
+        sets.push(stRow);
       }
-      sets.push(stRow);
     }
     var out = { id: exId, sets: sets, _pr: false, style: nl.style || 'double' };
+    if (split) out.uniMode = 'split';
     if (cfg && cfg.ss) out.ss = cfg.ss;
     if (cfg && (cfg.s || cfg.min || cfg.max || cfg.rest)) {
       out._cfg = { s: dd.s, min: dd.min, max: dd.max, rest: dd.rest };
@@ -11544,26 +11745,32 @@ const PTCoach = (function () {
           if (entries[ei]._cfg) continue;
           var exCand = ctx.EXBY[entries[ei].id];
           if (!exCand) continue;
-          if (ctx.exMuscles(exCand.id).p.indexOf(lag.id) >= 0 && entries[ei].sets.length < 5) {
+          if (ctx.exMuscles(exCand.id).p.indexOf(lag.id) >= 0 && ctx.workSetEquiv(entries[ei].sets) < 5) {
             if (exCand.cat !== 'Barbell') { matchIdx = ei; break; }
             if (matchIdx < 0) matchIdx = ei;
           }
         }
-        if (matchIdx < 0 && entries.length > 0 && !entries[0]._cfg && entries[0].sets.length < 5) {
+        if (matchIdx < 0 && entries.length > 0 && !entries[0]._cfg && ctx.workSetEquiv(entries[0].sets) < 5) {
           var ex0 = ctx.EXBY[entries[0].id];
           if (ex0 && ctx.exMuscles(ex0.id).p.indexOf(lag.id) >= 0) matchIdx = 0;
         }
         if (matchIdx >= 0) {
           var targetEn = entries[matchIdx];
+          var beforeEq = Math.round(ctx.workSetEquiv(targetEn.sets) * 10) / 10;
           var lastSt = targetEn.sets[targetEn.sets.length - 1] || { w: 0, r: ctx.EXBY[targetEn.id].def.max };
-          targetEn.sets.push({ w: lastSt.w, r: lastSt.r, done: false });
+          if (ctx.isSplitEntry(targetEn)) {
+            targetEn.sets.push({ w: lastSt.w, r: lastSt.r, done: false, side: 'L' }, { w: lastSt.w, r: lastSt.r, done: false, side: 'R' });
+          } else {
+            targetEn.sets.push({ w: lastSt.w, r: lastSt.r, done: false });
+          }
+          var afterEq = Math.round(ctx.workSetEquiv(targetEn.sets) * 10) / 10;
           bonusDone = true;
           coachDiff.push({
             kind: 'bonus_set',
             exId: targetEn.id,
             muscleId: lag.id,
             reason: lag.n + ' is under weekly target (' + lag.sets + ' vs ' + lag.lm[0] + ' min sets)',
-            detail: 'Added +1 working set to ' + ctx.EXBY[targetEn.id].n + ' (' + (targetEn.sets.length - 1) + ' → ' + targetEn.sets.length + ' sets)'
+            detail: 'Added +1 working set to ' + ctx.EXBY[targetEn.id].n + ' (' + beforeEq + ' → ' + afterEq + ' sets)'
           });
         }
       }
@@ -11623,14 +11830,20 @@ const PTCoach = (function () {
           var fEx = ctx.EXBY[fEn.id];
           if (!isSafeIntensityEx(fEx) || ctx.avoided(fEn.id) || hasRecentTier2Pain(_S, fEn.id, today, ctx.addDays)) continue;
           var fWork = fEn.sets.filter(function (s) { return !ctx.isWarm(s); });
-          if (!fWork.length || fWork.length > 4) continue;
+          var fEq = ctx.workSetEquiv(fWork);
+          if (!fWork.length || fEq > 4) continue;
           var fBaseW = fWork[fWork.length - 1].w;
           var fInc = ctx.gridOf(fEx.def && fEx.def.inc);
           var fSt = ctx.stallInfo(fEn.id);
           var fLast = ctx.latest(fEn.id);
           var fLastRir = fLast ? ctx.entryRir(fLast.e) : null;
           if ((fSt && fSt.flat) || (fLastRir !== null && fLastRir >= 3)) {
-            fWork[fWork.length - 1].k = 'fail';
+            if (ctx.isSplitEntry(fEn) && fWork.length >= 2 && fWork[fWork.length - 1].side === 'R' && fWork[fWork.length - 2].side === 'L') {
+              fWork[fWork.length - 2].k = 'fail';
+              fWork[fWork.length - 1].k = 'fail';
+            } else {
+              fWork[fWork.length - 1].k = 'fail';
+            }
             coachDiff.push({
               kind: 'failure_finisher',
               exId: fEx.id,
@@ -11641,7 +11854,11 @@ const PTCoach = (function () {
           } else if (!ctx.isBwEx(fEx) && fBaseW >= fInc * 2) {
             var dW = Math.max(fInc, ctx.snapW(fBaseW * 0.72, fEx.def.inc));
             if (dW < fBaseW) {
-              fEn.sets.push({ w: dW, r: fEx.def.max, done: false, k: 'drop' });
+              if (ctx.isSplitEntry(fEn)) {
+                fEn.sets.push({ w: dW, r: fEx.def.max, done: false, k: 'drop', side: 'L' }, { w: dW, r: fEx.def.max, done: false, k: 'drop', side: 'R' });
+              } else {
+                fEn.sets.push({ w: dW, r: fEx.def.max, done: false, k: 'drop' });
+              }
               coachDiff.push({
                 kind: 'drop_finisher',
                 exId: fEx.id,
@@ -11658,7 +11875,12 @@ const PTCoach = (function () {
     /* 4. Mesocycle final-week deload trim (~25% working set reduction preserving bar weight & frequency) */
     var deloadApplied = false;
     if (meso.isDeload) {
-      var totalWorkBefore = entries.reduce(function (a, e) { return a + ctx.volSets(e.sets).length; }, 0);
+      var popRound = function (enD) {
+        if (ctx.isSplitEntry(enD) && enD.sets.length >= 2 && enD.sets[enD.sets.length - 1].side === 'R' && enD.sets[enD.sets.length - 2].side === 'L') {
+          enD.sets.pop(); enD.sets.pop();
+        } else { enD.sets.pop(); }
+      };
+      var totalWorkBefore = entries.reduce(function (a, e) { return a + ctx.workSetEquiv(e.sets); }, 0);
       var targetCut = Math.max(1, Math.round(totalWorkBefore * 0.25));
       var trimmedByEntry = entries.map(function () { return 0; });
       var passOrder = [];
@@ -11670,9 +11892,9 @@ const PTCoach = (function () {
         var progressedCut = false;
         for (var po = 0; po < passOrder.length && cutsMade < targetCut; po++) {
           var idxE = passOrder[po];
-          var curWorkN = ctx.volSets(entries[idxE].sets).length;
+          var curWorkN = ctx.workSetEquiv(entries[idxE].sets);
           if (curWorkN >= 3) {
-            entries[idxE].sets.pop();
+            popRound(entries[idxE]);
             trimmedByEntry[idxE]++;
             cutsMade++;
             progressedCut = true;
@@ -11683,8 +11905,8 @@ const PTCoach = (function () {
       if (cutsMade === 0 && totalWorkBefore >= 4) {
         for (var po2 = 0; po2 < passOrder.length && cutsMade < targetCut; po2++) {
           var idxE2 = passOrder[po2];
-          if (ctx.volSets(entries[idxE2].sets).length >= 2) {
-            entries[idxE2].sets.pop();
+          if (ctx.workSetEquiv(entries[idxE2].sets) >= 2) {
+            popRound(entries[idxE2]);
             trimmedByEntry[idxE2]++;
             cutsMade++;
           }
@@ -11694,7 +11916,7 @@ const PTCoach = (function () {
         deloadApplied = true;
         entries.forEach(function (e, idxE) {
           if (trimmedByEntry[idxE] > 0) {
-            var afterN = ctx.volSets(e.sets).length;
+            var afterN = Math.round(ctx.workSetEquiv(e.sets) * 10) / 10;
             coachDiff.push({
               kind: 'deload_trim',
               exId: e.id,
@@ -11933,8 +12155,20 @@ const PTCoach = (function () {
     var rir = ctx.setRirOf(st, en);
     var nextStepW = bwf ? ctx.stepLoad(st.w, 1, ex) : (ctx.snapW(st.w + inc, d.inc) <= st.w * 1.10 + 1e-9 ? ctx.snapW(st.w + inc, d.inc) : st.w);
     var stStyle = en.style || (ctx.S && ctx.S.progStyle && ctx.S.progStyle[en.id]) || 'double';
-    var curWkIdx = 0;
-    for (var ci = 0; ci < k; ci++) if (!ctx.isWarm((en.sets || [])[ci])) curWkIdx++;
+    var curWkIdx = ctx.roundIdxOf(en, k);
+    if (ctx.isAwaitingOppositeSide(en, k) && st.r >= d.min) {
+      var swSide = ctx.uniSideWord(ex);
+      return {
+        kind: 'side_switch',
+        tone: 'info',
+        quiet: true,
+        title: 'Switch sides',
+        message: 'Match ' + ctx.loadLbl(ex, st.w) + ' on the other ' + swSide + ' before resting.',
+        setIndex: k,
+        suggestedW: null,
+        suggestedR: null
+      };
+    }
     var isTbTop = stStyle === 'topback' && curWkIdx === 0 && st.w > 0;
     var tbBackW = st.w;
     if (isTbTop) {
@@ -12678,14 +12912,14 @@ const G={
   startRepeat(){
     const last=S.hist[S.hist.length-1];
     if(!last){openPicker();return}
-    sess={t0:Date.now(),date:todayISO(),routineId:last.routineId,name:last.name,entries:last.entries.map(e=>mkEntry(e.id,Math.max(1,volSets(e.sets).length),dayCfgOf(last.routineId,e.id)))};
+    sess={t0:Date.now(),date:todayISO(),routineId:last.routineId,name:last.name,entries:last.entries.map(e=>mkEntry(e.id,Math.max(1,Math.round(workSetEquiv(e.sets))),dayCfgOf(last.routineId,e.id)))};
     ui.cardFold={};ui.lastCard=null;
     nav('train',true);toast('Repeat of '+last.name+' · fresh targets');
   },
   startFromHist(sid){
     const src=(S.hist||[]).find(x=>x.id===sid);if(!src)return;
     if(sess&&!confirm('Replace your live session with a fresh repeat of '+(src.name||'this session')+'?'))return;
-    sess={t0:Date.now(),date:todayISO(),routineId:src.routineId||null,name:src.name||'Repeat',entries:(src.entries||[]).map(e=>mkEntry(e.id,Math.max(1,volSets(e.sets).length),dayCfgOf(src.routineId,e.id)))};
+    sess={t0:Date.now(),date:todayISO(),routineId:src.routineId||null,name:src.name||'Repeat',entries:(src.entries||[]).map(e=>mkEntry(e.id,Math.max(1,Math.round(workSetEquiv(e.sets))),dayCfgOf(src.routineId,e.id)))};
     ui.cardFold={};ui.lastCard=null;
     nav('train',true);toast('Loaded '+(src.name||'session')+' · fresh targets');
   },
@@ -12912,19 +13146,86 @@ const G={
     const en=sess.entries[i],ex=EXBY[en.id]||{def:{max:12,inc:2.5}},dd=en._cfg?Object.assign({},ex.def,en._cfg):ex.def;
     const stId=en.style||(S.progStyle&&S.progStyle[en.id])||'double';
     const work=volSets(en.sets);
-    if(stId==='topback'&&work.length>=1){
+    const isSplit=isSplitEntry(en);
+    const eqWork=workSetEquiv(en.sets);
+    if(stId==='topback'&&eqWork>=1){
       const nl=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(en.id,'topback'):nextLoad(en.id);
       const topRef=work[0].w||nl.topW||nl.w;
-      const bw=topRef>0&&Math.abs(topRef-(nl.topW||nl.w))>1e-9?topbackDropW(ex,topRef):styledSetTarget(nl,work.length);
+      const bw=topRef>0&&Math.abs(topRef-(nl.topW||nl.w))>1e-9?topbackDropW(ex,topRef):styledSetTarget(nl,Math.round(eqWork));
       const sp=nl.setPlan&&nl.setPlan[nl.setPlan.length-1];
-      en.sets.push({w:bw,r:(sp&&!en._cfg)?sp.r:dd.max,done:false,k:'back'});
+      const rVal=(sp&&!en._cfg)?sp.r:dd.max;
+      if(isSplit)en.sets.push({w:bw,r:rVal,done:false,k:'back',side:'L'},{w:bw,r:rVal,done:false,k:'back',side:'R'});
+      else en.sets.push({w:bw,r:rVal,done:false,k:'back'});
     }else{
       const lastS=en.sets[en.sets.length-1]||{w:nextLoad(en.id).w,r:dd.max};
-      en.sets.push({w:lastS.w,r:dd.max,done:false});
+      if(isSplit)en.sets.push({w:lastS.w,r:dd.max,done:false,side:'L'},{w:lastS.w,r:dd.max,done:false,side:'R'});
+      else en.sets.push({w:lastS.w,r:dd.max,done:false});
     }
     ui.lastCard=i;rerender();
   },
-  delSet(i){const en=sess.entries[i];const st=en.sets[en.sets.length-1];if(!st)return;if(st.done&&!confirm('Drop the last set?'))return;en.sets.pop();ui.lastCard=i;syncEntryPr(en);rerender()},
+  delSet(i){
+    const en=sess.entries[i],n=en.sets.length;
+    if(!n)return;
+    const pairTail=isSplitEntry(en)&&n>2&&!isWarm(en.sets[n-1])&&!isWarm(en.sets[n-2])&&en.sets[n-1].side==='R'&&en.sets[n-2].side==='L';
+    if(pairTail){
+      if((en.sets[n-1].done||en.sets[n-2].done)&&!confirm('Drop the last L / R pair?'))return;
+      en.sets.pop();en.sets.pop();
+    }else{
+      const st=en.sets[n-1];
+      if(st.done&&!confirm('Drop the last set?'))return;
+      en.sets.pop();
+    }
+    ui.lastCard=i;syncEntryPr(en);rerender();
+  },
+  toggleUniMode(i){
+    const en=sess&&sess.entries[i];if(!en)return;
+    const ex=EXBY[en.id];if(!canSplitUni(ex))return;
+    const nextSplit=!isSplitEntry(en);
+    const wus=en.sets.filter(isWarm),work=volSets(en.sets);
+    if(nextSplit){
+      const exp=[];
+      work.forEach(st=>{
+        if(isSideSet(st)){exp.push(st);return;}
+        const rL={w:st.w,r:st.r,done:!!st.done,side:'L'};
+        const rR={w:st.w,r:st.r,done:!!st.done,side:'R'};
+        if(st.k){rL.k=st.k;rR.k=st.k;}
+        if(hasRir(st)){rL.rir=st.rir;rR.rir=st.rir;}
+        exp.push(rL,rR);
+      });
+      en.sets=wus.concat(exp);
+      en.uniMode='split';
+    }else{
+      const col=[];
+      for(let j=0;j<work.length;j++){
+        const a=work[j],b=work[j+1];
+        if(b&&isSideSet(a)&&isSideSet(b)&&a.side!==b.side){
+          const merged={w:Math.max(a.w,b.w),r:Math.min(a.r,b.r),done:!!(a.done&&b.done)};
+          if(a.k&&a.k===b.k)merged.k=a.k;
+          const rA=hasRir(a)?a.rir:null,rB=hasRir(b)?b.rir:null;
+          if(rA!==null||rB!==null)merged.rir=(rA!==null&&rB!==null)?Math.min(rA,rB):(rA!==null?rA:rB);
+          col.push(merged);
+          j++;
+        }else{
+          const clean=Object.assign({},a);delete clean.side;col.push(clean);
+        }
+      }
+      en.sets=wus.concat(col);
+      en.uniMode='pair';
+    }
+    S.uniMode=S.uniMode||{};S.uniMode[en.id]=en.uniMode;saveLS();
+    recomputeAdj(en,ex);syncEntryPr(en);
+    ui.lastCard=i;saveSess();rerender();
+    toast(nextSplit?'One '+uniSideWord(ex)+' per set (L / R)':'Both '+uniSideWord(ex)+'s logged per row');
+  },
+  setSetSide(i,k,side){
+    const en=sess&&sess.entries[i];if(!en)return;
+    const st=en.sets[k];if(!st)return;
+    const ex=EXBY[en.id];if(!canSplitUni(ex))return;
+    if(side==='L'||side==='R'){st.side=side;en.uniMode='split';}
+    else{delete st.side;if(!en.sets.some(isSideSet))en.uniMode='pair';}
+    ui.lastCard=i;syncEntryPr(en);saveSess();rerender();
+    if(modalOpen())G.setKindMenu(i,k);
+  },
   /* delete a specific set, from the set's own menu — the last set is protected so
      an exercise can never be left as an empty shell by accident */
   delSetAt(i,k){
@@ -13086,7 +13387,7 @@ const G={
       if(en._restSkip&&typeof en._restSkip.afterSet==='number'&&en._restSkip.afterSet<k){
         st._earlyRest={used:en._restSkip.used,left:en._restSkip.left,total:en._restSkip.total,skipped:true};
         delete en._restSkip;
-      }else if(T.end&&!String(T.label||'').startsWith('WARM-UP')&&typeof T.setIdx==='number'&&T.setIdx<k&&((T.exId&&T.exId===en.id)||(en.ss&&T.ss===en.ss))){
+      }else if(T.end&&!T.sideSwitch&&!String(T.label||'').startsWith('WARM-UP')&&typeof T.setIdx==='number'&&T.setIdx<k&&((T.exId&&T.exId===en.id)||(en.ss&&T.ss===en.ss))){
         const startedAt=T.end-T.total*1000;
         const elapsedSec=Math.round((Date.now()-startedAt)/1000);
         const leftSec=Math.round((T.end-Date.now())/1000);
@@ -13143,6 +13444,9 @@ const G={
       const dd=en._cfg?Object.assign({},ex.def,en._cfg):effDef(ex,dayCfgOf(sess.routineId,en.id));
       if(isWarm(st)){
         restStart(warmupRestSec(en,k,dd.rest),'WARM-UP · '+ex.n.toUpperCase(),{exId:en.id,entryIdx:i,setIdx:k});
+      }else if(isAwaitingOppositeSide(en,k)){
+        const nextSideLbl=en.sets[k+1].side==='R'?'RIGHT':'LEFT';
+        restStart(sideSwitchRestSec(dd.rest),'SWITCH TO '+nextSideLbl+' · '+ex.n.toUpperCase(),{exId:en.id,entryIdx:i,setIdx:k,sideSwitch:true});
       }else{
         const restTarget=(en._nudge&&en._nudge.setIndex===k&&typeof en._nudge.suggestedRest==='number'&&en._nudge.suggestedRest>0&&en._nudge.suggestedRest<dd.rest)?en._nudge.suggestedRest:dd.rest;
         restStart(restTarget,ex.n.toUpperCase(),{exId:en.id,entryIdx:i,setIdx:k});
@@ -13255,7 +13559,7 @@ const G={
     const tv=sess.entries.reduce((a,en)=>a+volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sDate)*s.r,0),0);
     const dn=sess.entries.reduce((a,en)=>a+en.sets.filter(s=>s.done&&countsVol(s)).length,0);
     const prs=[];
-    sess.entries.forEach(en=>{const pv=prevSum(en.id,sDate);const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sDate)*s.r,0);if(pv&&v>entryVol(pv.e,pv.sd))prs.push({n:(EXBY[en.id]?EXBY[en.id].n:en.id),d:v-entryVol(pv.e,pv.sd)})});
+    sess.entries.forEach(en=>{const pv=prevSum(en.id,sDate);const v=volSets(en.sets.filter(s=>s.done)).reduce((x,s)=>x+repLoad(en.id,s.w,sDate)*s.r,0);if(pv){const cmp=compareEntryVol(v,isSplitEntry(en),entryVol(pv.e,pv.sd),isSplitEntry(pv.e));if(cmp.prev>0&&cmp.cur>cmp.prev)prs.push({n:(EXBY[en.id]?EXBY[en.id].n:en.id),d:cmp.diff});}});
     const previewSess={
       id:sess.id||'preview',date:sDate,name:sess.name,routineId:sess.routineId,deload:!!sess.deload,dur:dur,
       entries:sess.entries.map(en=>({id:en.id,sets:(en.sets||[]).filter(s=>s.done)})).filter(en=>en.sets.length)
@@ -13346,7 +13650,7 @@ const G={
   restAdj(n){if(!T.end)return;unlockAudio();T.end=Math.max(Date.now()+1000,T.end+n*1000);T.total=Math.max(1,Math.round((T.end-Date.now())/1000));if(sess){sess.rest={end:T.end,total:T.total,label:T.label};saveSess()}if(restAlertsOn())scheduleRestPush(T.total,T.label);tickT(false)},
   restSkip(){
     let skipEn=null,skipIdx=-1,skipSetIdx=null,leftSec=0,totalSec=0;
-    if(sess&&!sess.deload&&T.end&&!String(T.label||'').startsWith('WARM-UP')){
+    if(sess&&!sess.deload&&T.end&&!T.sideSwitch&&!String(T.label||'').startsWith('WARM-UP')){
       totalSec=T.total||0;
       leftSec=Math.round((T.end-Date.now())/1000);
       const minLeft=Math.max(15,Math.round(totalSec*0.30));
@@ -13514,8 +13818,17 @@ const G={
     const en=sess&&sess.entries[i];if(!en)return;
     const st=en.sets[k];if(!st)return;
     const ex=EXBY[en.id],cur=setKind(st),rv=hasRir(st)?st.rir:null;
-    openModal('<div class="grab"></div><h2>Set '+(k+1)+'</h2>'
+    const badgeLbl=setBadgeLabel(en,k);
+    const sideRow=canSplitUni(ex)&&!isWarm(st)
+      ?'<div class="chiprow" style="margin:6px 0 8px">'
+        +'<button type="button" class="fchip'+(st.side==='L'?' on':'')+'" onclick="G.setSetSide('+i+','+k+',\'L\')">Left (L)</button>'
+        +'<button type="button" class="fchip'+(st.side==='R'?' on':'')+'" onclick="G.setSetSide('+i+','+k+',\'R\')">Right (R)</button>'
+        +'<button type="button" class="fchip'+(!isSideSet(st)?' on':'')+'" onclick="G.setSetSide('+i+','+k+',null)">Both</button>'
+      +'</div>'
+      :'';
+    openModal('<div class="grab"></div><h2>Set '+esc(badgeLbl)+'</h2>'
      +'<div class="shsub">'+esc(ex.n)+' · '+(st.w>0?fw(st.w)+' '+wl()+' × ':'')+st.r+' '+repLower(ex)+'</div>'
+     +sideRow
      +'<button class="pickrow" onclick="G.rirMenu('+i+','+k+')"><span style="min-width:0"><span class="libname">Effort · '+(rv===null?'not logged':rv+' in reserve')+'</span>'
      +'<div class="libmeta" style="line-height:1.55">How many reps were left in the tank on this set. Logged per set, never per exercise.</div></span><span class="pk-add">'+(rv===null?'+':'→')+'</span></button>'
      +'<button class="pickrow" onclick="G.setKind('+i+','+k+',null)"><span style="min-width:0"><span class="libname">'+(cur?'Working set':'Working set ✓')+'</span>'
@@ -13632,12 +13945,14 @@ const G={
           const rawW=Number(s.w)||0;
           const o={w:bwf?rawW:Math.max(0,rawW),r:s.r};
           if(s.k)o.k=s.k;
+          if(s.side==='L'||s.side==='R')o.side=s.side;
           if(typeof s.rir==='number')o.rir=s.rir;
           if(s.ts)o.t=Math.max(0,Math.round((s.ts-sess.t0)/1000));
           return o;
         });
         const e={id:en.id,sets:sets};
         if(en.ss)e.ss=en.ss;
+        if(en.uniMode==='split'||en.uniMode==='pair')e.uniMode=en.uniMode;
         const nt=cleanNote(en.note);
         if(nt)e.note=nt;
         const sum=entryRir(Object.assign({},en,{sets:sets}));
@@ -13720,6 +14035,14 @@ const G={
     if(next)st.k=next;else delete st.k;
     paintSessionEdit();
   },
+  editSide(ei,si){
+    const s=curEditSession();if(!s)return;
+    const en=s.entries[ei];if(!en)return;
+    const st=en.sets[si];if(!st||isWarm(st)||!canSplitUni(EXBY[en.id]))return;
+    const next=st.side==='L'?'R':st.side==='R'?null:'L';
+    if(next)st.side=next;else delete st.side;
+    paintSessionEdit();
+  },
   /* corrections to logged effort are edits to the record, so they write onto the
      working copy and only reach the log when Save changes is tapped */
   editRirMenu(ei,si){
@@ -13752,7 +14075,9 @@ const G={
     const ex=EXBY[en.id]||{def:{max:8,inc:2.5}};
     const prev=en.sets[en.sets.length-1];
     if(prev){
-      en.sets.push({w:prev.w,r:prev.r});
+      const row={w:prev.w,r:prev.r};
+      if(isSplitEntry(en)&&isSideSet(prev))row.side=prev.side==='L'?'R':'L';
+      en.sets.push(row);
     }else{
       const sg=nextLoad(en.id);
       en.sets.push({w:snapW(sg.w||0,ex.def.inc),r:ex.def.max||8});
@@ -14527,7 +14852,11 @@ const G={
     const nd=en._nudge,ex=EXBY[en.id];
     let changed=0;
     if(nd.action==='add_drop'){
-      en.sets.push({w:nd.suggestedW||0,r:nd.suggestedR||8,done:false,k:'drop'});
+      if(isSplitEntry(en)){
+        en.sets.push({w:nd.suggestedW||0,r:nd.suggestedR||8,done:false,k:'drop',side:'L'},{w:nd.suggestedW||0,r:nd.suggestedR||8,done:false,k:'drop',side:'R'});
+      }else{
+        en.sets.push({w:nd.suggestedW||0,r:nd.suggestedR||8,done:false,k:'drop'});
+      }
       changed=1;
       delete en._nudge;
       ui.lastCard=i;
@@ -14674,6 +15003,7 @@ function mkEntry(id,nOverride,cfg){
   const sg=(typeof PTCoach!=='undefined'&&PTCoach.nextLoadStyled)?PTCoach.nextLoadStyled(id,style):nextLoad(id);
   const dd=effDef(ex,cfg),n=nOverride||dd.s;
   const sets=[];
+  const split=shouldSplitUni(id);
   for(let i=0;i<n;i++){
     const w=styledSetTarget(sg,i);
     const sp=sg.setPlan&&(sg.setPlan[i]||sg.setPlan[sg.setPlan.length-1]);
@@ -14681,11 +15011,19 @@ function mkEntry(id,nOverride,cfg){
     if(sp&&(sg.style==='topback'||sg.style==='dynamic')){
       r=(cfg&&(cfg.min||cfg.max))?clamp(sp.r,dd.min,dd.max):sp.r;
     }
-    const row={w,r,done:false};
-    if(sg.style==='topback'&&i>=1&&sg.topW!==undefined&&Math.abs(w-sg.topW)>1e-9)row.k='back';
-    sets.push(row);
+    const isBack=sg.style==='topback'&&i>=1&&sg.topW!==undefined&&Math.abs(w-sg.topW)>1e-9;
+    if(split){
+      const rowL={w,r,done:false,side:'L'},rowR={w,r,done:false,side:'R'};
+      if(isBack){rowL.k='back';rowR.k='back';}
+      sets.push(rowL,rowR);
+    }else{
+      const row={w,r,done:false};
+      if(isBack)row.k='back';
+      sets.push(row);
+    }
   }
   const out={id,sets,_pr:false,style:sg.style||'double'};
+  if(split)out.uniMode='split';
   if(cfg&&cfg.ss)out.ss=cfg.ss;
   if(cfg&&(cfg.s||cfg.min||cfg.max||cfg.rest))out._cfg={s:dd.s,min:dd.min,max:dd.max,rest:dd.rest};
   return out;
@@ -14985,9 +15323,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-31g';
+const APP_BUILD='2026-12-31h';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-31h",
+    "date": "2026-12-31",
+    "title": "Single-Leg L/R Sets and Barbell Lunges (145 Lifts)",
+    "summary": "Adds Barbell Walking Lunge, Smith Machine Static Lunge, Dumbbell Reverse Lunge, and Barbell Reverse Lunge, plus one-side-per-set L/R logging with automatic side-switch rests and accurate muscle volume math.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "One-side-per-set L/R logging",
+        "detail": "Stationary single-leg and single-arm lifts now default to L1/R1 paired rows with a quick L/R vs Both toggle on the Train card. Brief switch timer runs between sides and full rest runs after both sides finish, while weekly muscle sets count each L/R pair as one working set."
+      },
+      {
+        "tag": "NEW",
+        "title": "4 new lunge and split-squat variants (145 total)",
+        "detail": "Adds Barbell Walking Lunge, Smith Machine Static Lunge (18 Smith lifts total), Dumbbell Reverse Lunge, and Barbell Reverse Lunge with dedicated demos, form guides, and Equipment Variants links."
+      }
+    ]
+  },
   {
     "build": "2026-12-31g",
     "date": "2026-12-31",
