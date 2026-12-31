@@ -2797,6 +2797,9 @@ sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & f
     const bmTarget = api.svgBodyMap({ chest: 1, triceps: 0.45 }, { mode: 'target' });
     ok(bmTarget.includes('data-m="chest" fill="var(--volt)" fill-opacity="0.92"') && bmTarget.includes('data-m="triceps" fill="var(--volt)" fill-opacity="0.38"'),
       'svgBodyMap target mode distinguishes primary (0.92) vs secondary (0.38)');
+    const bmFem = api.svgBodyMap({ glutes: 1, quads: 0.9, abs: 0.45 }, { mode: 'target', sex: 'f' });
+    ok(bmFem.includes('data-body-sex="f"') && bmIds.every(m => bmFem.includes('data-m="' + m + '"')),
+      'svgBodyMap renders female athletic silhouette (data-body-sex="f") with all 15 clickable muscle groups');
     let tapErr = null;
     try { api.G.bodyMapTap('chest', 'Chest', '12 / 15 sets'); } catch (e) { tapErr = e; }
     ok(!tapErr, 'G.bodyMapTap runs cleanly without throwing');
@@ -3897,8 +3900,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-31b' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-31b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31c' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
