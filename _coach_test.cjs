@@ -3806,7 +3806,9 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
     ok(recEmpty && recEmpty.mode === 'scheduled' && recEmpty.rid === 'upper-a',
       'recommendWorkout stays on scheduled split day when no sessions logged in last 7 days');
     const yest = api.addDays(api.todayISO(), -1);
+    const twoAgo = api.addDays(api.todayISO(), -2);
     const threeAgo = api.addDays(api.todayISO(), -3);
+    /* Case A: Upper fatigued yesterday, Lower fresh -> prefers same-split Lower day over jumping to Powerbuilding */
     api.__S().hist = [
       { id: 'v1', date: threeAgo, name: 'Upper A', routineId: 'upper-a', entries: [
         { id: 'bench', sets: [{ w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }, { w: 80, r: 8, done: true }] },
@@ -3818,15 +3820,25 @@ sect('PHASE 4 · PTCoach, scorecards, check-in, mesocycle, progression styles, a
         { id: 'ohp', sets: [{ w: 50, r: 8, done: true }, { w: 50, r: 8, done: true }, { w: 50, r: 8, done: true }] }
       ] }
     ];
+    const recSwap = api.PTCoach.recommendWorkout();
+    ok(recSwap && recSwap.mode === 'split_reorder' && recSwap.splitId === 'ul4' && recSwap.rid !== 'upper-a' && recSwap.lagging.length > 0,
+      'recommendWorkout prefers an un-fatigued day in the user\'s own split first (' + (recSwap && recSwap.name) + ') instead of jumping splits');
+    /* Case B: Upper hit yesterday AND Lower hit 2 days ago (inside 72h leg buffer) -> recommends cross-split hypertrophy day (e.g. Shoulders & Arms), not Powerbuilding */
+    api.__S().hist.push({
+      id: 'v3', date: twoAgo, name: 'Lower A', routineId: 'lower-a', entries: [
+        { id: 'squat', sets: [{ w: 100, r: 8, done: true }, { w: 100, r: 8, done: true }, { w: 100, r: 8, done: true }] },
+        { id: 'rdl', sets: [{ w: 92.5, r: 10, done: true }, { w: 92.5, r: 10, done: true }, { w: 92.5, r: 10, done: true }] }
+      ]
+    });
     const recCross = api.PTCoach.recommendWorkout();
-    ok(recCross && recCross.mode === 'cross_split' && recCross.splitId !== 'ul4' && recCross.gain >= 4 && recCross.lagging.length > 0,
-      'recommendWorkout recommends a higher-value cross-split workout when scheduled day hits fatigued/loaded muscles (' + (recCross && recCross.splitName + ' · ' + recCross.name) + ')');
+    ok(recCross && recCross.mode === 'cross_split' && recCross.splitId !== 'ul4' && recCross.splitId !== 'pb4' && recCross.gain >= 4 && recCross.lagging.length > 0,
+      '72h leg buffer + hypertrophy fit recommends cross-split session (' + (recCross && recCross.splitName + ' · ' + recCross.name) + '), not Powerbuilding');
     const trCrossHtml = api.vTrain();
     ok(trCrossHtml.includes('COACH VOLUME PICK') && trCrossHtml.includes("G.startRoutine('" + recCross.rid + "')") && divBalance(trCrossHtml) === 0,
       'vTrain renders balanced COACH VOLUME PICK card with 1-tap launch for cross-split workout');
     api.__S().split = 'cali6';
     const recCali = api.PTCoach.recommendWorkout();
-    ok(recCali && recCali.mode === 'scheduled', 'cali6 split stays calisthenics-pure (no weighted cross-split override)');
+    ok(recCali && recCali.splitId === 'cali6' && recCali.mode !== 'cross_split', 'cali6 split stays calisthenics-pure (no weighted cross-split override)');
     api.__S().split = savedSplit7e;
     api.__S().hist = savedHist7e;
 
@@ -3885,8 +3897,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2026-12-29c' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2026-12-29c (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2026-12-31a' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2026-12-31a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;

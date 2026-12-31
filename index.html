@@ -6447,11 +6447,12 @@ function nextDayBanner(){
 function coachWorkoutPickHTML(){
   if(typeof PTCoach==='undefined'||!PTCoach.recommendWorkout)return '';
   const rec=PTCoach.recommendWorkout();
-  if(!rec||rec.mode!=='cross_split')return '';
+  if(!rec||(rec.mode!=='cross_split'&&rec.mode!=='split_reorder'))return '';
+  const isReorder=rec.mode==='split_reorder';
   const chips=(rec.lagging||[]).slice(0,4).map(n=>'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 42%,transparent)">'+esc(n)+'</span>').join('');
   return '<div class="card" style="margin-top:10px;border-color:color-mix(in srgb,var(--volt) 42%,var(--line2));background:linear-gradient(180deg,color-mix(in srgb,var(--volt) 8%,var(--card)),var(--card))">'
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">'
-      +'<span style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--volt)">COACH VOLUME PICK · '+esc(rec.splitName)+'</span>'
+      +'<span style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--volt)">COACH VOLUME PICK · '+esc(rec.splitName)+(isReorder?' (SWAP DAY)':'')+'</span>'
       +'<span class="mtag" style="color:var(--volt);border-color:color-mix(in srgb,var(--volt) 38%,transparent)">GOAL FIT</span>'
     +'</div>'
     +'<div style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px">'+esc(rec.name)+'</div>'
@@ -11895,6 +11896,7 @@ const PTCoach = (function () {
     var injuries = Array.isArray(pf.injuries) ? pf.injuries : [];
     var wsec = (typeof WSEC === 'number') ? WSEC : 0.5;
     var goalLbl = goal === 'strength' ? 'strength' : (goal === 'general' ? 'general fitness' : 'hypertrophy');
+    var LARGE_LOWER = { quads: 1, hams: 1, glutes: 1 };
 
     function scoreCandidate(rid, splitId, splitName) {
       var r = ctx.ROUTINES[rid];
@@ -11926,7 +11928,15 @@ const PTCoach = (function () {
         var dAgo = row.last ? daysBetween(row.last, today) : 99;
         if (injuries.indexOf(row.g) >= 0) score -= a * 4.0;
         if (dAgo <= 1) {
-          score -= a * 3.0;
+          score -= a * (mid === 'abs' || mid === 'calves' ? 1.0 : 3.0);
+          if (a >= 2.5 && mid !== 'abs' && mid !== 'calves') fatiguedHits.push(row.n);
+          continue;
+        }
+        /* Heavy lower-body muscles (quads/hams/glutes) get a 72h recovery buffer
+           so a Lower day trained 2 days ago isn't immediately re-recommended over
+           fresh upper/arm work. */
+        if (LARGE_LOWER[mid] && dAgo <= 2) {
+          score -= a * 2.0;
           if (a >= 2.5) fatiguedHits.push(row.n);
           continue;
         }
@@ -11948,8 +11958,10 @@ const PTCoach = (function () {
       }
       if (goal === 'strength' && heavyCompounds >= 2) score += 1.5;
       if (goal === 'hypertrophy' && hypLifts >= 4) score += 1.0;
+      if (goal === 'hypertrophy' && splitId === 'pb4') score -= 2.0;
       if (goal === 'general' && (r.dur || 60) <= 60) score += 1.0;
       if (rid === schedRid) score += 2.5;
+      else if (splitId === schedSplitId) score += 1.5;
       laggingHits.sort(function (a, b) { return b.deficit - a.deficit; });
       return {
         rid: rid,
@@ -11968,8 +11980,20 @@ const PTCoach = (function () {
 
     var seen = {};
     seen[schedRid] = true;
+    var bestSameSplit = null;
     var bestCross = null;
     var allSplits = (typeof SPLITS !== 'undefined' && SPLITS) ? SPLITS : {};
+    /* 1. Check other days in the user's OWN active split first */
+    if (p.split && Array.isArray(p.split.days)) {
+      for (var sdi = 0; sdi < p.split.days.length; sdi++) {
+        var srid = p.split.days[sdi].rid;
+        if (!srid || seen[srid]) continue;
+        seen[srid] = true;
+        var scand = scoreCandidate(srid, schedSplitId, schedSplitName);
+        if (scand && (!bestSameSplit || scand.score > bestSameSplit.score)) bestSameSplit = scand;
+      }
+    }
+    /* 2. Check other splits (keep Calisthenics pure) */
     if (schedSplitId !== 'cali6') {
       var sIds = Object.keys(allSplits);
       for (var si2 = 0; si2 < sIds.length; si2++) {
@@ -11987,31 +12011,46 @@ const PTCoach = (function () {
       }
     }
 
-    var useCross = !!(bestCross && bestCross.score >= schedCand.score + 4.0 && bestCross.laggingHits.length > 0);
-    if (useCross) {
-      var lagNames = bestCross.laggingHits.slice(0, 3).map(function (x) { return x.n; });
+    /* Prefer a fresh (un-fatigued) day in the user's own split before jumping splits;
+       jump to another split when the active split has no fresh day covering the gap. */
+    var sameFresh = !!(bestSameSplit && bestSameSplit.fatiguedHits.length === 0 && bestSameSplit.score >= schedCand.score + 3.0 && bestSameSplit.laggingHits.length > 0);
+    var crossOk = !!(bestCross && bestCross.score >= schedCand.score + 4.0 && bestCross.laggingHits.length > 0);
+    var pick = null, pickMode = 'scheduled';
+    if (sameFresh) {
+      pick = bestSameSplit;
+      pickMode = 'split_reorder';
+    } else if (crossOk) {
+      pick = bestCross;
+      pickMode = 'cross_split';
+    }
+
+    if (pick) {
+      var lagNames = pick.laggingHits.slice(0, 3).map(function (x) { return x.n; });
       var schedIssues = schedCand.fatiguedHits.concat(schedCand.overHits).filter(function (v, idx, arr) { return arr.indexOf(v) === idx; }).slice(0, 2);
       var whyParts = [];
       whyParts.push(lagNames.join(', ') + (lagNames.length === 1 ? ' is' : ' are') + ' under weekly MEV');
       if (schedIssues.length) {
         whyParts.push('while ' + schedIssues.join(' & ') + ' ' + (schedIssues.length === 1 ? 'was' : 'were') + ' just hit or near ceiling');
       }
-      var reason = whyParts.join(' ') + ' — this ' + bestCross.splitName + ' session fits your ' + goalLbl + ' goal better today than scheduled ' + schedName + '.';
+      var pickDesc = pickMode === 'split_reorder'
+        ? (pick.name + ' from your ' + pick.splitName + ' split')
+        : ('this ' + pick.splitName + ' session');
+      var reason = whyParts.join(' ') + ' — ' + pickDesc + ' fits your ' + goalLbl + ' goal better today than scheduled ' + schedName + '.';
       return {
-        mode: 'cross_split',
-        rid: bestCross.rid,
-        name: bestCross.name,
-        splitId: bestCross.splitId,
-        splitName: bestCross.splitName,
+        mode: pickMode,
+        rid: pick.rid,
+        name: pick.name,
+        splitId: pick.splitId,
+        splitName: pick.splitName,
         schedRid: schedRid,
         schedName: schedName,
         schedSplitName: schedSplitName,
         reason: reason,
         lagging: lagNames,
         overloaded: schedIssues,
-        score: bestCross.score,
+        score: pick.score,
         schedScore: schedCand.score,
-        gain: Math.round((bestCross.score - schedCand.score) * 10) / 10
+        gain: Math.round((pick.score - schedCand.score) * 10) / 10
       };
     }
 
@@ -14552,9 +14591,27 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2026-12-29c';
+const APP_BUILD='2026-12-31a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2026-12-31a",
+    "date": "2026-12-31",
+    "title": "Smarter Split-First Volume Picks",
+    "summary": "Refines Coach Volume Picks to prefer un-fatigued days in your own split first, apply a 72-hour recovery buffer to heavy lower-body muscles, and match hypertrophy goals more cleanly.",
+    "highlights": [
+      {
+        "tag": "IMPROVED",
+        "title": "Checks your own split before jumping to another split",
+        "detail": "When your scheduled day hits fatigued muscles, Coach now checks fresh days inside your active split first and only suggests a cross-split workout (such as Shoulders & Arms) when your own split has no fresh option covering the gap."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "72h leg recovery buffer & hypertrophy goal fit",
+        "detail": "Quads, hamstrings, and glutes now keep a 72-hour recovery buffer after heavy lower sessions, and Powerbuilding days are down-weighted for hypertrophy goals when dedicated hypertrophy sessions are available."
+      }
+    ]
+  },
   {
     "build": "2026-12-29c",
     "date": "2026-12-29",
