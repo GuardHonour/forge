@@ -20,10 +20,48 @@ const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function isAllowedOrigin(origin) {
   if (!origin) return '*';
-  if (origin === 'null') return 'null';
   if (origin === 'https://guardhonour.github.io') return origin;
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
   return null;
+}
+
+const RATE_BUCKETS = new Map();
+const RATE_MAX_KEYS = 2000;
+function checkRateLimit(bucket, key, limit, windowMs, now = Date.now()) {
+  let map = RATE_BUCKETS.get(bucket);
+  if (!map) {
+    map = new Map();
+    RATE_BUCKETS.set(bucket, map);
+  }
+  const cutoff = now - windowMs;
+  const fullKey = String(key || 'unknown');
+  if (map.size >= RATE_MAX_KEYS && !map.has(fullKey)) {
+    for (const [k, hits] of map) {
+      const fresh = hits.filter(t => t >= cutoff);
+      if (!fresh.length) map.delete(k);
+      else map.set(k, fresh);
+    }
+    if (map.size >= RATE_MAX_KEYS) {
+      const oldest = map.keys().next().value;
+      if (oldest !== undefined) map.delete(oldest);
+    }
+  }
+  const prev = map.get(fullKey);
+  const recent = prev ? prev.filter(t => t >= cutoff) : [];
+  if (recent.length >= limit) {
+    const retryAfterSec = Math.max(1, Math.ceil((recent[0] + windowMs - now) / 1000));
+    map.set(fullKey, recent);
+    return { ok: false, retryAfterSec };
+  }
+  recent.push(now);
+  map.set(fullKey, recent);
+  return { ok: true, retryAfterSec: 0 };
+}
+
+function rateLimitResp(request, retryAfterSec, message) {
+  const resp = errResp(request, 429, message || 'Too many requests; please try again shortly', 'RATE_LIMITED');
+  resp.headers.set('Retry-After', String(retryAfterSec || 60));
+  return resp;
 }
 
 function corsHeaders(request) {
@@ -173,6 +211,7 @@ function sanitizeStats(rawStats) {
     e1Bench <= 350 &&
     e1Deadlift <= 550 &&
     e1Ohp <= 230 &&
+    e1Pullup <= 200 &&
     sbdRel <= 12 &&
     vol30d <= 2500000 &&
     vol7d <= 750000
@@ -381,12 +420,29 @@ async function signVapidJwt(endpoint, subject, privJwkStr) {
   return input + '.' + b64uFromBytes(sig);
 }
 
+function isAllowedPushEndpoint(endpoint) {
+  const raw = String(endpoint || '').trim();
+  if (!raw || raw.length > 1024) return false;
+  let url;
+  try { url = new URL(raw); } catch (e) { return false; }
+  if (url.protocol !== 'https:') return false;
+  if (url.username || url.password) return false;
+  if (url.port && url.port !== '443') return false;
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  if (!host) return false;
+  if (host === 'fcm.googleapis.com') return true;
+  if (host === 'updates.push.services.mozilla.com') return true;
+  if (host.endsWith('.push.services.mozilla.com') && host.length > '.push.services.mozilla.com'.length) return true;
+  if (host === 'web.push.apple.com') return true;
+  if (host.endsWith('.push.apple.com') && host.length > '.push.apple.com'.length) return true;
+  if (host.endsWith('.notify.windows.com') && host.length > '.notify.windows.com'.length) return true;
+  return false;
+}
+
 function validatePushSubscription(sub) {
   if (!sub || typeof sub !== 'object') return null;
   const endpoint = String(sub.endpoint || '').trim();
-  let url;
-  try { url = new URL(endpoint); } catch (e) { return null; }
-  if (url.protocol !== 'https:' || endpoint.length > 1024) return null;
+  if (!isAllowedPushEndpoint(endpoint)) return null;
   const keys = sub.keys && typeof sub.keys === 'object' ? sub.keys : null;
   const p256dh = keys ? String(keys.p256dh || '').trim() : '';
   const auth = keys ? String(keys.auth || '').trim() : '';
@@ -395,6 +451,9 @@ function validatePushSubscription(sub) {
   } catch (e) { return null; }
   return { endpoint, p256dh, auth };
 }
+
+const PUSH_RATE_MAX_PER_MIN = 15;
+const PUSH_RATE_WINDOW_MS = 60000;
 
 export class RestAlarm extends DurableObject {
   constructor(ctx, env) {
@@ -410,10 +469,24 @@ export class RestAlarm extends DurableObject {
           end_at INTEGER NOT NULL
         )
       `);
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS schedule_rate (
+          ts INTEGER NOT NULL
+        )
+      `);
     });
   }
 
   async schedule(data) {
+    const now = Date.now();
+    const cutoff = now - PUSH_RATE_WINDOW_MS;
+    this.ctx.storage.sql.exec('DELETE FROM schedule_rate WHERE ts < ?', cutoff);
+    const cntRows = this.ctx.storage.sql.exec('SELECT COUNT(*) AS cnt FROM schedule_rate').toArray();
+    const cnt = Number((cntRows[0] && cntRows[0].cnt) || 0);
+    if (cnt >= PUSH_RATE_MAX_PER_MIN) {
+      return { ok: false, rateLimited: true, retryAfterSec: 60 };
+    }
+    this.ctx.storage.sql.exec('INSERT INTO schedule_rate (ts) VALUES (?)', now);
     this.ctx.storage.sql.exec(
       'INSERT OR REPLACE INTO pending_alarm (id, endpoint, p256dh, auth, label, end_at) VALUES (1, ?, ?, ?, ?, ?)',
       data.endpoint,
@@ -438,7 +511,7 @@ export class RestAlarm extends DurableObject {
     ).toArray();
     if (!rows.length) return;
     const row = rows[0];
-    if (!this.env.VAPID_PUBLIC_KEY || !this.env.VAPID_PRIVATE_JWK) {
+    if (!this.env.VAPID_PUBLIC_KEY || !this.env.VAPID_PRIVATE_JWK || !isAllowedPushEndpoint(row.endpoint)) {
       this.ctx.storage.sql.exec('DELETE FROM pending_alarm WHERE id = 1');
       return;
     }
@@ -518,13 +591,16 @@ export default {
         const label = String(parsed.data.label || 'REST').trim().slice(0, 48) || 'REST';
         const endAt = Date.now() + delaySec * 1000;
         const stub = env.REST_ALARM.getByName(await sha256Hex(sub.endpoint));
-        await stub.schedule({
+        const sched = await stub.schedule({
           endpoint: sub.endpoint,
           p256dh: sub.p256dh,
           auth: sub.auth,
           label,
           endAt
         });
+        if (sched && sched.rateLimited) {
+          return rateLimitResp(request, sched.retryAfterSec, 'Too many push timer schedules; try again shortly');
+        }
         return jsonResp(request, { ok: true, scheduledAt: endAt });
       }
 
@@ -534,13 +610,18 @@ export default {
         if (parsed.tooLarge) return errResp(request, 413, 'Payload too large');
         if (parsed.invalid) return errResp(request, 400, 'Invalid JSON body');
         const endpoint = String((parsed.data && parsed.data.endpoint) || '').trim();
-        if (!endpoint || endpoint.length > 1024) return errResp(request, 400, 'Endpoint required');
+        if (!isAllowedPushEndpoint(endpoint)) return errResp(request, 400, 'Invalid push endpoint');
         const stub = env.REST_ALARM.getByName(await sha256Hex(endpoint));
         await stub.cancel();
         return jsonResp(request, { ok: true });
       }
 
       if (request.method === 'POST' && path === '/api/register') {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const ipRl = checkRateLimit('reg_ip', clientIp, 10, 600000);
+        if (!ipRl.ok) return rateLimitResp(request, ipRl.retryAfterSec, 'Too many registrations from this network; try again later');
+        const glRl = checkRateLimit('reg_all', 'global', 100, 600000);
+        if (!glRl.ok) return rateLimitResp(request, glRl.retryAfterSec, 'Registration limit reached temporarily; try again later');
         const parsed = await readJsonBody(request);
         if (parsed.tooLarge) return errResp(request, 413, 'Payload too large');
         if (parsed.invalid) return errResp(request, 400, 'Invalid JSON body');
@@ -591,6 +672,11 @@ export default {
       }
 
       if (request.method === 'POST' && path === '/api/recover') {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const ipRl = checkRateLimit('rec_ip', clientIp, 15, 600000);
+        if (!ipRl.ok) return rateLimitResp(request, ipRl.retryAfterSec, 'Too many recovery attempts; try again later');
+        const glRl = checkRateLimit('rec_all', 'global', 150, 600000);
+        if (!glRl.ok) return rateLimitResp(request, glRl.retryAfterSec, 'Recovery limit reached temporarily; try again later');
         const parsed = await readJsonBody(request);
         if (parsed.tooLarge) return errResp(request, 413, 'Payload too large');
         if (parsed.invalid) return errResp(request, 400, 'Invalid JSON body');
@@ -774,11 +860,16 @@ export default {
         let allRows = [];
 
         if (scope === 'group') {
+          if (!caller) return errResp(request, 401, 'Sign in to view Friends leaderboards', 'AUTH_REQUIRED');
           const code = normalizeGroupCode(url.searchParams.get('code'));
           if (!code) return errResp(request, 400, 'Group code is required');
           const grp = await env.DB.prepare('SELECT * FROM groups WHERE code = ?').bind(code).first();
           if (!grp) return errResp(request, 404, 'Friends group not found');
-          groupInfo = { id: grp.id, code: grp.code, name: grp.name, isOwner: caller ? grp.owner_id === caller.id : false };
+          const member = await env.DB.prepare(
+            'SELECT 1 AS ok FROM group_members WHERE group_id = ? AND lifter_id = ?'
+          ).bind(grp.id, caller.id).first();
+          if (!member) return errResp(request, 403, 'Join this group first to view its leaderboard', 'NOT_MEMBER');
+          groupInfo = { id: grp.id, code: grp.code, name: grp.name, isOwner: grp.owner_id === caller.id };
 
           const res = await env.DB.prepare(
             `SELECT l.* FROM lifters l
@@ -788,16 +879,27 @@ export default {
           ).bind(grp.id).all();
           allRows = res.results || [];
         } else {
-          const cap = metric === 'muscle' && muscle ? 250 : 200;
-          let extraFilter = '';
-          if (metric === 'volRel' || metric === 'sbdRel') extraFilter = ' AND bw_kg > 30';
-          const res = await env.DB.prepare(
-            `SELECT * FROM lifters
-             WHERE opted_global = 1 AND verified = 1 AND sessions_all >= 1${extraFilter}
-             ORDER BY ${orderSqlForMetric(metric)}
-             LIMIT ?`
-          ).bind(cap).all();
-          allRows = res.results || [];
+          const cap = 200;
+          if (metric === 'muscle' && muscle) {
+            const musclePath = '$.' + muscle;
+            const res = await env.DB.prepare(
+              `SELECT * FROM lifters
+               WHERE opted_global = 1 AND verified = 1 AND sessions_all >= 1
+               ORDER BY CAST(COALESCE(json_extract(muscles_json, ?), 0) AS REAL) DESC, vol_30d DESC
+               LIMIT ?`
+            ).bind(musclePath, cap).all();
+            allRows = res.results || [];
+          } else {
+            let extraFilter = '';
+            if (metric === 'volRel' || metric === 'sbdRel') extraFilter = ' AND bw_kg > 30';
+            const res = await env.DB.prepare(
+              `SELECT * FROM lifters
+               WHERE opted_global = 1 AND verified = 1 AND sessions_all >= 1${extraFilter}
+               ORDER BY ${orderSqlForMetric(metric)}
+               LIMIT ?`
+            ).bind(cap).all();
+            allRows = res.results || [];
+          }
         }
 
         if (metric === 'muscle' && muscle) {

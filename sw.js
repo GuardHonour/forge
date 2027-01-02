@@ -32,10 +32,11 @@
  * BUILD must be bumped in step with APP_BUILD in index.html. Bumping it deletes every older cache
  * on activate, which is what makes an update actually land.
  */
-const BUILD = '2026-12-31i';
+const BUILD = '2027-01-02a';
 const CACHE = 'forge-' + BUILD;
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
+const SHELL = ['./', './index.html', './manifest.json?v=3', './manifest.json', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './favicon-96.png'];
+const DOC_FETCH_TIMEOUT_MS = 8000;
 
 function parseReleasesFromDoc(doc) {
   try {
@@ -126,8 +127,10 @@ function docKey(url) {
 /* The document fetch, for when there is nothing cached to serve (first ever load) or when the
    ?fresh=1 self-heal demands fresh bytes: network with the cache as a fallback only. */
 async function documentFromNetwork(req, key) {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), DOC_FETCH_TIMEOUT_MS) : null;
   try {
-    const fresh = await fetch(req);
+    const fresh = await fetch(req, ac ? { signal: ac.signal } : undefined);
     if (fresh && fresh.ok) {
       const c = await caches.open(CACHE);
       c.put(key, fresh.clone()).catch(() => {});
@@ -142,6 +145,8 @@ async function documentFromNetwork(req, key) {
       (key === './index.html' ? await c.match('./') : null);
     return hit || new Response('FORGE is offline and no cached copy is available yet.',
       { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 

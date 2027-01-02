@@ -29,9 +29,298 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const vm = require('vm');
+const zlib = require('zlib');
 
 const HERE = __dirname;
-const TARGET = path.join(HERE, 'index.html');
+
+/* CLI flags: --target <path> lets verification dry-run against a scratch copy without touching
+   index.html; --no-strip emits readable verbatim text for debugging. */
+const argv = process.argv.slice(2);
+let targetArg = null;
+let noStrip = false;
+for (let ai = 0; ai < argv.length; ai++) {
+  if (argv[ai] === '--target' && ai + 1 < argv.length) { targetArg = argv[++ai]; }
+  else if (argv[ai].startsWith('--target=')) { targetArg = argv[ai].slice('--target='.length); }
+  else if (argv[ai] === '--no-strip') { noStrip = true; }
+}
+const TARGET = targetArg ? path.resolve(targetArg) : path.join(HERE, 'index.html');
+
+/* Safe JS comment & indentation stripper (state-machine tokenizer).
+   Preserves string literals, template literals (including nested ${...} expressions), regex
+   literals (distinguished from division via previous significant token), and newline-based ASI.
+   Every stripped module and the full composed block are validated with new vm.Script(...). */
+const REGEX_PREV_KW = new Set([
+  'return', 'throw', 'case', 'in', 'of', 'typeof', 'void', 'delete',
+  'new', 'else', 'do', 'yield', 'await', 'instanceof', 'export', 'default'
+]);
+const REGEX_PREV_PUNCT = new Set([
+  '(', '[', '{', ',', ';', ':', '?', '=', '!', '&', '|', '^', '~',
+  '+', '-', '*', '/', '%', '<', '>'
+]);
+function isIdentStart(c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_' || c === '$'; }
+function isIdentPart(c) { return isIdentStart(c) || (c >= '0' && c <= '9'); }
+function isWordOrDigit(c) { return !!c && (isIdentPart(c)); }
+
+function stripJsSafe(src) {
+  const n = src.length;
+  let i = 0;
+  let out = '';
+  let lastSig = '';       // last significant char or word token (for regex vs division)
+  let lastOutChar = '';   // last char emitted to `out`
+  let braceStack = [];    // stack of 'block' | 'tpl' to track nested ${ ... } inside template literals
+  const emit = (s) => { if (!s) return; out += s; lastOutChar = s[s.length - 1]; };
+
+  const scanRegex = () => {
+    const start = i;
+    i++; // consume '/'
+    let inClass = false;
+    while (i < n) {
+      const ch = src[i];
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === '[') { inClass = true; i++; continue; }
+      if (ch === ']') { inClass = false; i++; continue; }
+      if (ch === '/' && !inClass) { i++; break; }
+      if (ch === '\n' || ch === '\r') return false; // unterminated regex — bail to division
+      i++;
+    }
+    while (i < n && isIdentPart(src[i])) i++; // flags
+    emit(src.slice(start, i));
+    lastSig = ')'; // regex literal yields an expression value
+    return true;
+  };
+
+  const scanString = (quote) => {
+    const start = i;
+    i++;
+    while (i < n) {
+      const ch = src[i];
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === quote) { i++; break; }
+      i++;
+    }
+    emit(src.slice(start, i));
+    lastSig = ')';
+  };
+
+  const scanTemplateChunk = (isStart) => {
+    const start = i;
+    if (isStart) i++; // consume opening '`'
+    while (i < n) {
+      const ch = src[i];
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === '`') {
+        i++;
+        emit(src.slice(start, i));
+        lastSig = ')';
+        return;
+      }
+      if (ch === '$' && src[i + 1] === '{') {
+        i += 2;
+        emit(src.slice(start, i));
+        braceStack.push('tpl');
+        lastSig = '{';
+        return;
+      }
+      i++;
+    }
+    emit(src.slice(start, i));
+  };
+
+  const canStartRegex = () => {
+    if (!lastSig) return true;
+    if (REGEX_PREV_PUNCT.has(lastSig)) return true;
+    if (REGEX_PREV_KW.has(lastSig)) return true;
+    return false;
+  };
+
+  while (i < n) {
+    const ch = src[i];
+    const nx = src[i + 1];
+
+    // Line comment
+    if (ch === '/' && nx === '/') {
+      i += 2;
+      while (i < n && src[i] !== '\n' && src[i] !== '\r') i++;
+      continue;
+    }
+    // Block comment
+    if (ch === '/' && nx === '*') {
+      i += 2;
+      let hasNL = false;
+      while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+        if (src[i] === '\n' || src[i] === '\r') hasNL = true;
+        i++;
+      }
+      i += 2;
+      if (hasNL) {
+        if (lastOutChar && lastOutChar !== '\n') emit('\n');
+      } else {
+        // Peek next non-space/tab char to prevent token merging (e.g. return/*c*/x or a+/*c*/+b)
+        let j = i;
+        while (j < n && (src[j] === ' ' || src[j] === '\t')) j++;
+        const nextCh = src[j] || '';
+        const mergeWord = isWordOrDigit(lastOutChar) && isWordOrDigit(nextCh);
+        const mergePlusMinus = (lastOutChar === '+' && nextCh === '+') || (lastOutChar === '-' && nextCh === '-') || (lastOutChar === '/' && (nextCh === '/' || nextCh === '*'));
+        if (mergeWord || mergePlusMinus) emit(' ');
+      }
+      continue;
+    }
+    // String literals
+    if (ch === '\'' || ch === '"') {
+      scanString(ch);
+      continue;
+    }
+    // Template literals
+    if (ch === '`') {
+      scanTemplateChunk(true);
+      continue;
+    }
+    // Nested braces (resume template literal when closing a '${' brace)
+    if (ch === '{') {
+      braceStack.push('block');
+      emit(ch); i++; lastSig = '{';
+      continue;
+    }
+    if (ch === '}') {
+      const top = braceStack.pop();
+      emit(ch); i++;
+      if (top === 'tpl') {
+        scanTemplateChunk(false);
+      } else {
+        lastSig = '}';
+      }
+      continue;
+    }
+    // Slash: regex literal vs division operator
+    if (ch === '/') {
+      if (canStartRegex()) {
+        const saved = i;
+        if (scanRegex()) continue;
+        i = saved;
+      }
+      emit('/'); i++; lastSig = '/';
+      continue;
+    }
+    // Identifiers / keywords
+    if (isIdentStart(ch)) {
+      const start = i;
+      i++;
+      while (i < n && isIdentPart(src[i])) i++;
+      const word = src.slice(start, i);
+      emit(word);
+      lastSig = word;
+      continue;
+    }
+    // Numbers
+    if (ch >= '0' && ch <= '9') {
+      const start = i;
+      i++;
+      while (i < n && (isIdentPart(src[i]) || src[i] === '.')) {
+        if ((src[i] === 'e' || src[i] === 'E') && (src[i + 1] === '+' || src[i + 1] === '-')) { i += 2; continue; }
+        i++;
+      }
+      emit(src.slice(start, i));
+      lastSig = '0';
+      continue;
+    }
+    // Newlines: normalize CRLF/CR to LF
+    if (ch === '\r') {
+      i++;
+      if (src[i] === '\n') i++;
+      emit('\n');
+      continue;
+    }
+    // Ordinary chars / whitespace (track postfix ++ / -- so `a++/b` stays division)
+    emit(ch);
+    if (ch !== ' ' && ch !== '\t' && ch !== '\n') {
+      if ((ch === '+' && lastSig === '+') || (ch === '-' && lastSig === '-')) lastSig = ')';
+      else lastSig = ch;
+    }
+    i++;
+  }
+
+  // Collapse excess leading indentation, trailing whitespace, and blank lines OUTSIDE templates.
+  // Re-scan quickly so multi-line template literals keep their exact inner whitespace.
+  let compact = '';
+  i = 0;
+  const m = out.length;
+  let bStack = [];
+  let atLineStart = true;
+  let pendingSpace = false;
+  let pendingNewline = false;
+  const flush = (needNL) => {
+    if (needNL && compact && compact[compact.length - 1] !== '\n') compact += '\n';
+    pendingSpace = false;
+    pendingNewline = false;
+  };
+  while (i < m) {
+    const ch = out[i];
+    if (ch === '\'' || ch === '"') {
+      flush(pendingNewline);
+      if (pendingSpace && !atLineStart) compact += ' ';
+      pendingSpace = false;
+      const q = ch; let j = i + 1;
+      while (j < m) {
+        if (out[j] === '\\') { j += 2; continue; }
+        if (out[j] === q) { j++; break; }
+        j++;
+      }
+      compact += out.slice(i, j); i = j; atLineStart = false;
+      continue;
+    }
+    if (ch === '`') {
+      flush(pendingNewline);
+      if (pendingSpace && !atLineStart) compact += ' ';
+      pendingSpace = false;
+      let j = i + 1;
+      while (j < m) {
+        if (out[j] === '\\') { j += 2; continue; }
+        if (out[j] === '`') { j++; break; }
+        if (out[j] === '$' && out[j + 1] === '{') { j += 2; bStack.push('tpl'); break; }
+        j++;
+      }
+      compact += out.slice(i, j); i = j; atLineStart = false;
+      continue;
+    }
+    if (ch === '{') { bStack.push('block'); }
+    else if (ch === '}') {
+      const top = bStack.pop();
+      if (top === 'tpl') {
+        flush(pendingNewline);
+        if (pendingSpace && !atLineStart) compact += ' ';
+        pendingSpace = false;
+        let j = i + 1;
+        while (j < m) {
+          if (out[j] === '\\') { j += 2; continue; }
+          if (out[j] === '`') { j++; break; }
+          if (out[j] === '$' && out[j + 1] === '{') { j += 2; bStack.push('tpl'); break; }
+          j++;
+        }
+        compact += out.slice(i, j); i = j; atLineStart = false;
+        continue;
+      }
+    }
+    if (ch === '\n') {
+      pendingSpace = false;
+      pendingNewline = compact.length > 0;
+      atLineStart = true;
+      i++;
+      continue;
+    }
+    if (ch === ' ' || ch === '\t') {
+      if (!atLineStart) pendingSpace = true;
+      i++;
+      continue;
+    }
+    if (pendingNewline) { compact += '\n'; pendingNewline = false; pendingSpace = false; }
+    else if (pendingSpace && !atLineStart) { compact += ' '; pendingSpace = false; }
+    compact += ch;
+    atLineStart = false;
+    i++;
+  }
+  return compact.replace(/\s*$/, '');
+}
 
 /* Markers are JS comments: they live INSIDE the app's script, so the document still ends
    `</script>\n</body>` exactly as the gate expects. */
@@ -116,7 +405,15 @@ for (const name of MODULES) {
   // would see. Inside the app's script block this is now doubly fatal, so the check stays.
   must(!/<\/script/i.test(text), `${name} contains a literal </script> and cannot be inlined safely`);
   must(!/^\s*<!DOCTYPE/i.test(text), `${name} looks like an HTML document`);
-  sources.push({ name, text });
+  const emitted = noStrip ? text.replace(/\s*$/, '') : stripJsSafe(text);
+  must(emitted.length > 0, `STRIPPED EMPTY: ${name}`);
+  must(!/<\/script/i.test(emitted), `${name} (stripped) contains a literal </script>`);
+  try {
+    new vm.Script(emitted, { filename: name + (noStrip ? '' : '.stripped') });
+  } catch (err) {
+    must(false, `SYNTAX ERROR after strip in ${name}: ${err.message}`);
+  }
+  sources.push({ name, text, emitted });
 }
 
 if (problems.length) {
@@ -128,15 +425,24 @@ if (problems.length) {
 }
 
 /* --- compose the block ----------------------------------------------------------------- */
+const rawTotal = sources.reduce((n, s) => n + s.text.length, 0);
+const emittedTotal = sources.reduce((n, s) => n + s.emitted.length, 0);
 const stamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
 let block = `${BEGIN}\n`;
-block += `/* Generated ${stamp}Z from ${sources.map(s => s.name).join(', ')}${skipped.length ? ' [without: ' + skipped.join(', ') + ']' : ''} — ${sources.reduce((n, s) => n + s.text.length, 0)} bytes of module source. */\n`;
+block += `/* Generated ${stamp}Z from ${sources.map(s => s.name).join(', ')}${skipped.length ? ' [without: ' + skipped.join(', ') + ']' : ''} — ${emittedTotal} bytes${noStrip ? ' verbatim' : ` stripped from ${rawTotal} bytes`}. */\n`;
 for (const s of sources) {
-  const sha = crypto.createHash('sha256').update(s.text, 'utf8').digest('hex').slice(0, 12);
-  block += `\n/* ===== ${s.name}  sha256:${sha} ===== */\n`;
-  block += s.text.replace(/\s*$/, '') + '\n';
+  const srcSha = crypto.createHash('sha256').update(s.text, 'utf8').digest('hex').slice(0, 12);
+  const outSha = crypto.createHash('sha256').update(s.emitted, 'utf8').digest('hex').slice(0, 12);
+  block += `\n/* ===== ${s.name}  src:${srcSha} out:${outSha} ===== */\n`;
+  block += s.emitted + '\n';
 }
 block += `${END}`;
+
+try {
+  new vm.Script(block, { filename: 'FORGE-3D-composed.js' });
+} catch (err) {
+  problems.push(`SYNTAX ERROR in composed FORGE-3D block: ${err.message}`);
+}
 
 /* --- splice into index.html ------------------------------------------------------------- */
 const html = fs.readFileSync(TARGET, 'utf8');
@@ -184,7 +490,9 @@ if (problems.length) {
 
 /* --- verify by reading the result BACK, not by trusting what we just built -------------- */
 const verifyFail = [];
-for (const s of sources) if (out.indexOf(s.text.trim()) < 0) verifyFail.push(s.name);
+for (const s of sources) {
+  if (out.indexOf(s.emitted.trim()) < 0) verifyFail.push(s.name);
+}
 
 must((out.match(/FORGE-3D BEGIN/g) || []).length === 1, 'the BEGIN marker does not appear exactly once');
 
@@ -219,12 +527,15 @@ if (problems.length) {
 fs.writeFileSync(TARGET, out, 'utf8');
 
 const grew = out.length - html.length;
+const rawGz = zlib.gzipSync(Buffer.from(sources.map(s => s.text).join('\n'), 'utf8'), { level: 6 }).length;
+const emitGz = zlib.gzipSync(Buffer.from(block, 'utf8'), { level: 6 }).length;
 console.log(`WROTE ${TARGET}`);
-console.log(`  mode        : ${mode}`);
+console.log(`  mode        : ${mode}${noStrip ? ' (verbatim --no-strip)' : ' (safe comment+indent strip)'}`);
 console.log(`  modules     : ${sources.map(s => s.name).join(', ')}`);
 if (skipped.length) console.log(`  skipped     : ${skipped.join(', ')}`);
-console.log(`  block size  : ${block.length} bytes`);
+console.log(`  source sum  : ${rawTotal} bytes (gz ${(rawGz / 1024).toFixed(1)} KB)`);
+console.log(`  block size  : ${block.length} bytes (gz ${(emitGz / 1024).toFixed(1)} KB, saved ${rawTotal - block.length} B raw / ${((rawGz - emitGz) / 1024).toFixed(1)} KB gz)`);
 console.log(`  index.html  : ${html.length} -> ${out.length} bytes (${grew >= 0 ? '+' : ''}${grew})`);
-console.log(`  verified    : every source present verbatim, one marked region, ONE script block,`);
-console.log(`                inside the app's <script>, and the gate's own regex still matches`);
+console.log(`  verified    : every emitted module validated via vm.Script + present verbatim, one marked`);
+console.log(`                region, ONE script block, inside the app's <script>, gate regex matches`);
 console.log(`\nRun the app regression gate next.`);

@@ -132,11 +132,39 @@
 
   var PRESET_NAMES = ['3/4', 'side', 'front', 'rear'];
   var DEFAULT_34_CAM = { yaw: 34, pitch: 10, dist: 390 };
+  var OVERHEAD_EX = {
+    'ohp': 1, 'db-ohp': 1, 'arnold-press': 1, 'db-ext': 1,
+    'pullup': 1, 'chinup': 1, 'pulldown': 1, 'hlr': 1
+  };
   var TEMPO_CYCLE_MS = 3140;
   var PHASE_DUR_S = 3.14;
 
   var _ch = null, _geo = null, _props = null, _gl3 = null;
   var _pool = null, _activeEl = null, _trails = {};
+
+  function distScaleFor(id) {
+    return OVERHEAD_EX[id] ? 0.96 : 0.90;
+  }
+
+  function scaledDistFor(id, rawDist) {
+    var minD = OVERHEAD_EX[id] ? 360 : 320;
+    return Math.max(minD, Math.round(rawDist * distScaleFor(id)));
+  }
+
+  function computeStageSize(el) {
+    var rect = null;
+    try { if (el && typeof el.getBoundingClientRect === 'function') rect = el.getBoundingClientRect(); } catch (e) {}
+    var rawW = (rect && rect.width > 0 ? rect.width : (el && el.clientWidth)) || 300;
+    var cssW = Math.max(200, Math.min(400, rawW - 12));
+    var cssH = Math.round(Math.min(260, cssW * 3 / 4));
+    cssW = Math.round(Math.min(cssW, cssH * 4 / 3));
+    var dpr = Math.min(2, root.devicePixelRatio || 1);
+    return { cssW: cssW, cssH: cssH, pw: Math.round(cssW * dpr), ph: Math.round(cssH * dpr) };
+  }
+
+  function isDocHidden() {
+    return typeof document !== 'undefined' && document && document.visibilityState === 'hidden';
+  }
 
   function character() {
     if (!_ch) {
@@ -252,9 +280,9 @@
     var meta = gm && gm[clipName];
     if (isGuide(id) && meta && meta.camera &&
         isFinite(meta.camera.yaw) && isFinite(meta.camera.pitch) && isFinite(meta.camera.dist)) {
-      return { yaw: meta.camera.yaw, pitch: meta.camera.pitch, dist: meta.camera.dist };
+      return { yaw: meta.camera.yaw, pitch: meta.camera.pitch, dist: scaledDistFor(id, meta.camera.dist) };
     }
-    return { yaw: DEFAULT_34_CAM.yaw, pitch: DEFAULT_34_CAM.pitch, dist: DEFAULT_34_CAM.dist };
+    return { yaw: DEFAULT_34_CAM.yaw, pitch: DEFAULT_34_CAM.pitch, dist: scaledDistFor(id, DEFAULT_34_CAM.dist) };
   }
 
   function parseAccentRgb(raw) {
@@ -443,9 +471,53 @@
   }
 
   /* ------------------------------------------------------------------ view lifecycle */
+  function cancelLoop(el) {
+    if (el && el.__raf) { cancelAnimationFrame(el.__raf); el.__raf = 0; }
+    if (el && el.__s3d) el.__s3d.lastTs = null;
+  }
+
+  function needsLoop(st) {
+    if (!st || isDocHidden()) return false;
+    var playing = false;
+    try { playing = !!st.isPlaying(); } catch (e) {}
+    return (playing && !st.stillMode) || !!st.drag || st.pinchDist > 0 || !!st.camLerping;
+  }
+
+  function ensureLoop(el) {
+    if (!el || !el.__s3d || _activeEl !== el) return false;
+    var st = el.__s3d;
+    if (!needsLoop(st)) { cancelLoop(el); return false; }
+    if (!el.__raf && st.frame) {
+      st.lastTs = null;
+      el.__raf = requestAnimationFrame(st.frame);
+    }
+    return true;
+  }
+
+  function syncLoop(el) {
+    var target = el || _activeEl;
+    if (!target || !target.__s3d) return false;
+    return ensureLoop(target);
+  }
+
+  function setPlaying(el, on) {
+    var target = el || _activeEl;
+    if (!target || !target.__s3d) return false;
+    var st = target.__s3d;
+    if (typeof on === 'boolean') st.playingOverride = on;
+    else st.playingOverride = null;
+    if (needsLoop(st)) ensureLoop(target);
+    else cancelLoop(target);
+    return true;
+  }
+
   function destroy(el) {
     if (!el) return;
-    if (el.__raf) { cancelAnimationFrame(el.__raf); el.__raf = 0; }
+    cancelLoop(el);
+    if (el.__s3d && el.__s3d.cleanup) {
+      try { el.__s3d.cleanup(); } catch (e) {}
+      el.__s3d.cleanup = null;
+    }
     if (_pool && _pool.unbind) {
       try { _pool.unbind(); } catch (e) {}
       _pool.unbind = null;
@@ -478,29 +550,28 @@
     var st = el.__s3d;
     var target = null;
     if (preset === '3/4' || preset === 'default') target = st.defaultCam;
-    else if (preset === 'side') target = { yaw: 88, pitch: 6, dist: 380 };
-    else if (preset === 'front') target = { yaw: 0, pitch: 8, dist: 385 };
-    else if (preset === 'rear') target = { yaw: 180, pitch: 10, dist: 390 };
+    else if (preset === 'side') target = { yaw: 88, pitch: 6, dist: scaledDistFor(st.id, 380) };
+    else if (preset === 'front') target = { yaw: 0, pitch: 8, dist: scaledDistFor(st.id, 385) };
+    else if (preset === 'rear') target = { yaw: 180, pitch: 10, dist: scaledDistFor(st.id, 390) };
     if (!target) return false;
     st.targetYaw = target.yaw;
     st.targetPitch = target.pitch;
     st.targetDist = target.dist;
     st.preset = preset === 'default' ? '3/4' : preset;
     st.camLerping = true;
-    st.interacted = true;
     /* Step partway immediately so even single-frame / paused captures reflect the move. */
     var dy = ((st.targetYaw - st.yaw + 540) % 360) - 180;
     st.yaw += dy * 0.35;
     st.pitch += (st.targetPitch - st.pitch) * 0.35;
     st.dist += (st.targetDist - st.dist) * 0.35;
     if (st.drawNow) st.drawNow();
+    ensureLoop(el);
     return true;
   }
 
   function setTrail(el, on) {
     if (!el || !el.__s3d) return false;
     el.__s3d.trail = !!on;
-    el.__s3d.interacted = true;
     if (el.__s3d.drawNow) el.__s3d.drawNow();
     return true;
   }
@@ -511,11 +582,11 @@
     if (!isFinite(u)) u = 0;
     u = ((u % 1) + 1) % 1;
     el.__t = u;
-    el.__s3d.interacted = true;
     if (el.__s3d.drawNow) el.__s3d.drawNow();
     if (el.__s3d.onFrame) {
       try { el.__s3d.onFrame(el.__t); } catch (e) {}
     }
+    if (!needsLoop(el.__s3d)) cancelLoop(el);
     return true;
   }
 
@@ -541,12 +612,14 @@
         st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
         st.pinchDist = 0;
         st.camLerping = false;
+        ensureLoop(el);
       } else if (ids.length >= 2) {
         var a = ptrs[ids[0]], b = ptrs[ids[1]];
         st.pinchDist = Math.hypot(b.x - a.x, b.y - a.y);
         st.drag = null;
         st.pinching = 1;
         st.camLerping = false;
+        ensureLoop(el);
       }
     };
 
@@ -560,6 +633,7 @@
         if (st.pinchDist > 1 && d > 1) {
           st.dist = Math.max(180, Math.min(680, st.dist * (st.pinchDist / d)));
           st.interacted = true;
+          ensureLoop(el);
         }
         st.pinchDist = d;
         st.pinched = 1;
@@ -569,6 +643,7 @@
         st.drag.x = e.clientX;
         st.drag.y = e.clientY;
         st.interacted = true;
+        ensureLoop(el);
       }
     };
 
@@ -584,6 +659,16 @@
         st.drag = null;
         st.pinchDist = 0;
         st.pinching = 0;
+        if (st.stillMode) {
+          st.interacted = false;
+          if (!st.camLerping) {
+            if (st.drawNow) st.drawNow();
+            cancelLoop(el);
+          }
+        } else if (!needsLoop(st)) {
+          if (st.drawNow) st.drawNow();
+          cancelLoop(el);
+        }
       }
     };
 
@@ -596,7 +681,8 @@
       e.preventDefault();
       st.camLerping = false;
       st.dist = Math.max(180, Math.min(680, st.dist + e.deltaY * 0.45));
-      st.interacted = true;
+      if (st.drawNow) st.drawNow();
+      if (!needsLoop(st)) cancelLoop(el);
     };
 
     canvas.addEventListener('pointerdown', onDown);
@@ -616,12 +702,42 @@
     };
   }
 
+  function renderStillPair(ctx, canvas, ch, clip, clipName, st) {
+    var a = S3D.sample(ch, clipName, 0), b = S3D.sample(ch, clipName, clip.duration * 0.5);
+    var acc0 = st.accentRgb;
+    var cell = Math.min(Math.floor(canvas.width / 2), canvas.height);
+    var vx0 = Math.floor((canvas.width - cell * 2) / 2);
+    var vy = Math.floor((canvas.height - cell) / 2);
+    ctx.gl.clearColor(0.051, 0.059, 0.075, 1);
+    ctx.gl.clear(ctx.gl.COLOR_BUFFER_BIT | ctx.gl.DEPTH_BUFFER_BIT);
+    R.drawCell(ctx, vx0, vy, cell, a, R.camera('persp', 1, st.yaw, st.pitch, st.dist), {
+      props: propsFor(a, clipName),
+      primaryMask: st.primaryMask,
+      secondaryMask: st.secondaryMask,
+      activation: activationAt(0),
+      accentRgb: acc0,
+      accent: acc0,
+      trail: st.trail ? st.trailPts : null,
+      trailProgress: 0
+    });
+    R.drawCell(ctx, vx0 + cell, vy, cell, b, R.camera('persp', 1, st.yaw, st.pitch, st.dist), {
+      props: propsFor(b, clipName),
+      primaryMask: st.primaryMask,
+      secondaryMask: st.secondaryMask,
+      activation: activationAt(0.5),
+      accentRgb: acc0,
+      accent: acc0,
+      trail: st.trail ? st.trailPts : null,
+      trailProgress: 0.5
+    });
+  }
+
   function start(el, id, env) {
     if (!el || !has3D(id) || !capable()) return false;
     if (_activeEl && _activeEl !== el) destroy(_activeEl);
     destroy(el);
     env = env || {};
-    var isPlaying = env.playing || function () { return true; };
+    var envPlaying = env.playing || function () { return true; };
     var prefersStill = env.reduced || function () {
       try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
       catch (e) { return false; }
@@ -629,9 +745,7 @@
     var onFrame = env.onFrame || function () {};
 
     var clipName = clipFor(id), clip = S3D.CLIPS[clipName], ch = character();
-    var size = Math.max(180, Math.min(340, (el.clientWidth || 300) - 12));
-    var dpr = Math.min(2, root.devicePixelRatio || 1);
-    var pw = Math.round(size * dpr), ph = Math.round(size * dpr);
+    var sz = computeStageSize(el);
 
     var canvas, ctx;
     var lost = !!(_pool && _pool.ctx && _pool.ctx.gl && _pool.ctx.gl.isContextLost && _pool.ctx.gl.isContextLost());
@@ -645,17 +759,20 @@
         try { _pool.unbind(); } catch (e) {}
         _pool.unbind = null;
       }
-      if (canvas.width !== pw || canvas.height !== ph) {
-        canvas.width = pw;
-        canvas.height = ph;
+      if (canvas.width !== sz.pw || canvas.height !== sz.ph) {
+        canvas.width = sz.pw;
+        canvas.height = sz.ph;
       }
     } else {
       canvas = document.createElement('canvas');
-      canvas.width = pw;
-      canvas.height = ph;
+      canvas.width = sz.pw;
+      canvas.height = sz.ph;
       canvas.style.width = '100%';
+      canvas.style.maxWidth = '347px';
       canvas.style.height = 'auto';
-      canvas.style.aspectRatio = '1 / 1';
+      canvas.style.maxHeight = '260px';
+      canvas.style.aspectRatio = '4 / 3';
+      canvas.style.margin = '0 auto';
       canvas.style.display = 'block';
       canvas.style.borderRadius = '12px';
       canvas.style.touchAction = 'none';
@@ -686,17 +803,36 @@
       trailPts: trailPayload,
       primaryMask: masks.primary,
       secondaryMask: masks.secondary,
+      accentRgb: readAccentRgb(env),
       stillMode: still,
       interacted: false,
+      playingOverride: null,
+      lastTs: null,
       onFrame: onFrame,
-      drawNow: null
+      drawNow: null,
+      frame: null,
+      isPlaying: null,
+      cleanup: null
+    };
+
+    st.isPlaying = function () {
+      if (st.playingOverride !== null) return st.playingOverride;
+      return !!envPlaying();
+    };
+
+    var refreshAccent = function () {
+      st.accentRgb = readAccentRgb(env);
+      if (st.drawNow && !needsLoop(st)) {
+        if (st.stillMode) renderStillPair(ctx, canvas, ch, clip, clipName, st);
+        else st.drawNow();
+      }
     };
 
     var drawNow = function () {
       var u = el.__t || 0;
       var ev = S3D.sample(ch, clipName, u * clip.duration);
       var cam = R.camera('persp', canvas.width / canvas.height, st.yaw, st.pitch, st.dist);
-      var accentRgb = readAccentRgb(env);
+      var accentRgb = st.accentRgb;
       R.draw(ctx, ev, cam, {
         skeleton: !!st.skeleton,
         props: propsFor(ev, clipName),
@@ -711,28 +847,32 @@
     };
     st.drawNow = drawNow;
 
-    _activeEl = el;
-    _pool.unbind = bindCanvasControls(canvas, el, st);
-
-    el.__id = id;
-    el.__t = 0;
-    var lastTs = null;
-
     var frame = function (ts) {
-      if (lastTs === null) lastTs = ts;
-      var dt = Math.max(0, Math.min(100, ts - lastTs));
-      lastTs = ts;
+      el.__raf = 0;
+      if (_activeEl !== el || el.__s3d !== st || isDocHidden()) {
+        st.lastTs = null;
+        return;
+      }
+      if (st.lastTs === null) st.lastTs = ts;
+      var dt = Math.max(0, Math.min(100, ts - st.lastTs));
+      st.lastTs = ts;
       var speed = 1;
       try {
         var sp = typeof env.speed === 'function' ? env.speed() : env.speed;
         if (typeof sp === 'number' && isFinite(sp) && sp > 0) speed = sp;
       } catch (e) {}
 
-      if (isPlaying() && !st.stillMode) {
+      var playing = false;
+      try { playing = !!st.isPlaying(); } catch (e) {}
+      var advanced = false;
+      if (playing && !st.stillMode) {
         el.__t = ((el.__t + dt * speed / TEMPO_CYCLE_MS) % 1 + 1) % 1;
+        advanced = true;
       }
 
+      var lerping = false;
       if (!st.drag && !st.pinchDist && st.camLerping) {
+        lerping = true;
         var alpha = Math.min(1, Math.max(0.14, dt * 0.012));
         var dy = ((st.targetYaw - st.yaw + 540) % 360) - 180;
         var dp = st.targetPitch - st.pitch;
@@ -748,46 +888,88 @@
         }
       }
 
-      if (!st.stillMode || st.drag || st.pinchDist || st.camLerping || st.interacted) {
+      if (advanced || st.drag || st.pinchDist > 0 || lerping) {
         drawNow();
       }
-      try { onFrame(el.__t); } catch (e) {}
-      el.__raf = requestAnimationFrame(frame);
+      if (advanced) {
+        try { onFrame(el.__t); } catch (e) {}
+      }
+      if (needsLoop(st)) {
+        el.__raf = requestAnimationFrame(frame);
+      } else {
+        st.lastTs = null;
+      }
     };
+    st.frame = frame;
+
+    _activeEl = el;
+    _pool.unbind = bindCanvasControls(canvas, el, st);
+
+    var cleanups = [];
+    if (typeof document !== 'undefined' && document) {
+      if (document.addEventListener) {
+        var onVis = function () {
+          if (isDocHidden()) cancelLoop(el);
+          else ensureLoop(el);
+        };
+        document.addEventListener('visibilitychange', onVis);
+        cleanups.push(function () { document.removeEventListener('visibilitychange', onVis); });
+      }
+      var playBtn = document.getElementById ? document.getElementById('demo-play') : null;
+      if (playBtn && playBtn.addEventListener) {
+        var onPlayClick = function () {
+          st.playingOverride = null;
+          setTimeout(function () {
+            if (_activeEl === el && el.__s3d === st) syncLoop(el);
+          }, 0);
+        };
+        playBtn.addEventListener('click', onPlayClick);
+        cleanups.push(function () { playBtn.removeEventListener('click', onPlayClick); });
+      }
+      if (typeof MutationObserver === 'function' && document.documentElement) {
+        var mo = new MutationObserver(refreshAccent);
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
+        cleanups.push(function () { mo.disconnect(); });
+      }
+    }
+    var onResize = function () {
+      if (_activeEl !== el || el.__s3d !== st || !el.isConnected) return;
+      var nextSz = computeStageSize(el);
+      if (canvas.width !== nextSz.pw || canvas.height !== nextSz.ph) {
+        canvas.width = nextSz.pw;
+        canvas.height = nextSz.ph;
+        if (st.stillMode) renderStillPair(ctx, canvas, ch, clip, clipName, st);
+        else drawNow();
+      }
+    };
+    if (typeof ResizeObserver === 'function') {
+      try {
+        var ro = new ResizeObserver(onResize);
+        ro.observe(el);
+        cleanups.push(function () { ro.disconnect(); });
+      } catch (e) {}
+    } else if (root && root.addEventListener) {
+      root.addEventListener('resize', onResize);
+      cleanups.push(function () { root.removeEventListener('resize', onResize); });
+    }
+    st.cleanup = function () {
+      for (var ci = 0; ci < cleanups.length; ci++) {
+        try { cleanups[ci](); } catch (e) {}
+      }
+    };
+
+    el.__id = id;
+    el.__t = 0;
 
     try {
       if (still) {
-        var a = S3D.sample(ch, clipName, 0), b = S3D.sample(ch, clipName, clip.duration * 0.5);
-        var acc0 = readAccentRgb(env);
-        var half = Math.floor(canvas.width / 2), vy = Math.floor((canvas.width - half) / 2);
-        ctx.gl.clearColor(0.051, 0.059, 0.075, 1);
-        ctx.gl.clear(ctx.gl.COLOR_BUFFER_BIT | ctx.gl.DEPTH_BUFFER_BIT);
-        R.drawCell(ctx, 0, vy, half, a, R.camera('persp', 1, st.yaw, st.pitch, st.dist), {
-          props: propsFor(a, clipName),
-          primaryMask: st.primaryMask,
-          secondaryMask: st.secondaryMask,
-          activation: activationAt(0),
-          accentRgb: acc0,
-          accent: acc0,
-          trail: st.trail ? st.trailPts : null,
-          trailProgress: 0
-        });
-        R.drawCell(ctx, half, vy, half, b, R.camera('persp', 1, st.yaw, st.pitch, st.dist), {
-          props: propsFor(b, clipName),
-          primaryMask: st.primaryMask,
-          secondaryMask: st.secondaryMask,
-          activation: activationAt(0.5),
-          accentRgb: acc0,
-          accent: acc0,
-          trail: st.trail ? st.trailPts : null,
-          trailProgress: 0.5
-        });
+        renderStillPair(ctx, canvas, ch, clip, clipName, st);
       } else {
         drawNow();
       }
     } catch (e) { destroy(el); return false; }
 
-    el.__raf = requestAnimationFrame(frame);
+    ensureLoop(el);
     return true;
   }
 
@@ -804,6 +986,8 @@
     presets: presets,
     setCamera: setCamera,
     setTrail: setTrail,
+    setPlaying: setPlaying,
+    syncLoop: syncLoop,
     seek: seek,
     trailFor: trailFor,
     start: start,
