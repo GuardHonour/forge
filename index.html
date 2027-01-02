@@ -20,22 +20,23 @@
      fetch on a bad route, with the PWA splash up the whole time. The media=print swap loads it at
      low priority and flips it after load; with display=swap the text first renders in the system
      stack, then upgrades. A hung font route now costs nothing but the typeface, never the boot. -->
-<link id="gf-base" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link id="gf-base" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:#0a0b0d; --bg2:#101013; --card:#1b1b1f; --card2:#212227; --card3:#282a30;
-  --line:#333239; --line2:#40404a;
-  --ink:#efeff2; --mut:#acacb4; --dim:#96969f;
-  --volt:#cbf33a; --volt2:#b4dc22; --on-volt:#12150a;
+  --bg:#040405; --bg2:#070709; --card:#0e0f12; --card2:#15161b; --card3:#1e2027;
+  --line:#242428; --line2:#33353e;
+  --ink:#f5f5f3; --mut:#a8a8b0; --dim:#8b8b96;
+  --volt:#cbf33a; --volt2:#b4dc22; --on-volt:#0a0d04;
+  --cyan:#4cc9f0;
   --ss:#38bdf8; --on-ss:#07131a;
-  --hot:#f47b74; --gold:#f2c358;
-  --font-display:Oswald; --font-body:Archivo;
+  --hot:#ff5a4f; --gold:#ffb703;
+  --font-display:Oswald; --font-body:Archivo; --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --font-display-wt:700; --font-display-wt-sm:600; --title-case:uppercase;
-  --surface-hi:rgba(255,255,255,.07);
-  --r:12px;
+  --surface-hi:rgba(255,255,255,.05);
+  --r:3px;
   --spring:cubic-bezier(.22,1,.36,1);
-  --shadow-card:inset 0 1px 0 var(--surface-hi), 0 4px 16px rgba(0,0,0,.28);
+  --shadow-card:none;
   /* The device's unusable edges, named once and read everywhere. The app ships
      viewport-fit=cover + apple-mobile-web-app-status-bar-style:black-translucent, so in a
      standalone iPhone PWA the web content is laid out UNDER the status bar and the home
@@ -48,7 +49,8 @@
 }
 [data-theme="paper"]{
   --surface-hi:rgba(26,27,24,.06);
-  --shadow-card:0 1px 3px rgba(26,27,24,.07), 0 6px 18px rgba(26,27,24,.045);
+  --shadow-card:none;
+  --cyan:#0369a1;
   --ss:#0369a1; --on-ss:#ffffff;
 }
 [data-theme="crucible"]{
@@ -1394,6 +1396,341 @@ body.has-rir .updbar{display:none}
   .de-cfg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cx-grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* === B×I STADIUM COCKPIT OVERRIDES === */
+.logomark,.streak-chip,.iconbtn,.livepill,.btn,.btn-sm,.btn-xs,.rt-day,.rt-go,.rt-cust,
+.mtag,.fchip,.fchip-xs,.catchip,.loadchip,.b3d,.bcustom,.confchip,.pillst,.pt-cap,
+.searchbox,.sel,.xnum,.xdone-chk,.xfoldbtn,.set-seg,.deltachip,.chk,.stepbox,.setrow,
+.rirset,.riropt,.hd-dot,.ach-card,.lb-row,.lb-rk,.th-card,.split-dd,.split-opt,.split-trig-badge,
+.split-trig-chev,.split-opt-badge,.split-create-btn,.meso-wk,.meso-len-seg,.ck-pill,.ck-badge,
+.updbar,.wn-card,.wn-tag,.toast,#livedock,#rir-pop,.ecard,.de-card,.spb-day,.cx-inp,.prbanner,
+.prtag,.ssbadge,.ss-rec-tag,.ss-pcode,.ss-rtag,.ss-rowtag,.ss-round,.xcue,.xnote,.platebox,
+.poster-cta,.poster-cta-ico,.poster-head,.poster-grade-pill,.pt-grade-badge,.brief-tip,.brief-ex,
+.brief-ex-n,.ptnudge,.ptdiff,.ptdiff-rev,.hgrade,.pb,.animstage,.demobtn,.democue,.fg-breath,
+.fg-mist,.fg-breath-mini,.ex-favbtn,.lib-mchips,.bg-prev,.bg-popt,.bg-popt-sw,.qr-box,.share-url,
+.share-code,.empty,.ps-card,.h-badge,.enote-inp{border-radius:var(--r)}
+.logomark{box-shadow:none}
+.hcell{border-radius:2px}
+.sheet{border-radius:10px 10px 0 0;border-color:var(--line2)}
+.card,.xcard,.rt,.stat,.bigstat,.histcard{box-shadow:none}
+.card-hero,.rt.next,.xcard.active{box-shadow:inset 4px 0 0 var(--volt)}
+.xcard.ss-card,.ss-combined{box-shadow:inset 4px 0 0 var(--ss)!important}
+.poster-cta{box-shadow:none}
+.btn-pri{letter-spacing:.04em}
+.livepill{font-family:var(--font-mono);letter-spacing:.12em}
+.streak-chip{font-family:var(--font-mono);font-size:11.5px;border-color:var(--line2)}
+.tag{font-family:var(--font-mono);letter-spacing:.14em}
+.wordmark{letter-spacing:.12em}
+
+/* Mastheads */
+.hero-kicker{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;color:var(--volt)}
+.hero-kicker::before{width:8px;height:8px;border-radius:1px}
+.hero-big{font-size:clamp(38px,11vw,50px);line-height:.9;letter-spacing:-.015em}
+
+/* Full-bleed solid Volt sub-tabs */
+.seg{border-radius:3px;padding:0;gap:0;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+.segb{border-radius:0;padding:10px 12px;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-right:1px solid var(--line)}
+.segb:last-child{border-right:0}
+.segb.on{background:var(--volt);color:var(--on-volt)}
+.segb:not(.on):hover{color:var(--ink);background:var(--card)}
+.bg-segrow .segb{padding:8px 8px}
+
+/* Razor bottom navigation */
+nav#nav{
+  background:color-mix(in srgb,var(--bg) 97%,transparent);
+  border-top:1px solid var(--line);
+  padding:4px 0 calc(8px + var(--sab));
+  min-height:calc(62px + var(--sab));
+}
+#nav-ind{left:0;width:calc(100% / 5);height:2.5px}
+#nav-ind::after{width:54%;border-radius:0;box-shadow:none;background:var(--volt)}
+.navb{border-radius:0;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;gap:3px;padding:6px 2px}
+.navb svg{width:17px;height:17px;stroke-width:1.9}
+.navb.on{color:var(--volt);background:transparent}
+
+/* Full-width architectural REST SWEEP bar */
+#pill{
+  width:min(520px,100vw);bottom:calc(65px + var(--sab));
+  border-radius:0;border:0;border-top:2px solid var(--volt);border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--volt) 7%,var(--bg));
+  padding:7px 14px 11px;gap:10px;box-shadow:0 -6px 22px rgba(0,0,0,.48);
+}
+body.in-sess #pill{bottom:calc(65px + var(--sab));padding:6px 14px 10px;border-radius:0}
+#livedock{
+  position:sticky;bottom:calc(62px + var(--sab));
+  margin:0;padding:8px 14px;border-radius:0;border:0;
+  border-top:1px solid color-mix(in srgb,var(--volt) 45%,var(--line2));
+  box-shadow:inset 4px 0 0 var(--volt);
+}
+body.has-dock #pill{bottom:calc(120px + var(--sab))}
+.pill-bar{top:auto;bottom:0;height:4px;background:var(--card3)}
+.pill-ring{display:none}
+.pill-time{font-size:24px;line-height:.95;color:var(--volt);letter-spacing:.02em}
+body.in-sess #pill .pill-time{font-size:24px}
+.pill-label{font-family:var(--font-mono);font-size:9.5px;color:var(--mut);letter-spacing:.09em}
+.pb{height:28px;min-width:36px;padding:0 9px;font-family:var(--font-mono);font-size:10px;font-weight:700;background:var(--card);border:1px solid var(--line2);color:var(--ink)}
+body.in-sess #pill .pb{height:28px;font-size:10px;padding:0 9px}
+.pill-btns .pb:last-child{background:var(--volt);border-color:var(--volt);color:var(--on-volt);font-weight:800}
+body.in-sess.resting main{padding-bottom:124px}
+body.in-sess.resting.has-rir main{padding-bottom:206px}
+
+/* Session sticky bar & flush hairline exercise ticker */
+.sess-sticky{background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 0;margin:-18px -16px 6px}
+.sess-bar{padding:0 14px 5px}
+.sess-name{font-size:17px;letter-spacing:.06em}
+.sess-meta{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em}
+.sess-sticky .endbtn{border:1.5px solid var(--ink);color:var(--ink);background:transparent;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;padding:0 10px}
+.sess-sticky .endbtn.btn-pri{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.sess-prog{margin:0;height:2px}
+.sess-prog-track{height:2px;border-radius:0;background:var(--line)}
+.sess-prog-fill{border-radius:0}
+.exnav{gap:0;padding:0;border-top:1px solid var(--line);-webkit-mask-image:linear-gradient(to right,#000 90%,transparent);mask-image:linear-gradient(to right,#000 90%,transparent)}
+.exnav-pill{border-radius:0;border:0;border-right:1px solid var(--line);padding:6px 11px;min-block-size:26px;background:var(--bg);color:var(--dim);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.exnav-pill.active{color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,var(--bg))}
+.exnav-pill.done{color:var(--volt)}
+.exnav-pill.exnav-add{border-style:none;border-right:1px solid var(--line);color:var(--mut)}
+.exnav-n{font-family:var(--font-mono);font-size:9.5px;margin-right:2px}
+
+/* Train editorial card + solid inverted Volt Load Band */
+.sess-deck .xcard{padding:0;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+.sess-deck .xcard.active{border-color:var(--line2);box-shadow:none}
+.sess-deck .xcard.xcard-done:not(.folded){padding:0;background:var(--bg)}
+.sess-deck .xcard.xdone-pad,.sess-deck .xcard.folded{padding:10px 12px;background:var(--card)}
+.sess-deck .xcard .xcard-headbar{padding:7px 11px 6px;border-bottom:1px solid var(--line);background:var(--bg)}
+.sess-deck .xcard .xtitle{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--font-display-wt);font-size:20px;line-height:1;letter-spacing:.01em;text-transform:var(--title-case)}
+.sess-deck .xcard .xsub{font-family:var(--font-mono);font-size:9px;color:var(--mut);margin-top:2px}
+.sess-deck .xcard .xnum{width:26px;height:26px;font-size:12.5px;background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.sess-deck .xcard .xnote,.sess-deck .xcard .prbanner,.sess-deck .xcard .ptnudge,.sess-deck .xcard .xcue{margin:5px 10px}
+.sess-deck .xcard .xcue{width:calc(100% - 20px)}
+
+.rxbar.volt-band{
+  margin:0;padding:8px 11px 6px;background:var(--volt);color:var(--on-volt);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;
+  border-bottom:1px solid var(--line);overflow:hidden;
+}
+.vb-left{min-width:0;display:flex;flex-direction:column;gap:0}
+.vb-k{font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--on-volt);opacity:.78;white-space:nowrap}
+.volt-band .rxpill.rxnext{
+  margin:0;padding:0;border:0;background:transparent;color:var(--on-volt);
+  font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;
+  display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;
+}
+.volt-band .rxpill.rxnext b{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--font-display-wt);font-size:clamp(28px,8.5vw,38px);line-height:.88;letter-spacing:-.02em;color:var(--on-volt)}
+.vb-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+.vb-rxrow{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;justify-content:flex-end}
+.vb-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.volt-band .rxpill.rxtgt{padding:0;border:0;background:transparent;color:var(--on-volt);font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.volt-band .rxpill.rxtgt b{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--font-display-wt);font-size:18px;line-height:1;color:var(--on-volt)}
+.pl-chips{display:inline-flex;align-items:center;gap:2.5px;cursor:pointer;background:none;border:0;padding:0;flex:0 0 auto}
+.pl-chip{min-width:20px;height:20px;padding:0 3px;border-radius:2px;font-family:var(--font-mono);font-size:8px;font-weight:700;color:#fff;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--on-volt);line-height:1}
+.pl-chip.p20,.pl-chip.p45{background:#2459b8}
+.pl-chip.p15,.pl-chip.p35{background:#b58900}
+.pl-chip.p10,.pl-chip.p25{background:#1f7a4f}
+.pl-chip.p5,.pl-chip.p10lb{background:#474b54}
+.pl-chip.p2_5,.pl-chip.p1_25{background:#262930}
+.volt-band .rxpill.rxstyle,.volt-band .rxpill.rxuni{
+  border:1px solid color-mix(in srgb,var(--on-volt) 34%,transparent);
+  background:color-mix(in srgb,var(--on-volt) 11%,transparent);
+  color:var(--on-volt);font-family:var(--font-mono);font-size:8px;padding:1.5px 6px;min-block-size:18px;
+}
+.volt-band .rxpill.rxstyle.has-rec{background:var(--on-volt);color:var(--volt);border-color:var(--on-volt)}
+.volt-band .rxstyle-dot{background:var(--volt)}
+.volt-band .rxpill.rxuni.on{background:var(--on-volt);color:var(--volt);border-color:var(--on-volt)}
+.vb-foot{grid-column:1 / -1;border-top:1px solid color-mix(in srgb,var(--on-volt) 22%,transparent);padding-top:4px;margin-top:1px;display:flex;flex-direction:column;gap:2px}
+.volt-band .rxprog{margin:0;color:var(--on-volt);font-size:10px;line-height:1.22;font-weight:600}
+.volt-band .rxprog b{color:var(--on-volt);font-family:var(--font-display),system-ui,sans-serif;font-size:11.5px}
+.volt-band .rxprog .dn{color:var(--on-volt);text-decoration:underline}
+.volt-band .rxmeta{margin-top:1px;gap:6px;flex-wrap:nowrap;align-items:center}
+.volt-band .rxplates{border:0;border-radius:2px;background:color-mix(in srgb,var(--on-volt) 13%,transparent);color:var(--on-volt);font-family:var(--font-mono);font-size:8px;padding:1.5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.volt-band .rxdetails{flex:0 0 auto;margin-left:auto}
+.volt-band .rxplates:hover{background:var(--on-volt);color:var(--volt)}
+.volt-band .rxdetails summary{color:var(--on-volt);opacity:.82;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.05em}
+.volt-band .rxdetails[open] summary{color:var(--on-volt);opacity:1}
+.volt-band .rxdetails .rxwhy{color:var(--on-volt)!important;opacity:.92;font-size:10px}
+
+/* Horizontal Set Queue Filmstrip */
+.set-queue{border-bottom:1px solid var(--line);background:var(--bg)}
+.sq-head{display:flex;align-items:center;gap:6px;padding:3px 10px;border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.1em;color:var(--dim)}
+.sq-head .sq-stat{margin-left:auto;color:var(--mut);white-space:nowrap}
+.tm-tog{display:inline-flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden;flex:0 0 auto}
+.tm-b{padding:1.5px 6px;font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.08em;color:var(--dim);background:var(--bg);white-space:nowrap}
+.tm-b.on{background:var(--volt);color:var(--on-volt)}
+.sq-strip{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sq-strip::-webkit-scrollbar{display:none}
+.sq-tile{
+  flex:1 0 56px;min-width:52px;padding:5px 3px;border-right:1px solid var(--line);
+  background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;position:relative;text-align:center;
+}
+.sq-tile:last-child{border-right:0}
+.sq-tile .sq-lbl{font-family:var(--font-mono);font-size:8px;font-weight:700;color:var(--dim);letter-spacing:.04em;line-height:1;white-space:nowrap}
+.sq-tile .sq-w{font-family:var(--font-display),system-ui,sans-serif;font-size:16.5px;font-weight:var(--font-display-wt);color:var(--ink);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sq-tile .sq-r{font-family:var(--font-mono);font-size:7.5px;font-weight:600;color:var(--mut);line-height:1;white-space:nowrap}
+.sq-tile.done{background:color-mix(in srgb,var(--volt) 6%,var(--bg))}
+.sq-tile.done .sq-lbl{color:var(--volt)}
+.sq-tile.done .sq-w{color:var(--mut)}
+.sq-tile.act{background:color-mix(in srgb,var(--volt) 11%,var(--bg));box-shadow:inset 0 0 0 2px var(--volt);z-index:1}
+.sq-tile.act .sq-lbl,.sq-tile.act .sq-r{color:var(--volt)}
+.sq-tile.act .sq-w{color:var(--ink);font-size:17.5px}
+
+/* Dial sub-elements hidden outside Focus Cockpit */
+.dial-l,.dial-u,.ck-rir,.chk-lbl{display:none}
+
+/* === FOCUS COCKPIT ACTIVE SET === */
+.xcard.cockpit-mode .setcols{display:none}
+.xcard.cockpit-mode .setrow.ck-bg-row{display:none}
+.xcard.cockpit-mode .setrow.is-focus{
+  margin:6px 9px 5px;padding:8px 8px 8px;border-radius:3px;
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--volt);
+  box-shadow:none;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:
+    "idx delta"
+    "w r"
+    "rir rir"
+    "chk chk";
+  gap:6px 7px;
+}
+.xcard.cockpit-mode .setrow.is-focus.done{background:color-mix(in srgb,var(--volt) 5%,var(--card));border-color:color-mix(in srgb,var(--volt) 35%,var(--line))}
+.xcard.cockpit-mode .setrow.is-focus .sethead-l{gap:5px}
+.xcard.cockpit-mode .setrow.is-focus .setidx{font-family:var(--font-mono);font-size:9px;padding:1.5px 6px}
+.xcard.cockpit-mode .setrow.is-focus .deltachip{font-family:var(--font-mono);font-size:8.5px;padding:1.5px 6px}
+.xcard.cockpit-mode .setrow.is-focus .stepbox{
+  height:auto;padding:7px 6px 6px;background:var(--bg);border:1px solid var(--line2);border-radius:3px;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto 36px;gap:2px 5px;align-items:center;
+}
+.xcard.cockpit-mode .setrow.is-focus .dial-l{
+  display:block;grid-column:1 / -1;grid-row:1;text-align:center;
+  font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.12em;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.xcard.cockpit-mode .setrow.is-focus .stepval{
+  grid-column:1 / -1;grid-row:2;width:100%;text-align:center;
+  font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--font-display-wt);
+  font-size:clamp(34px,11vw,48px);line-height:.88;letter-spacing:-.02em;padding:2px 0 1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.xcard.cockpit-mode .setrow.is-focus .stepval small{display:block;font-family:var(--font-mono);font-size:8.5px;font-weight:700;color:var(--dim);margin:2px 0 0;letter-spacing:.08em}
+.xcard.cockpit-mode .setrow.is-focus .stepval.is-assist{font-size:clamp(24px,7.5vw,32px)}
+.xcard.cockpit-mode .setrow.is-focus .dial-u{
+  display:block;grid-column:1 / -1;grid-row:3;text-align:center;
+  font-family:var(--font-mono);font-size:7.5px;font-weight:700;letter-spacing:.06em;color:var(--cyan);
+  margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.xcard.cockpit-mode .setrow.is-focus .stepbtn{
+  grid-row:4;width:100%;height:36px;font-size:19px;font-weight:700;
+  background:var(--card2);border:1px solid var(--line2);border-radius:3px;color:var(--ink);
+}
+.xcard.cockpit-mode .setrow.is-focus .stepbtn:first-of-type{grid-column:1}
+.xcard.cockpit-mode .setrow.is-focus .stepbtn:last-of-type{grid-column:2;background:var(--card3);border-color:color-mix(in srgb,var(--line2) 85%,var(--ink))}
+.xcard.cockpit-mode .setrow.is-focus .ck-rir{
+  display:flex;grid-area:rir;align-items:center;gap:4px;
+}
+.ck-rir-l{font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.1em;color:var(--dim);margin-right:2px;flex:0 0 auto}
+.ck-rir-b{
+  flex:1;height:25px;border-radius:3px;background:var(--bg);border:1px solid var(--line2);
+  font-family:var(--font-mono);font-size:9px;font-weight:700;color:var(--mut);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.ck-rir-b.on{background:color-mix(in srgb,var(--volt) 16%,var(--bg));border-color:var(--volt);color:var(--volt)}
+[data-theme="paper"] .ck-rir-b.on{color:var(--ink)}
+.xcard.cockpit-mode .setrow.is-focus .chk{
+  grid-area:chk;width:100%;height:42px;border-radius:3px;
+  background:var(--volt);border:1.5px solid var(--volt);color:var(--on-volt);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:none;
+}
+.xcard.cockpit-mode .setrow.is-focus .chk.on{
+  background:color-mix(in srgb,var(--volt) 14%,var(--bg));border-color:var(--volt);color:var(--volt);
+}
+[data-theme="paper"] .xcard.cockpit-mode .setrow.is-focus .chk.on{color:var(--ink)}
+.xcard.cockpit-mode .setrow.is-focus .chk svg{width:18px;height:18px}
+.xcard.cockpit-mode .setrow.is-focus .chk-lbl{
+  display:inline;font-family:var(--font-display),system-ui,sans-serif;
+  font-weight:var(--font-display-wt);font-size:18px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
+}
+
+/* LIST mode keeps horizontal − | val | + order cleanly */
+.xcard:not(.cockpit-mode) .setcols{padding:6px 12px 4px;margin-top:0;border-bottom:1px solid var(--line)}
+.xcard:not(.cockpit-mode) .setrow{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;background:var(--bg)}
+.xcard:not(.cockpit-mode) .setrow.is-next{border-left:4px solid var(--volt);padding-left:8px;background:var(--card)}
+.xcard:not(.cockpit-mode) .stepbox .stepbtn:first-of-type{order:0}
+.xcard:not(.cockpit-mode) .stepbox .stepval{order:1}
+.xcard:not(.cockpit-mode) .stepbox .stepbtn:last-of-type{order:2}
+.sess-deck .xcard .xcard-foot{margin:0;padding:7px 10px;border-top:1px solid var(--line);background:var(--bg)}
+
+/* Triple Telemetry Rings (Progress) */
+.rings-band{background:var(--card);border:1px solid var(--line);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.rings-row{padding:14px 10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.pr-ring{display:flex;flex-direction:column;align-items:center}
+.pr-ring svg{width:84px;height:84px;display:block}
+.pr-ring-bg{fill:none;stroke:var(--card3);stroke-width:7.5}
+.pr-ring-fg{fill:none;stroke-width:7.5}
+.pr-ring-val{fill:var(--ink);font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--font-display-wt);font-size:21px}
+.pr-ring-val.sm{font-size:16.5px}
+.pr-ring-cap{font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--ink);margin-top:5px;text-transform:uppercase}
+.pr-ring-sub{font-family:var(--font-mono);font-size:8.5px;color:var(--dim);font-weight:600;margin-top:2px;white-space:nowrap}
+.ring-foot{padding:9px 14px;border-top:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rf-l{display:inline-flex;align-items:baseline;gap:6px}
+.rf-l b{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--font-display-wt);font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.rf-l span{font-family:var(--font-mono);font-size:8.5px;font-weight:700;letter-spacing:.07em;color:var(--mut)}
+.rf-r{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.rf-r.zero{color:var(--hot)}
+.rf-r.up{color:var(--volt)}
+.rf-r.down{color:var(--hot)}
+.bi-stamp{display:inline-flex;align-items:center;padding:3px 8px;border-radius:3px;background:var(--volt);color:var(--on-volt);font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+
+/* Charts: B razor bars & Cyan/Volt 1RM line */
+.bar{fill:var(--card3)}
+.bar-peak{fill:var(--volt)}
+.bar-cur{fill:var(--volt)}
+.bar-cur.bar-empty{fill:var(--hot);stroke:var(--hot);stroke-dasharray:none}
+[data-theme="paper"] .bar-peak,[data-theme="paper"] .bar-cur{fill:var(--volt)}
+.linereal{stroke:var(--cyan);stroke-width:2.6}
+.lineproj{stroke:var(--volt);stroke-width:2.2;stroke-dasharray:5 4;opacity:.92}
+.dot{stroke:var(--cyan);fill:var(--bg)}
+.dot-last{fill:var(--volt);stroke:none}
+.dot-proj{fill:var(--bg);stroke:var(--volt);stroke-width:2}
+.chart-endval{fill:var(--ink)}
+
+/* Coach status band & unboxed hairline scoreboard */
+.coach-status{
+  padding:8px 12px;margin-bottom:12px;border-radius:3px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  background:var(--volt);color:var(--on-volt);
+}
+.coach-status.amber{background:color-mix(in srgb,var(--gold) 18%,var(--card));color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}
+.coach-status.red{background:color-mix(in srgb,var(--hot) 16%,var(--card));color:var(--hot);border:1px solid color-mix(in srgb,var(--hot) 50%,transparent)}
+.coach-status.grey{background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.statrow.coach-stats{gap:0;border:1px solid var(--line);background:var(--bg);border-radius:3px;overflow:hidden}
+.statrow.coach-stats .stat{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:none}
+@media (min-width:1024px){
+  .statrow.coach-stats .stat{border-bottom:0}
+  .statrow.coach-stats .stat:last-child{border-right:0}
+  nav#nav{background:color-mix(in srgb,var(--bg) 97%,transparent);padding:16px 12px 20px}
+  #nav-ind{top:16px;left:0;width:3px;height:44px}
+  #nav-ind::after{width:100%;height:60%;margin:9px 0 0;border-radius:0}
+  .navb{flex-direction:row;font-size:12.5px;letter-spacing:.04em;border-radius:3px}
+  .navb.on{background:color-mix(in srgb,var(--volt) 10%,transparent)}
+  #pill{width:min(540px,calc(100vw - 260px));bottom:18px;border:1.5px solid var(--volt);border-radius:3px}
+  body.in-sess #pill{bottom:18px;padding:7px 14px 11px}
+  #livedock{position:fixed;left:max(12px,calc(50vw - 708px));bottom:16px;width:196px;padding:12px;border:1px solid color-mix(in srgb,var(--volt) 45%,var(--line2));border-radius:3px}
+  .sess-sticky{margin:-24px -28px 14px;padding:10px 0 0}
+  .sess-bar{padding:0 28px 8px}
+  .exnav{padding:0 14px}
+}
+@media (max-width:420px){
+  .sess-sticky{top:calc(57px + var(--sat));margin:-16px -12px 6px;padding:5px 0 0}
+  .sess-bar{padding:0 12px 5px}
+  .sess-deck .xcard{padding:0}
+  .sess-deck .xcard.xcard-dense{padding:0}
+  .xcard.cockpit-mode .setrow.is-focus{margin:6px 8px 5px;padding:8px 8px 9px;gap:6px 6px}
+  .xcard.cockpit-mode .setrow.is-focus .stepval{font-size:clamp(34px,11.5vw,52px)}
+  .xcard.cockpit-mode .setrow.is-focus .stepbox{padding:8px 6px 6px}
+  .rxbar.volt-band{padding:8px 10px 7px}
+  .volt-band .rxpill.rxnext b{font-size:clamp(28px,8.5vw,36px)}
+}
 </style>
 </head>
 <body>
@@ -1789,7 +2126,7 @@ function saveSess(){
   return ok;
 }
 function loadSess(){try{const v=localStorage.getItem(KEY+'_sess');if(v){const o=JSON.parse(v);if(o&&o.entries){if(!o.date)o.date=isoOf(new Date(o.t0||Date.now()));return o}}}catch(e){}return null}
-const ui={view:'train',trainTab:'workout',progTab:'overview',gloryTab:'rank',achFilter:'all',achCat:'All',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,libFiltersOpen:false,splitMenuOpen:false,pickQ:'',pickG:'',pickCat:'All',swapQ:'',swapTier:0,swapCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
+const ui={view:'train',trainTab:'workout',trainMode:'cockpit',focusSet:{},progTab:'overview',gloryTab:'rank',achFilter:'all',achCat:'All',progEx:null,proj:true,histOpen:null,histQ:'',libFilter:'',libCat:'All',libQ:'',libMode:'all',libMuscle:'',libMapOpen:false,libFiltersOpen:false,splitMenuOpen:false,pickQ:'',pickG:'',pickCat:'All',swapQ:'',swapTier:0,swapCat:'All',ssQ:'',ssG:'All',cardFold:{},lastCard:null};
 const isFav=id=>!!(S&&Array.isArray(S.favs)&&S.favs.indexOf(id)>=0);
 const exNoteOf=id=>(S&&S.exNotes&&typeof S.exNotes[id]==='string')?S.exNotes[id]:'';
 const dayCfgOf=(rid,exId)=>(rid&&exId&&S&&S.dayCfg&&S.dayCfg[rid]&&S.dayCfg[rid][exId])?S.dayCfg[rid][exId]:null;
@@ -3545,6 +3882,7 @@ function vCoach(){
    +'<span style="font-size:11.5px;color:var(--dim)">'+esc(cf.msg)+'</span></div></div>';
 
   /* 5-sec pre-session check-in banner */
+  h+='<div class="coach-status '+(rd.level||'green')+'"><span>'+esc(rd.label)+' · READINESS</span><span>'+wkCard.sessionsThisWeek+'/'+wkCard.targetDays+' SESSIONS THIS WK</span></div>';
   h+=checkinBannerHTML();
 
   h+='<div class="coach-grid">';
@@ -5428,13 +5766,14 @@ function svgBars(items,h){
   const avg=items.reduce((a,i)=>a+i.v,0)/items.length;
   const dAvg=dw(avg);
   const ay=h-B-Math.min(1,avg/mx)*(h-B-18);
-  let s='<svg viewBox="0 0 '+W+' '+h+'" class="chart" role="img" aria-label="Weekly training volume, last '+items.length+' weeks. Average '+compW(avg)+' a week.">';
+  const hasCur=items.some(it=>it.cur&&it.v>0);
+  let s='<svg viewBox="0 0 '+W+' '+h+'" class="chart'+(hasCur?' has-cur':'')+'" role="img" aria-label="Weekly training volume, last '+items.length+' weeks. Average '+compW(avg)+' a week.">';
   s+='<line class="gridl" x1="'+P+'" y1="'+ay.toFixed(1)+'" x2="'+(W-6)+'" y2="'+ay.toFixed(1)+'" stroke-dasharray="4 5"/>';
   s+='<line class="gridl" x1="'+P+'" y1="'+(h-B)+'" x2="'+(W-6)+'" y2="'+(h-B)+'" opacity=".55"/>';
   items.forEach((it,k)=>{
     const bh=it.v?Math.max(3,it.v/mx*(h-B-18)):4,x=P+k*cw+cw*0.18,bwid=cw*0.64,y=h-B-bh;
     const cls=it.cur?(it.v?'bar-cur':'bar-cur bar-empty'):(it.v?(k===peakIdx?'bar bar-peak':'bar'):'bar bar-empty');
-    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bwid.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="'+(it.v?'5':'2')+'" class="'+cls+'"/>';
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bwid.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="0" class="'+cls+'"/>';
     if(it.v)s+='<text class="'+(it.cur?'barv-cur':'barv')+'" x="'+(x+bwid/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle">'+comp(dw(it.v))+'</text>';
     else s+='<text class="axl" x="'+(x+bwid/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle">0</text>';
     s+='<text class="'+(it.cur?'axl-now':'axl')+'" x="'+(x+bwid/2).toFixed(1)+'" y="'+(h-8)+'" text-anchor="middle">'+it.l+'</text>';
@@ -5454,13 +5793,14 @@ function svgLine(seq,proj,h){
   const X=i=>pl+(all.length<2?iw/2:i*(iw/(all.length-1)));
   const Y=v=>pt+ih-Math.min(1,v/mx)*ih;
   const vc=getComputedStyle(document.documentElement).getPropertyValue('--volt').trim()||'currentColor';
+  const cc=getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim()||vc;
   let s='<svg viewBox="0 0 '+W+' '+h+'" class="chart" role="img" aria-label="Progress line">';
   [[mx,'TOP'],[mx/2,'HALF'],[0,'ZERO']].forEach(g=>{
     s+='<line class="gridl" x1="'+pl+'" y1="'+Y(g[0]).toFixed(1)+'" x2="'+(W-pr)+'" y2="'+Y(g[0]).toFixed(1)+'"/>';
     s+='<text class="axl" x="'+(pl-6)+'" y="'+(Y(g[0])+3).toFixed(1)+'" text-anchor="end">'+comp(g[0])+'</text>';
   });
   if(seq.length>1){
-    s+='<defs><linearGradient id="agrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+vc+'" stop-opacity=".18"/><stop offset="1" stop-color="'+vc+'" stop-opacity="0"/></linearGradient></defs>';
+    s+='<defs><linearGradient id="agrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+cc+'" stop-opacity=".18"/><stop offset="1" stop-color="'+cc+'" stop-opacity="0"/></linearGradient></defs>';
     let ar='M'+X(0).toFixed(1)+','+(pt+ih);seq.forEach((p,i)=>ar+=' L'+X(i).toFixed(1)+','+Y(p.y).toFixed(1));ar+=' L'+X(seq.length-1).toFixed(1)+','+(pt+ih)+'Z';
     s+='<path d="'+ar+'" class="areafill"/>';
   }
@@ -5468,9 +5808,12 @@ function svgLine(seq,proj,h){
   if(proj&&proj.length){
     const st=seq.length-1;
     s+='<polyline class="lineproj" points="'+[{y:seq[st].y}].concat(proj).map((p,i)=>X(st+i).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')+'"/>';
-    s+='<circle cx="'+X(all.length-1).toFixed(1)+'" cy="'+Y(proj[proj.length-1].y).toFixed(1)+'" r="4" fill="none" stroke="'+vc+'" stroke-opacity=".65" stroke-dasharray="2 3"/>';
+    s+='<rect class="dot-proj" x="'+(X(all.length-1)-4).toFixed(1)+'" y="'+(Y(proj[proj.length-1].y)-4).toFixed(1)+'" width="8" height="8"/>';
   }
-  seq.forEach((p,i)=>{s+='<circle class="'+((i===seq.length-1)?'dot-last':'dot')+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="'+(i===seq.length-1?4.5:3.5)+'"/>'});
+  seq.forEach((p,i)=>{
+    if(i===seq.length-1)s+='<rect class="dot-last" x="'+(X(i)-4.5).toFixed(1)+'" y="'+(Y(p.y)-4.5).toFixed(1)+'" width="9" height="9"/>';
+    else s+='<circle class="dot" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="3.2"/>';
+  });
   const lastP=seq[seq.length-1],lx=X(seq.length-1),ly=Y(lastP.y);
   s+='<text class="chart-endval" x="'+lx.toFixed(1)+'" y="'+(ly-9).toFixed(1)+'" text-anchor="'+(proj&&proj.length?'middle':'end')+'">'+comp(lastP.y)+'</text>';
   s+='<text class="axl" x="'+X(0).toFixed(1)+'" y="'+(h-7)+'">'+dShort(seq[0].d)+'</text>';
@@ -5963,6 +6306,11 @@ const FX={
       });
     });
   },
+  cockpitSwap(el){
+    if(!el||!fxOk())return;
+    const g=fxGsap();g.killTweensOf(el);
+    g.fromTo(el,{y:6,autoAlpha:.55},{y:0,autoAlpha:1,duration:.18,ease:'power3.out',clearProps:'transform,opacity,visibility'});
+  },
   dataViz(root){
     if(!root||!fxOk())return;
     FX.bars(root);
@@ -5974,6 +6322,15 @@ const FX={
       if(fills&&fills.length){
         const g=fxGsap();g.killTweensOf(fills);
         g.fromTo(fills,{scaleX:0,transformOrigin:'left center'},{scaleX:1,duration:.34,stagger:.018,ease:'expo.out',clearProps:'transform'});
+      }
+      const rings=root.querySelectorAll('.pr-ring-fg');
+      if(rings&&rings.length){
+        const g=fxGsap();g.killTweensOf(rings);
+        rings.forEach((r,idx)=>{
+          const tgt=parseFloat(r.getAttribute('stroke-dashoffset'))||0;
+          const circ=parseFloat(r.getAttribute('stroke-dasharray'))||213.6;
+          g.fromTo(r,{strokeDashoffset:circ},{strokeDashoffset:tgt,duration:.45,delay:idx*.06,ease:'power3.out',clearProps:''});
+        });
       }
     }
   },
@@ -7402,12 +7759,14 @@ function rerender(opts){
   const prevH=(!resetTop&&mainEl&&mainEl.offsetHeight)?mainEl.offsetHeight:0;
   if(prevH>0&&mainEl.style)mainEl.style.minHeight=prevH+'px';
   const subTabFx=!!ui._subTabFx,vizFx=!!ui._vizFx,prFlashIdx=(typeof ui._prFlashIdx==='number')?ui._prFlashIdx:null;
-  ui._subTabFx=false;ui._vizFx=false;ui._prFlashIdx=null;
+  const ckFxIdx=(typeof ui._cockpitFx==='number')?ui._cockpitFx:null;
+  ui._subTabFx=false;ui._vizFx=false;ui._prFlashIdx=null;ui._cockpitFx=null;
   FX.killTree(mainEl);
   mainEl.innerHTML='<div class="view">'+VIEWS[ui.view]()+'</div>';
   const viewEl=mainEl.querySelector?mainEl.querySelector('.view'):null;
   if((dir||subTabFx)&&viewEl)FX.view(viewEl,dir||'sub',{skipStagger:!!(sess&&ui.view==='train')});
   if(deckDir&&mainEl.querySelector)FX.deckEnter(mainEl.querySelector('.sess-deck .xcard:not(.deck-off)'),deckDir);
+  if(ckFxIdx!==null&&mainEl.querySelector)FX.cockpitSwap(mainEl.querySelector('#xcard-'+ckFxIdx+' .setrow.is-focus'));
   if(prFlashIdx!==null&&mainEl.querySelector){
     const pc=document.getElementById?document.getElementById('xcard-'+prFlashIdx):mainEl.querySelector('#xcard-'+prFlashIdx);
     const pb=pc&&pc.querySelector?pc.querySelector('.prbanner'):mainEl.querySelector('.prbanner');
@@ -7822,10 +8181,22 @@ function patchSetUI(i,k,opts){
   const row=document.querySelector('[data-row="'+i+'-'+k+'"]');
   if(!row)return false;
   const wv=row.querySelector('[data-w]'),rv=row.querySelector('[data-r]'),dv=row.querySelector('[data-delta]');
-  if(wv)wv.innerHTML=wCell(ex,st.w);
+  if(wv){wv.innerHTML=wCell(ex,st.w);if(wv.classList)wv.classList.toggle('is-assist',isBwEx(ex)&&st.w<0)}
   if(rv)rv.innerHTML=st.r+'<small>'+repWord(ex)+'</small>';
   if(opts.bump==='w'&&wv)FX.val(wv,opts.dir);
   if(opts.bump==='r'&&rv)FX.val(rv,opts.dir);
+  const sqTile=(typeof document!=='undefined'&&document.querySelector)?document.querySelector('[data-sq="'+i+'-'+k+'"]'):null;
+  if(sqTile){
+    const sqW=sqTile.querySelector('.sq-w'),sqR=sqTile.querySelector('.sq-r'),sqL=sqTile.querySelector('.sq-lbl');
+    if(sqW)sqW.textContent=isBwEx(ex)?compactW(ex,st.w):fw(st.w);
+    if(sqR)sqR.textContent='×'+st.r;
+    if(sqL){const isAct=sqTile.classList&&sqTile.classList.contains('act');sqL.textContent=(isAct?'▸ ':'')+setBadgeLabel(en,k)+(st.done?' ✓':'')}
+    if(sqTile.classList)sqTile.classList.toggle('done',!!st.done);
+  }
+  const dpEl=(typeof document!=='undefined'&&document.querySelector)?document.querySelector('[data-dial-plates="'+i+'-'+k+'"]'):null;
+  if(dpEl)dpEl.textContent=dialWeightSub(ex,st);
+  const ctaSpan=row.querySelector('.chk-lbl');
+  if(ctaSpan)ctaSpan.textContent=ctaLabelText(en,ex,st,k);
   if(dv){
     const sDate=(sess&&sess.date)||todayISO(),pv=prevSum(en.id,sDate),prevWork=pv?volSets(pv.e.sets):[];
     const rIdx=isWarm(st)?0:roundIdxOf(en,k);
@@ -8133,6 +8504,41 @@ function sessionBriefHTML(){
     +'<button type="button" class="btn btn-pri" style="flex:1" onclick="G.dismissModal()">Back to workout</button>'
     +'</div>';
   return h;
+}
+function focusSetFor(i,en){
+  if(!en||!en.sets||!en.sets.length)return 0;
+  const saved=(ui.focusSet&&typeof ui.focusSet[i]==='number')?ui.focusSet[i]:-1;
+  if(saved>=0&&saved<en.sets.length)return saved;
+  const firstOpen=en.sets.findIndex(s=>!s.done);
+  return firstOpen>=0?firstOpen:en.sets.length-1;
+}
+function plateChipsHTML(bp){
+  if(!bp||!Array.isArray(bp.plates)||!bp.plates.length)return '';
+  return bp.plates.slice(0,5).map(p=>{
+    const key=String(p).replace('.','_')+(bp.unit==='lb'&&p===10?'lb':'');
+    return '<span class="pl-chip p'+key+'">'+p+'</span>';
+  }).join('');
+}
+function dialWeightSub(ex,st){
+  if(!ex)return '';
+  if(ex.cat==='Barbell'&&st.w>0){
+    const bp=barbellPlates(st.w);
+    if(bp.plates&&bp.plates.length)return bp.plates.join(' + ')+' '+bp.unit.toUpperCase()+' / SIDE';
+    if(bp.status==='bar')return 'EMPTY '+bp.bar+' '+bp.unit.toUpperCase()+' BAR';
+    return bp.text.toUpperCase();
+  }
+  if(isBwEx(ex))return st.w>0?'BW + BELT LOAD':(st.w<0?'BAND / ASSIST':'BODYWEIGHT');
+  if(ex.db)return 'PER DUMBBELL';
+  return String(ex.cat||'LOAD').toUpperCase();
+}
+function dialRepsSub(ex,dd,isWu){
+  if(isWu)return 'WARM-UP RAMP';
+  return 'TARGET '+dd.min+'–'+dd.max+(ex&&ex.uni?' '+uniShort(ex).trim().toUpperCase():'');
+}
+function ctaLabelText(en,ex,st,k){
+  const lbl=setBadgeLabel(en,k);
+  const wStr=isBwEx(ex)?loadLbl(ex,st.w):(fw(st.w)+' '+wl().toUpperCase());
+  return (st.done?'LOGGED · ':'COMPLETE ')+lbl+' · '+wStr+' × '+st.r;
 }
 function vSession(){
   const secs=Math.round((Date.now()-sess.t0)/1000);
@@ -8458,7 +8864,10 @@ function vSession(){
     const tgtW=adj?adj.w:nw;
     const bp=ex.cat==='Barbell'?barbellPlates(tgtW):null;
     const ssTag=en.ss?' <span class="ssbadge">SUPERSET '+esc(en.ss)+'</span>':'';
-    h+='<div class="xcard'+(en.sets.length>=4?' xcard-dense':'')+(i===activeIdx?' active':'')+(exDone?' xcard-done':'')+(collapsed?' folded':'')+(isVisible?'':' deck-off')+'" id="xcard-'+i+'" data-deck-page="'+pIdx+'"'+(isVisible?'':' hidden')+'>';
+    const isCockpit=(ui.trainMode||'cockpit')!=='list';
+    const focusK=focusSetFor(i,en);
+    const bpChips=plateChipsHTML(bp);
+    h+='<div class="xcard'+(isCockpit?' cockpit-mode':'')+(en.sets.length>=4?' xcard-dense':'')+(i===activeIdx?' active':'')+(exDone?' xcard-done':'')+(collapsed?' folded':'')+(isVisible?'':' deck-off')+'" id="xcard-'+i+'" data-deck-page="'+pIdx+'"'+(isVisible?'':' hidden')+'>';
     if(collapsed&&exDone){
       h+='<div class="xdone-row">'
         +'<span class="xdone-chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>'
@@ -8477,23 +8886,35 @@ function vSession(){
       +'</div>';
     h+=(fn?'<div class="xnote xnote-form" title="Personal form note"><b>FORM CUE</b><span>'+esc(fn)+'</span></div>':'');
     h+=(pn?'<div class="xnote xnote-prev" title="Note from '+escA(dShort(pn.date))+'"><b>LAST NOTE'+(pv&&pn.date===pv.sd?'':' · '+dShort(pn.date))+'</b><span>'+esc(pn.note)+'</span></div>':'');
-    h+='<div class="rxbar">'
-      +'<span class="rxpill rxtgt" title="'+(adj?(adj.fromNudge?'Adjusted by Coach after set '+(adj.at+1):'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor'):'Prescribed rep range for '+esc(ex.n))+(ex.uni?' · '+esc(uniNote(Object.assign({},ex,{def:dd}),isSplit)):'')+'">'
-        +(adj?'<b>'+roundN+'×'+adj.r+'</b>':'<b>'+roundN+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
-      +progStyleBtnHTML(en.id,stId,'rxpill rxstyle','')
-      +(canSplitUni(ex)?'<button type="button" class="rxpill rxuni'+(isSplit?' on':'')+'" onclick="G.toggleUniMode('+i+')" title="Switch between one '+uniSideWord(ex)+' per set (L/R) and both in one row">'+(isSplit?'L / R sets':'Both / set')+'</button>':'')
-      +(bwf
-        ?'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+loadLbl(ex,tgtW)+'</b></span>'
-        :'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+fw(tgtW)+'</b> '+wl()+(db?' ea':'')+'</span>')
+    h+='<div class="rxbar volt-band">'
+      +'<div class="vb-left">'
+        +'<span class="vb-k">'+(adj?'Adjusted target':'Today\'s working load')+'</span>'
+        +(bwf
+          ?'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+loadLbl(ex,tgtW)+'</b></span>'
+          :'<span class="rxpill rxnext" title="'+esc(nl.why||'')+'">'+(adj?'Now':'Today')+' <b>'+fw(tgtW)+'</b> '+wl()+(db?' ea':'')+'</span>')
       +'</div>'
-      +(progLine?'<div class="rxwhy rxprog">'+progLine+'</div>':'')
-      +(ex.uni?'<div class="rxwhy" style="color:var(--mut);margin-top:2px">'+esc(uniNote(Object.assign({},ex,{def:dd}),isSplit))+'</div>':'')
-      +'<div class="rxmeta">'
-        +(bp&&bp.text&&bp.status!=='empty'?'<button type="button" class="rxplates" onclick="G.openPlateCalc('+tgtW+',\''+escJsAttr(ex.n)+'\')" aria-label="Open visual plate calculator for '+escA(ex.n)+'">'+esc(bp.text)+'</button>':'')
-        +'<details class="rxdetails"><summary>Coach note</summary><div class="rxwhy">'+esc(nl.note)+'</div>'
-        +(rirNote(nl)?'<div class="rxwhy" style="color:var(--dim)">'+esc(rirNote(nl))+'</div>':'')
-        +'</details>'
-      +'</div>';
+      +'<div class="vb-right">'
+        +'<div class="vb-rxrow">'
+          +(bpChips?'<button type="button" class="pl-chips" onclick="G.openPlateCalc('+tgtW+',\''+escJsAttr(ex.n)+'\')" aria-label="Open visual plate calculator for '+escA(ex.n)+'">'+bpChips+'</button>':'')
+          +'<span class="rxpill rxtgt" title="'+(adj?(adj.fromNudge?'Adjusted by Coach after set '+(adj.at+1):'Adjusted after set '+(adj.at+1)+' missed the '+adj.fromR+'-rep floor'):'Prescribed rep range for '+esc(ex.n))+(ex.uni?' · '+esc(uniNote(Object.assign({},ex,{def:dd}),isSplit)):'')+'">'
+            +(adj?'<b>'+roundN+'×'+adj.r+'</b>':'<b>'+roundN+'×'+dd.min+'–'+dd.max+'</b>')+' '+repLower(ex)+'</span>'
+        +'</div>'
+        +'<div class="vb-tags">'
+          +progStyleBtnHTML(en.id,stId,'rxpill rxstyle','')
+          +(canSplitUni(ex)?'<button type="button" class="rxpill rxuni'+(isSplit?' on':'')+'" onclick="G.toggleUniMode('+i+')" title="Switch between one '+uniSideWord(ex)+' per set (L/R) and both in one row">'+(isSplit?'L / R sets':'Both / set')+'</button>':'')
+        +'</div>'
+      +'</div>'
+      +'<div class="vb-foot">'
+        +(progLine?'<div class="rxwhy rxprog">'+progLine+'</div>':'')
+        +(ex.uni?'<div class="rxwhy" style="color:var(--on-volt);opacity:.86;margin-top:1px">'+esc(uniNote(Object.assign({},ex,{def:dd}),isSplit))+'</div>':'')
+        +'<div class="rxmeta">'
+          +(bp&&bp.text&&bp.status!=='empty'?'<button type="button" class="rxplates" onclick="G.openPlateCalc('+tgtW+',\''+escJsAttr(ex.n)+'\')" aria-label="Open visual plate calculator for '+escA(ex.n)+'">'+esc(bp.text)+'</button>':'')
+          +'<details class="rxdetails"><summary>Coach note</summary><div class="rxwhy">'+esc(nl.note)+'</div>'
+          +(rirNote(nl)?'<div class="rxwhy">'+esc(rirNote(nl))+'</div>':'')
+          +'</details>'
+        +'</div>'
+      +'</div>'
+    +'</div>';
     if(en._pr&&pv){
       const prCmp=compareEntryVol(doneV,isSplit,entryVol(pv.e,pv.sd),isSplitEntry(pv.e));
       h+='<div class="prbanner">VOLUME PR · beat '+dShort(pv.sd)+' by +'+compW(prCmp.diff)+'</div>';
@@ -8511,11 +8932,32 @@ function vSession(){
           +'</div>';
       }
     }
+    h+='<div class="set-queue">'
+      +'<div class="sq-head">'
+        +'<span>SET QUEUE · TAP TO JUMP</span>'
+        +'<span class="sq-stat">'+wkDone+'/'+workN+' LOGGED</span>'
+        +'<span class="tm-tog" role="group" aria-label="Set view mode">'
+          +'<button type="button" class="tm-b'+(isCockpit?' on':'')+'" onclick="G.setTrainMode(\'cockpit\')">Focus</button>'
+          +'<button type="button" class="tm-b'+(!isCockpit?' on':'')+'" onclick="G.setTrainMode(\'list\')">List</button>'
+        +'</span>'
+      +'</div>'
+      +'<div class="sq-strip">'
+      +en.sets.map((st2,k2)=>{
+        const bLbl=setBadgeLabel(en,k2),isAct=(k2===focusK);
+        return '<button type="button" class="sq-tile'+(st2.done?' done':'')+(isAct?' act':'')+'" data-sq="'+i+'-'+k2+'" onclick="G.focusSet('+i+','+k2+')" aria-label="Focus '+escA(bLbl)+'">'
+          +'<span class="sq-lbl">'+(isAct?'▸ ':'')+esc(bLbl)+(st2.done?' ✓':'')+'</span>'
+          +'<b class="sq-w">'+(isBwEx(ex)?compactW(ex,st2.w):fw(st2.w))+'</b>'
+          +'<span class="sq-r">×'+st2.r+'</span>'
+        +'</button>';
+      }).join('')
+      +'</div>'
+    +'</div>';
     h+='<div class="setcols" aria-hidden="true"><span>Weight</span><span>'+repColHead(ex)+'</span><span>Done</span></div>';
     const nextSetK=en.sets.findIndex(s=>!s.done);
     en.sets.forEach((st,k)=>{
       const isWu=isWarm(st);
       const isNext=(k===nextSetK);
+      const isFocus=(k===focusK);
       const rIdx=isWu?0:roundIdxOf(en,k);
       const prevSet=isWu?null:prevSetForRow(prevWork,st,rIdx);
       const rowTgtW=(!isWu&&!adj)?styledSetTarget(nl,rIdx):nw;
@@ -8524,16 +8966,30 @@ function vSession(){
       const sideCls=(!isWu&&isSideSet(st))?(st.side==='L'?' side-l':' side-r'):'';
       const pairR=(!isWu&&st.side==='R'&&k>0&&en.sets[k-1]&&!isWarm(en.sets[k-1])&&en.sets[k-1].side==='L'&&roundIdxOf(en,k-1)===rIdx);
       const badgeLbl=setBadgeLabel(en,k);
-      h+='<div class="setrow'+(st.done?' done':'')+(isNext?' is-next':'')+(isWu?' wu':'')+(pairR?' side-pair-r':'')+'" data-row="'+i+'-'+k+'">'
-        +'<button class="chk'+(st.done?' on':'')+'" data-i="'+i+'" data-k="'+k+'" aria-label="Complete '+escA(badgeLbl)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>'
+      h+='<div class="setrow'+(st.done?' done':'')+(isNext?' is-next':'')+(isFocus?' is-focus':' ck-bg-row')+(isWu?' wu':'')+(pairR?' side-pair-r':'')+'" data-row="'+i+'-'+k+'">'
+        +'<button class="chk'+(st.done?' on':'')+'" data-i="'+i+'" data-k="'+k+'" aria-label="Complete '+escA(badgeLbl)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg><span class="chk-lbl">'+esc(ctaLabelText(en,ex,st,k))+'</span></button>'
         +'<span class="sethead-l">'
           +'<button class="setidx'+(kd?' kind kind-'+st.k:'')+sideCls+'" onclick="G.setKindMenu('+i+','+k+')" aria-label="Set '+escA(badgeLbl)+(kd?' marked '+kd.n:' working set')+'. Change set type, side, effort or delete it">'+esc(badgeLbl)+'</button>'
           +'<button type="button" class="rirset rir-inrow'+(em?' on ef-'+em.tone:'')+(isWu?' wu':'')+'" data-rir-btn="'+i+'-'+k+'" onclick="G.rirMenu('+i+','+k+')" aria-label="Effort for '+escA(badgeLbl)+' of '+esc(ex.n)+': '+(em?em.name+' ('+em.cue+')':'not logged')+'. Change">'+(em?em.short:'Effort')+'</button>'
         +'</span>'
-        +'<div class="stepbox step-w"><button type="button" class="stepbtn" data-bump="'+i+','+k+',w,-1" aria-label="less weight">-</button>'
-        +'<span class="stepval" data-w data-wedit="'+i+'-'+k+'" role="button" tabindex="0" aria-label="Weight for set '+(k+1)+'. Tap to type a weight">'+wCell(ex,st.w)+'</span>'
-        +'<button type="button" class="stepbtn" data-bump="'+i+','+k+',w,1" aria-label="more weight">+</button></div>'
-        +'<div class="stepbox step-r"><button type="button" class="stepbtn" data-bump="'+i+','+k+',r,-1" aria-label="fewer reps">-</button><span class="stepval" data-r>'+st.r+'<small>'+repWord(ex)+'</small></span><button type="button" class="stepbtn" data-bump="'+i+','+k+',r,1" aria-label="more reps">+</button></div>'
+        +'<div class="stepbox step-w">'
+          +'<span class="dial-l" aria-hidden="true">WEIGHT ('+esc(wl().toUpperCase())+')</span>'
+          +'<button type="button" class="stepbtn" data-bump="'+i+','+k+',w,-1" aria-label="less weight">-</button>'
+          +'<span class="stepval'+(isBwEx(ex)&&st.w<0?' is-assist':'')+'" data-w data-wedit="'+i+'-'+k+'" role="button" tabindex="0" aria-label="Weight for set '+(k+1)+'. Tap to type a weight">'+wCell(ex,st.w)+'</span>'
+          +'<span class="dial-u" data-dial-plates="'+i+'-'+k+'">'+esc(dialWeightSub(ex,st))+'</span>'
+          +'<button type="button" class="stepbtn" data-bump="'+i+','+k+',w,1" aria-label="more weight">+</button>'
+        +'</div>'
+        +'<div class="stepbox step-r">'
+          +'<span class="dial-l" aria-hidden="true">'+esc(repColHead(ex).toUpperCase())+'</span>'
+          +'<button type="button" class="stepbtn" data-bump="'+i+','+k+',r,-1" aria-label="fewer reps">-</button>'
+          +'<span class="stepval" data-r>'+st.r+'<small>'+repWord(ex)+'</small></span>'
+          +'<span class="dial-u">'+esc(dialRepsSub(ex,dd,isWu))+'</span>'
+          +'<button type="button" class="stepbtn" data-bump="'+i+','+k+',r,1" aria-label="more reps">+</button>'
+        +'</div>'
+        +'<div class="ck-rir" role="group" aria-label="Quick RIR for '+escA(badgeLbl)+'">'
+          +'<span class="ck-rir-l">RIR</span>'
+          +[0,1,2,3,4,5].map(v=>'<button type="button" class="ck-rir-b'+(rv===v?' on':'')+'" data-ck-rir="'+i+'-'+k+'-'+v+'" onclick="G.setSetRir('+i+','+k+','+v+')" aria-label="'+(v===5?'5 or more':v)+' reps in reserve">'+(v===5?'5+':v)+'</button>').join('')
+        +'</div>'
         +'<span class="setdelta" data-delta="'+i+'-'+k+'">'+chip+'</span></div>';
     });
     if(en.sets.length<=3&&!en._nudge&&!en._pr&&!en.note&&!fn&&!pn&&ex.cue){
@@ -9226,8 +9682,8 @@ function heatCard(){
 /* ================= RENDER: PROGRESS ================= */
 function vProg(){
   const pTab=ui.progTab==='hist'?'hist':'overview';
-  const hdr='<div class="hero" style="padding-top:2px"><div class="hero-kicker">PROGRESS &amp; LOGS</div><h1 class="hero-big">The receipts.</h1></div>'
-    +'<div class="seg" style="width:100%;margin-bottom:16px">'
+  const hdr='<div class="hero" style="padding-top:2px"><div class="hero-kicker">PROGRESS &amp; LOGS · 10 WEEKS</div><h1 class="hero-big">The receipts.</h1></div>'
+    +'<div class="seg" style="width:100%;margin-bottom:14px">'
       +'<button type="button" class="segb'+(pTab==='overview'?' on':'')+'" style="flex:1" onclick="G.setProgTab(\'overview\')">Overview</button>'
       +'<button type="button" class="segb'+(pTab==='hist'?' on':'')+'" style="flex:1" onclick="G.setProgTab(\'hist\')">History ('+(S.hist||[]).length+')</button>'
     +'</div>';
@@ -9251,14 +9707,56 @@ function vProg(){
   const _sps=S.hist.length&&oldestDate?(S.hist.length/Math.max(1,Math.ceil((new Date(todayISO())-new Date(oldestDate))/6048e5))):0;
   const _ws=weekStreak();
   const _lifeSets=S.hist.reduce((a,s)=>a+s.entries.reduce((x,e)=>x+volSets(e.sets).length,0),0);
+  const wks=weeklyVol(10);
+  const peakWk=wks.reduce((mx,it)=>it.v>mx?it.v:mx,0);
+  const avgWk=wks.length?wks.reduce((a,it)=>a+it.v,0)/wks.length:0;
+  const ringC=213.6;
+  const sGoal=Math.max(12,Math.ceil(Math.max(1,_ws)/4)*4);
+  const fGoal=Math.max(1,prof().days||4);
+  const sOff=(ringC*(1-Math.min(1,_ws/sGoal))).toFixed(1);
+  const fOff=(ringC*(1-Math.min(1,_sps/fGoal))).toFixed(1);
+  const pOff=(ringC*(1-(peakWk>0?Math.min(1,Math.max(0.2,avgWk/peakWk)):0))).toFixed(1);
+  const peakTxt=comp(dw(peakWk));
+  const twCls=tw.v<=0?'zero':(dv!=null&&dv<0?'down':'up');
+  const twTxt=compW(tw.v)+' THIS WK'+(dv==null?'':(dv>=0?' ▲+'+dv+'%':' ▼'+dv+'%'));
   return hdr
-  +'<div class="statrow prog-stats" style="grid-template-columns:repeat(2,1fr);margin-bottom:22px">'
-  +'<div class="stat"><div class="sv" data-count-to="'+Math.round(dw(tw.v))+'" data-count-fmt="comp">'+comp(dw(tw.v))+'</div><div class="sl">This week · '+wl()+'</div><div class="sd '+(dv==null?'flat':dv>=0?'up':'down')+'">'+(dv==null?'first week':(dv>=0?'▲ +':'▼ ')+dv+'% vs last')+'</div></div>'
-  +'<div class="stat"><div class="sv" data-count-to="'+_sps.toFixed(1)+'" data-count-fmt="dec1">'+_sps.toFixed(1)+'</div><div class="sl">Sessions / week avg</div></div>'
-  +'<div class="stat"><div class="sv" data-count-to="'+_ws+'" data-count-fmt="int">'+_ws+'</div><div class="sl">Week streak ('+streakTarget()+'+)</div></div>'
-  +'<div class="stat"><div class="sv" data-count-to="'+_lifeSets+'" data-count-fmt="locale">'+_lifeSets.toLocaleString()+'</div><div class="sl">Lifetime sets</div></div></div>'
+  +'<div class="rings-band">'
+    +'<div class="rings-row">'
+      +'<div class="pr-ring">'
+        +'<svg viewBox="0 0 88 88" aria-label="Week streak '+_ws+' weeks">'
+          +'<circle class="pr-ring-bg" cx="44" cy="44" r="34"/>'
+          +'<circle class="pr-ring-fg" cx="44" cy="44" r="34" stroke="var(--volt)" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+sOff+'" transform="rotate(-90 44 44)"/>'
+          +'<text class="pr-ring-val" x="44" y="44" text-anchor="middle" dominant-baseline="central" data-count-to="'+_ws+'" data-count-fmt="int">'+_ws+'W</text>'
+        +'</svg>'
+        +'<div class="pr-ring-cap">Streak</div>'
+        +'<div class="pr-ring-sub">Goal '+sGoal+'w · '+streakTarget()+'/wk</div>'
+      +'</div>'
+      +'<div class="pr-ring">'
+        +'<svg viewBox="0 0 88 88" aria-label="Sessions per week '+_sps.toFixed(1)+'">'
+          +'<circle class="pr-ring-bg" cx="44" cy="44" r="34"/>'
+          +'<circle class="pr-ring-fg" cx="44" cy="44" r="34" stroke="var(--cyan)" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+fOff+'" transform="rotate(-90 44 44)"/>'
+          +'<text class="pr-ring-val" x="44" y="44" text-anchor="middle" dominant-baseline="central" data-count-to="'+_sps.toFixed(1)+'" data-count-fmt="dec1">'+_sps.toFixed(1)+'</text>'
+        +'</svg>'
+        +'<div class="pr-ring-cap">Freq / Wk</div>'
+        +'<div class="pr-ring-sub">Target '+fGoal+'/wk</div>'
+      +'</div>'
+      +'<div class="pr-ring">'
+        +'<svg viewBox="0 0 88 88" aria-label="Peak week volume '+escA(peakTxt)+' '+escA(wl())+'">'
+          +'<circle class="pr-ring-bg" cx="44" cy="44" r="34"/>'
+          +'<circle class="pr-ring-fg" cx="44" cy="44" r="34" stroke="var(--gold)" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+pOff+'" transform="rotate(-90 44 44)"/>'
+          +'<text class="pr-ring-val'+(peakTxt.length>=5?' sm':'')+'" x="44" y="44" text-anchor="middle" dominant-baseline="central">'+esc(peakTxt)+'</text>'
+        +'</svg>'
+        +'<div class="pr-ring-cap">Peak Wk</div>'
+        +'<div class="pr-ring-sub">Avg '+comp(dw(avgWk))+' '+wl()+'</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="ring-foot">'
+      +'<span class="rf-l"><b data-count-to="'+_lifeSets+'" data-count-fmt="locale">'+_lifeSets.toLocaleString()+'</b><span>LIFETIME SETS · '+S.hist.length+' SESSIONS</span></span>'
+      +'<span class="rf-r '+twCls+'">'+twTxt+'</span>'
+    +'</div>'
+  +'</div>'
   +'<div class="prog-grid">'
-  +'<div class="sect"><div class="sect-h"><span class="sect-t">Weekly volume</span><span class="sect-s">all lifts · 10 weeks · '+wl()+'</span></div><div class="card">'+svgBars(weeklyVol(10),185)+'</div></div>'
+  +'<div class="sect"><div class="sect-h"><span class="sect-t">Weekly volume · 10 wks</span><span class="bi-stamp">PEAK '+esc(peakTxt)+'</span></div><div class="card">'+svgBars(wks,185)+'</div></div>'
   +'<div class="sect"><div class="sect-h"><span class="sect-t">Lift trajectory</span><span class="sect-s">estimated 1RM ('+wl()+')</span></div><div class="card">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><select class="sel" aria-label="Select exercise for lift trajectory" onchange="G.setProgEx(this.value)">'
     +exIds.sort().map(id=>'<option value="'+id+'"'+(id===ui.progEx?' selected':'')+'>'+esc(EXBY[id]?EXBY[id].n:id)+'</option>').join('')
@@ -13572,6 +14070,15 @@ if (typeof globalThis !== 'undefined' && globalThis.PTCoach !== PTCoach) globalT
 const G={
   nav,
   setTrainTab(t){ui.trainTab=t==='plan'?'plan':'workout';ui._subTabFx=true;ui._vizFx=true;rerender({top:true})},
+  setTrainMode(m){ui.trainMode=(m==='list'?'list':'cockpit');ui._cockpitFx=sess?activeSessIdx():null;rerender()},
+  focusSet(i,k){
+    if(!sess||!sess.entries||!sess.entries[i]||!sess.entries[i].sets||!sess.entries[i].sets[k])return;
+    ui.focusSet=ui.focusSet||{};
+    ui.focusSet[i]=k;
+    ui.lastCard=i;
+    ui._cockpitFx=i;
+    rerender();
+  },
   setProgTab(t){ui.progTab=t==='hist'?'hist':'overview';ui._subTabFx=true;ui._vizFx=true;rerender({top:true})},
   setGloryTab(t){
     ui.gloryTab=t==='ach'?'ach':'rank';ui._subTabFx=true;ui._vizFx=true;rerender({top:true});
@@ -13596,7 +14103,7 @@ const G={
     }else{
       sess={t0:Date.now(),date:todayISO(),routineId:rid,name:r.name,entries:r.ex.map(px=>mkEntry(px.id,null,dayCfgOf(rid,px.id)))};
     }
-    ui.cardFold={};ui.lastCard=null;nav('train',true);
+    ui.cardFold={};ui.focusSet={};ui.lastCard=null;nav('train',true);
     if(sess.coachDiff&&sess.coachDiff.length){
       toast(r.name+' loaded · Coach adjusted ('+sess.coachDiff.length+')');
     }else{
@@ -13770,14 +14277,14 @@ const G={
     const last=S.hist[S.hist.length-1];
     if(!last){openPicker();return}
     sess={t0:Date.now(),date:todayISO(),routineId:last.routineId,name:last.name,entries:last.entries.map(e=>mkEntry(e.id,Math.max(1,Math.round(workSetEquiv(e.sets))),dayCfgOf(last.routineId,e.id)))};
-    ui.cardFold={};ui.lastCard=null;
+    ui.cardFold={};ui.focusSet={};ui.lastCard=null;
     nav('train',true);toast('Repeat of '+last.name+' · fresh targets');
   },
   startFromHist(sid){
     const src=(S.hist||[]).find(x=>x.id===sid);if(!src)return;
     if(sess&&!confirm('Replace your live session with a fresh repeat of '+(src.name||'this session')+'?'))return;
     sess={t0:Date.now(),date:todayISO(),routineId:src.routineId||null,name:src.name||'Repeat',entries:(src.entries||[]).map(e=>mkEntry(e.id,Math.max(1,Math.round(workSetEquiv(e.sets))),dayCfgOf(src.routineId,e.id)))};
-    ui.cardFold={};ui.lastCard=null;
+    ui.cardFold={};ui.focusSet={};ui.lastCard=null;
     nav('train',true);toast('Loaded '+(src.name||'session')+' · fresh targets');
   },
   toggleCard(i){
@@ -14363,7 +14870,12 @@ const G={
     }
     if(!ssSwitched){
       const nowDone=isExDone(en),nowPr=!!en._pr;
-      if(!adjusted&&!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
+      let cockpitAdv=false;
+      if((ui.trainMode||'cockpit')!=='list'){
+        const nk=en.sets.findIndex(s=>!s.done);
+        if(nk>=0&&nk!==k){ui.focusSet=ui.focusSet||{};ui.focusSet[i]=nk;ui._cockpitFx=i;cockpitAdv=true}
+      }
+      if(!cockpitAdv&&!adjusted&&!nudgeChanged&&wasDone===nowDone&&wasPr===nowPr&&patchSetUI(i,k,{fromCheck:true})){saveSess()}
       else rerender();
     }
     if(countsVol(st)&&!isWarm(st)&&!hasRir(st))showRirPop(i,k);
@@ -14669,6 +15181,11 @@ const G={
       const pref=(btn.getAttribute&&btn.getAttribute('data-rir-prefix'))||'';
       btn.textContent=pref+m.short;
       btn.className=String(btn.className||'').replace(/\bef-e\d\b/g,'').replace(/\brir-pending\b/g,'').trim()+' on ef-'+m.tone;
+      if(typeof document.querySelectorAll==='function'){
+        document.querySelectorAll('[data-ck-rir^="'+i+'-'+k+'-"]').forEach(b=>{
+          if(b&&b.classList)b.classList.toggle('on',b.getAttribute('data-ck-rir')===(i+'-'+k+'-'+v));
+        });
+      }
       saveSess();
     }else{
       rerender();
@@ -14699,6 +15216,11 @@ const G={
       const pref=(btn.getAttribute&&btn.getAttribute('data-rir-prefix'))||'';
       btn.textContent=pref+m.short;
       btn.className=String(btn.className||'').replace(/\bef-e\d\b/g,'').replace(/\brir-pending\b/g,'').trim()+' on ef-'+m.tone;
+      if(typeof document.querySelectorAll==='function'){
+        document.querySelectorAll('[data-ck-rir^="'+i+'-'+k+'-"]').forEach(b=>{
+          if(b&&b.classList)b.classList.toggle('on',b.getAttribute('data-ck-rir')===(i+'-'+k+'-'+v));
+        });
+      }
       saveSess();
     }else{
       rerender();
@@ -16018,10 +16540,9 @@ function mkEntry(id,nOverride,cfg){
 
 /* ================= THEMES ================= */
 const THEMES={
- /* Voltline (A · OpenDesign UI upgrade 2026-10): the installed volt identity with the craft
-    raised — layered surfaces bg→bg2→card, 1px hairlines, brighter hairline tokens, and
-    every text tier still ≥4.5:1 on the WORST surface (card3). */
- volt:{name:'Volt',vars:{bg:'#0a0b0d',bg2:'#101013',card:'#1b1b1f',card2:'#212227',card3:'#282a30',line:'#333239',line2:'#40404a',ink:'#efeff2',mut:'#acacb4',dim:'#96969f',volt:'#cbf33a',hot:'#f47b74',gold:'#f2c358'}},
+ /* Volt (B×I Stadium Cockpit): pitch-black razor architecture, hairline rules,
+    pure Volt accent, cyan/amber telemetry rings, every text tier >=4.5:1 AA. */
+ volt:{name:'Volt',vars:{bg:'#040405',bg2:'#070709',card:'#0e0f12',card2:'#15161b',card3:'#1e2027',line:'#242428',line2:'#33353e',ink:'#f5f5f3',mut:'#a8a8b0',dim:'#8b8b96',volt:'#cbf33a',hot:'#ff5a4f',gold:'#ffb703'}},
  midnight:{name:'Midnight',vars:{bg:'#070b12',bg2:'#0a0f18',card:'#101825',card2:'#152031',card3:'#1b2940',line:'#1d2a3d',line2:'#2a3a52',ink:'#eef3fa',mut:'#93a4bb',dim:'#8592a3',volt:'#4da3ff',hot:'#ff6b6b',gold:'#ffd166'}},
  ember:{name:'Ember',vars:{bg:'#0c0908',bg2:'#100c0a',card:'#1a1310',card2:'#221813',card3:'#2c1e17',line:'#2b1f18',line2:'#3d2c21',ink:'#faf1ec',mut:'#b39c8f',dim:'#968780',volt:'#ff7a45',hot:'#ff4d4d',gold:'#ffc94a'}},
  royal:{name:'Royal',vars:{bg:'#0a0812',bg2:'#0d0b16',card:'#161224',card2:'#1d1830',card3:'#26203e',line:'#251f38',line2:'#342c4d',ink:'#f3effc',mut:'#a89cc4',dim:'#9088a5',volt:'#b18cff',hot:'#ff6b8f',gold:'#e8c26a'}},
@@ -16427,9 +16948,32 @@ try{
 /* Auto cache-bust: if a newer build is deployed, this install picks it up on
    the next open. APP_BUILD must be bumped whenever index.html ships, otherwise
    a cached home-screen copy keeps running the old code. */
-const APP_BUILD='2027-01-02a';
+const APP_BUILD='2027-01-03a';
 /* === FORGE_RELEASES_BEGIN === */
 const RELEASE_NOTES=[
+  {
+    "build": "2027-01-03a",
+    "date": "2027-01-03",
+    "title": "Stadium Cockpit Redesign and Focus Mode Logging",
+    "summary": "Brings the B×I Stadium Cockpit layout across FORGE with sharp 3px pitch-black architecture, a solid Volt working-load band with colored plate chips, a thumb-first active set cockpit with a one-tap List switch, and triple telemetry rings on Progress.",
+    "highlights": [
+      {
+        "tag": "NEW",
+        "title": "Focus cockpit and set queue filmstrip",
+        "detail": "Active Train cards now feature a full-width working-load band with clickable plate chips, a horizontal set queue strip to jump between sets, large weight and rep dials with inline RIR chips, and a full-width Complete CTA. Switch back to the full table anytime with the Focus / List toggle."
+      },
+      {
+        "tag": "NEW",
+        "title": "Triple telemetry rings on Progress",
+        "detail": "Overview opens with three live circular arcs for week streak, sessions per week, and peak weekly volume alongside lifetime sets and this week's total. Weekly volume uses crisp razor bars and lift trajectory draws in cyan with a Volt projection."
+      },
+      {
+        "tag": "IMPROVED",
+        "title": "Unified sharp architecture across all tabs and themes",
+        "detail": "Rebuilds tokens around pitch-black surfaces, hairline rules, Oswald / Archivo / JetBrains Mono typography, solid Volt sub-tabs, a razor top-bar navigation indicator, and a full-width bottom-sweep rest timer bar while keeping all 8 themes WCAG AA compliant."
+      }
+    ]
+  },
   {
     "build": "2027-01-02a",
     "date": "2027-01-02",
