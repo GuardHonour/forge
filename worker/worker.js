@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const MAX_BODY_BYTES = 16384;
+const MAX_VAULT_BYTES = 524288;
 const VALID_MUSCLES = new Set([
   'chest', 'lats', 'midback', 'frontdelts', 'sidedelts', 'reardelts',
   'biceps', 'triceps', 'quads', 'hams', 'glutes', 'calves',
@@ -92,11 +93,11 @@ function errResp(request, status, error, code) {
   return jsonResp(request, { ok: false, error, ...(code ? { code } : {}) }, status);
 }
 
-async function readJsonBody(request) {
+async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
   const cl = Number(request.headers.get('Content-Length') || 0);
-  if (cl > MAX_BODY_BYTES) return { tooLarge: true };
+  if (cl > maxBytes) return { tooLarge: true };
   const buf = await request.arrayBuffer();
-  if (buf.byteLength > MAX_BODY_BYTES) return { tooLarge: true };
+  if (buf.byteLength > maxBytes) return { tooLarge: true };
   if (!buf.byteLength) return { data: {} };
   try {
     const txt = new TextDecoder().decode(buf);
@@ -106,6 +107,20 @@ async function readJsonBody(request) {
   } catch (e) {
     return { invalid: true };
   }
+}
+
+function normalizeVaultId(raw) {
+  const id = String(raw || '').trim().toUpperCase();
+  if (!/^FGV-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(id)) return null;
+  return id;
+}
+
+function timingSafeEqualHex(a, b) {
+  const sa = String(a || ''), sb = String(b || '');
+  if (sa.length !== sb.length || !sa.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
 }
 
 function randomFromAlphabet(len) {
@@ -571,7 +586,72 @@ export default {
 
     try {
       if (request.method === 'GET' && path === '/health') {
-        return jsonResp(request, { ok: true, service: 'forge-api', version: '2', pushReady: !!(env.VAPID_PUBLIC_KEY && env.REST_ALARM) });
+        return jsonResp(request, { ok: true, service: 'forge-api', version: '3', pushReady: !!(env.VAPID_PUBLIC_KEY && env.REST_ALARM), vaultReady: true });
+      }
+
+      if (request.method === 'POST' && path === '/api/vault') {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const ipRl = checkRateLimit('vault_post_ip', clientIp, 30, 600000);
+        if (!ipRl.ok) return rateLimitResp(request, ipRl.retryAfterSec, 'Too many vault saves from this network; try again shortly');
+        const parsed = await readJsonBody(request, MAX_VAULT_BYTES);
+        if (parsed.tooLarge) return errResp(request, 413, 'Encrypted vault exceeds 512 KB limit');
+        if (parsed.invalid) return errResp(request, 400, 'Invalid JSON body');
+        const body = parsed.data;
+        const id = normalizeVaultId(body.id);
+        if (!id) return errResp(request, 400, 'Invalid vault ID format');
+        const idRl = checkRateLimit('vault_post_id', id, 30, 600000);
+        if (!idRl.ok) return rateLimitResp(request, idRl.retryAfterSec, 'Too many updates for this vault; try again shortly');
+        const authToken = String(body.authToken || '').trim();
+        if (authToken.length < 16 || authToken.length > 128) return errResp(request, 400, 'Invalid vault auth token');
+        const ciphertext = typeof body.ciphertext === 'string' ? body.ciphertext : '';
+        if (ciphertext.length < 32 || ciphertext.length > 480000) return errResp(request, 400, 'Invalid encrypted payload size');
+        const authHash = await sha256Hex(authToken);
+        const now = new Date().toISOString();
+        const existing = await env.DB.prepare('SELECT auth_hash, version FROM vaults WHERE id = ?').bind(id).first();
+        if (!existing) {
+          await env.DB.prepare(
+            'INSERT INTO vaults (id, auth_hash, version, ciphertext, byte_len, created_at, updated_at) VALUES (?, ?, 1, ?, ?, ?, ?)'
+          ).bind(id, authHash, ciphertext, ciphertext.length, now, now).run();
+          return jsonResp(request, { ok: true, id, version: 1, updatedAt: now, created: true });
+        }
+        if (!timingSafeEqualHex(existing.auth_hash, authHash)) {
+          return errResp(request, 401, 'Invalid vault passphrase or ID', 'INVALID_AUTH');
+        }
+        if (!body.force && typeof body.baseVersion === 'number' && body.baseVersion !== existing.version) {
+          return jsonResp(request, { ok: false, error: 'Newer cloud version exists', code: 'VERSION_CONFLICT', version: existing.version }, 409);
+        }
+        const nextVer = (Number(existing.version) || 1) + 1;
+        await env.DB.prepare(
+          'UPDATE vaults SET version = ?, ciphertext = ?, byte_len = ?, updated_at = ? WHERE id = ?'
+        ).bind(nextVer, ciphertext, ciphertext.length, now, id).run();
+        return jsonResp(request, { ok: true, id, version: nextVer, updatedAt: now });
+      }
+
+      if (path.startsWith('/api/vault/') && (request.method === 'GET' || request.method === 'DELETE')) {
+        const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const id = normalizeVaultId(decodeURIComponent(path.slice('/api/vault/'.length)));
+        if (!id) return errResp(request, 400, 'Invalid vault ID format');
+        const hdr = request.headers.get('Authorization') || '';
+        const token = hdr.startsWith('Bearer ') ? hdr.slice(7).trim() : '';
+        if (token.length < 16 || token.length > 128) return errResp(request, 401, 'Missing vault auth token', 'AUTH_REQUIRED');
+        if (request.method === 'GET') {
+          const ipRl = checkRateLimit('vault_get_ip', clientIp, 60, 600000);
+          if (!ipRl.ok) return rateLimitResp(request, ipRl.retryAfterSec, 'Too many vault fetches; try again shortly');
+          const row = await env.DB.prepare('SELECT auth_hash, version, ciphertext, updated_at FROM vaults WHERE id = ?').bind(id).first();
+          if (!row) return errResp(request, 404, 'Vault not found', 'NOT_FOUND');
+          const authHash = await sha256Hex(token);
+          if (!timingSafeEqualHex(row.auth_hash, authHash)) return errResp(request, 401, 'Wrong vault passphrase', 'INVALID_AUTH');
+          return jsonResp(request, { ok: true, id, version: row.version, updatedAt: row.updated_at, ciphertext: row.ciphertext });
+        } else {
+          const ipRl = checkRateLimit('vault_del_ip', clientIp, 20, 600000);
+          if (!ipRl.ok) return rateLimitResp(request, ipRl.retryAfterSec, 'Too many vault deletes; try again shortly');
+          const row = await env.DB.prepare('SELECT auth_hash FROM vaults WHERE id = ?').bind(id).first();
+          if (!row) return errResp(request, 404, 'Vault not found', 'NOT_FOUND');
+          const authHash = await sha256Hex(token);
+          if (!timingSafeEqualHex(row.auth_hash, authHash)) return errResp(request, 401, 'Wrong vault passphrase', 'INVALID_AUTH');
+          await env.DB.prepare('DELETE FROM vaults WHERE id = ?').bind(id).run();
+          return jsonResp(request, { ok: true, deleted: true });
+        }
       }
 
       if (request.method === 'GET' && path === '/api/push/key') {

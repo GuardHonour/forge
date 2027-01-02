@@ -89,7 +89,8 @@ const NAMES = ['G','S','EXS','EXBY','MUSCLES','MUSBY','TAGMAP','exMuscles','tagT
   'mkEntry','styledSetTarget','topbackDropW','progStyleRec',
   'recomputeAdj','restAlertsOn',
   'canSplitUni','isSideSet','setVolWeight','workSetEquiv','isSplitEntry','shouldSplitUni','roundIdxOf','setBadgeLabel','isAwaitingOppositeSide','sideSwitchRestSec','compareEntryVol','uniNote',
-  'swapFilteredItems','swapListHTML'];
+  'swapFilteredItems','swapListHTML',
+  'plateInventory','plateDeltaText','repMaxLadder','buildExportCsv','parseExternalCSV','logMeas','measLatest','measDelta','histCalHTML'];
 const ret = ';return{' + NAMES.map(n => n + ':(typeof ' + n + '!=="undefined"?' + n + ':null)').join(',')
   + ',sessRef:()=>sess,saveLS:()=>saveLS(),loadLS:()=>loadLS(),freshState:()=>freshState(),VIEWS:()=>VIEWS'
   + ',__S:()=>S,__edit:()=>__edit,__setPreImport:v=>{__imp=v},__imp:()=>__imp,__wl:()=>__wl'
@@ -2908,7 +2909,7 @@ sect('PHASE 1 · body map, plate loader, rest HUD, live dock, supersets, SFX & f
     ok(api.T.end !== null && api.T.label === 'SUPERSET A' && api.T.total === wantSSRest,
       'completing partner round fires combined rest timer ("SUPERSET A", ' + wantSSRest + 's)');
     const ssDomAfterPartner = (els['main'] && els['main'].innerHTML) || '';
-    ok(ssDomAfterPartner.includes('class="setrow ss-subrow done" data-row="1-0"')
+    ok(/class="setrow ss-subrow done[^"]*" data-row="1-0"/.test(ssDomAfterPartner)
       && ssDomAfterPartner.includes('class="chk on" data-i="1" data-k="0"')
       && ssDomAfterPartner.includes('SS1 ✓'),
       'completing second superset lift immediately rerenders its checkbox checked, row done, and SS1 ✓');
@@ -3902,8 +3903,8 @@ sect('SCROLL PRESERVATION · keyed in-place sheet repaint & page scroll retentio
 {
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const swMatch = swSrc.match(/const\s+BUILD\s*=\s*'([^']+)'/);
-  ok(api.APP_BUILD === '2027-01-03a' && swMatch && swMatch[1] === api.APP_BUILD,
-    'APP_BUILD and sw.js BUILD both equal 2027-01-03a (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
+  ok(api.APP_BUILD === '2027-01-03b' && swMatch && swMatch[1] === api.APP_BUILD,
+    'APP_BUILD and sw.js BUILD both equal 2027-01-03b (' + api.APP_BUILD + ' / ' + (swMatch && swMatch[1]) + ')');
 
   const ovl = getEl('#ovl');
   const origClassList = ovl.classList;
@@ -5343,6 +5344,127 @@ sect('PINCH-TO-ZOOM & IOS INPUT SAFETY · viewport meta, touch-action manipulati
     'scopes multi-touch pinch preventDefault strictly to #anim-stage while allowing page pinch-to-zoom');
   ok((htmlSrc.match(/\bfetch\s*\(/g) || []).length === 1, 'index.html still has strictly 1 fetch() call');
   ok((htmlSrc.match(/env\(safe-area/g) || []).length === 2, 'index.html still has exactly 2 env(safe-area) declarations');
+}
+
+/* ---------- 44. 2027-01-03b READINESS FIX & NEW FEATURES ---------- */
+sect('2027-01-03b · Readiness ACWR fix, plate deltas, rep-max ladder, CSV, measurements');
+{
+  const S0 = JSON.parse(JSON.stringify(api.__S()));
+  const today = api.todayISO();
+  const mkSess = (id, date, exId, sets) => ({ id, date, name: 'Test', dur: 2400, entries: [{ id: exId, sets }] });
+  const bigSets = Array.from({ length: 12 }, () => ({ w: 80, r: 8, done: true }));
+
+  // Case A: 4 sessions this week ending 2 days ago, NO prior weeks (1 WK streak) -> must NOT be Back off
+  api.__S().hist = [
+    mkSess('r1', api.addDays(today, -6), 'bench', bigSets),
+    mkSess('r2', api.addDays(today, -5), 'squat', bigSets),
+    mkSess('r3', api.addDays(today, -3), 'row', bigSets),
+    mkSess('r4', api.addDays(today, -2), 'rdl', bigSets)
+  ];
+  api.__S().checkin = null;
+  const acA = api.acwr();
+  const rdA = api.readiness();
+  ok(acA.baselineReady === false && acA.ratio === null, 'ACWR withholds spike ratio while 4-week baseline is building');
+  ok(rdA.level === 'green' && rdA.label === 'Ready to push', '2 days off after sparse prior weeks reports Ready to push, not Back off (got ' + rdA.label + ')');
+
+  // Case B: established baseline (>2 prior active weeks) with >1.5x spike, 2 days off, no muscle past MRV -> amber Pace yourself
+  const baseSets = Array.from({ length: 4 }, () => ({ w: 60, r: 8, done: true }));
+  const spikeSets = Array.from({ length: 5 }, () => ({ w: 60, r: 8, done: true }));
+  api.__S().hist = [
+    mkSess('b1', api.addDays(today, -24), 'bench', baseSets),
+    mkSess('b2', api.addDays(today, -22), 'squat', baseSets),
+    mkSess('b3', api.addDays(today, -17), 'bench', baseSets),
+    mkSess('b4', api.addDays(today, -15), 'squat', baseSets),
+    mkSess('b5', api.addDays(today, -10), 'bench', baseSets),
+    mkSess('b6', api.addDays(today, -8), 'squat', baseSets),
+    mkSess('sp1', api.addDays(today, -6), 'bench', spikeSets),
+    mkSess('sp2', api.addDays(today, -5), 'squat', spikeSets),
+    mkSess('sp3', api.addDays(today, -4), 'row', spikeSets),
+    mkSess('sp4', api.addDays(today, -2), 'rdl', spikeSets)
+  ];
+  const acB = api.acwr();
+  const rdB = api.readiness();
+  ok(acB.baselineReady === true && acB.ratio > 1.5, 'Established baseline detects genuine >1.5x spike (' + acB.ratio + ')');
+  ok(rdB.level === 'amber' && rdB.label === 'Pace yourself', 'Established spike with 2 rest days & below MRV shows amber Pace yourself (got ' + rdB.level + '/' + rdB.label + ')');
+
+  // Case C: FATIGUED check-in overrides rest days -> red Back off
+  api.__S().checkin = { date: today, sleep: 1, soreness: 1, energy: 1, motivation: 1 };
+  const rdC = api.readiness();
+  ok(rdC.level === 'red' && rdC.label === 'Back off', 'FATIGUED check-in triggers red Back off');
+
+  // Case D: established spike with only 1 rest day -> red Back off
+  api.__S().checkin = null;
+  api.__S().hist.push(mkSess('sp5', api.addDays(today, -1), 'ohp', spikeSets));
+  const rdD = api.readiness();
+  ok(rdD.level === 'red' && rdD.label === 'Back off', 'Established spike with 1 rest day triggers red Back off');
+
+  // Plate delta & custom plate inventory
+  api.__S().unit = 'kg';
+  api.__S().barKg = 20;
+  delete api.__S().plateInv;
+  ok(api.plateDeltaText(60, 80) === 'ADD +10/SIDE', 'plateDeltaText 60->80 kg = ADD +10/SIDE (got ' + api.plateDeltaText(60, 80) + ')');
+  ok(api.plateDeltaText(80, 60) === 'DROP -10/SIDE', 'plateDeltaText 80->60 kg = DROP -10/SIDE (got ' + api.plateDeltaText(80, 60) + ')');
+  ok(api.plateDeltaText(65, 80) === 'SWAP 2.5 → 10/SIDE', 'plateDeltaText 65->80 kg = SWAP 2.5 -> 10/SIDE (got ' + api.plateDeltaText(65, 80) + ')');
+  api.__S().plateInv = { kg: [20, 10, 5, 2.5, 1.25, 0.5] };
+  const bpMicro = api.barbellPlates(61);
+  ok(bpMicro.plates.indexOf(0.5) >= 0 && bpMicro.status === 'exact', 'custom plate inventory enables 0.5 kg micro-plates');
+  delete api.__S().plateInv;
+
+  // Rep-max ladder ignores warm-ups and drop sets
+  api.__S().hist = [
+    mkSess('rm1', api.addDays(today, -10), 'bench', [
+      { w: 120, r: 5, k: 'wu', done: true },
+      { w: 100, r: 5, done: true },
+      { w: 110, r: 3, done: true },
+      { w: 115, r: 1, done: true },
+      { w: 130, r: 10, k: 'drop', done: true },
+      { w: 80, r: 10, done: true }
+    ])
+  ];
+  const ladder = api.repMaxLadder('bench');
+  const rm = n => (ladder.find(x => x.rm === n) || {}).w;
+  ok(rm(1) === 115 && rm(3) === 110 && rm(5) === 100 && rm(8) === 80 && rm(10) === 80,
+    'repMaxLadder excludes warm-ups/drops and computes 1/3/5/8/10RM accurately (' + JSON.stringify(ladder.map(x => [x.rm, x.w])) + ')');
+
+  // CSV export + Strong/Hevy CSV import
+  const expCsv = api.buildExportCsv();
+  ok(/^Date,Workout,Exercise,Set,Kind,Side,Weight,Unit,Reps,RIR,Volume,Notes/.test(expCsv) && /Barbell Bench Press/.test(expCsv),
+    'buildExportCsv produces RFC-4180 CSV with expected headers and rows');
+  const strongCsv = [
+    'Date,Workout Name,Exercise Name,Set Order,Weight (lbs),Reps,RPE,Notes',
+    '"2026-12-01 08:00:00","Push, Day","Bench Press (Barbell)",W,135,5,,""',
+    '"2026-12-01 08:00:00","Push, Day","Bench Press (Barbell)",1,225,5,8,"Paused"',
+    '"2026-12-01 08:00:00","Push, Day","Mystery Lift X",1,50,10,9,""'
+  ].join('\n');
+  const stRes = api.parseExternalCSV(strongCsv);
+  ok(stRes.ok && stRes.build === 'Strong CSV' && stRes.n === 1 && stRes.sets === 3, 'Strong CSV imports quoted workout name & sets');
+  ok(stRes.data.hist[0].entries[0].id === 'bench' && stRes.data.hist[0].entries[0].sets[0].k === 'wu' && stRes.data.hist[0].entries[0].sets[1].rir === 2,
+    'Strong CSV maps Bench Press, warm-up kind, and RPE->RIR');
+  ok(Math.abs(stRes.data.hist[0].entries[0].sets[1].w - 225 / 2.2046226218) < 0.05 && stRes.data.customEx.length === 1,
+    'Strong CSV converts lbs->kg and preserves unknown exercises as customEx');
+  const hevyCsv = [
+    'title,start_time,exercise_title,set_index,set_type,weight_kg,reps,rpe',
+    'Upper A,2026-12-02T09:00:00Z,Squat (Barbell),0,normal,100,8,8',
+    'Upper A,2026-12-02T09:00:00Z,Squat (Barbell),1,dropset,80,10,9'
+  ].join('\n');
+  const hvRes = api.parseExternalCSV(hevyCsv);
+  ok(hvRes.ok && hvRes.build === 'Hevy CSV' && hvRes.data.hist[0].entries[0].id === 'squat' && hvRes.data.hist[0].entries[0].sets[1].k === 'drop',
+    'Hevy CSV imports Squat and maps dropset kind');
+
+  // Local tape measurements
+  api.__S().measLog = [];
+  api.logMeas({ date: api.addDays(today, -14), waist: 84.2, arms: 38.0 });
+  api.logMeas({ date: today, waist: 82.8, arms: 38.4 });
+  ok(api.measLatest().waist === 82.8 && Math.abs(api.measDelta('waist', 28).delta - (-1.4)) < 0.05,
+    'logMeas persists and computes 28d waist delta accurately');
+
+  // trainMode persistence + BAK_KEEP
+  ok(api.BAK_KEEP.indexOf('trainMode') >= 0 && api.BAK_KEEP.indexOf('measLog') >= 0 && api.BAK_KEEP.indexOf('plateInv') >= 0 && api.BAK_KEEP.indexOf('vault') >= 0,
+    'BAK_KEEP includes trainMode, measLog, plateInv, autoAdv, and vault');
+
+  // Restore original state
+  Object.keys(api.__S()).forEach(k => delete api.__S()[k]);
+  Object.assign(api.__S(), S0);
 }
 
 console.log('\n==============================');

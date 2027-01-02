@@ -52,3 +52,13 @@ CREATE INDEX IF NOT EXISTS idx_lifters_global_streak ON lifters(opted_global, ve
 CREATE INDEX IF NOT EXISTS idx_lifters_global_sbd ON lifters(opted_global, verified, sbd_total DESC);
 CREATE INDEX IF NOT EXISTS idx_lifters_global_sbdrel ON lifters(opted_global, verified, sbd_rel DESC);
 CREATE INDEX IF NOT EXISTS idx_gm_lifter ON group_members(lifter_id);
+
+CREATE TABLE IF NOT EXISTS vaults (
+  id TEXT PRIMARY KEY,
+  auth_hash TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  ciphertext TEXT NOT NULL,
+  byte_len INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
